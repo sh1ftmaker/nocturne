@@ -468,7 +468,8 @@ function animate(g, dt, speed, mascots) {
       play(g, pick(MOODS.pause), g.pause);
     }
     if (g.pause <= 0) {
-      const walk = types[g.type].female ? 'walk_f' : 'walk_m';
+      // Everyone uses the upright walk: 'walk_m' reads as hunched on these figures, so it is out of rotation.
+      const walk = 'walk_f';
       if (speed > 0.3) {
         play(g, walk, 1);
         // advance by ground covered, so feet do not skate

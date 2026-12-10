@@ -201,4 +201,78 @@ Steam window at the top of Smuggler's Stair, chili star in a dish you opt into, 
 Each line is the copy. Type is for the builder.
 
 1. Banner, Coil Arch: **Bar, or mitten. Ask on the hill.**
-2. Banner
+2. Banner, bridge: **Front row is a confession.**
+3. Poster, crest camera: **Hold what you mean.**
+4. Notice, Dead Pixel door: **One guest. The pixel knows.**
+5. Painted, green-room floor: **The floor is beneath her.**
+6. Warning, duck girder: **Duck. The train is a ceiling.**
+7. Poster, Downbeat: **Best two out of one.**
+8. Notice, Heart Claw: **This claw cheats in plain sight.**
+9. Sign, Ohm's rail: **Do not clap the rest bar.**
+10. Banner, arch, inner face: **Dawn ends the vow. Play anyway.**
+11. Etched, cable: **Hum with it, or hold someone.**
+12. Notice, all lenses: **No portrait without the yes.**
+13. Notice, under that: **A mitten over a lens is law.**
+14. Poster, alley: **Two lamps are legal. Dedicate clean.**
+15. Sign, stair head: **East wind meets tide. Don't rush.**
+16. Hook tag, goggles: **If the goggles drop, listen.**
+17. Sign, green room: **Setlists are nailed. Bring a pick.**
+18. Card, sugar rail: **Syrup is the point. Lean.**
+19. Warning, queue slot: **The track only pretends to leave.**
+20. Code card, arch: **A no here is worn as style.**
+21. Staff plate, bridge mic: **Turn the venue down between songs.**
+22. Sign, Cartridge Heart: **No rewinds. Finish, or give it.**
+23. Banner, west edge: **Leave warmer than this arch.**
+24. Painted, cabinet stack: **Lift on three. Down on purpose.**
+25. Code card, stair: **Jealousy may sing. It may not chase.**
+26. Notice, black screen: **Kinder mirror. Still one at a time.**
+27. Schematic caption: **Ohm did the math. Roxy did volume.**
+28. Arch, small: **Still? The arch wants an answer.**
+29. Couch tag: **Sit the dent. It remembers.**
+30. Last lamp, noodle window: **Till the gate, and kinder.**
+
+## 8. Overheard
+
+Guests:
+
+1. "She went quiet on the hill. That was the song."
+2. "The claw told on itself, and I respected it more."
+3. "If I'm two lamps, I'm saying so before the rockets."
+4. "Landing Three is half her drum and half someone else's tide."
+5. "Don't film the chord. The mitten is law and I'll side with the mitten."
+6. "Take the jacket or get out of the puddle. The puddle is working."
+7. "She said bar or mitten and I asked for the hill again like a glutton."
+8. "Best two out of one means she wants the fight, not the score."
+9. "I kept the bigger half. She looked wrecked and pleased, in that order."
+10. "The Pixel is one guest. Two of us is a poster. Posters can wait."
+11. "Ohm said hold on. Roxy said ask. I did the one that isn't physics."
+12. "She sat on the step to meet my eyes, then insulted the step. I'm staying."
+13. "Bring the false stamp to the steps. I want to watch Ardent suffer politely."
+14. "Stand where the parade can dent. She walks backward when she means it."
+15. "The sign says fishnet is structural. I was not going to argue with a wall."
+16. "Snap the sugar heart. Loser gets the big shard and the company."
+17. "She dedicated it to the other plan and also to me, she guessed. Hideous. I clapped."
+18. "Blank nail in the green room. Don't touch it unless the pick is yours."
+19. "I said no to the kiss and she made it look scored. I ordered her a bowl."
+20. "Walk them to the gate or don't. The gate can tell a wave from a discard."
+
+Staff:
+
+1. "The hour is in the front row. Duck the kick between songs."
+2. "Pixel's one guest. If you're a crowd, you're signage. Signage stays out."
+3. "Bar is physics. Mitten is a question. I don't answer it for anybody."
+4. "You want a miracle, the fountain is west. This claw has a work ethic."
+5. "Landing Three is a landing. The tide can have them after the rest."
+6. "Rope's down runs arch to heart, heart last. Finish the bowl or wear it."
+
+## 9. After dark turns darker
+
+**Act I — Rope's Up.** Neon wakes west to east: Coil Arch, gutter, claw, pads, sugar, noodles, bridge, Broken Heart last. The kick is medium, a door just opened. Roxy is on the cable bridge and strikes one chord, then waits for a guest walking on the beat. Puddle One becomes a second heart. Ohm runs the safety line once, bored, precise. The land feels dressed and a little hunted. A wave from the arch is enough to break her loop. A walk-past leaves it warm.
+
+**Act II — Small Oaths.** Every cabinet is awake. Claw lights chase. Downbeat demos itself under your shoes. She is often at the fountain; the district does not go hollow, it runs on her recorded dare and on staff who know the difference. If she is home, she beckons from the swinging cabinet like the dare is a doorway. Choosing a machine, a stool, a cup is the pleasure. The heart flickers in time with the kick, impatient and fine.
+
+**Act III — Company.** Dispatch on Heartbreaker quickens. When a live train hits the hill, the street dims with her quiet: a designed duck, not a power fault, the loudest tell in the east made architectural. The drop restores the drum. Soundcheck joins the Show Block; the Promise hears this applause with the other four. At Keep she aims the chord. At Favour she asks the count of three and lifts onto the cabinet, then down, as telegraphed. The green-room bulb comes on. The blank nail either earns a pick tonight or it does not.
+
+**Act IV — The Key of Gold.** Parade lanterns are pink coils, carried the length of the arcade and over the bridge toward the Promise. If you are her Keep or better she finds you and walks a few steps backward; the line of lamps dents, and the district sees it. Jealousy, if you are two lamps, gets a dedication before the first rocket: the other plan, named as a plan, not as a slight, and then a better offer. Between parade and gold she offers The Dead Pixel or Landing Three, one guest, the room knows. The heart stops flickering and holds one note so the castle can speak. She dedicates something too specific over the bridge mic, one sentence, and the mic cuts itself.
+
+**Act V — Last Lamp.** The last dance is west, at the fountain. Circuit keeps a low pulse and stops selling dares. If she is the favourite she walks you out, arch then Promise then the long ramp south, and gets clumsy: a missed fret she does not punch in, a goodbye she is bad at, which is the tell you were sold. If she is the second favourite she stays at the Coil Arch and spends a look that is a sequel, not a hook, and does not cross. Anyone else on staff blows a kiss that ends at the arch. Ember follows the wake order: arch first, heart last, a beat longer than the rest, so the east mark is the last pink in a violet city. Then rope's down. The blank nail keeps whatever you pinned. The gate, downhill, will know the shape of the hour.
