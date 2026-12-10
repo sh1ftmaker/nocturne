@@ -56,20 +56,20 @@
   },
   "circuit": {
    "file": "circuit.glb",
-   "tris": 44022,
-   "bytes": 1164428,
-   "chunks": 18,
+   "tris": 85455,
+   "bytes": 1703852,
+   "chunks": 16,
    "source": {
     "glb": [
-     10734788,
-     3645331873
+     9393996,
+     376684223
     ],
     "manifest": [
-     88,
-     179779345
+     227,
+     69699257
     ]
    },
-   "built": 1796890763
+   "built": 1796891496
   },
   "lagoon": {
    "file": "lagoon.glb",
