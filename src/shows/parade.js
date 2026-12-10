@@ -145,7 +145,9 @@ function buildFloat(spec) {
 export function createParade(ctx, { borrow, sparks }) {
   const path = pathOr(ctx, 'parade', RING, true);
   const road = sampleCurve(path.curve, true, 1);
-  const muster = road.nearest(v3(-60, 0, 0));
+  // a PATH with props.lateral is a sloped street route (remodel): start at its first point, bearers that far out
+  const KERB = path.props?.lateral ?? 3.05;
+  const muster = path.props?.lateral !== undefined ? 0 : road.nearest(v3(-60, 0, 0));
   let root = null;
   let floats = [], bearers = null, performers = [], sky = [];
   let timer = {};
@@ -217,7 +219,7 @@ export function createParade(ctx, { borrow, sparks }) {
         g.rotation.y = yaw;
         g.scale.setScalar(Math.max(0.001, grow));
         g.userData.lights.material.opacity = 0.6 + 0.4 * Math.sin(t * 6 + i * 2);
-        const seat = _s.set(_p.x + Math.sin(yaw) * 1.1, DECK, _p.z + Math.cos(yaw) * 1.1);
+        const seat = _s.set(_p.x + Math.sin(yaw) * 1.1, _p.y + DECK, _p.z + Math.cos(yaw) * 1.1);
         // she turns to greet each side of the road
         const facing = yaw + Math.sin(t * 0.7 + i * 1.9) * 1.2;
         if (!performers[i] && timer.retry <= 0 && grow > 0.9) performers[i] = safe('borrow', () => borrow(spec.id, seat, facing, spec.anim), null);
@@ -230,10 +232,10 @@ export function createParade(ctx, { borrow, sparks }) {
       for (let i = 0; i < BEARERS; i++) {
         const row = Math.floor(i / 2);
         const s = lead + 6 - row * 4.3;
-        const lateral = (i % 2 ? 1 : -1) * (3.05 + Math.sin(s * 0.35 + t) * 0.2);
+        const lateral = (i % 2 ? 1 : -1) * (KERB + Math.sin(s * 0.35 + t) * 0.2);
         const yaw = roadside(s, lateral, _p);
         if (grow < 0.5) { bearers.hide(i); continue; }
-        _p.y = Math.abs(Math.sin(t * 5 + row)) * 0.05;
+        _p.y += Math.abs(Math.sin(t * 5 + row)) * 0.05;
         bearers.set(i, _p, yaw, { swing: Math.sin(t * 5 + row * Math.PI) * 0.45, wave: Math.sin(t * 2.5 + row) });
       }
 
@@ -241,7 +243,7 @@ export function createParade(ctx, { borrow, sparks }) {
       if (timer.confetti <= 0) {
         timer.confetti = 1.1;
         const f = pick(floats).g.position;
-        sparks.fountain(v3(f.x, 4, f.z), pick([0xff2e9e, 0xffc24a, 0x9d5cff]), { count: 45, power: 6, spread: 2.5, gravity: 5, size: 0.2, spanSeconds: 0.4 });
+        sparks.fountain(v3(f.x, f.y + 4, f.z), pick([0xff2e9e, 0xffc24a, 0x9d5cff]), { count: 45, power: 6, spread: 2.5, gravity: 5, size: 0.2, spanSeconds: 0.4 });
       }
       timer.lantern -= dt;
       if (timer.lantern <= 0) {
@@ -249,7 +251,7 @@ export function createParade(ctx, { borrow, sparks }) {
         const l = sky.find((q) => q.life <= 0);
         if (l) {
           const f = pick(floats).g.position;
-          l.m.position.set(f.x + rand(-3, 3), 3, f.z + rand(-3, 3));
+          l.m.position.set(f.x + rand(-3, 3), f.y + 3, f.z + rand(-3, 3));
           l.v.set(rand(-0.5, 0.5), rand(1.2, 2.2), rand(-0.5, 0.5));
           l.life = rand(18, 28);
           l.m.visible = true;

@@ -68,13 +68,46 @@ function buildLanes() {
     }
   }
   // the heart of the park is always busy, with or without hub lanes
-  if (!marks.some((m) => String(m.id).startsWith('lane_hub'))) {
+  if (!marks.some((m) => String(m.id).startsWith('lane_hub')) && !ctx.world.hasGround) {
     addLane(circle(0, 0, 61.5, 40), true);
     addLane(circle(0, 0, 58, 40), true);
     addLane(circle(0, 0, 15.5), true);
     addLane([[-3, 0, 26], [-3, 0, 88], [3, 0, 88], [3, 0, 26]], true);
     addLane(circle(0, 115, 13), true);
   }
+}
+
+/** While the parade runs: the sideways shift that takes a walker at s on this lane off the route, or 0. */
+function paradeKerb(lane, s) {
+  if (lane.kerb === undefined) {
+    // once per lane: for each sample, how far to step aside (signed along the lane's left) to clear the floats
+    const route = ctx.world.path?.('parade');
+    lane.kerb = null;
+    if (route) {
+      const pts = route.curve.getSpacedPoints(Math.ceil(route.length / 1.5));
+      const clear = (route.props?.lateral ?? 3.05) + 1.5;
+      const kerb = new Float32Array(lane.samples.length);
+      let any = false;
+      lane.samples.forEach((p, i) => {
+        let best = null, d2 = clear * clear;
+        for (const q of pts) {
+          const e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2;
+          if (e < d2 && Math.abs(q.y - p.y) < 2) { d2 = e; best = q; }
+        }
+        if (!best) return;
+        const a = lane.samples[Math.max(0, i - 1)], b = lane.samples[Math.min(lane.samples.length - 1, i + 1)];
+        const tl = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const tx = (b.x - a.x) / tl, tz = (b.z - a.z) / tl;
+        // which side of the route is this lane point on, measured along the lane's own left (-tz, tx)
+        const off = (p.x - best.x) * -tz + (p.z - best.z) * tx;
+        kerb[i] = (off >= 0 ? 1 : -1) * (clear - Math.abs(off));
+        any = true;
+      });
+      if (any) lane.kerb = kerb;
+    }
+  }
+  if (!lane.kerb) return 0;
+  return lane.kerb[Math.min(lane.kerb.length - 1, Math.max(0, Math.round(s / lane.step)))];
 }
 
 function sampleLane(lane, s, out) {
@@ -142,12 +175,17 @@ function placeWalkers() {
 }
 
 /** A standing guest, nudged out of colliders; dropped if the spot is solid. */
-function stander(x, z, extra, y = 0) {
-  probe.set(x, y, z);
+function stander(x, z, extra, y) {
+  // y = the level they should stand on (a mark's height); without it, the topmost ground there
+  const level = (px, pz) => (ctx.world.ground ? ctx.world.ground(px, pz, y ?? 1e6) : y ?? 0);
+  probe.set(x, level(x, z), z);
   ctx.world.collide?.(probe, 0.35);
   if (Math.hypot(probe.x - x, probe.z - z) > 1.5) return null;
   if (Math.hypot(probe.x, probe.z) < 8) return null; // the fountain
-  return make({ x: probe.x, y, z: probe.z, ...extra });
+  const gy = level(probe.x, probe.z);
+  if (y !== undefined && Math.abs(gy - y) > 0.8) return null; // off the edge of that level
+  if (ctx.world.inWater?.(probe.x, probe.z, gy)) return null;
+  return make({ x: probe.x, y: gy, z: probe.z, ...extra });
 }
 
 const yawToward = (x, z, target) => Math.atan2(target.x - x, target.z - z);
@@ -160,24 +198,25 @@ function mascotSpot(id) {
 }
 
 function placeChats() {
+  // knots of people beside the lanes, wherever the park's layout puts them: one per ~80 m of lane
   const centres = [];
-  for (const [r, n, cz] of [[18, 5, 0], [14, 3, 115], [40, 3, 0]]) {
-    const turn = rand(0, 6.28);
+  for (const lane of lanes) {
+    const n = Math.max(1, Math.round(lane.length / 80));
     for (let i = 0; i < n; i++) {
-      const a = turn + (i / n) * Math.PI * 2;
-      centres.push([Math.cos(a) * r, cz + Math.sin(a) * r]);
+      sampleLane(lane, rand(0, lane.length), lanePoint);
+      const side = (Math.random() < 0.5 ? -1 : 1) * rand(2.3, 3.4);
+      centres.push([lanePoint.x - lanePoint.tz * side, lanePoint.z + lanePoint.tx * side, lanePoint.y]);
     }
   }
-  centres.push([-8.5, 45], [8.5, 66]);
-  for (const [cx, cz] of centres) {
+  for (const [cx, cz, cy] of centres) {
     const size = pick([2, 3, 3, 4]);
     const turn = rand(0, 6.28);
-    const centre = new THREE.Vector3(cx, 0, cz);
+    const centre = new THREE.Vector3(cx, cy, cz);
     for (let i = 0; i < size; i++) {
       const a = turn + (i / size) * Math.PI * 2 + rand(-0.2, 0.2);
       const x = cx + Math.sin(a) * 0.68;
       const z = cz + Math.cos(a) * 0.68;
-      stander(x, z, { role: 'chat', face: centre, yaw: yawToward(x, z, centre) });
+      stander(x, z, { role: 'chat', face: centre, yaw: yawToward(x, z, centre) }, cy);
     }
   }
 }
@@ -208,7 +247,7 @@ function placeWatchers() {
       const r = rand(4.6, 6.8);
       const x = pos.x + Math.sin(a) * r;
       const z = pos.z + Math.cos(a) * r;
-      stander(x, z, { role: 'fan', mascot: id, face: pos, yaw: yawToward(x, z, pos) });
+      stander(x, z, { role: 'fan', mascot: id, face: pos, yaw: yawToward(x, z, pos) }, pos.y);
     }
   }
 }
@@ -232,16 +271,22 @@ function placeAudiences() {
       stander(x, z, { role: 'audience', show: mark.id, face, yaw: yawToward(x, z, face) }, mark.pos.y);
     }
   }
-  // parade watchers line both kerbs of the ring road, clear of the four spokes
-  const centre = new THREE.Vector3(0, 0, 0);
-  for (let i = 0; i < 22; i++) {
-    const a = Math.floor(i / 5.5) * (Math.PI / 2) + rand(0.35, 1.2);
-    const inner = i % 2 === 0;
-    const r = inner ? rand(54, 55.2) : rand(64.8, 66);
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    const face = inner ? new THREE.Vector3(x * 1.4, 0, z * 1.4) : centre;
-    stander(x, z, { role: 'audience', show: 'parade', face, yaw: yawToward(x, z, face) });
+  // parade watchers line the kerbs of the route, wherever it runs
+  const route = ctx.world.path?.('parade');
+  if (route) {
+    const clear = (route.props?.lateral ?? 3.05) + 2.6;
+    const pt = new THREE.Vector3();
+    const tan = new THREE.Vector3();
+    for (let i = 0; i < 26; i++) {
+      const u = Math.random();
+      route.curve.getPointAt(u, pt);
+      route.curve.getTangentAt(u, tan);
+      const side = (i % 2 ? 1 : -1) * rand(clear, clear + 1.1);
+      const x = pt.x - tan.z * side;
+      const z = pt.z + tan.x * side;
+      const face = new THREE.Vector3(pt.x, pt.y, pt.z);
+      stander(x, z, { role: 'audience', show: 'parade', face, yaw: yawToward(x, z, face) }, pt.y);
+    }
   }
 }
 
@@ -336,11 +381,8 @@ function simulate(g, dt, player, mascots, talking) {
     // during the parade, strollers keep to the kerbs of the ring road
     let lateral = g.lateral;
     if (activeShow === 'parade') {
-      const r = Math.hypot(lanePoint.x, lanePoint.z);
-      if (r > 55 && r < 65) {
-        const outward = -lanePoint.tz * lanePoint.x + lanePoint.tx * lanePoint.z;
-        lateral = (outward >= 0 ? 1 : -1) * (r >= 60 ? 1 : -1) * (4.8 - Math.abs(r - 60));
-      }
+      const kerb = paradeKerb(lane, g.s);
+      if (kerb) lateral = kerb;
     }
     g.shift = damp(g.shift ?? lateral, lateral, 0.8, dt);
     g.x = lanePoint.x - lanePoint.tz * g.shift;

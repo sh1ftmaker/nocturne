@@ -2,19 +2,50 @@
 import { h, spot, MASCOTS, SPOTS, toast, sfx } from './common.js';
 import { heartPath, starPath } from './art.js';
 
-const S = 2; // pixels per metre
-const X0 = -176;
-const Z0 = -184;
-const MW = 352 * S;
-const MH = 356 * S;
+// The map is drawn from data/layout.json (land footprints, portals) and the manifest (lanes, tracks, water,
+// marks), so it follows whatever the land scripts build.
+// Extents follow layout.bounds (set by fit() when the map is built), so the same code draws any park.
+let S = 3; // pixels per metre
+let X0 = -112;
+let Z0 = -146;
+let MW = 224 * S;
+let MH = 262 * S;
 const px = (x) => (x - X0) * S;
 const pz = (z) => (z - Z0) * S; // three z grows southwards, so it maps straight to screen y
+function fit(lay) {
+  if (!lay) return;
+  const [x0, x1, z0, z1] = lay.bounds;
+  S = Math.max(1.6, Math.min(3, 680 / (x1 - x0 + 24)));
+  X0 = x0 - 12;
+  Z0 = z0 - 42; // room for the castle beyond the north wall
+  MW = (x1 - x0 + 24) * S;
+  MH = (z1 - Z0 + 12) * S;
+}
 
-const REGIONS = [
-  ['court', -40, 40, -118, -66, '#7a6a4a'], ['hexwood', -168, -68, -90, 30, '#4a2a6a'], ['circuit', 68, 168, -95, 30, '#6a1f5a'],
-  ['lagoon', 45, 168, 40, 145, '#14505e'], ['revue', -168, -45, 40, 145, '#6a2a48'],
-];
-const DISTRICTS = { hub: [0, 20], court: [0, -68], hexwood: [-74, 0], circuit: [74, 0], lagoon: [52, 54], revue: [-52, 54] };
+const TINT = { hub: '#3a2a5c', court: '#7a6a4a', hexwood: '#4a2a6a', circuit: '#6a1f5a', lagoon: '#14505e', revue: '#6a2a48' };
+/** Where a land's name is written: low in its largest rectangle. */
+function labelAt(lay, id) {
+  const r = [...lay.zones[id].rects].sort((p, q) => (q[1] - q[0]) * (q[3] - q[2]) - (p[1] - p[0]) * (p[3] - p[2]))[0];
+  return [(r[0] + r[1]) / 2, r[3] - 5];
+}
+
+/** Where fast travel puts you for a land: a few steps inside its gate from The Promise (the hub: its arrival court). */
+function districts(ctx) {
+  const lay = ctx.world.layout;
+  const out = {};
+  if (!lay) return out;
+  out.hub = [lay.spawn.pos[0], lay.spawn.pos[1], lay.spawn.pos[2] - 4];
+  for (const [id, at] of Object.entries(lay.arrive || {})) out[id] = at; // a layout without portals lists arrivals
+  for (const p of lay.portals) {
+    if (!p.zones.includes('hub')) continue;
+    const zone = p.zones.find((z) => z !== 'hub');
+    const [x, y, z] = p.pos;
+    // step away from the hub: north for the Court, sideways for the others
+    const dx = Math.abs(x) > 1 ? Math.sign(x) * 4 : 0;
+    out[zone] = [x + dx, y, z - (dx ? 0 : 4), dx < 0 ? Math.PI / 2 : dx > 0 ? -Math.PI / 2 : Math.PI];
+  }
+  return out;
+}
 
 const KINDS = {
   zone: { label: 'Districts', color: '#fff0c8' },
@@ -30,8 +61,8 @@ function pins(ctx, park) {
   const T = ctx.THREE;
   const list = [];
   const add = (kind, id, name, at, yaw) => { if (at) list.push({ kind, id, name, x: at.x, z: at.z, pos: at, yaw }); };
-  for (const [id, [x, z]] of Object.entries(DISTRICTS)) {
-    add('zone', id, park.zones[id]?.name || id, new T.Vector3(x, 0, z), Math.atan2(x, z));
+  for (const [id, [x, y, z, yaw]] of Object.entries(districts(ctx))) {
+    add('zone', id, park.zones[id]?.name || id, new T.Vector3(x, y, z), yaw ?? Math.PI);
   }
   for (const id of Object.keys(MASCOTS)) {
     const live = ctx.mascots?.get?.(id);
@@ -40,7 +71,7 @@ function pins(ctx, park) {
     if (!home) continue;
     const yaw = live ? live.yaw : mark.yaw;
     // arrive a few steps in front of her, facing her
-    const at = new T.Vector3(home.x + Math.sin(yaw) * 3.4, 0, home.z + Math.cos(yaw) * 3.4);
+    const at = new T.Vector3(home.x + Math.sin(yaw) * 3.4, home.y, home.z + Math.cos(yaw) * 3.4);
     add('mascot', id, MASCOTS[id].name, at, yaw + Math.PI);
   }
   const groups = [['ride', 'RIDE', park.rides], ['game', 'GAME', park.games], ['stall', 'STALL', park.stalls], ['shop', 'SHOP', park.shops]];
@@ -59,104 +90,111 @@ function pins(ctx, park) {
 }
 
 function drawBase(g, ctx, park) {
+  const lay = ctx.world.layout;
+  const marks = (kind) => ctx.world.marks?.(kind) || [];
   g.fillStyle = '#120a2a';
   g.fillRect(0, 0, MW, MH);
   for (let i = 0; i < 140; i++) {
     g.fillStyle = 'rgba(255,240,200,.35)';
-    g.fillRect((i * 211) % MW, (i * 53) % pz(-120), 1.5, 1.5);
+    g.fillRect((i * 211) % MW, (i * 53) % Math.max(40, pz(lay ? lay.bounds[2] : -104)), 1.5, 1.5);
   }
-  // castle hill and Castle Encore
+  if (!lay) return;
+  // the crag and the castle beyond the north wall
+  const north = lay.bounds[2];
   g.fillStyle = '#2c2452';
-  g.beginPath(); g.ellipse(px(0), pz(-124), 190, 60, 0, Math.PI, 0); g.fill();
+  g.beginPath(); g.ellipse(px(0), pz(north), 50 * S, 21 * S, 0, Math.PI, 0); g.fill();
   g.save();
   g.shadowColor = '#ffd9a0'; g.shadowBlur = 24; g.fillStyle = '#d8c7d6';
-  for (const [x, w, hh] of [[-34, 11, 34], [-18, 13, 46], [0, 22, 58], [18, 13, 46], [34, 11, 34]]) {
+  for (const [x, w, hh] of [[-24, 9, 30], [-12, 10, 42], [0, 16, 54], [12, 10, 42], [24, 9, 30]]) {
     const bx = px(x);
-    const by = pz(-134);
+    const by = pz(north - 8);
     g.fillRect(bx - w, by - hh, w * 2, hh);
     g.fillStyle = '#6a58b0';
-    g.beginPath(); g.moveTo(bx - w - 3, by - hh); g.lineTo(bx, by - hh - 24); g.lineTo(bx + w + 3, by - hh); g.fill();
+    g.beginPath(); g.moveTo(bx - w - 3, by - hh); g.lineTo(bx, by - hh - 22); g.lineTo(bx + w + 3, by - hh); g.fill();
     g.fillStyle = '#d8c7d6';
   }
   g.restore();
-  // park ground and wall
-  g.fillStyle = '#23183e';
-  g.fillRect(px(-168), pz(-118), 336 * S, 283 * S);
-  for (const [, x0, x1, z0, z1, color] of REGIONS) {
-    g.fillStyle = color;
-    g.beginPath(); g.roundRect(px(x0), pz(z0), (x1 - x0) * S, (z1 - z0) * S, 26); g.fill();
-    g.strokeStyle = 'rgba(230,180,85,.45)'; g.lineWidth = 1.5; g.stroke();
+  const [bx0, bx1, bz0, bz1] = lay.bounds;
+  // the lands
+  for (const id of lay.order) {
+    g.fillStyle = TINT[id] || '#23183e';
+    for (const [x0, x1, z0, z1] of lay.zones[id].rects) g.fillRect(px(x0), pz(z0), (x1 - x0) * S + 0.5, (z1 - z0) * S + 0.5);
   }
-  // trees as soft dots
-  for (let i = 0; i < 520; i++) {
-    const x = -164 + ((i * 97.3) % 328);
-    const z = -114 + ((i * 61.7) % 274);
-    const r = Math.hypot(x, z);
-    if (r < 68 || (Math.abs(x) < 12 && z > 0)) continue;
-    g.fillStyle = i % 5 ? 'rgba(60,120,90,.33)' : 'rgba(242,154,198,.4)';
-    g.beginPath(); g.arc(px(x), pz(z), 3 + (i % 3), 0, 7); g.fill();
+  // water sheets
+  g.fillStyle = '#18b4c8';
+  for (const m of marks('WATER')) {
+    g.beginPath();
+    m.props.poly.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](px(x), pz(z)));
+    g.closePath(); g.fill();
   }
-  // lagoon
-  g.fillStyle = '#18b4c8';
-  g.beginPath(); g.ellipse(px(112), pz(100), 45 * S, 32 * S, 0, 0, 7); g.fill();
-  g.strokeStyle = '#bfeaff'; g.lineWidth = 2; g.stroke();
-  // walkways
-  g.strokeStyle = '#b9a7a0'; g.lineCap = 'butt';
-  g.lineWidth = 8 * S;
-  g.beginPath(); g.arc(px(0), pz(0), 60 * S, 0, 7); g.stroke();
-  g.beginPath();
-  for (const [x, z] of [[0, -66], [72, 0], [0, 60], [-72, 0]]) { g.moveTo(px(0), pz(0)); g.lineTo(px(x), pz(z)); }
-  g.stroke();
-  g.lineWidth = 12 * S;
-  g.beginPath(); g.moveTo(px(0), pz(20)); g.lineTo(px(0), pz(92)); g.stroke();
-  g.fillStyle = '#c9b8b0';
-  for (const [x, z, r] of [[0, 0, 22], [0, 115, 25]]) { g.beginPath(); g.arc(px(x), pz(z), r * S, 0, 7); g.fill(); }
-  g.fillStyle = '#18b4c8';
-  g.beginPath(); g.arc(px(0), pz(0), 7 * S, 0, 7); g.fill();
-  g.strokeStyle = '#e6b455'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#ffcf5a'; starPath(g, px(0), pz(0), 9, 0.4, 6); g.fill();
-  // landmarks
-  const track = (id, color, width) => {
+  // walkways: every guest lane
+  const track = (id, color, width, n = 220) => {
     const p = ctx.world.path?.(id);
     if (!p) return false;
-    g.strokeStyle = color; g.lineWidth = width;
+    g.strokeStyle = color; g.lineWidth = width; g.lineJoin = 'round'; g.lineCap = 'round';
     g.beginPath();
-    p.curve.getSpacedPoints(220).forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](px(v.x), pz(v.z)));
+    p.curve.getSpacedPoints(n).forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](px(v.x), pz(v.z)));
+    if (p.closed) g.closePath();
     g.stroke();
     return true;
   };
-  if (!track('coaster', '#ff4fb4', 4)) {
-    g.strokeStyle = '#ff4fb4'; g.lineWidth = 4;
-    g.beginPath(); g.ellipse(px(128), pz(-54), 32 * S, 30 * S, 0, 0, 7); g.stroke();
+  for (const m of marks('PATH')) if (String(m.id).startsWith('lane_')) track(m.id, 'rgba(201,184,176,.8)', 4 * S, 120);
+  track('parade', 'rgba(230,180,85,.55)', 1.5 * S);
+  // the fountain of The Promise
+  g.fillStyle = '#c9b8b0'; g.beginPath(); g.arc(px(0), pz(0), 17 * S, 0, 7); g.fill();
+  g.fillStyle = '#18b4c8'; g.beginPath(); g.arc(px(0), pz(0), 6.5 * S, 0, 7); g.fill();
+  g.strokeStyle = '#e6b455'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#ffcf5a'; starPath(g, px(0), pz(0), 9, 0.4, 6); g.fill();
+  // rides
+  track('coaster', '#ff4fb4', 4);
+  track('boat', 'rgba(255,255,255,.5)', 1.5);
+  const ride = (id) => marks('RIDE').find((m) => m.id === id);
+  const dyn = (id) => marks('DYN').find((m) => m.id === id);
+  const wheel = dyn('ferris_wheel') || ride('ferris');
+  if (wheel) {
+    const x = px(wheel.pos.x), y = pz(wheel.pos.z);
+    g.strokeStyle = '#e5ccff'; g.lineWidth = 3;
+    g.beginPath(); g.arc(x, y, 12 * S, 0, 7);
+    for (let i = 0; i < 12; i++) { g.moveTo(x, y); g.lineTo(x + Math.cos(i * 0.524) * 12 * S, y + Math.sin(i * 0.524) * 12 * S); }
+    g.stroke();
   }
-  track('boat', 'rgba(255,255,255,.4)', 1.5);
-  g.strokeStyle = '#e5ccff'; g.lineWidth = 3;
-  g.beginPath(); g.arc(px(-135), pz(-50), 18 * S, 0, 7);
-  for (let i = 0; i < 12; i++) { g.moveTo(px(-135), pz(-50)); g.lineTo(px(-135) + Math.cos(i * 0.524) * 36, pz(-50) + Math.sin(i * 0.524) * 36); }
-  g.stroke();
-  g.fillStyle = '#e6b455'; g.beginPath(); g.arc(px(24), pz(-92), 8 * S, 0, 7); g.fill();
-  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 8; i++) { g.moveTo(px(24), pz(-92)); g.lineTo(px(24) + Math.cos(i * 0.785) * 16, pz(-92) + Math.sin(i * 0.785) * 16); } g.stroke();
-  const block = (x, z, w, d, color) => { g.fillStyle = color; g.fillRect(px(x - w / 2), pz(z - d / 2), w * S, d * S); g.strokeStyle = '#e6b455'; g.lineWidth = 1.5; g.strokeRect(px(x - w / 2), pz(z - d / 2), w * S, d * S); };
-  block(-138, 8, 16, 20, '#2a1a36'); // manor
-  block(112, 16, 18, 10, '#3a1250'); // arcade
-  block(118, -2, 14, 8, '#ff2e9e'); // soundcheck stage
-  block(-118, 112, 20, 14, '#8d1530'); // theatre
-  g.fillStyle = '#6b4430';
-  g.beginPath(); g.ellipse(px(126), pz(102), 24, 10, -0.4, 0, 7); g.fill(); // pirate ship
-  // wall and gate
+  const carousel = dyn('carousel') || ride('carousel');
+  if (carousel) {
+    const x = px(carousel.pos.x), y = pz(carousel.pos.z);
+    g.fillStyle = '#e6b455'; g.beginPath(); g.arc(x, y, 8 * S, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i < 8; i++) { g.moveTo(x, y); g.lineTo(x + Math.cos(i * 0.785) * 8 * S, y + Math.sin(i * 0.785) * 8 * S); }
+    g.stroke();
+  }
+  const ship = dyn('swing_ship');
+  if (ship) { g.fillStyle = '#6b4430'; g.beginPath(); g.ellipse(px(ship.pos.x), pz(ship.pos.z), 26, 11, -0.4, 0, 7); g.fill(); }
+  for (const m of marks('STAGE')) {
+    if (m.id === 'parade' || m.id === 'fireworks') continue;
+    g.fillStyle = '#ff2e9e'; g.strokeStyle = '#e6b455'; g.lineWidth = 1.5;
+    g.fillRect(px(m.pos.x) - 5 * S, pz(m.pos.z) - 3 * S, 10 * S, 6 * S); g.strokeRect(px(m.pos.x) - 5 * S, pz(m.pos.z) - 3 * S, 10 * S, 6 * S);
+  }
+  // land borders, with the gates left open
+  g.strokeStyle = 'rgba(230,180,85,.55)'; g.lineWidth = 2;
+  for (const id of lay.order) for (const [x0, x1, z0, z1] of lay.zones[id].rects) g.strokeRect(px(x0), pz(z0), (x1 - x0) * S, (z1 - z0) * S);
+  for (const p of lay.portals) {
+    const [x, , z] = p.pos;
+    const a = lay.zones[p.zones[0]].rects.some(([x0, x1]) => x === x0 || x === x1) ? [0, p.width / 2] : [p.width / 2, 0];
+    g.strokeStyle = '#c9b8b0'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(px(x - a[0]), pz(z - a[1])); g.lineTo(px(x + a[0]), pz(z + a[1])); g.stroke();
+  }
+  // the park wall and the gate
   g.strokeStyle = '#e6b455'; g.lineWidth = 4;
-  g.strokeRect(px(-168), pz(-118), 336 * S, 283 * S);
-  g.fillStyle = '#e6b455'; g.fillRect(px(-9), pz(150) - 5, 36, 10);
+  g.strokeRect(px(bx0), pz(bz0), (bx1 - bx0) * S, (bz1 - bz0) * S);
+  g.fillStyle = '#e6b455'; g.fillRect(px(-6), pz(bz1) - 5, 12 * S, 10);
   // lettering
   g.textAlign = 'center';
   g.shadowColor = '#000'; g.shadowBlur = 6;
   g.fillStyle = '#fff0c8';
   g.font = 'italic 20px Didot, Georgia, serif';
-  const at = { hub: [0, 138], court: [0, -108], hexwood: [-117, 22], circuit: [118, -82], lagoon: [106, 138], revue: [-106, 138] };
-  for (const [id, [x, z]] of Object.entries(at)) g.fillText(park.zones[id]?.name || id, px(x), pz(z));
+  for (const id of lay.order) { const [x, z] = labelAt(lay, id); g.fillText(park.zones[id]?.name || id, px(x), pz(z)); }
   g.font = '12px Cochin, Georgia, serif';
-  g.fillText('CASTLE ENCORE', px(0), pz(-124));
-  g.fillText('THE GATE', px(0), pz(160));
+  g.fillText('CASTLE ENCORE', px(0), pz(bz0 - 3));
+  g.fillText('THE GATE', px(0), pz(bz1) + 22);
   g.shadowBlur = 0;
 }
 
@@ -183,6 +221,7 @@ function drawPin(g, p, hover, got) {
 
 // Returns { node, dispose }. `onTravel` is called after a successful jump.
 export function createMap(ctx, park, onTravel) {
+  fit(ctx.world.layout);
   const hidden = new Set(ctx.state.get('map.hidden', []));
   const all = pins(ctx, park);
   const base = document.createElement('canvas');
@@ -280,8 +319,7 @@ export function travel(ctx, pos, yaw) {
     toast(ctx, 'Finish this moment first. Travel is patient.');
     return false;
   }
-  ctx.player.teleport(pos.clone ? pos.clone() : new ctx.THREE.Vector3(pos.x, 0, pos.z), yaw ?? ctx.player.yaw);
-  ctx.player.position.y = 0;
+  ctx.player.teleport(pos.clone ? pos.clone() : new ctx.THREE.Vector3(pos.x, pos.y || 0, pos.z), yaw ?? ctx.player.yaw);
   sfx(ctx, 'whoosh');
   return true;
 }

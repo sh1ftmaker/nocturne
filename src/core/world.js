@@ -260,7 +260,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     const closed = !!m.props.closed;
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), closed, 'centripetal');
     curve.arcLengthDivisions = Math.max(200, pts.length * 12);
-    const out = { curve, closed, length: curve.getLength() };
+    const out = { curve, closed, length: curve.getLength(), props: m.props };
     paths.set(id, out);
     return out;
   }
@@ -284,13 +284,76 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     const g = ground(trial.x, trial.z, pos.y);
     const run = Math.hypot(trial.x - pos.x, trial.z - pos.z);
     if (g - pos.y > Math.min(STEP, 0.14 + run * 1.3) || pos.y - g > DROP) return false;
+    if (waters.length && inWater(trial.x, trial.z, g) && !inWater(pos.x, pos.z, pos.y)) return false;
     pos.set(trial.x, g, trial.z);
     return true;
+  }
+  // WATER marks: sheets nobody wades into (props.poly = [[x, z]...], pos.y = the surface)
+  const waters = (byKind.get('WATER') || []).map((m) => {
+    const poly = m.props.poly;
+    return { poly, y: m.pos[1], x0: Math.min(...poly.map((q) => q[0])), x1: Math.max(...poly.map((q) => q[0])),
+      z0: Math.min(...poly.map((q) => q[1])), z1: Math.max(...poly.map((q) => q[1])) };
+  });
+  function inWater(x, z, y) {
+    for (const w of waters) {
+      if (x < w.x0 || x > w.x1 || z < w.z0 || z > w.z1 || y > w.y - 0.25 || y < w.y - 30) continue;
+      let inside = false;
+      for (let i = 0, j = w.poly.length - 1; i < w.poly.length; j = i++) {
+        const a = w.poly[i], b = w.poly[j];
+        if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+      }
+      if (inside) return true;
+    }
+    return false;
   }
   function walk(pos, dx, dz, radius = 0.4) {
     if (!hasGround) { pos.x += dx; pos.z += dz; collide(pos, radius); return true; }
     return tryStep(pos, dx, dz, radius) || (Math.abs(dx) > 1e-6 && tryStep(pos, dx, 0, radius))
       || (Math.abs(dz) > 1e-6 && tryStep(pos, 0, dz, radius));
+  }
+
+  /**
+   * Debugging (window.__nk.world.reach()): flood-fills everywhere a walker can get to from the spawn on a 1 m
+   * grid, across levels, then says which gameplay marks nobody can reach. Run it after every land build.
+   * Returns { cells, unreachable: ['KIND:id zone (x, north, y)'], cellsByZone }.
+   */
+  function reach(from, kinds = ['RIDE', 'SHOP', 'STALL', 'GAME', 'SHOW', 'PHOTO', 'STAMP', 'MASCOT', 'DATE'], near = 3.5) {
+    const start = from || new THREE.Vector3(...(layout?.spawn.pos || [0, 0, 0]));
+    start.y = ground(start.x, start.z, start.y);
+    const key = (x, z, y) => `${Math.round(x)},${Math.round(z)},${Math.round(y / 1.5)}`;
+    const seen = new Map([[key(start.x, start.z, start.y), start.clone()]]);
+    const queue = [start.clone()];
+    const p = new THREE.Vector3();
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    while (queue.length) {
+      const c = queue.pop();
+      for (const [dx, dz] of DIRS) {
+        p.copy(c);
+        const tx = Math.round(c.x) + dx, tz = Math.round(c.z) + dz;
+        for (let i = 0; i < 6; i++) {
+          const ex = tx - p.x, ez = tz - p.z, d = Math.hypot(ex, ez);
+          if (d < 0.05) break;
+          const st = Math.min(0.3, d);
+          walk(p, (ex / d) * st, (ez / d) * st, 0.4);
+        }
+        if (Math.hypot(tx - p.x, tz - p.z) > 0.45) continue;
+        const k = key(p.x, p.z, p.y);
+        if (seen.has(k)) continue;
+        seen.set(k, p.clone());
+        queue.push(p.clone());
+      }
+    }
+    const cells = [...seen.values()];
+    const unreachable = [];
+    for (const kind of kinds) {
+      for (const m of byKind.get(kind) || []) {
+        const ok = cells.some((c) => Math.abs(c.x - m.pos[0]) < near && Math.abs(c.z - m.pos[2]) < near && Math.abs(c.y - m.pos[1]) < 1.2);
+        if (!ok) unreachable.push(`${kind}:${m.id} ${m.zone} (${m.pos[0].toFixed(0)}, ${(-m.pos[2]).toFixed(0)}, ${m.pos[1].toFixed(1)})`);
+      }
+    }
+    const cellsByZone = {};
+    for (const c of cells) { const z = zoneAt(c); cellsByZone[z] = (cellsByZone[z] || 0) + 1; }
+    return { cells: cells.length, unreachable, cellsByZone, list: cells };
   }
 
   // ------------------------------------------------------------ culling
@@ -430,6 +493,6 @@ export async function createWorld({ scene, onProgress = () => {} }) {
 
   return {
     manifest, marks, mark, node: (name) => nodes.get(name) || null, path, collide, blocked, zoneAt, load,
-    zoneRoots, loader, addCircle, addBox, ground, walk, vis, layout, hasGround, bounds: BOUNDS,
+    zoneRoots, loader, addCircle, addBox, ground, walk, inWater, reach, vis, layout, hasGround, bounds: BOUNDS,
   };
 }
