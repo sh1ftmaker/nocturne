@@ -49,6 +49,7 @@ nk.cyl(18, 14, (-26, 122, -6), "stone_castle", seg=7, r2=6, group=g)
 nk.cyl(20, 16, (27, 124, -6), "stone_castle", seg=7, r2=7, group=g)
 nk.sky(False)
 nk.lt("castle_royal", 0, 128, 0, 1.0, z=13.5, plinth=None, collide=False, vis="sky")
+nk.clear_portals(("west_postern", "east_postern"))
 nk.rim(8.0)
 for sx in (-1, 1):
     nk.lane(f"lane_court_{2 + (sx > 0)}", [(sx * 10, 44), (sx * 34, 44), (sx * 34, 60), (sx * 10, 60)])

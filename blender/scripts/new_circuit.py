@@ -40,6 +40,7 @@ nk._manifest[:] = [m for m in nk._manifest if not (m["kind"] == "PATH" and m["id
 for m in nk._manifest:
     if m["kind"] == "DYN" and m["id"].startswith("spin_h"):
         m["props"]["vis"] = "sky"
+nk.clear_portals(("smuggler_stair", "east_postern"))
 nk.rim(8.0, skip=[(99, 101, 29, 105)])
 nk.lane("lane_circuit_1", [(38, 2), (84, 2), (84, 8), (38, 6)])
 nk.lane("lane_circuit_2", [(52, 14), (52, 80), (60, 80), (60, 14)])

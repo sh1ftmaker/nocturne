@@ -37,6 +37,7 @@ cap.take((-146, -124, 30, 70), (62, 32, 10), skip_kinds=skip)          # the whe
 cap.take((-116, 28, 7.5), (64, 62, 10), skip_kinds=skip)               # the hex star mast
 cap.take((-108.8, 53.1, 5), (17, 19, 10), skip_kinds=skip)             # the paper moon photo spot
 print("HEXWOOD rescued", cap.rescue())
+nk.clear_portals(("witch_walk", "west_postern"))
 nk.rim(8.0)
 nk.lane("lane_hexwood_1", [(-38, 2), (-70, 2), (-70, 30), (-42, 30), (-42, 8), (-38, 6)])
 nk.lane("lane_hexwood_2", [(-62, -18), (-62, 0), (-84, 0), (-84, 8), (-66, 8), (-66, -18)])

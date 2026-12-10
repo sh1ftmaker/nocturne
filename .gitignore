@@ -10,3 +10,5 @@ blender/previews/
 bible/v2/prompts/*.err
 bible/v2/prompts/books.log
 bible/grok.log
+remodel_preview/
+blender/scripts/legacy/glb/

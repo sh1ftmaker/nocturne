@@ -1077,8 +1077,11 @@ def bridge(a, b, width, mat="stone_castle", hump=0.0, deck_mat=None, parapet=1.0
 
 
 def water(poly, z, mat="water"):
-    """A flat sheet of water (2D outline). Not walkable: keep its bed more than 1.2 m below the bank, or rail it."""
+    """A flat sheet of water (2D outline, convex). Nobody walks or stands where the ground is more than 0.25 m
+    under it (the WATER mark tells the web); shallower than that is a paddle."""
     add([(x, y, z) for x, y in poly], [list(range(len(poly)))], mat)
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    mark("WATER", "sheet", (cx, cy, z), 0, poly=[[round(x, 2), round(-y, 2)] for x, y in poly])
 
 
 def sky(on=True):
@@ -1507,3 +1510,61 @@ def audit(zone, expect_from=None):
     missing = sorted({(m["kind"], m["id"]) for m in json.load(open(path)) if m["kind"] in kinds} - have)
     print(f"AUDIT {zone}: {'ok' if not missing else 'MISSING ' + str(missing)}")
     return missing
+
+
+def carve(x0, x1, y0, y1, z0=-1e9, z1=1e9, kinds=("COLLIDER", "PROP", "BUILDING", "SIGN", "OCCLUDER", "LIGHT")):
+    """Block-out tool: clear a box of transplanted scenery. Static faces whose centre lies inside go, and so
+    do the marks of `kinds` standing in it (colliders when they overlap it). The terrain is left alone when
+    you give z0 above it. Returns (faces removed, marks removed)."""
+    nf = 0
+    for key, b in _buckets.items():
+        if key[0] is not None and key[0] != "sky":
+            continue
+        V = b["v"]
+        keep_f, keep_s = [], []
+        for f, sm in zip(b["f"], b["s"]):
+            c = sum((V[i] for i in f), Vector((0, 0, 0))) / len(f)
+            if x0 <= c.x <= x1 and y0 <= c.y <= y1 and z0 <= c.z <= z1:
+                nf += 1
+            else:
+                keep_f.append(f)
+                keep_s.append(sm)
+        b["f"], b["s"] = keep_f, keep_s
+    keep, nm = [], 0
+    for m in _manifest:
+        x, y, z = m["pos"][0], -m["pos"][2], m["pos"][1]
+        hit = False
+        if m["kind"] in kinds:
+            r = 0.0
+            p = m["props"]
+            if m["kind"] == "COLLIDER":
+                r = p.get("r", 0) if m["id"] == "circle" else 0.5 * math.hypot(p.get("w", 1), p.get("d", 1)) * 0.75
+                lo, hi = p.get("y0", -1e9), p.get("y1", 1e9)
+                hit = x0 - r <= x <= x1 + r and y0 - r <= y <= y1 + r and hi >= z0 and lo <= z1
+            else:
+                hit = x0 <= x <= x1 and y0 <= y <= y1 and z0 - 0.5 <= z <= z1
+        if hit:
+            nm += 1
+        else:
+            keep.append(m)
+    _manifest[:] = keep
+    return nf, nm
+
+
+def clear_portals(only=None, depth=9.0, extra=1.0, height=6.0):
+    """Block-out tool: carve a clear way from each of this land's portals (or those named in `only`) `depth`
+    metres into the land."""
+    zone = _state["zone"]
+    for pid, zs, px, py, w in park.PORTALS:
+        if zone not in zs or (only and pid not in only):
+            continue
+        z = park.base(px, py)
+        h = w / 2 + extra
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if park.inside(zone, px + dx * 2, py + dy * 2) and not park.inside(zone, px - dx * 2, py - dy * 2):
+                if dx:
+                    box_ = (min(px, px + dx * depth), max(px, px + dx * depth), py - h, py + h)
+                else:
+                    box_ = (px - h, px + h, min(py, py + dy * depth), max(py, py + dy * depth))
+                n = carve(*box_, z0=z + 0.08, z1=z + height)
+                print(f"PORTAL {pid}: cleared {n}")

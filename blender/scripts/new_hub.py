@@ -35,8 +35,8 @@ PLAZA_R = 17.5
 GATE_Y = -86.0
 
 nk.begin("hub")
-WALL = nk.mat_def("hub_wall_stone", "#b9a9bd", 0.8)
-WALL_DARK = nk.mat_def("hub_wall_dark", "#5b4b6b", 0.85)
+WALL = "stone_castle"        # pale ashlar: park walls, quay walls, the bridge
+WALL_DARK = "stone_gothic"   # dark ashlar: plinths, arch rings
 
 
 # ================================================================ 1. GROUND
@@ -116,6 +116,10 @@ def canal():
         nk._wall_seg((a[0], a[1], 0), (b[0], b[1], 0), 1.0, QUAY - 0.6, QUAY - 0.6, PLAZA, PLAZA, WALL)
     nk._wall_seg((x0, 33.6, 0), (x1, 33.6, 0), 0.8, WATER - 1.6, WATER - 1.6, BANK, BANK, WALL)
     nk.box((60, 0.5, 0.22), (0, 27.2, QUAY - 0.2), "marble")                       # quay kerb
+    for a, b in ((x0, -STAIRS_X - 1.8), (-STAIRS_X + 1.8, -3.6), (3.6, STAIRS_X - 1.8), (STAIRS_X + 1.8, x1)):
+        nk.box((b - a, 0.16, 0.3), ((a + b) / 2, 22.96, PLAZA - 0.75), "marble")    # string course under the rail
+        nk.box((b - a, 0.2, 0.45), ((a + b) / 2, 22.98, QUAY), "stone_gothic")      # plinth course at the quay
+    nk.box((60, 0.16, 0.3), (0, 33.2, BANK - 0.75), "marble")
     for x in range(-28, 29, 4):                                                    # mooring rings and wall arches
         nk.torus(0.16, 0.03, (x, 27.48, QUAY - 0.25), "gold", seg=10, sides=4, rot=(PI / 2, 0, 0))
         if abs(x) > 5:
