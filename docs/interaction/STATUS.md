@@ -12,6 +12,17 @@ Nobody starts it until the user says so.**
 
 Until a row says "finished, handed over", read those files but do not edit them.
 
+## New Mixamo clips (2026-12-09)
+
+`animations/mixamo_raw/xbot/` (not in git): about 60 clips downloaded on the plain **X Bot** character,
+skeleton only ("Without Skin"), 30 fps: reactions (Bashful, Thankful, Excited, Surprised, Angry, Rejected,
+Thinking...), greetings and bows, kneeling, carrying, leaning, pointing, a full sitting set (talking,
+laughing, clap, drinking, yell, stand-to-sit), partner-style dances (Salsa, Rumba, Swing, Jazz, Twist),
+Guitar Playing, Singing, two spell casts and four walk styles. `Bashful.fbx` is the one file WITH skin: use
+it for X Bot's rest pose. The older clips in `singles/` were made on the Maria character, whose arms sit
+wider; the retargeters currently read one rest pose (`REST_FILE` in `build_mascots.py`), so they need a
+per-source rest pose before these clips are used. Nothing uses the new clips yet.
+
 ## Bible
 
 `bible/v2/00_spine.md` (tone, the six, the ladder, forty moment types), `bible/v2/char_<id>.md`

@@ -30,6 +30,7 @@ const VOICES = {
   princess:  { voice: "af_heart",    speed: 0.94 },
   valkyrie:  { voice: "af_nova",     speed: 1.00 },
   announcer: { voice: "af_sarah",    speed: 0.92 },
+  darkness:  { voice: "bf_lily",     speed: 0.97 }, // the wanderer (web/src/people/wanderer.js)
 };
 const SHOW_SPEAKER = {
   soundcheck: "roxy", changing: "knight", paperstar: "witch", watch: "pirate",
@@ -68,6 +69,10 @@ const lines = JSON.parse(fs.readFileSync(path.join(WEB, "data", "dialogue.json")
 // everything spoken on a date (hand-in-hand walks and the private scenes) lives in its own file
 const datesFile = path.join(WEB, "data", "dates.json");
 if (fs.existsSync(datesFile)) Object.assign(lines, JSON.parse(fs.readFileSync(datesFile, "utf8")).lines);
+// the wanderer's few lines (and their direction) live with her: web/data/wanderer.json
+const wandererFile = path.join(WEB, "data", "wanderer.json");
+const wanderer = fs.existsSync(wandererFile) ? JSON.parse(fs.readFileSync(wandererFile, "utf8")) : {};
+Object.assign(lines, wanderer.lines);
 const force = process.argv.includes("--force");
 const opt = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const [shard, shards] = (opt("shard") ?? "0/1").split("/").map(Number);
@@ -75,6 +80,7 @@ const skip = opt("skip"); // leave out the ids containing this text (another ren
 const only = opt("only"); // render just the ids containing this text, e.g. --only=_date_
 const deadline = Date.now() + Number(opt("max-seconds") ?? Infinity) * 1000;
 const direction = fs.existsSync(DIRECTION) ? JSON.parse(fs.readFileSync(DIRECTION, "utf8")) : {};
+Object.assign(direction, wanderer.direction);
 const words = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 // Direction for a line, or a punctuation-based guess when it is missing or the text changed since.
 function phrasesOf(id) {

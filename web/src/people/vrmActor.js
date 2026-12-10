@@ -1,0 +1,667 @@
+// A VRM avatar as a mascot body: same interface as people/actor.js (root, play, setBase, anim, shot,
+// headPosition, update) plus what a VRM adds: expressions, blinking, eye look-at, spring-bone hair and
+// cloth, and mouth shapes while a voice line plays.
+//
+// Scale. The model is scaled uniformly so the crown of her head stands at actor.js HEIGHT. three-vrm's
+// spring bones work in world space but keep hit radii, collider radii, stiffness and gravity in the
+// model's own metres, so those four are multiplied by the same factor here (otherwise the hair would
+// hang softer and fall through her shoulders at 1.47x).
+//
+// Lighting. Her materials are three-vrm MToon ShaderMaterials, which core/lighting.js cannot patch (its
+// code expects the built-in BRDF). patchMToon() below edits each material's fragment source before the
+// first compile: the same light-grid lookup, fed by the same uniforms (ctx.lights.uniforms), but every
+// lamp goes through MToon's own toon ramp (lit / shade colour), and the bounce map plus a soft fill go
+// into MToon's indirect term. Nothing in core/lighting.js changes.
+//
+// Cost. update() does nothing but timers while she is out of the camera's view; beyond FULL_RANGE she
+// is posed without springs, face or eyes.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
+import { HEIGHT } from './actor.js';
+import { retargetClips } from './vrmRetarget.js';
+import { clamp, damp, wrapAngle, webURL } from './util.js';
+
+const CLIPS = ['idle', 'walk', 'wave', 'blowkiss', 'curtsy', 'beckon', 'giggle', 'dance', 'pose', 'shy', 'bow', 'cheer', 'sit'];
+const FULL_RANGE = 42;   // metres: springs, face and eyes run inside this
+const LOOK_RANGE = 8.5;  // she notices the guest inside this
+const LOOK_KEEP = 10.5;  // and lets go beyond this
+const DEG = Math.PI / 180;
+
+// Expression weights per mood. The custom brow / eye / mouth shapes are mixed rather than the presets, so
+// a mood can keep the eyes open (and blinking) or the mouth free for speech.
+const MOODS = {
+  neutral: {},
+  relaxed: { brow_relaxed: 0.7, relaxed_mouth: 0.5 },
+  smile: { brow_happy: 0.6, happy_mouth_closed: 0.9 },
+  happy: { brow_happy: 1, happy_mouth: 0.7, happy_eye: 0.3 },
+  joy: { brow_happy: 1, happy_mouth: 1, happy_eye: 1 },
+  surprised: { brow_surprised: 1, surprised_eye: 1, surprised_mouth: 0.75 },
+  // (blink_smile and happy_mouth_closed both at 1 pull the lash line inside her face: keep them under)
+  shy: { brow_sad: 0.4, blink_smile: 0.85, happy_mouth_closed: 0.6 },
+  wink: { brow_happy: 0.7, blink_smile_L: 1, happy_mouth: 0.55 },
+  dreamy: { brow_relaxed: 1, relaxed_eye: 0.8, relaxed_mouth: 0.8 },
+};
+// what her face does during a gesture, unless the brain asks for something else
+const ANIM_MOOD = {
+  wave: 'happy', beckon: 'smile', blowkiss: 'wink', giggle: 'joy', cheer: 'joy', dance: 'happy',
+  shy: 'shy', curtsy: 'smile', bow: 'dreamy', pose: 'wink', sit: 'relaxed',
+};
+const MOUTH = /mouth/;
+const VISEMES = ['aa', 'ih', 'ou', 'ee', 'oh'];
+const VOWEL = { a: 'aa', e: 'ee', i: 'ih', o: 'oh', u: 'ou', y: 'ih' };
+
+const UP = new THREE.Vector3(0, 1, 0);
+const RIGHT = new THREE.Vector3(1, 0, 0);
+const _v = new THREE.Vector3();
+const _w = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _q2 = new THREE.Quaternion();
+const _m = new THREE.Matrix4();
+const _frustum = new THREE.Frustum();
+const _sphere = new THREE.Sphere();
+
+// ------------------------------------------------------------------ MToon in Nocturne's light grid
+
+// Gains for lamps, bounce and fill. Lamps: MToon's ramp has no 1/pi (three's Lambert term does), so the
+// same lamp would read about three times hotter on her than on a plush mascot. Fill: tuned by eye beside them.
+export const TOON = { value: new THREE.Vector3(0.3, 1, 0.55) };
+
+/** Adds the park's lamp grid, bounce light and character fill to one three-vrm MToon material. */
+export function patchMToon(material, lights) {
+  if (!material?.isShaderMaterial || material.userData.nkMToon || typeof material.fragmentShader !== 'string') return false;
+  let fs = material.fragmentShader;
+  const ANCHOR = '#include <lights_fragment_maps>';
+  if (!fs.includes(ANCHOR) || !fs.includes('RE_Direct_MToon') || !lights?.uniforms?.uNkList?.value) return false;
+  const u = lights.uniforms;
+  const { w, h } = lights.GRID;
+  const listW = u.uNkList.value.image.width;
+  const shift = Math.round(Math.log2(listW));
+  const dyn = u.uNkDynPos.value.length;
+  const pars = /* glsl */`
+uniform sampler2D uNkCells;
+uniform sampler2D uNkList;
+uniform sampler2D uNkAmb;
+uniform vec4 uNkGrid;
+uniform vec4 uNkChar;
+uniform vec4 uNkParams;
+uniform vec3 uNkToon; // gains: lamps, bounce, fill
+uniform vec4 uNkDynPos[ ${dyn} ];
+uniform vec3 uNkDynCol[ ${dyn} ];
+float nkFalloff( float d2, float r2 ) {
+  float w = d2 / r2;
+  w = saturate( 1.0 - w * w );
+  return w * w / ( d2 + 2.0 );
+}
+`;
+  const body = /* glsl */`
+  { // NOCTURNE light grid (people/vrmActor.js): every lamp through the toon ramp
+    mat3 nkR = transpose( mat3( viewMatrix ) );
+    vec3 nkP = nkR * ( geometryPosition - viewMatrix[ 3 ].xyz );
+    vec3 nkN = nkR * geometryNormal;
+    vec2 nkG = ( nkP.xz - uNkGrid.xy ) * uNkGrid.z;
+    ivec2 nkC = ivec2( floor( nkG ) );
+    IncidentLight nkL;
+    nkL.visible = true;
+    if ( nkC.x >= 0 && nkC.y >= 0 && nkC.x < ${w} && nkC.y < ${h} ) {
+      vec4 nkCell = texelFetch( uNkCells, nkC, 0 );
+      int nkFirst = int( nkCell.r );
+      int nkCount = min( int( nkCell.g ), int( uNkGrid.w ) );
+      for ( int i = 0; i < nkCount; i ++ ) {
+        int e = ( nkFirst + i ) * 2;
+        vec4 nkA = texelFetch( uNkList, ivec2( e & ${listW - 1}, e >> ${shift} ), 0 );
+        vec3 nkD = nkA.xyz - nkP;
+        float nkD2 = dot( nkD, nkD );
+        float nkR2 = nkA.w * nkA.w;
+        if ( nkD2 < nkR2 ) {
+          vec3 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${listW - 1}, e >> ${shift} ), 0 ).rgb;
+          nkL.direction = nkD * inversesqrt( nkD2 );
+          nkL.color = nkB * nkFalloff( nkD2, nkR2 ) * uNkToon.x;
+          RE_Direct_MToon( nkL, nkP, nkN, nkN, nkN, material, 1.0, reflectedLight );
+        }
+      }
+    }
+    for ( int i = 0; i < ${dyn}; i ++ ) {
+      vec3 nkD = uNkDynPos[ i ].xyz - nkP;
+      float nkD2 = dot( nkD, nkD );
+      float nkR2 = uNkDynPos[ i ].w * uNkDynPos[ i ].w;
+      if ( nkD2 < nkR2 ) {
+        nkL.direction = nkD * inversesqrt( nkD2 );
+        nkL.color = uNkDynCol[ i ] * nkFalloff( nkD2, nkR2 ) * uNkToon.x;
+        RE_Direct_MToon( nkL, nkP, nkN, nkN, nkN, material, 1.0, reflectedLight );
+      }
+    }
+    #if defined( RE_IndirectDiffuse )
+      // light bounced off the lit ground nearby, and the same viewer-side fill the plush mascots get,
+      // flattened a little because a toon face should not model like a ball
+      vec3 nkBounce = texture2D( uNkAmb, nkG / vec2( ${w}.0, ${h}.0 ) ).rgb * uNkParams.x;
+      irradiance += nkBounce * ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 ) * uNkToon.y;
+      float nkNV = saturate( dot( geometryNormal, geometryViewDir ) );
+      irradiance += uNkChar.rgb * ( 0.6 + 0.4 * nkNV ) * uNkToon.z;
+    #endif
+  }
+  ${ANCHOR}`;
+  fs = fs
+    // the commented-out include would make core/lighting.js try to patch this shader as a built-in one
+    .replace('// #include <lights_fragment_begin>', '// (three lights_fragment_begin, inlined by three-vrm)')
+    .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${pars}`)
+    .replace(ANCHOR, body)
+    .replace('gl_FragColor = vec4( col, diffuseColor.a );\n  postCorrection();\n}', 'gl_FragColor = vec4( min( col, vec3( 48.0 ) ), diffuseColor.a );\n  postCorrection();\n}');
+  material.fragmentShader = fs;
+  material.uniforms.uNkToon = TOON;
+  for (const k of ['uNkCells', 'uNkList', 'uNkAmb', 'uNkGrid', 'uNkChar', 'uNkParams', 'uNkDynPos', 'uNkDynCol']) material.uniforms[k] = u[k];
+  material.userData.nkMToon = true;
+  material.needsUpdate = true;
+  return true;
+}
+
+// ------------------------------------------------------------------ voice envelopes for the mouth
+
+const envelopes = new Map();
+let decoder = null;
+/** Loudness of a voice file, 50 values a second, 0..1. Resolves to null if it cannot be read. */
+export function voiceEnvelope(lineId) {
+  if (envelopes.has(lineId)) return envelopes.get(lineId);
+  const job = (async () => {
+    try {
+      const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!Ctx) return null;
+      const r = await fetch(webURL(`assets/audio/voice/${encodeURIComponent(lineId)}.m4a`));
+      if (!r.ok) return null;
+      const data = await r.arrayBuffer();
+      decoder = decoder || new Ctx(1, 1, 24000);
+      const buf = await new Promise((res, rej) => { const p = decoder.decodeAudioData(data, res, rej); p?.catch?.(() => {}); });
+      const x = buf.getChannelData(0);
+      const hop = Math.max(1, Math.round(buf.sampleRate / 50));
+      const env = new Float32Array(Math.ceil(x.length / hop));
+      let peak = 1e-4;
+      for (let i = 0; i < env.length; i++) {
+        let s = 0;
+        const end = Math.min(x.length, (i + 1) * hop);
+        for (let k = i * hop; k < end; k++) s += x[k] * x[k];
+        env[i] = Math.sqrt(s / hop);
+        peak = Math.max(peak, env[i]);
+      }
+      for (let i = 0; i < env.length; i++) env[i] = Math.min(1, (env[i] / peak) * 1.6);
+      return { env, duration: buf.duration };
+    } catch (e) {
+      return null;
+    }
+  })();
+  envelopes.set(lineId, job);
+  return job;
+}
+
+// ------------------------------------------------------------------ the actor
+
+export class VrmActor {
+  constructor(id, color, ctx) {
+    this.id = id;
+    this.ctx = ctx;
+    this.root = new THREE.Group();
+    this.root.name = `mascot_${id}`;
+    this.color = color;
+    this.base = 'idle';
+    this.shot = null;
+    this.current = null;
+    this.actions = {};
+    this.mixer = null;
+    this.vrm = null;
+    this.layers = [];
+    this.poster = null;
+    this.standin = null;
+    this.speed = 0;
+    this.time = Math.random() * 10;
+    this.scale = 1;
+    this.walkSpeed = 1.15; // metres a second at which the walk clip does not skate (measured on load)
+    // head and eyes
+    this.headYaw = 0;
+    this.headPitch = 0;
+    this.gaze = new THREE.Vector3();
+    this.gazeSet = false;
+    this.watching = false;
+    this.glance = { left: 2, yaw: 0, pitch: 0 };
+    // face
+    this.face = {};          // expression name -> current weight
+    this.mood = 'relaxed';   // what the brain wants
+    this.beat = null;        // { mood, left }: a passing expression on top
+    this.blink = { next: 1.5 + Math.random() * 3, t: -1, again: false };
+    this.speech = null;      // { t, duration, env, vowels }
+    this.mouth = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
+    // level of detail
+    this.level = 2;
+    this.wake = true;
+    this.last = new THREE.Vector3(1e9, 0, 0);
+    this.lastYaw = 0;
+    this.stats = { level: 2, ms: 0, measured: null };
+  }
+
+  /** opts: { url, motion (a mascot GLB with the 13 clips), armDrop } */
+  async load(world, { url, motion, armDrop = 0 }) {
+    const loader = new GLTFLoader();
+    loader.register((parser) => new VRMLoaderPlugin(parser));
+    const [gltf, source] = await Promise.all([loader.loadAsync(url), motion ? world.load(motion) : null]);
+    const vrm = gltf.userData.vrm;
+    if (!vrm?.humanoid) throw new Error('not a VRM with a humanoid rig');
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    VRMUtils.combineSkeletons(gltf.scene);
+    VRMUtils.rotateVRM0(vrm);
+    this.vrm = vrm;
+    const model = vrm.scene;
+
+    // ---- clips, while she still stands at the origin, unscaled
+    let clips = {};
+    let walkLocal = 0;
+    if (source?.scene) {
+      try {
+        const r = retargetClips(source, vrm, { names: CLIPS, armDrop });
+        clips = r.clips;
+        if (r.walkSpeed > 0.2) walkLocal = r.walkSpeed;
+        this.stats.retarget = r.info;
+      } catch (e) {
+        console.warn(`[mascots] ${this.id}: clips could not be retargeted:`, e);
+      }
+    } else {
+      console.warn(`[mascots] ${this.id}: no motion source, she will stand still`);
+    }
+
+    // ---- measure: soles, crown (straight above the head joint) and the highest point of anything
+    vrm.humanoid.update();
+    model.updateMatrixWorld(true);
+    const head = vrm.humanoid.getRawBoneNode('head');
+    const hp = head.getWorldPosition(new THREE.Vector3());
+    let floor = Infinity;
+    let crown = -Infinity;
+    let top = -Infinity;
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.isSkinnedMesh) o.skeleton.update();
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        if (o.isSkinnedMesh) o.getVertexPosition(i, _v); else _v.fromBufferAttribute(pos, i);
+        _v.applyMatrix4(o.matrixWorld);
+        if (_v.y < floor) floor = _v.y;
+        if (_v.y > top) top = _v.y;
+        if (_v.y > crown && Math.hypot(_v.x - hp.x, _v.z - hp.z) < 0.05) crown = _v.y;
+      }
+    });
+    if (!(crown > floor + 0.3)) crown = top;
+    const k = HEIGHT / (crown - floor);
+    this.scale = k;
+    if (walkLocal) this.walkSpeed = walkLocal * k;
+    this.stats.measured = {
+      crown: +(crown - floor).toFixed(4), top: +(top - floor).toFixed(4), scale: +k.toFixed(4),
+      crownScaled: +((crown - floor) * k).toFixed(3), topScaled: +((top - floor) * k).toFixed(3),
+      walkSpeed: +this.walkSpeed.toFixed(3),
+    };
+
+    const holder = new THREE.Group();
+    holder.scale.setScalar(k);
+    holder.position.y = -floor * k;
+    holder.add(model);
+    this.root.add(holder);
+    this.holder = holder;
+    this.headBone = head;
+    this.eyeHeight = (hp.y - floor) * k;
+
+    // ---- springs at this scale
+    const springs = vrm.springBoneManager;
+    if (springs) {
+      for (const j of springs.joints) {
+        j.settings.hitRadius *= k;
+        j.settings.stiffness *= k;
+        j.settings.gravityPower *= k;
+      }
+      for (const c of springs.colliders) if (typeof c.shape.radius === 'number') c.shape.radius *= k;
+    }
+
+    // ---- meshes: one generous culling sphere each (skinned bounds do not follow the pose), park lighting
+    const bound = new THREE.Sphere(new THREE.Vector3(0, (crown + floor) / 2, 0), (crown - floor) * 0.85);
+    let patched = 0;
+    let materials = 0;
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = true;
+      o.castShadow = false;
+      if (o.isSkinnedMesh) o.boundingSphere = bound.clone();
+      else { o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= 2; }
+      for (const m of [].concat(o.material)) {
+        materials++;
+        if (patchMToon(m, this.ctx.lights)) patched++;
+      }
+    });
+    this.stats.materials = { seen: materials, patched };
+
+    // ---- expressions blend instead of switching (a "block" override pops the blink and the mouth)
+    const em = vrm.expressionManager;
+    this.has = {};
+    if (em) {
+      for (const e of em.expressions) {
+        this.has[e.expressionName] = true;
+        for (const key of ['overrideBlink', 'overrideLookAt', 'overrideMouth']) if (e[key] === 'block') e[key] = 'blend';
+      }
+    }
+    if (vrm.lookAt) {
+      vrm.lookAt.autoUpdate = false;
+      vrm.lookAt.target = null;
+    }
+
+    // ---- clips
+    this.mixer = new THREE.AnimationMixer(model);
+    for (const [name, clip] of Object.entries(clips)) this.actions[name] = this.mixer.clipAction(clip);
+    if (!this.actions.idle) {
+      // no clips: at least bring the arms down from the T-pose
+      for (const [bone, z] of [['leftUpperArm', 1.25], ['rightUpperArm', -1.25]]) {
+        vrm.humanoid.getNormalizedBoneNode(bone)?.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), z);
+      }
+    }
+    this.neck = ['upperChest', 'neck', 'head'].map((n, i) => ({ node: vrm.humanoid.getNormalizedBoneNode(n), share: [0.15, 0.35, 0.5][i] })).filter((b) => b.node);
+    this.fadeTo('idle', 0);
+    this.mixer.update(0);
+    vrm.humanoid.update();
+    return this;
+  }
+
+  // ---------------------------------------------------------------- clips (as in actor.js)
+
+  fadeTo(name, fade = 0.35, once = false) {
+    if (!this.mixer) return;
+    const next = this.actions[name] || this.actions.idle;
+    if (!next) return;
+    if (next === this.current && !once) return;
+    next.enabled = true;
+    next.setEffectiveWeight(1);
+    next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+    next.clampWhenFinished = once;
+    if (next !== this.current) {
+      next.reset().play();
+      if (this.current && fade > 0) next.crossFadeFrom(this.current, fade, false);
+      else if (this.current) this.current.stop();
+    } else if (once) {
+      next.reset().play();
+    }
+    this.current = next;
+  }
+
+  play(name, { seconds } = {}) {
+    if (!name) return;
+    if (name === 'idle' || name === 'walk') {
+      this.shot = null;
+      this.base = name;
+      this.fadeTo(name);
+      return;
+    }
+    const clip = this.actions[name] && this.actions[name].getClip();
+    const natural = clip ? clip.duration : 2.5;
+    const loop = seconds !== undefined;
+    this.shot = { name, left: loop ? seconds : Math.max(0.6, natural - 0.3) };
+    this.fadeTo(name, 0.3, !loop && !!clip);
+  }
+
+  setBase(name, speed = 0) {
+    this.speed = speed;
+    if (name === 'walk' && this.shot) this.shot = null;
+    else if (name === this.base) {
+      if (!this.shot && this.mixer) this.fadeTo(name);
+      return;
+    }
+    this.base = name;
+    if (!this.shot) this.fadeTo(name);
+  }
+
+  get anim() {
+    return this.shot ? this.shot.name : this.base;
+  }
+
+  headPosition(out) {
+    const y = this.root.position.y;
+    if (this.headBone && this.level > 0) {
+      this.headBone.getWorldPosition(out);
+      out.y = clamp(out.y + 0.1, y + 1.4, y + 2.45);
+      return out;
+    }
+    return out.set(this.root.position.x, y + (this.eyeHeight || 2.2), this.root.position.z);
+  }
+
+  // ---------------------------------------------------------------- face and voice
+
+  /** The standing mood (relaxed, smile, happy...). */
+  setMood(name) {
+    if (MOODS[name]) this.mood = name;
+  }
+
+  /** A passing expression that gives way after `seconds`. */
+  flash(name, seconds = 1.6) {
+    if (MOODS[name]) this.beat = { mood: name, left: seconds };
+  }
+
+  /** Mouth shapes for a voice line. Call when the line starts; hush() when it ends. */
+  speak(lineId, text) {
+    const letters = String(text || '').toLowerCase().replace(/[^a-z .,!?;:-]/g, '');
+    const speech = { t: 0, duration: clamp(letters.length * 0.062, 1.2, 12), env: null, letters, done: false };
+    this.speech = speech;
+    if (lineId) {
+      voiceEnvelope(lineId).then((v) => {
+        if (v && this.speech === speech) { speech.env = v.env; speech.duration = v.duration; }
+      });
+    }
+  }
+
+  hush() {
+    this.speech = null;
+  }
+
+  get speaking() {
+    return !!this.speech;
+  }
+
+  resetSprings() {
+    this.wake = true;
+  }
+
+  // ---------------------------------------------------------------- frame
+
+  /** 2 everything, 1 pose only (far), 0 nothing (out of view). */
+  detail() {
+    if (!this.root.visible || !this.root.parent || this.holder?.visible === false) return 0;
+    const cam = this.ctx.camera;
+    const p = this.root.position;
+    const d = Math.hypot(cam.position.x - p.x, cam.position.y - p.y, cam.position.z - p.z);
+    _frustum.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    _sphere.center.set(p.x, p.y + HEIGHT * 0.5, p.z);
+    _sphere.radius = HEIGHT * 0.95;
+    if (d > 3 && !_frustum.intersectsSphere(_sphere)) return 0;
+    return d < FULL_RANGE ? 2 : 1;
+  }
+
+  update(dt, lookAt) {
+    this.time += dt;
+    if (this.shot) {
+      this.shot.left -= dt;
+      if (this.shot.left <= 0) {
+        this.shot = null;
+        this.fadeTo(this.base, 0.45);
+      }
+    }
+    if (this.beat && (this.beat.left -= dt) <= 0) this.beat = null;
+    if (this.speech) {
+      this.speech.t += dt;
+      if (this.speech.t > this.speech.duration + 0.15) this.speech = null;
+    }
+    const vrm = this.vrm;
+    if (!vrm) return;
+    const level = this.detail();
+    if (level !== this.level) {
+      if (level === 2) this.wake = true;
+      this.level = level;
+      this.stats.level = level;
+    }
+    if (level === 0) { this.stats.ms = 0; return; }
+    const t0 = performance.now();
+
+    if (this.current && this.current === this.actions.walk) this.current.timeScale = clamp(this.speed / this.walkSpeed, 0.55, 2.2);
+    this.mixer.update(dt);
+
+    if (level === 1) {
+      if (!this.asleep) {
+        // far away: hair and cloth go back to rest and stay there, the face goes quiet
+        vrm.springBoneManager?.reset();
+        vrm.expressionManager?.resetValues();
+        vrm.expressionManager?.update();
+        for (const k in this.face) this.face[k] = 0;
+        this.asleep = true;
+      }
+      vrm.humanoid.update();
+      this.stats.ms = performance.now() - t0;
+      return;
+    }
+    this.asleep = false;
+
+    // ---- head: a share of the turn towards the guest, the eyes do the rest
+    const root = this.root;
+    let wantYaw = 0;
+    let wantPitch = 0;
+    let target = null;
+    if (lookAt) {
+      const dx = lookAt.x - root.position.x;
+      const dz = lookAt.z - root.position.z;
+      const dist = Math.hypot(dx, dz);
+      const rel = wrapAngle(Math.atan2(dx, dz) - root.rotation.y);
+      this.watching = dist < (this.watching ? LOOK_KEEP : LOOK_RANGE) && Math.abs(rel) < (this.watching ? 2.5 : 2.1);
+      if (this.watching) {
+        wantYaw = clamp(rel, -1.15, 1.15) * 0.8;
+        wantPitch = clamp(Math.atan2(lookAt.y - (root.position.y + this.eyeHeight), Math.max(dist, 0.6)), -0.5, 0.35) * 0.7;
+        target = lookAt;
+      }
+    } else {
+      this.watching = false;
+    }
+    if (!this.watching) {
+      // nobody near: her eyes wander a little, as someone strolling would
+      const g = this.glance;
+      if ((g.left -= dt) <= 0) {
+        g.left = 1.5 + Math.random() * 3.5;
+        const far = Math.random() < 0.35;
+        g.yaw = far ? (Math.random() - 0.5) * 1.0 : (Math.random() - 0.5) * 0.4;
+        g.pitch = (Math.random() - 0.55) * 0.25;
+      }
+      wantYaw = g.yaw * 0.6;
+      wantPitch = g.pitch * 0.5;
+    }
+    const quiet = this.anim === 'dance' ? 0.35 : this.anim === 'bow' || this.anim === 'curtsy' ? 0.25 : 1;
+    this.headYaw = damp(this.headYaw, wantYaw * quiet, this.watching ? 5 : 2.5, dt);
+    this.headPitch = damp(this.headPitch, wantPitch * quiet, this.watching ? 5 : 2.5, dt);
+    for (const b of this.neck) {
+      _q.setFromAxisAngle(UP, this.headYaw * b.share);
+      _q2.setFromAxisAngle(RIGHT, -this.headPitch * b.share);
+      b.node.quaternion.premultiply(_q.multiply(_q2));
+    }
+
+    vrm.humanoid.update();
+    root.updateMatrixWorld(true);
+
+    // ---- eyes
+    if (vrm.lookAt) {
+      this.headBone.getWorldPosition(_v);
+      if (target) _w.copy(target);
+      else {
+        // a point ahead of her face, pushed by the idle glance
+        const a = root.rotation.y + this.headYaw + this.glance.yaw * 0.6;
+        _w.set(_v.x + Math.sin(a) * 4, _v.y + this.glance.pitch * 2 - 0.1, _v.z + Math.cos(a) * 4);
+      }
+      if (!this.gazeSet || this.wake) { this.gaze.copy(_w); this.gazeSet = true; }
+      else this.gaze.lerp(_w, 1 - Math.exp(-(target ? 9 : 4) * dt));
+      vrm.lookAt.lookAt(this.gaze);
+      vrm.lookAt.update(dt);
+    }
+
+    this.updateFace(dt);
+    vrm.nodeConstraintManager?.update();
+
+    // ---- hair and cloth
+    const springs = vrm.springBoneManager;
+    if (springs) {
+      const p = root.position;
+      const jumped = Math.hypot(p.x - this.last.x, p.y - this.last.y, p.z - this.last.z) > Math.max(0.8, 9 * dt)
+        || Math.abs(wrapAngle(root.rotation.y - this.lastYaw)) > Math.max(1.2, 14 * dt);
+      if (this.wake || jumped) {
+        springs.reset();
+        this.wake = false;
+      } else {
+        // the solver is per step, not per second: keep the step near 1/60 s whatever the frame rate
+        const steps = clamp(Math.round(dt * 60), 1, 3);
+        for (let i = 0; i < steps; i++) springs.update(dt / steps);
+      }
+      this.last.copy(p);
+      this.lastYaw = root.rotation.y;
+    }
+    this.stats.ms = performance.now() - t0;
+  }
+
+  updateFace(dt) {
+    const em = this.vrm.expressionManager;
+    if (!em) return;
+    const speaking = !!this.speech;
+    const moodName = this.beat ? this.beat.mood : (this.shot && ANIM_MOOD[this.shot.name]) || this.mood;
+    const mood = MOODS[moodName] || MOODS.neutral;
+    const face = this.face;
+    for (const name in mood) if (!(name in face)) face[name] = 0;
+    let eyesShut = 0;
+    for (const name in face) {
+      let want = mood[name] || 0;
+      // a speaking mouth belongs to the words; the smile stays in the brows and eyes
+      if (speaking && MOUTH.test(name)) want *= 0.12;
+      let w = damp(face[name], want, want > face[name] ? 7 : 4.5, dt);
+      if (w < 0.004 && want === 0) w = 0;
+      face[name] = w;
+      if (this.has[name]) em.setValue(name, w);
+      if (/blink_smile|happy_eye|relaxed_eye/.test(name)) eyesShut = Math.max(eyesShut, w);
+    }
+
+    // blink: irregular, sometimes twice, never over eyes a smile has already closed
+    const b = this.blink;
+    let lid = 0;
+    if (b.t >= 0) {
+      b.t += dt;
+      const close = 0.07, hold = 0.035, open = 0.13;
+      if (b.t < close) lid = b.t / close;
+      else if (b.t < close + hold) lid = 1;
+      else if (b.t < close + hold + open) lid = 1 - (b.t - close - hold) / open;
+      else {
+        b.t = -1;
+        b.next = b.again ? 0.12 + Math.random() * 0.1 : 1.6 + Math.random() * 4.2 * (Math.random() < 0.25 ? 0.35 : 1);
+        b.again = !b.again && Math.random() < 0.18;
+      }
+    } else if ((b.next -= dt) <= 0) {
+      b.t = 0;
+    }
+    if (this.has.blink) em.setValue('blink', eyesShut > 0.7 ? 0 : lid * lid * (3 - 2 * lid));
+
+    // mouth: loudness of the recording opens it, the vowels of the line shape it
+    const s = this.speech;
+    let open = 0;
+    let vowel = null;
+    if (s) {
+      const k = clamp(s.t / s.duration, 0, 0.9999);
+      if (s.env) {
+        const f = s.t * 50;
+        const i = Math.floor(f);
+        open = i + 1 < s.env.length ? s.env[i] + (s.env[i + 1] - s.env[i]) * (f - i) : 0;
+      } else {
+        open = 0.55 + 0.45 * Math.sin(s.t * 21) * Math.sin(s.t * 6.3 + 1);
+      }
+      // the letter being said about now; a consonant or a pause lets the mouth close
+      const at = Math.floor(k * s.letters.length);
+      for (let j = 0; j < 3 && !vowel; j++) vowel = VOWEL[s.letters[at + j]] || VOWEL[s.letters[at - j]] || null;
+      if (/[ .,!?;:-]/.test(s.letters[at] || ' ') && !s.env) open *= 0.3;
+      open = clamp(open * 1.15, 0, 1);
+    }
+    for (const v of VISEMES) {
+      const want = v === vowel ? open * (v === 'aa' ? 0.85 : 0.75) : 0;
+      this.mouth[v] = damp(this.mouth[v], want, 22, dt);
+      if (this.mouth[v] < 0.004 && want === 0) this.mouth[v] = 0;
+      if (this.has[v]) em.setValue(v, this.mouth[v]);
+    }
+    em.update();
+  }
+}
