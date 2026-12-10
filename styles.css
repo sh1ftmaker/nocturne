@@ -1,0 +1,110 @@
+:root {
+  --plum: rgba(34, 17, 52, 0.82);
+  --plum-deep: #150a26;
+  --gold: #e6b455;
+  --gold-soft: rgba(230, 180, 85, 0.45);
+  --cream: #f8ecdc;
+  --magenta: #ff3fa4;
+  --violet: #9d6bff;
+  --serif: "Didot", "Cochin", "Baskerville", Georgia, serif;
+  --body: "Cochin", "Baskerville", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #150a26; color: var(--cream); font-family: var(--body); font-size: 16px; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; touch-action: none; }
+#gl:active { cursor: grabbing; }
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 55%, rgba(20, 4, 36, 0.42) 100%); }
+#ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#ui .nk-panel, #ui button, #ui input, #ui select, #ui a { pointer-events: auto; }
+button { font-family: var(--body); color: inherit; }
+
+.nk-glass {
+  background: linear-gradient(160deg, rgba(58, 28, 84, 0.84), var(--plum) 45%, rgba(24, 10, 40, 0.88));
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(21, 10, 38, 0.5), 0 0 0 4px rgba(230, 180, 85, 0.18), 0 14px 40px rgba(8, 0, 20, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.nk-btn {
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--gold-soft); border-radius: 999px;
+  padding: 8px 20px; font-size: 16px; letter-spacing: 0.03em; cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.nk-btn:hover:not(:disabled) { background: rgba(230, 180, 85, 0.18); box-shadow: 0 0 16px rgba(230, 180, 85, 0.3); }
+.nk-btn:active:not(:disabled) { transform: translateY(1px); }
+.nk-btn.primary { background: linear-gradient(180deg, #ff5cb4, #b3166f); border-color: #ffd58a; color: #fff; text-shadow: 0 1px 2px rgba(60, 0, 40, 0.6); }
+.nk-btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ff79c3, #c91f80); box-shadow: 0 0 22px rgba(255, 63, 164, 0.6); }
+.nk-btn:disabled { opacity: 0.4; cursor: default; }
+.nk-link { background: none; border: 0; font-size: 13px; opacity: 0.55; cursor: pointer; text-decoration: underline; }
+.nk-link:hover { opacity: 0.9; }
+:focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
+
+/* ---------- HUD ---------- */
+.nk-hud { position: absolute; inset: 0; display: none; }
+.in-park .nk-hud { display: block; }
+.nk-wallet { position: absolute; top: 16px; right: 18px; padding: 6px 16px 6px 12px; display: flex; align-items: baseline; gap: 8px; border-radius: 999px; }
+.nk-wallet b { font-family: var(--serif); font-size: 21px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.nk-wallet small { font-size: 12px; opacity: 0.75; letter-spacing: 0.08em; text-transform: uppercase; }
+.nk-coin { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
+.nk-wallet.bump { animation: bump 0.5s ease; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+.nk-zone { position: absolute; top: 9%; left: 0; right: 0; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity 0.7s, transform 0.7s; text-shadow: 0 2px 18px rgba(20, 0, 40, 0.95), 0 0 4px rgba(20, 0, 40, 0.8); }
+.nk-zone.on { opacity: 1; transform: none; }
+.nk-zone h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 46px); letter-spacing: 0.08em; color: #ffe3ac; }
+.nk-zone h3::after { content: ""; display: block; width: 190px; height: 1px; margin: 6px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.nk-zone p { margin: 0; font-style: italic; font-size: 18px; }
+.nk-toasts { position: absolute; top: 66px; right: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; max-width: min(360px, 80vw); }
+.nk-toast { padding: 9px 16px; font-size: 16px; animation: slidein 0.35s ease; transition: opacity 0.6s, transform 0.6s; }
+.nk-toast.out { opacity: 0; transform: translateX(30px); }
+@keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
+.nk-prompt { position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%); padding: 9px 20px 9px 11px; display: none; align-items: center; gap: 9px; font-size: 18px; cursor: pointer; white-space: nowrap; border-radius: 999px; }
+#ui .nk-prompt:not(.on) { pointer-events: none; }
+.nk-prompt.on { display: flex; animation: rise 0.2s ease; }
+.nk-prompt kbd { font-family: var(--serif); font-size: 15px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); }
+.nk-prompt i { color: var(--magenta); font-style: normal; }
+@keyframes rise { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
+.nk-subtitle { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: min(760px, 86vw); padding: 10px 22px; text-align: center; font-size: 19px; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.nk-subtitle.on { opacity: 1; visibility: visible; }
+.nk-subtitle b { display: block; font-family: var(--serif); font-weight: 400; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.nk-cross { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgba(255, 240, 215, 0.75); box-shadow: 0 0 6px rgba(0, 0, 0, 0.7); }
+.nk-hud.locked .nk-cross, .nk-hud.locked .nk-hint { display: none; }
+.nk-hint { position: absolute; left: 16px; bottom: 10px; font-size: 13px; opacity: 0.6; text-shadow: 0 1px 4px #000; max-width: min(46vw, calc(100vw - 480px)); }
+.in-park .nk-hint { animation: hintaway 1s ease 30s forwards; }
+@keyframes hintaway { to { opacity: 0; visibility: hidden; } }
+.nk-tools { position: absolute; right: 16px; bottom: 10px; display: flex; gap: 8px; }
+.nk-tools button { font-size: 13px; padding: 4px 12px; }
+.nk-fps { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; white-space: nowrap; font: 12px ui-monospace, monospace; background: rgba(0, 0, 0, 0.55); padding: 4px 8px; border-radius: 6px; }
+
+/* ---------- modal ---------- */
+.nk-backdrop { position: absolute; inset: 0; pointer-events: auto; display: grid; place-items: center; background: rgba(12, 3, 24, 0.45); z-index: 50; animation: fade 0.2s ease; }
+@keyframes fade { from { opacity: 0; } }
+.nk-modal { position: relative; width: max-content; min-width: min(420px, 92vw); max-width: min(780px, 92vw); max-height: 86vh; overflow: auto; padding: 24px 30px 22px; font-size: 17px; line-height: 1.45; }
+.nk-modal h2 { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: 29px; letter-spacing: 0.04em; color: #ffe0a6; text-align: center; }
+.nk-modal h2::after { content: ""; display: block; width: 130px; height: 1px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.nk-x { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; opacity: 0.65; }
+.nk-x:hover { opacity: 1; color: var(--magenta); }
+.nk-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+
+/* ---------- title screen ---------- */
+#title { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: auto; padding: 18px; background: radial-gradient(ellipse at 50% 30%, rgba(40, 16, 70, 0.12), rgba(14, 4, 28, 0.72)); transition: opacity 0.8s; }
+#title.has-art { background: linear-gradient(rgba(18, 6, 34, 0.35), rgba(18, 6, 34, 0.72)), var(--key-art) center / cover no-repeat; }
+#title.gone { opacity: 0; pointer-events: none; }
+.title-card { width: min(600px, 100%); padding: 20px 34px 14px; text-align: center; margin: auto; }
+.emblem { width: 96px; color: var(--gold); filter: drop-shadow(0 0 12px rgba(230, 180, 85, 0.6)); }
+.title-card h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 8vw, 68px); line-height: 1.05; letter-spacing: 0.16em; text-indent: 0.16em; text-transform: uppercase; background: linear-gradient(180deg, #fff4d6, #e6b455 55%, #a9742a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px rgba(255, 170, 80, 0.35)); }
+.title-card .tag { margin: 2px 0 0; font-family: var(--serif); font-style: italic; font-size: 22px; }
+.title-card .sub { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: #ff8cca; }
+.load { margin: 14px auto 12px; max-width: 360px; }
+.bar { height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--magenta), var(--gold)); transition: width 0.3s; }
+.load-label { margin-top: 6px; font-size: 13px; font-style: italic; opacity: 0.7; }
+.ack { display: flex; gap: 10px; text-align: left; align-items: flex-start; font-size: 15px; max-width: 440px; margin: 0 auto 12px; cursor: pointer; }
+.ack input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--magenta); flex: none; }
+.nk-btn.big { font-family: var(--serif); font-size: 21px; padding: 10px 46px; letter-spacing: 0.08em; }
+.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 14px; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; text-align: left; }
+.controls div { display: flex; gap: 7px; align-items: baseline; }
+.controls dt { color: var(--gold); white-space: nowrap; }
+.controls dd { margin: 0; opacity: 0.75; }
+@media (max-height: 640px) { .emblem { width: 62px; } .title-card h1 { font-size: 40px; } .controls { margin-top: 8px; } }
+@media (max-width: 560px) { .controls { grid-template-columns: repeat(2, 1fr); } .nk-hint { display: none; } }

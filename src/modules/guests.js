@@ -1,0 +1,586 @@
+// The crowd: instanced faceless adults who stroll the lanes, chat, queue and watch.
+// Hand-rigged and driven by Mixamo clips: one draw call per figure type, plus props and contact shadows.
+import * as THREE from 'three';
+import { loadFigures, figureMaterial } from '../people/figures.js';
+import { CAST, MASCOT_IDS } from '../people/data.js';
+import { damp, dampAngle, pick, rand } from '../people/util.js';
+
+const WALKERS = 115;
+const DRAW_DISTANCE = 125;
+const BLEND = 0.35; // seconds of cross-fade between clips
+
+let ctx = null;
+let types = null;
+let clips = null;
+let fps = 30;
+let meshes = []; // per type: { mesh, anim }
+let cups = null;
+let phones = null;
+let shadows = null;
+const guests = [];
+const lanes = [];
+let activeShow = null;
+let riding = false;
+
+const frustum = new THREE.Frustum();
+const sphere = new THREE.Sphere(new THREE.Vector3(), 1.4);
+const projection = new THREE.Matrix4();
+const rootM = new THREE.Matrix4();
+const partM = new THREE.Matrix4();
+const handQ = new THREE.Quaternion();
+const handV = new THREE.Vector3();
+const q = new THREE.Quaternion();
+const posV = new THREE.Vector3();
+const scaleV = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+const probe = new THREE.Vector3();
+const shadowM = new THREE.Matrix4();
+
+// ---------------------------------------------------------------- lanes
+
+function addLane(points, closed) {
+  if (points.length < 2) return;
+  const pts = points.map((p) => (p.isVector3 ? p.clone() : new THREE.Vector3(p[0], p[1], p[2])));
+  const curve = new THREE.CatmullRomCurve3(pts, closed, 'centripetal');
+  const length = curve.getLength();
+  if (!(length > 4)) return;
+  const n = Math.max(4, Math.ceil(length));
+  const samples = curve.getSpacedPoints(n);
+  lanes.push({ samples, step: length / n, length, closed });
+}
+
+function circle(cx, cz, r, n = 24) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return [cx + Math.cos(a) * r, 0, cz + Math.sin(a) * r];
+  });
+}
+
+function buildLanes() {
+  const marks = (ctx.world.marks?.('PATH') || []).filter((m) => String(m.id).startsWith('lane_'));
+  for (const mark of marks) {
+    const path = ctx.world.path?.(mark.id);
+    if (path?.curve) {
+      const n = Math.max(4, Math.ceil(path.length));
+      lanes.push({ samples: path.curve.getSpacedPoints(n), step: path.length / n, length: path.length, closed: path.closed });
+    } else if (mark.props?.points) {
+      addLane(mark.props.points, mark.props.closed);
+    }
+  }
+  // the heart of the park is always busy, with or without hub lanes
+  if (!marks.some((m) => String(m.id).startsWith('lane_hub'))) {
+    addLane(circle(0, 0, 61.5, 40), true);
+    addLane(circle(0, 0, 58, 40), true);
+    addLane(circle(0, 0, 15.5), true);
+    addLane([[-3, 0, 26], [-3, 0, 88], [3, 0, 88], [3, 0, 26]], true);
+    addLane(circle(0, 115, 13), true);
+  }
+}
+
+function sampleLane(lane, s, out) {
+  const f = s / lane.step;
+  const i = Math.min(lane.samples.length - 2, Math.max(0, Math.floor(f)));
+  const a = lane.samples[i];
+  const b = lane.samples[i + 1];
+  const k = Math.min(1, Math.max(0, f - i));
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const len = Math.hypot(dx, dz) || 1;
+  out.x = a.x + dx * k;
+  out.y = a.y + (b.y - a.y) * k;
+  out.z = a.z + dz * k;
+  out.tx = dx / len;
+  out.tz = dz / len;
+}
+
+const lanePoint = { x: 0, y: 0, z: 0, tx: 0, tz: 1 };
+
+// ---------------------------------------------------------------- population
+
+const TINTS = ['#ffffff', '#d9cce8', '#f0d4d0', '#c9d8e6', '#e8dcc0', '#cfe0d4', '#b8a8c8', '#f2c8e0'];
+
+function make(extra) {
+  const g = {
+    type: Math.floor(Math.random() * types.length),
+    scale: rand(0.94, 1.05),
+    tint: new THREE.Color(pick(TINTS)),
+    x: 0, y: 0, z: 0, yaw: rand(-Math.PI, Math.PI),
+    ox: 0, oz: 0, cheer: 0, seed: rand(0, 100),
+    clip: 'idle', t: rand(0, 6), prev: null, prevT: 0, fade: 0, hold: rand(0, 4), once: false, pause: 0,
+    kind: 'stand', role: 'chat', face: null, show: null,
+    ...extra,
+  };
+  guests.push(g);
+  return g;
+}
+
+function placeWalkers() {
+  if (!lanes.length) return;
+  const total = lanes.reduce((n, l) => n + l.length, 0);
+  let made = 0;
+  for (const lane of lanes) {
+    const quota = Math.max(3, Math.round((WALKERS * lane.length) / total));
+    let here = 0;
+    while (here < quota) {
+      const size = Math.min(quota - here, pick([1, 1, 2, 2, 2, 3, 4]));
+      const s = rand(0, lane.length);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const speed = rand(0.7, 1.35);
+      const side = rand(-0.8, 0.8);
+      for (let i = 0; i < size; i++) {
+        make({
+          kind: 'walk', role: 'walk', lane, dir, speed,
+          s: (s + (i > 1 ? -1.1 : rand(-0.2, 0.2)) + lane.length) % lane.length,
+          lateral: side + ((i % 2) - (size > 1 ? 0.5 : 0)) * 0.75,
+        });
+      }
+      here += size;
+      made += size;
+    }
+  }
+  return made;
+}
+
+/** A standing guest, nudged out of colliders; dropped if the spot is solid. */
+function stander(x, z, extra, y = 0) {
+  probe.set(x, y, z);
+  ctx.world.collide?.(probe, 0.35);
+  if (Math.hypot(probe.x - x, probe.z - z) > 1.5) return null;
+  if (Math.hypot(probe.x, probe.z) < 8) return null; // the fountain
+  return make({ x: probe.x, y, z: probe.z, ...extra });
+}
+
+const yawToward = (x, z, target) => Math.atan2(target.x - x, target.z - z);
+
+function mascotSpot(id) {
+  const mark = ctx.world.mark?.('MASCOT', id);
+  if (mark) return { pos: mark.pos, yaw: mark.yaw };
+  const [bx, by, yaw] = CAST[id].spot;
+  return { pos: new THREE.Vector3(bx, 0, -by), yaw };
+}
+
+function placeChats() {
+  const centres = [];
+  for (const [r, n, cz] of [[18, 5, 0], [14, 3, 115], [40, 3, 0]]) {
+    const turn = rand(0, 6.28);
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i / n) * Math.PI * 2;
+      centres.push([Math.cos(a) * r, cz + Math.sin(a) * r]);
+    }
+  }
+  centres.push([-8.5, 45], [8.5, 66]);
+  for (const [cx, cz] of centres) {
+    const size = pick([2, 3, 3, 4]);
+    const turn = rand(0, 6.28);
+    const centre = new THREE.Vector3(cx, 0, cz);
+    for (let i = 0; i < size; i++) {
+      const a = turn + (i / size) * Math.PI * 2 + rand(-0.2, 0.2);
+      const x = cx + Math.sin(a) * 0.68;
+      const z = cz + Math.cos(a) * 0.68;
+      stander(x, z, { role: 'chat', face: centre, yaw: yawToward(x, z, centre) });
+    }
+  }
+}
+
+function placeQueues() {
+  const stalls = [...(ctx.world.marks?.('STALL') || [])].sort(() => Math.random() - 0.5).slice(0, 8);
+  const rides = ctx.world.marks?.('RIDE') || [];
+  for (const mark of [...stalls, ...rides]) {
+    const fx = Math.sin(mark.yaw);
+    const fz = Math.cos(mark.yaw);
+    const size = mark.kind === 'RIDE' ? 5 : Math.floor(rand(2, 4.9));
+    // the line stands to one side so the player's own spot stays free
+    for (let i = 0; i < size; i++) {
+      const back = 0.5 + i * 0.78;
+      const x = mark.pos.x + fx * back + fz * 1.5;
+      const z = mark.pos.z + fz * back - fx * 1.5;
+      stander(x, z, { role: 'queue', front: i === 0 && mark.kind === 'STALL', yaw: mark.yaw + Math.PI + rand(-0.25, 0.25) }, mark.pos.y);
+    }
+  }
+}
+
+function placeWatchers() {
+  for (const id of MASCOT_IDS) {
+    const { pos, yaw } = mascotSpot(id);
+    for (let i = 0; i < 5; i++) {
+      // an arc either side of her, leaving the front open for the player
+      const a = yaw + (i % 2 ? 1 : -1) * rand(0.55, 1.5);
+      const r = rand(4.6, 6.8);
+      const x = pos.x + Math.sin(a) * r;
+      const z = pos.z + Math.cos(a) * r;
+      stander(x, z, { role: 'fan', mascot: id, face: pos, yaw: yawToward(x, z, pos) });
+    }
+  }
+}
+
+function placeAudiences() {
+  for (const mark of ctx.world.marks?.('SHOW') || []) {
+    if (mark.id === 'fireworks' || mark.id === 'parade') continue;
+    const stage = ctx.world.mark?.('STAGE', mark.id);
+    const face = stage ? stage.pos
+      : new THREE.Vector3(mark.pos.x + Math.sin(mark.yaw) * 8, 0, mark.pos.z + Math.cos(mark.yaw) * 8);
+    let dx = mark.pos.x - face.x;
+    let dz = mark.pos.z - face.z;
+    const len = Math.hypot(dx, dz) || 1;
+    dx /= len;
+    dz /= len;
+    for (let i = 0; i < 9; i++) {
+      const side = (i % 2 ? 1 : -1) * rand(1.2, 4.2);
+      const back = rand(-0.4, 3.2);
+      const x = mark.pos.x + dx * back - dz * side;
+      const z = mark.pos.z + dz * back + dx * side;
+      stander(x, z, { role: 'audience', show: mark.id, face, yaw: yawToward(x, z, face) }, mark.pos.y);
+    }
+  }
+  // parade watchers line both kerbs of the ring road, clear of the four spokes
+  const centre = new THREE.Vector3(0, 0, 0);
+  for (let i = 0; i < 22; i++) {
+    const a = Math.floor(i / 5.5) * (Math.PI / 2) + rand(0.35, 1.2);
+    const inner = i % 2 === 0;
+    const r = inner ? rand(54, 55.2) : rand(64.8, 66);
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    const face = inner ? new THREE.Vector3(x * 1.4, 0, z * 1.4) : centre;
+    stander(x, z, { role: 'audience', show: 'parade', face, yaw: yawToward(x, z, face) });
+  }
+}
+
+/** People actually using the furniture: benches and cafe chairs. */
+function placeSitters() {
+  const seats = (ctx.world.marks?.('PROP') || []).filter((m) => m.id === 'bench' || m.id === 'cafe_chair');
+  for (const mark of seats) {
+    if (Math.random() > (mark.id === 'bench' ? 0.55 : 0.5)) continue;
+    const fx = Math.sin(mark.yaw);
+    const fz = Math.cos(mark.yaw);
+    const places = mark.id === 'bench' ? pick([[-0.42], [0.42], [-0.42, 0.42]]) : [0];
+    for (const side of places) {
+      // the sit clip drops the hips behind the feet's spot, so stand the figure just forward of the seat
+      make({
+        kind: 'sit', role: 'sit', clip: 'sit', yaw: mark.yaw, y: mark.pos.y,
+        x: mark.pos.x + fx * 0.12 + fz * side, z: mark.pos.z + fz * 0.12 - fx * side,
+      });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- render set-up
+
+function buildMeshes() {
+  meshes = types.map((type, t) => {
+    const count = Math.max(1, guests.filter((g) => g.type === t).length);
+    const anim = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+    anim.setUsage(THREE.DynamicDrawUsage);
+    type.geometry.setAttribute('aAnim', anim);
+    const mesh = new THREE.InstancedMesh(type.geometry, figureMaterial(type.pose), count);
+    mesh.name = `guests_${t}`;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false; // culled per guest below
+    mesh.setColorAt(0, new THREE.Color('#ffffff'));
+    mesh.count = 0;
+    ctx.scene.add(mesh);
+    return { mesh, anim };
+  });
+
+  const held = (geometry, material, name) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, guests.length || 1);
+    mesh.name = name;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    ctx.scene.add(mesh);
+    return mesh;
+  };
+  cups = held(new THREE.CylinderGeometry(0.038, 0.03, 0.12, 10),
+    new THREE.MeshStandardMaterial({ color: '#ff9ac8', roughness: 0.35, emissive: '#5a1838' }), 'guest_cups');
+  phones = held(new THREE.BoxGeometry(0.075, 0.15, 0.012),
+    new THREE.MeshStandardMaterial({ color: '#15121c', roughness: 0.3, emissive: '#6d86c8', emissiveIntensity: 0.9 }), 'guest_phones');
+
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g2d = c.getContext('2d');
+  const grad = g2d.createRadialGradient(32, 32, 3, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(8,0,14,0.7)');
+  grad.addColorStop(1, 'rgba(8,0,14,0)');
+  g2d.fillStyle = grad;
+  g2d.fillRect(0, 0, 64, 64);
+  const geo = new THREE.PlaneGeometry(0.9, 0.9);
+  geo.rotateX(-Math.PI / 2);
+  shadows = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false,
+  }), guests.length || 1);
+  shadows.frustumCulled = false;
+  shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  shadows.count = 0;
+  ctx.scene.add(shadows);
+}
+
+// ---------------------------------------------------------------- behaviour
+
+function simulate(g, dt, player, mascots, talking) {
+  let speed = 0;
+  if (g.kind === 'walk') {
+    // wait politely instead of walking into someone ahead
+    const aheadX = player.x - g.x;
+    const aheadZ = player.z - g.z;
+    const blocked = aheadX * aheadX + aheadZ * aheadZ < 2.6 && aheadX * Math.sin(g.yaw) + aheadZ * Math.cos(g.yaw) > 0.5;
+    speed = g.pause > 0 ? 0 : blocked ? g.speed * 0.2 : g.speed;
+    const lane = g.lane;
+    g.s += speed * g.dir * dt;
+    if (lane.closed) {
+      g.s = ((g.s % lane.length) + lane.length) % lane.length;
+    } else if (g.s > lane.length || g.s < 0) {
+      g.s = Math.min(lane.length, Math.max(0, g.s));
+      g.dir *= -1;
+    }
+    sampleLane(lane, g.s, lanePoint);
+    // during the parade, strollers keep to the kerbs of the ring road
+    let lateral = g.lateral;
+    if (activeShow === 'parade') {
+      const r = Math.hypot(lanePoint.x, lanePoint.z);
+      if (r > 55 && r < 65) {
+        const outward = -lanePoint.tz * lanePoint.x + lanePoint.tx * lanePoint.z;
+        lateral = (outward >= 0 ? 1 : -1) * (r >= 60 ? 1 : -1) * (4.8 - Math.abs(r - 60));
+      }
+    }
+    g.shift = damp(g.shift ?? lateral, lateral, 0.8, dt);
+    g.x = lanePoint.x - lanePoint.tz * g.shift;
+    g.z = lanePoint.z + lanePoint.tx * g.shift;
+    g.y = lanePoint.y;
+    g.yaw = dampAngle(g.yaw, Math.atan2(lanePoint.tx * g.dir, lanePoint.tz * g.dir), 7, dt);
+  } else if (g.role === 'fan') {
+    const m = mascots?.get(g.mascot);
+    const target = m && Math.abs(m.pos.x - g.x) + Math.abs(m.pos.z - g.z) < 16 ? m.pos : g.face;
+    g.yaw = dampAngle(g.yaw, yawToward(g.x, g.z, target), 3, dt);
+  } else if (g.face) {
+    g.yaw = dampAngle(g.yaw, yawToward(g.x, g.z, g.face), 2, dt);
+  }
+
+  if (g.kind === 'sit') return animate(g, dt, 0, mascots);
+
+  // make way for the player and the mascots
+  let wantX = 0;
+  let wantZ = 0;
+  const avoid = (px, pz, radius) => {
+    const dx = g.x + g.ox - px;
+    const dz = g.z + g.oz - pz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= radius * radius || d2 < 1e-4) return;
+    const d = Math.sqrt(d2);
+    wantX += (dx / d) * (radius - d);
+    wantZ += (dz / d) * (radius - d);
+  };
+  avoid(player.x, player.z, 1.25);
+  if (mascots) for (const m of mascots.list()) avoid(m.pos.x, m.pos.z, talking === m.id ? 3.4 : 1.7);
+  if (wantX || wantZ) {
+    g.ox += wantX * Math.min(1, dt * 7);
+    g.oz += wantZ * Math.min(1, dt * 7);
+    probe.set(g.x + g.ox, g.y, g.z + g.oz);
+    ctx.world.collide?.(probe, 0.3);
+    g.ox = probe.x - g.x;
+    g.oz = probe.z - g.z;
+  } else if (g.ox || g.oz) {
+    g.ox = damp(g.ox, 0, 0.9, dt);
+    g.oz = damp(g.oz, 0, 0.9, dt);
+    if (Math.abs(g.ox) + Math.abs(g.oz) < 0.01) g.ox = g.oz = 0;
+  }
+
+  animate(g, dt, speed, mascots);
+}
+
+// what each kind of guest gets up to, repeats weighting the odds
+const MOODS = {
+  chat: ['idle', 'talk', 'talk', 'talk', 'nod', 'happy', 'laugh', 'shift', 'drink'],
+  queue: ['idle', 'idle', 'shift', 'shift', 'phone', 'phone', 'drink', 'nod'],
+  counter: ['talk', 'talk', 'nod', 'happy', 'drink', 'drink'],
+  fan: ['idle', 'shift', 'wave', 'wave', 'cheer', 'clap', 'phone', 'phone', 'laugh'],
+  audience: ['idle', 'idle', 'shift', 'nod', 'phone', 'drink'],
+  showing: ['clap', 'clap', 'cheer', 'cheer', 'dance', 'wave', 'idle'],
+  pause: ['phone', 'phone', 'drink', 'wave', 'happy'],
+};
+const ONCE = new Set(['wave', 'nod', 'happy']);
+
+function play(g, name, seconds) {
+  if (g.clip !== name) {
+    g.prev = g.clip;
+    g.prevT = g.t;
+    g.fade = BLEND;
+    g.clip = name;
+    g.t = name.startsWith('walk') ? rand(0, 1) : 0;
+  }
+  g.once = ONCE.has(name);
+  g.hold = seconds ?? (g.once ? clips[name].frames / fps - BLEND : rand(3.5, 9));
+}
+
+function animate(g, dt, speed, mascots) {
+  g.cheer -= dt;
+  g.hold -= dt;
+  g.fade = Math.max(0, g.fade - dt);
+  if (g.prev) g.prevT += dt;
+
+  if (g.role === 'walk') {
+    // strollers stop now and then to check a phone, sip, or wave
+    if (g.pause > 0) {
+      g.pause -= dt;
+    } else if (Math.random() < dt * 0.012) {
+      g.pause = rand(3, 7);
+      play(g, pick(MOODS.pause), g.pause);
+    }
+    if (g.pause <= 0) {
+      const walk = types[g.type].female ? 'walk_f' : 'walk_m';
+      if (speed > 0.3) {
+        play(g, walk, 1);
+        // advance by ground covered, so feet do not skate
+        const clip = clips[walk];
+        const cycle = clip.stride * types[g.type].hipY * g.scale || 1.35;
+        g.t += (speed * dt / cycle) * (clip.frames / fps);
+        return;
+      }
+      play(g, 'idle', 1);
+    }
+  } else if (g.role !== 'sit') {
+    if (g.cheer > 0) {
+      if (g.clip !== 'cheer' && g.clip !== 'clap') play(g, pick(['cheer', 'clap', 'clap']), g.cheer);
+    } else if (g.hold <= 0) {
+      let mood = g.role === 'queue' && g.front ? 'counter' : g.role;
+      if (g.role === 'audience' && g.show === activeShow) mood = 'showing';
+      if (g.role === 'fan' && mascots?.get(g.mascot)?.actor?.anim === 'dance') mood = 'showing';
+      play(g, pick(MOODS[mood] || MOODS.queue));
+    }
+  }
+  g.t += dt;
+}
+
+/** Row of the pose texture for a clip at time t. */
+function row(name, t) {
+  const clip = clips[name];
+  return clip.start + (Math.floor(t * fps) % clip.frames);
+}
+
+/** Puts a cup or a phone in the right hand, wherever the pose has taken it. */
+function hold(mesh, type, g, frame, offset) {
+  const { data, bones } = type.pose;
+  const at = (frame * bones + 10) * 8; // right hand
+  handQ.set(data[at], data[at + 1], data[at + 2], data[at + 3]);
+  handV.copy(type.joints[10]);
+  handV.x += offset.x;
+  handV.y += offset.y;
+  handV.z += offset.z;
+  handV.applyQuaternion(handQ);
+  handV.x += data[at + 4];
+  handV.y += data[at + 5];
+  handV.z += data[at + 6];
+  partM.makeRotationFromQuaternion(handQ);
+  partM.setPosition(handV);
+  partM.premultiply(rootM);
+  mesh.setMatrixAt(mesh.count++, partM);
+}
+
+const CUP_AT = { x: 0.03, y: -0.07, z: 0.05 };
+const PHONE_AT = { x: 0.03, y: -0.09, z: 0.05 };
+
+/** True when a guest would stand between the conversation camera and the mascot. */
+function blocksShot(x, z, m, cam) {
+  const ax = cam.x - m.pos.x;
+  const az = cam.z - m.pos.z;
+  const len2 = ax * ax + az * az || 1;
+  const t = Math.max(0, Math.min(1.25, ((x - m.pos.x) * ax + (z - m.pos.z) * az) / len2));
+  const dx = x - m.pos.x - ax * t;
+  const dz = z - m.pos.z - az * t;
+  return dx * dx + dz * dz < 3.2;
+}
+
+function draw() {
+  const cam = ctx.camera;
+  cam.updateMatrixWorld();
+  projection.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projection);
+  const talking = ctx.dialogue?.active;
+  const speaker = talking ? ctx.mascots?.get(talking) : null;
+  for (const set of meshes) set.mesh.count = 0;
+  cups.count = 0;
+  phones.count = 0;
+  let shadowCount = 0;
+
+  for (const g of guests) {
+    const x = g.x + g.ox;
+    const z = g.z + g.oz;
+    const dx = x - cam.position.x;
+    const dz = z - cam.position.z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 > DRAW_DISTANCE * DRAW_DISTANCE || d2 < 0.36) continue;
+    sphere.center.set(x, g.y + 0.9, z);
+    if (!frustum.intersectsSphere(sphere)) continue;
+    if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
+
+    const { mesh, anim } = meshes[g.type];
+    const type = types[g.type];
+    posV.set(x, g.y + (g.role === 'sit' ? 0 : 0.02), z);
+    q.setFromAxisAngle(UP, g.yaw);
+    scaleV.setScalar(g.scale);
+    rootM.compose(posV, q, scaleV);
+
+    const index = mesh.count++;
+    mesh.setMatrixAt(index, rootM);
+    mesh.setColorAt(index, g.tint);
+    const frame = row(g.clip, g.t);
+    const leaving = g.prev && g.fade > 0;
+    anim.setXYZ(index, frame, leaving ? row(g.prev, g.prevT) : frame, leaving ? g.fade / BLEND : 0);
+    if (d2 < 40 * 40) {
+      if (g.clip === 'drink' || (g.role === 'queue' && g.front)) hold(cups, type, g, frame, CUP_AT);
+      else if (g.clip === 'phone') hold(phones, type, g, frame, PHONE_AT);
+    }
+    if (d2 < 60 * 60) {
+      shadowM.makeTranslation(x, g.y + 0.07, z);
+      shadows.setMatrixAt(shadowCount++, shadowM);
+    }
+  }
+
+  for (const { mesh, anim } of meshes) {
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.needsUpdate = true;
+    anim.needsUpdate = true;
+  }
+  cups.instanceMatrix.needsUpdate = true;
+  phones.instanceMatrix.needsUpdate = true;
+  shadows.count = shadowCount;
+  shadows.instanceMatrix.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- module
+
+export default {
+  id: 'guests',
+
+  async init(c) {
+    ctx = c;
+    ({ types, clips, fps } = await loadFigures(ctx.world));
+    buildLanes();
+    placeWalkers();
+    placeChats();
+    placeQueues();
+    placeWatchers();
+    placeAudiences();
+    placeSitters();
+    buildMeshes();
+    ctx.bus.on('show:start', (e) => { activeShow = e?.id || null; });
+    ctx.bus.on('show:end', (e) => {
+      if (e?.id !== activeShow) return;
+      for (const g of guests) if (g.show === activeShow) g.cheer = rand(1.5, 4);
+      activeShow = null;
+    });
+    ctx.bus.on('ride:start', () => { riding = true; });
+    ctx.bus.on('ride:end', () => { riding = false; });
+    ctx.guests = { count: guests.length, list: guests };
+  },
+
+  update(dt) {
+    if (!shadows) return;
+    dt = Math.min(dt, 0.1);
+    // on a ride the camera leaves the player's body behind, so nobody needs to make way
+    const player = riding ? ctx.camera.position : ctx.player.position;
+    const mascots = ctx.mascots || null;
+    const talking = ctx.dialogue?.active || null;
+    for (const g of guests) simulate(g, dt, player, mascots, talking);
+    draw();
+  },
+};

@@ -1,0 +1,3929 @@
+{
+ "house_timber_default": {
+  "file": "house_timber_default.glb",
+  "width": 8.0,
+  "depth": 9.53,
+  "height": 12.64,
+  "tris": 141133,
+  "front": "-Y",
+  "lights": [
+   [
+    0.37,
+    2.35,
+    4.857
+   ],
+   [
+    -2.305,
+    2.45,
+    3.457
+   ],
+   [
+    -0.123,
+    5.303,
+    3.837
+   ],
+   [
+    3.895,
+    7.351,
+    2.571
+   ],
+   [
+    1.192,
+    2.06,
+    -3.673
+   ],
+   [
+    3.075,
+    2.07,
+    1.414
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 6.0,
+    "range": 4.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 3.0,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb060",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffd09a",
+    "intensity": 7.0,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_timber",
+  "variant": "default",
+  "min": [
+   -4.0,
+   -0.0,
+   -4.77
+  ],
+  "max": [
+   4.0,
+   12.63,
+   4.77
+  ],
+  "bytes": 4460500,
+  "draws": 12,
+  "verts": 179664
+ },
+ "house_timber_eaves_inn": {
+  "file": "house_timber_eaves_inn.glb",
+  "width": 10.47,
+  "depth": 8.71,
+  "height": 12.11,
+  "tris": 144954,
+  "front": "-Y",
+  "lights": [
+   [
+    2.114,
+    2.233,
+    3.956
+   ],
+   [
+    -2.983,
+    2.06,
+    2.896
+   ],
+   [
+    -1.109,
+    4.89,
+    3.236
+   ],
+   [
+    0.083,
+    6.968,
+    3.895
+   ],
+   [
+    -3.114,
+    2.06,
+    -3.264
+   ],
+   [
+    4.424,
+    2.07,
+    1.229
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 16.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb060",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 3.0,
+    "range": 4.5
+   },
+   {
+    "color": "#ffd09a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 7.0,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_timber",
+  "variant": "eaves_inn",
+  "min": [
+   -5.24,
+   -0.0,
+   -4.36
+  ],
+  "max": [
+   5.24,
+   12.11,
+   4.36
+  ],
+  "bytes": 4596224,
+  "draws": 11,
+  "verts": 185324
+ },
+ "house_timber_herringbone": {
+  "file": "house_timber_herringbone.glb",
+  "width": 6.04,
+  "depth": 8.53,
+  "height": 13.73,
+  "tris": 122846,
+  "front": "-Y",
+  "lights": [
+   [
+    0.259,
+    2.233,
+    4.045
+   ],
+   [
+    1.391,
+    2.06,
+    2.985
+   ],
+   [
+    1.412,
+    4.895,
+    3.145
+   ],
+   [
+    2.865,
+    9.585,
+    2.302
+   ],
+   [
+    1.068,
+    2.06,
+    -3.175
+   ],
+   [
+    2.109,
+    2.07,
+    -1.441
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 16.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb060",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 3.0,
+    "range": 4.5
+   },
+   {
+    "color": "#ffd09a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 7.0,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_timber",
+  "variant": "narrow_herringbone",
+  "min": [
+   -3.02,
+   -0.0,
+   -4.27
+  ],
+  "max": [
+   3.02,
+   13.73,
+   4.27
+  ],
+  "bytes": 3810780,
+  "draws": 11,
+  "verts": 152684
+ },
+ "house_stone_grand": {
+  "file": "house_stone_grand.glb",
+  "width": 13.19,
+  "depth": 12.24,
+  "height": 17.26,
+  "tris": 138786,
+  "front": "-Y",
+  "lights": [
+   [
+    1.09,
+    2.426,
+    5.088
+   ],
+   [
+    -4.44,
+    3.55,
+    4.168
+   ],
+   [
+    4.44,
+    3.3,
+    -4.992
+   ],
+   [
+    5.58,
+    3.3,
+    1.588
+   ],
+   [
+    -5.58,
+    3.3,
+    -2.412
+   ],
+   [
+    -0.0,
+    6.42,
+    3.838
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffac54",
+    "intensity": 10.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 5.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_stone",
+  "variant": "ashlar_grand",
+  "min": [
+   -6.6,
+   -0.0,
+   -6.12
+  ],
+  "max": [
+   6.6,
+   17.26,
+   6.12
+  ],
+  "bytes": 4023072,
+  "draws": 12,
+  "verts": 159171
+ },
+ "house_stone_rose": {
+  "file": "house_stone_rose.glb",
+  "width": 5.84,
+  "depth": 8.72,
+  "height": 16.53,
+  "tris": 110689,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.02,
+    2.235,
+    3.349
+   ],
+   [
+    1.075,
+    3.38,
+    2.429
+   ],
+   [
+    1.075,
+    6.19,
+    -2.901
+   ],
+   [
+    2.18,
+    3.13,
+    1.224
+   ],
+   [
+    -2.18,
+    3.13,
+    -0.401
+   ],
+   [
+    -1.075,
+    5.85,
+    2.099
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffac54",
+    "intensity": 10.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 5.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_stone",
+  "variant": "plaster_narrow",
+  "min": [
+   -2.92,
+   -0.0,
+   -4.36
+  ],
+  "max": [
+   2.92,
+   16.53,
+   4.36
+  ],
+  "bytes": 3120068,
+  "draws": 12,
+  "verts": 122446
+ },
+ "house_stone_gable": {
+  "file": "house_stone_gable.glb",
+  "width": 7.39,
+  "depth": 11.72,
+  "height": 16.58,
+  "tris": 105008,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.018,
+    2.256,
+    4.849
+   ],
+   [
+    -1.325,
+    3.38,
+    3.929
+   ],
+   [
+    1.325,
+    3.13,
+    -4.731
+   ],
+   [
+    2.68,
+    3.13,
+    1.499
+   ],
+   [
+    -2.68,
+    3.13,
+    -2.301
+   ],
+   [
+    -1.325,
+    6.175,
+    3.599
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffac54",
+    "intensity": 10.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 7.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb45a",
+    "intensity": 5.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "house_stone",
+  "variant": "ochre_front_gable",
+  "min": [
+   -3.7,
+   -0.0,
+   -5.86
+  ],
+  "max": [
+   3.7,
+   16.58,
+   5.86
+  ],
+  "bytes": 2963164,
+  "draws": 12,
+  "verts": 116337
+ },
+ "townhouse_rose": {
+  "file": "townhouse_rose.glb",
+  "width": 4.37,
+  "depth": 9.72,
+  "height": 16.33,
+  "tris": 43595,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.8,
+    2.53,
+    2.973
+   ],
+   [
+    0.8,
+    5.455,
+    2.973
+   ],
+   [
+    1.44,
+    8.305,
+    -1.977
+   ],
+   [
+    -0.828,
+    5.455,
+    -3.807
+   ],
+   [
+    0.8,
+    2.858,
+    2.883
+   ],
+   [
+    0.0,
+    3.88,
+    3.893
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 4.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "townhouse_narrow",
+  "variant": "stepped_rose",
+  "min": [
+   -2.19,
+   0.0,
+   -4.86
+  ],
+  "max": [
+   2.19,
+   16.33,
+   4.86
+  ],
+  "bytes": 1237364,
+  "draws": 8,
+  "verts": 48186
+ },
+ "townhouse_blue": {
+  "file": "townhouse_blue.glb",
+  "width": 6.07,
+  "depth": 11.72,
+  "height": 18.18,
+  "tris": 58955,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    2.605,
+    3.973
+   ],
+   [
+    1.633,
+    2.605,
+    3.973
+   ],
+   [
+    2.29,
+    8.605,
+    0.824
+   ],
+   [
+    -1.219,
+    5.605,
+    -4.807
+   ],
+   [
+    -1.633,
+    2.861,
+    3.883
+   ],
+   [
+    -0.817,
+    4.03,
+    4.893
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 4.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "townhouse_narrow",
+  "variant": "neck_blue",
+  "min": [
+   -3.04,
+   0.0,
+   -5.86
+  ],
+  "max": [
+   3.04,
+   18.18,
+   5.86
+  ],
+  "bytes": 1647128,
+  "draws": 8,
+  "verts": 64065
+ },
+ "townhouse_mint": {
+  "file": "townhouse_mint.glb",
+  "width": 4.77,
+  "depth": 9.22,
+  "height": 14.09,
+  "tris": 41679,
+  "front": "-Y",
+  "lights": [
+   [
+    0.9,
+    5.455,
+    2.723
+   ],
+   [
+    1.64,
+    5.455,
+    1.092
+   ],
+   [
+    -0.92,
+    5.455,
+    -3.557
+   ],
+   [
+    -0.9,
+    2.861,
+    2.633
+   ],
+   [
+    0.0,
+    3.88,
+    3.643
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 4.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "townhouse_narrow",
+  "variant": "spout_mint",
+  "min": [
+   -2.38,
+   0.0,
+   -4.61
+  ],
+  "max": [
+   2.38,
+   14.09,
+   4.61
+  ],
+  "bytes": 1193224,
+  "draws": 8,
+  "verts": 46541
+ },
+ "townhouse_cream": {
+  "file": "townhouse_cream.glb",
+  "width": 5.77,
+  "depth": 11.22,
+  "height": 15.21,
+  "tris": 55943,
+  "front": "-Y",
+  "lights": [
+   [
+    -1.533,
+    2.63,
+    3.724
+   ],
+   [
+    0.0,
+    2.63,
+    3.724
+   ],
+   [
+    2.14,
+    5.655,
+    1.847
+   ],
+   [
+    -1.15,
+    5.655,
+    -4.556
+   ],
+   [
+    1.533,
+    2.849,
+    3.634
+   ],
+   [
+    0.767,
+    4.08,
+    4.644
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 3.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 4.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "townhouse_narrow",
+  "variant": "bell_wide_cream",
+  "min": [
+   -2.88,
+   0.0,
+   -5.61
+  ],
+  "max": [
+   2.88,
+   15.21,
+   5.61
+  ],
+  "bytes": 1634164,
+  "draws": 8,
+  "verts": 64314
+ },
+ "shop_corner_charms": {
+  "file": "shop_corner_charms.glb",
+  "width": 10.04,
+  "depth": 10.25,
+  "height": 13.88,
+  "tris": 168756,
+  "front": "-Y",
+  "lights": [
+   [
+    4.584,
+    4.19,
+    4.628
+   ],
+   [
+    -0.669,
+    2.436,
+    6.107
+   ],
+   [
+    0.276,
+    3.058,
+    5.061
+   ],
+   [
+    4.702,
+    2.436,
+    1.265
+   ],
+   [
+    4.975,
+    3.058,
+    0.32
+   ],
+   [
+    4.025,
+    2.25,
+    4.07
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ff4fb4",
+    "intensity": 7.0,
+    "range": 5.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 34.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.0,
+    "range": 3.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 30.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.0,
+    "range": 3.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 12.0,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_corner",
+  "variant": "default",
+  "min": [
+   -5.02,
+   -0.0,
+   -5.12
+  ],
+  "max": [
+   5.02,
+   13.88,
+   5.12
+  ],
+  "bytes": 5176284,
+  "draws": 26,
+  "verts": 208316
+ },
+ "shop_corner_curios": {
+  "file": "shop_corner_curios.glb",
+  "width": 11.04,
+  "depth": 10.25,
+  "height": 16.12,
+  "tris": 180124,
+  "front": "-Y",
+  "lights": [
+   [
+    5.082,
+    4.19,
+    4.628
+   ],
+   [
+    -0.17,
+    2.436,
+    6.108
+   ],
+   [
+    0.775,
+    3.058,
+    5.061
+   ],
+   [
+    5.2,
+    2.436,
+    1.266
+   ],
+   [
+    5.474,
+    3.058,
+    0.321
+   ],
+   [
+    4.524,
+    2.25,
+    4.07
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#b07cff",
+    "intensity": 7.0,
+    "range": 5.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 34.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.0,
+    "range": 3.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 30.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.0,
+    "range": 3.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 12.0,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_corner",
+  "variant": "old_dark_three",
+  "min": [
+   -5.52,
+   -0.0,
+   -5.12
+  ],
+  "max": [
+   5.52,
+   16.11,
+   5.12
+  ],
+  "bytes": 5565624,
+  "draws": 25,
+  "verts": 223687
+ },
+ "shop_tailor_harlequin": {
+  "file": "shop_tailor_harlequin.glb",
+  "width": 7.06,
+  "depth": 8.96,
+  "height": 15.38,
+  "tris": 101645,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.91,
+    2.67,
+    3.163
+   ],
+   [
+    1.65,
+    0.61,
+    4.873
+   ],
+   [
+    -0.991,
+    4.142,
+    4.241
+   ],
+   [
+    0.985,
+    4.13,
+    4.238
+   ],
+   [
+    -0.868,
+    5.525,
+    4.373
+   ],
+   [
+    0.868,
+    5.525,
+    4.373
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 28.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.5,
+    "range": 5.0
+   },
+   {
+    "color": "#ffbf74",
+    "intensity": 3.3467129818927033,
+    "range": 3.4
+   },
+   {
+    "color": "#ffbf74",
+    "intensity": 3.3467129818927033,
+    "range": 3.4
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 3.5,
+    "range": 9.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 3.5,
+    "range": 9.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_tailor",
+  "variant": "carnival_stepped_tall",
+  "min": [
+   -3.53,
+   -0.01,
+   -4.48
+  ],
+  "max": [
+   3.53,
+   15.36,
+   4.48
+  ],
+  "bytes": 2596648,
+  "draws": 21,
+  "verts": 98671
+ },
+ "shop_keepsakes": {
+  "file": "shop_keepsakes.glb",
+  "width": 6.63,
+  "depth": 9.04,
+  "height": 12.1,
+  "tris": 119778,
+  "front": "-Y",
+  "lights": [
+   [
+    0.625,
+    2.158,
+    4.402
+   ],
+   [
+    -1.825,
+    0.61,
+    4.302
+   ],
+   [
+    -2.725,
+    2.51,
+    3.532
+   ],
+   [
+    -1.41,
+    7.739,
+    3.292
+   ],
+   [
+    -0.633,
+    3.103,
+    4.213
+   ],
+   [
+    0.0,
+    5.145,
+    3.827
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 26.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 4.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.5,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcf96",
+    "intensity": 12.482025284570112,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcf96",
+    "intensity": 3.0,
+    "range": 3.2
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_luggage",
+  "variant": "default",
+  "min": [
+   -3.31,
+   -0.0,
+   -4.52
+  ],
+  "max": [
+   3.31,
+   12.1,
+   4.52
+  ],
+  "bytes": 3284620,
+  "draws": 15,
+  "verts": 130264
+ },
+ "shop_perfume": {
+  "file": "shop_perfume.glb",
+  "width": 6.61,
+  "depth": 9.58,
+  "height": 14.8,
+  "tris": 110369,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.625,
+    1.9,
+    4.18
+   ],
+   [
+    1.525,
+    0.61,
+    4.53
+   ],
+   [
+    2.425,
+    2.51,
+    3.76
+   ],
+   [
+    -2.9,
+    10.418,
+    1.96
+   ],
+   [
+    0.545,
+    3.012,
+    4.434
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 18.2,
+    "range": 8.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 4.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.5,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcf96",
+    "intensity": 17.095659400815517,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_luggage",
+  "variant": "timber_gable",
+  "min": [
+   -3.31,
+   -0.0,
+   -4.79
+  ],
+  "max": [
+   3.31,
+   14.8,
+   4.79
+  ],
+  "bytes": 3268440,
+  "draws": 14,
+  "verts": 130830
+ },
+ "shop_patisserie": {
+  "file": "shop_patisserie.glb",
+  "width": 8.49,
+  "depth": 10.08,
+  "height": 15.75,
+  "tris": 137089,
+  "front": "-Y",
+  "lights": [
+   [
+    2.001,
+    1.9,
+    4.43
+   ],
+   [
+    -1.999,
+    2.158,
+    4.88
+   ],
+   [
+    0.001,
+    0.61,
+    4.78
+   ],
+   [
+    -3.624,
+    2.51,
+    4.01
+   ],
+   [
+    0.001,
+    10.561,
+    3.77
+   ],
+   [
+    0.01,
+    3.092,
+    4.691
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 13.649999999999999,
+    "range": 8.0
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 13.649999999999999,
+    "range": 8.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 9.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 4.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 4.5,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcf96",
+    "intensity": 11.5,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "shop_luggage",
+  "variant": "wide_three_storey",
+  "min": [
+   -4.25,
+   -0.0,
+   -5.04
+  ],
+  "max": [
+   4.25,
+   15.75,
+   5.04
+  ],
+  "bytes": 3872588,
+  "draws": 14,
+  "verts": 154780
+ },
+ "tower_house_slate": {
+  "file": "tower_house_slate.glb",
+  "width": 8.82,
+  "depth": 8.98,
+  "height": 18.76,
+  "tris": 134188,
+  "front": "-Y",
+  "lights": [
+   [
+    1.385,
+    2.72,
+    3.812
+   ],
+   [
+    1.514,
+    4.85,
+    3.812
+   ],
+   [
+    -3.27,
+    10.8,
+    4.932
+   ],
+   [
+    1.572,
+    11.252,
+    2.862
+   ],
+   [
+    -2.368,
+    2.05,
+    4.552
+   ],
+   [
+    0.212,
+    1.8,
+    -4.588
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 22.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 9.0,
+    "range": 6.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 6.0,
+    "range": 7.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 5.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 5.0,
+    "range": 5.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 7.0,
+    "range": 6.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "tower_house",
+  "variant": "octagon_slate",
+  "min": [
+   -4.41,
+   0.0,
+   -4.49
+  ],
+  "max": [
+   4.41,
+   18.76,
+   4.49
+  ],
+  "bytes": 3946216,
+  "draws": 24,
+  "verts": 155883
+ },
+ "hotel_splendide": {
+  "file": "hotel_splendide.glb",
+  "width": 21.17,
+  "depth": 14.09,
+  "height": 20.65,
+  "tris": 95907,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.086,
+    3.287,
+    6.335
+   ],
+   [
+    -3.269,
+    2.84,
+    5.965
+   ],
+   [
+    3.098,
+    2.84,
+    5.965
+   ],
+   [
+    -5.391,
+    6.61,
+    6.145
+   ],
+   [
+    5.22,
+    6.61,
+    6.145
+   ],
+   [
+    3.098,
+    5.66,
+    -6.915
+   ],
+   [
+    10.474,
+    6.735,
+    6.332
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffab55",
+    "intensity": 19.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 6.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 6.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 10.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 10.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 5.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ff3f7d",
+    "intensity": 16.0,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "hotel",
+  "variant": "grand_four",
+  "min": [
+   -10.59,
+   0.0,
+   -7.04
+  ],
+  "max": [
+   10.59,
+   20.65,
+   7.04
+  ],
+  "bytes": 3568256,
+  "draws": 10,
+  "verts": 136009
+ },
+ "hotel_inn": {
+  "file": "hotel_inn.glb",
+  "width": 13.17,
+  "depth": 10.09,
+  "height": 17.42,
+  "tris": 64775,
+  "front": "-Y",
+  "lights": [
+   [
+    0.086,
+    3.287,
+    4.335
+   ],
+   [
+    -3.244,
+    2.84,
+    3.965
+   ],
+   [
+    3.416,
+    2.84,
+    3.965
+   ],
+   [
+    -3.244,
+    6.61,
+    4.145
+   ],
+   [
+    3.416,
+    6.61,
+    4.145
+   ],
+   [
+    3.416,
+    5.66,
+    -4.915
+   ],
+   [
+    -6.474,
+    5.285,
+    4.332
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffab55",
+    "intensity": 19.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 6.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 6.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 10.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 10.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffab55",
+    "intensity": 5.0,
+    "range": 6.0
+   },
+   {
+    "color": "#ff4fb4",
+    "intensity": 11.374999999999998,
+    "range": 10.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "hotel",
+  "variant": "narrow_steep",
+  "min": [
+   -6.59,
+   0.0,
+   -5.04
+  ],
+  "max": [
+   6.59,
+   17.42,
+   5.04
+  ],
+  "bytes": 2294616,
+  "draws": 10,
+  "verts": 93393
+ },
+ "cafe_gallery_default": {
+  "file": "cafe_gallery_default.glb",
+  "width": 12.19,
+  "depth": 11.25,
+  "height": 12.81,
+  "tris": 146962,
+  "front": "-Y",
+  "lights": [
+   [
+    -2.896,
+    1.55,
+    3.05
+   ],
+   [
+    3.114,
+    1.55,
+    3.05
+   ],
+   [
+    0.109,
+    2.7,
+    3.56
+   ],
+   [
+    3.683,
+    5.49,
+    4.84
+   ],
+   [
+    -5.231,
+    2.804,
+    5.44
+   ],
+   [
+    0.109,
+    4.069,
+    5.375
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc37a",
+    "intensity": 30.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 30.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 32.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 20.0,
+    "range": 7.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 10.0,
+    "range": 7.0
+   },
+   {
+    "color": "#ff4fb4",
+    "intensity": 8.0,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "cafe_gallery",
+  "variant": "default",
+  "min": [
+   -6.09,
+   -0.0,
+   -5.62
+  ],
+  "max": [
+   6.09,
+   12.81,
+   5.62
+  ],
+  "bytes": 4495324,
+  "draws": 27,
+  "verts": 180559
+ },
+ "arcade_passage_default": {
+  "file": "arcade_passage_default.glb",
+  "width": 8.65,
+  "depth": 9.41,
+  "height": 16.39,
+  "tris": 151953,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    3.366,
+    1.0
+   ],
+   [
+    0.0,
+    3.382,
+    3.0
+   ],
+   [
+    0.0,
+    3.382,
+    -3.0
+   ],
+   [
+    -1.59,
+    1.76,
+    -2.61
+   ],
+   [
+    1.59,
+    1.76,
+    -0.743
+   ],
+   [
+    -1.59,
+    1.76,
+    -0.711
+   ],
+   [
+    -1.59,
+    1.76,
+    1.268
+   ],
+   [
+    1.59,
+    1.76,
+    0.78
+   ],
+   [
+    -2.73,
+    3.014,
+    4.706
+   ],
+   [
+    2.73,
+    3.014,
+    -4.706
+   ],
+   [
+    0.0,
+    5.111,
+    5.65
+   ],
+   [
+    -1.333,
+    2.415,
+    2.82
+   ],
+   [
+    1.333,
+    2.415,
+    -2.82
+   ],
+   [
+    1.346,
+    1.985,
+    3.11
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 15.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 15.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 15.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 5.3999999999999995,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 5.3999999999999995,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 5.3999999999999995,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 5.3999999999999995,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 5.3999999999999995,
+    "range": 4.5
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 7.5,
+    "range": 9.0
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 7.5,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc37a",
+    "intensity": 12.0,
+    "range": 7.0
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 6.75,
+    "range": 7.0
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 6.75,
+    "range": 7.0
+   },
+   {
+    "color": "#ffb25c",
+    "intensity": 1.7999999999999998,
+    "range": 3.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "arcade_passage",
+  "variant": "default",
+  "min": [
+   -4.33,
+   -0.0,
+   -4.71
+  ],
+  "max": [
+   4.33,
+   16.39,
+   4.71
+  ],
+  "bytes": 4585340,
+  "draws": 15,
+  "verts": 184773,
+  "passage_width": 2.8
+ },
+ "warehouse_wharf": {
+  "file": "warehouse_wharf.glb",
+  "width": 11.34,
+  "depth": 10.23,
+  "height": 15.92,
+  "tris": 59329,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    3.586,
+    4.455
+   ],
+   [
+    1.667,
+    5.805,
+    4.155
+   ],
+   [
+    0.0,
+    6.438,
+    5.0
+   ],
+   [
+    -5.56,
+    5.855,
+    -0.445
+   ],
+   [
+    5.56,
+    5.855,
+    -0.445
+   ],
+   [
+    1.667,
+    5.955,
+    -5.005
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 28.0,
+    "range": 9.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 28.0,
+    "range": 9.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 35.0,
+    "range": 9.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 23.8,
+    "range": 9.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 23.8,
+    "range": 9.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 23.8,
+    "range": 9.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "warehouse",
+  "variant": "default",
+  "min": [
+   -5.67,
+   -0.0,
+   -5.11
+  ],
+  "max": [
+   5.67,
+   15.92,
+   5.11
+  ],
+  "bytes": 1932520,
+  "draws": 10,
+  "verts": 78657
+ },
+ "civic_hall_ruby": {
+  "file": "civic_hall_ruby.glb",
+  "width": 30.76,
+  "depth": 19.64,
+  "height": 34.0,
+  "tris": 123206,
+  "front": "-Y",
+  "lights": [
+   [
+    -10.5,
+    7.95,
+    4.57
+   ],
+   [
+    -0.483,
+    7.95,
+    4.57
+   ],
+   [
+    8.567,
+    7.95,
+    4.57
+   ],
+   [
+    5.55,
+    3.0,
+    6.47
+   ],
+   [
+    0.0,
+    18.238,
+    4.67
+   ],
+   [
+    -7.0,
+    2.7,
+    9.57
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffd9a6",
+    "intensity": 4846.26,
+    "range": 30.0
+   },
+   {
+    "color": "#ffd9a6",
+    "intensity": 1211.565,
+    "range": 30.0
+   },
+   {
+    "color": "#ffd9a6",
+    "intensity": 4846.26,
+    "range": 30.0
+   },
+   {
+    "color": "#ffc27a",
+    "intensity": 90.0,
+    "range": 16.0
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 150.0,
+    "range": 17.0
+   },
+   {
+    "color": "#ffc27a",
+    "intensity": 180.0,
+    "range": 15.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "civic_hall_grand",
+  "variant": "compact_ruby",
+  "min": [
+   -15.38,
+   0.0,
+   -9.82
+  ],
+  "max": [
+   15.38,
+   34.0,
+   9.82
+  ],
+  "bytes": 3305796,
+  "draws": 10,
+  "verts": 131576
+ },
+ "clock_tower_default": {
+  "file": "clock_tower_default.glb",
+  "width": 25.2,
+  "depth": 14.42,
+  "height": 25.45,
+  "tris": 206578,
+  "front": "-Y",
+  "lights": [
+   [
+    0.38,
+    3.1,
+    5.849
+   ],
+   [
+    -5.91,
+    4.18,
+    5.449
+   ],
+   [
+    8.796,
+    4.18,
+    5.449
+   ],
+   [
+    0.38,
+    15.58,
+    5.649
+   ],
+   [
+    -3.72,
+    15.58,
+    1.549
+   ],
+   [
+    4.48,
+    15.58,
+    1.549
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffb45e",
+    "intensity": 81.0,
+    "range": 13.0
+   },
+   {
+    "color": "#ffb45e",
+    "intensity": 117.0,
+    "range": 14.0
+   },
+   {
+    "color": "#ffb45e",
+    "intensity": 117.0,
+    "range": 14.0
+   },
+   {
+    "color": "#ffb866",
+    "intensity": 54.0,
+    "range": 13.0
+   },
+   {
+    "color": "#ffb866",
+    "intensity": 54.0,
+    "range": 13.0
+   },
+   {
+    "color": "#ffb866",
+    "intensity": 54.0,
+    "range": 13.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "clock_tower_hall",
+  "variant": "default",
+  "min": [
+   -12.6,
+   -0.03,
+   -7.21
+  ],
+  "max": [
+   12.6,
+   25.42,
+   7.21
+  ],
+  "bytes": 5554188,
+  "draws": 12,
+  "verts": 216305
+ },
+ "gate_arch_grand": {
+  "file": "gate_arch_grand.glb",
+  "width": 13.02,
+  "depth": 5.42,
+  "height": 13.56,
+  "tris": 158518,
+  "front": "-Y",
+  "lights": [
+   [
+    -3.861,
+    3.844,
+    2.101
+   ],
+   [
+    -3.861,
+    3.844,
+    -2.131
+   ],
+   [
+    3.859,
+    3.844,
+    2.101
+   ],
+   [
+    3.859,
+    3.844,
+    -2.131
+   ],
+   [
+    -0.001,
+    4.946,
+    -0.015
+   ],
+   [
+    -0.001,
+    7.942,
+    2.545
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 34.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc880",
+    "intensity": 20.0,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "gate_arch_town",
+  "variant": "grand_slate",
+  "min": [
+   -6.51,
+   -0.01,
+   -2.71
+  ],
+  "max": [
+   6.51,
+   13.55,
+   2.71
+  ],
+  "bytes": 4942732,
+  "draws": 12,
+  "verts": 200703,
+  "passage_width": 4.5,
+  "passage_height": 5.2
+ },
+ "gate_arch_battlement": {
+  "file": "gate_arch_battlement.glb",
+  "width": 9.01,
+  "depth": 3.81,
+  "height": 7.61,
+  "tris": 96678,
+  "front": "-Y",
+  "lights": [
+   [
+    -2.608,
+    3.329,
+    1.296
+   ],
+   [
+    -2.608,
+    3.329,
+    -1.676
+   ],
+   [
+    2.611,
+    3.329,
+    1.296
+   ],
+   [
+    2.611,
+    3.329,
+    -1.676
+   ],
+   [
+    0.002,
+    4.246,
+    -0.19
+   ],
+   [
+    0.002,
+    6.032,
+    1.74
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 11.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 34.0,
+    "range": 9.0
+   },
+   {
+    "color": "#ffc880",
+    "intensity": 20.0,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "gate_arch_town",
+  "variant": "battlement",
+  "min": [
+   -4.51,
+   -0.01,
+   -1.91
+  ],
+  "max": [
+   4.51,
+   7.6,
+   1.91
+  ],
+  "bytes": 2864892,
+  "draws": 10,
+  "verts": 117169,
+  "passage_width": 3.4,
+  "passage_height": 4.3
+ },
+ "tower_keep_royal": {
+  "file": "tower_keep_royal.glb",
+  "width": 11.73,
+  "depth": 11.77,
+  "height": 41.46,
+  "tris": 250354,
+  "front": "-Y",
+  "lights": [
+   [
+    -2.45,
+    4.17,
+    5.633
+   ],
+   [
+    2.45,
+    4.17,
+    5.633
+   ],
+   [
+    0.0,
+    28.548,
+    5.683
+   ],
+   [
+    5.7,
+    28.548,
+    -0.017
+   ],
+   [
+    0.0,
+    28.548,
+    -5.717
+   ],
+   [
+    -5.7,
+    28.548,
+    -0.017
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 38.25,
+    "range": 14.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 38.25,
+    "range": 14.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 54.0,
+    "range": 16.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 54.0,
+    "range": 16.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 54.0,
+    "range": 16.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 54.0,
+    "range": 16.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "tower_keep_ornate",
+  "variant": "grand_banded",
+  "min": [
+   -5.87,
+   0.0,
+   -5.88
+  ],
+  "max": [
+   5.87,
+   41.46,
+   5.88
+  ],
+  "bytes": 7253400,
+  "draws": 13,
+  "verts": 292234
+ },
+ "castle_fairy": {
+  "file": "castle_fairy.glb",
+  "width": 75.89,
+  "depth": 62.77,
+  "height": 87.02,
+  "tris": 13561,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "castle_far",
+  "variant": "fairy_spires",
+  "min": [
+   -37.95,
+   0.0,
+   -31.38
+  ],
+  "max": [
+   37.95,
+   87.02,
+   31.38
+  ],
+  "bytes": 755608,
+  "draws": 9,
+  "verts": 31963
+ },
+ "castle_royal": {
+  "file": "castle_royal.glb",
+  "width": 68.1,
+  "depth": 45.53,
+  "height": 68.57,
+  "tris": 13273,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "castle_far",
+  "variant": "default",
+  "min": [
+   -34.05,
+   0.0,
+   -22.76
+  ],
+  "max": [
+   34.05,
+   68.57,
+   22.76
+  ],
+  "bytes": 751832,
+  "draws": 7,
+  "verts": 29158
+ },
+ "monument_star": {
+  "file": "monument_star.glb",
+  "width": 10.0,
+  "depth": 3.41,
+  "height": 9.39,
+  "tris": 98639,
+  "front": "-Y",
+  "lights": [
+   [
+    -4.68,
+    3.88,
+    0.35
+   ],
+   [
+    4.68,
+    3.88,
+    0.35
+   ],
+   [
+    -2.51,
+    1.143,
+    3.14
+   ],
+   [
+    2.51,
+    1.143,
+    3.14
+   ],
+   [
+    0.0,
+    5.632,
+    1.52
+   ],
+   [
+    0.0,
+    5.382,
+    2.4
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 18.0,
+    "range": 8.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 18.0,
+    "range": 8.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.0
+   },
+   {
+    "color": "#8cc6ff",
+    "intensity": 30.250000000000004,
+    "range": 14.0
+   },
+   {
+    "color": "#8cc6ff",
+    "intensity": 27.5,
+    "range": 13.0
+   }
+  ],
+  "mount": "wall_ground",
+  "asset": "monument_star",
+  "variant": "grand_azure",
+  "min": [
+   -5.0,
+   -0.0,
+   -0.01
+  ],
+  "max": [
+   4.99,
+   9.39,
+   3.4
+  ],
+  "bytes": 2279840,
+  "draws": 11,
+  "verts": 88905
+ },
+ "fountain_grand": {
+  "file": "fountain_grand.glb",
+  "width": 6.98,
+  "depth": 6.99,
+  "height": 4.63,
+  "tris": 237818,
+  "front": "-Y",
+  "lights": [
+   [
+    1.231,
+    2.375,
+    1.23
+   ],
+   [
+    1.698,
+    0.79,
+    -0.0
+   ],
+   [
+    1.231,
+    2.375,
+    -1.23
+   ],
+   [
+    -1.229,
+    2.375,
+    -1.23
+   ],
+   [
+    -1.229,
+    2.375,
+    1.23
+   ],
+   [
+    0.001,
+    0.79,
+    -1.698
+   ],
+   [
+    -1.697,
+    0.79,
+    -0.0
+   ],
+   [
+    0.001,
+    0.79,
+    1.697
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffd7a4",
+    "intensity": 3.0,
+    "range": 4.063275418783465
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 14.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffd7a4",
+    "intensity": 3.0,
+    "range": 4.063275418783465
+   },
+   {
+    "color": "#ffd7a4",
+    "intensity": 3.0,
+    "range": 4.063275418783465
+   },
+   {
+    "color": "#ffd7a4",
+    "intensity": 3.0,
+    "range": 4.063275418783465
+   }
+  ],
+  "mount": "ground",
+  "asset": "fountain_tiered",
+  "variant": "quatrefoil_grand",
+  "min": [
+   -3.49,
+   -0.02,
+   -3.49
+  ],
+  "max": [
+   3.49,
+   4.6,
+   3.49
+  ],
+  "bytes": 4750576,
+  "draws": 11,
+  "verts": 176917
+ },
+ "bandstand_cupola": {
+  "file": "bandstand_cupola.glb",
+  "width": 6.39,
+  "depth": 6.68,
+  "height": 8.17,
+  "tris": 150250,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    3.21,
+    -0.143
+   ],
+   [
+    0.0,
+    3.2,
+    3.147
+   ],
+   [
+    3.29,
+    3.196,
+    -0.143
+   ],
+   [
+    0.0,
+    3.205,
+    -3.433
+   ],
+   [
+    -3.29,
+    3.187,
+    -0.143
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 65.0,
+    "range": 15.400000000000002
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 8.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 8.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "bandstand",
+  "variant": "copper_cupola",
+  "min": [
+   -3.2,
+   -0.0,
+   -3.34
+  ],
+  "max": [
+   3.2,
+   8.17,
+   3.34
+  ],
+  "bytes": 4081892,
+  "draws": 12,
+  "verts": 158614
+ },
+ "balustrade_urns": {
+  "file": "balustrade_urns.glb",
+  "width": 6.4,
+  "depth": 0.59,
+  "height": 1.73,
+  "tris": 48266,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "balustrade",
+  "variant": "terrace_urns",
+  "min": [
+   -3.2,
+   0.0,
+   -0.3
+  ],
+  "max": [
+   3.2,
+   1.73,
+   0.3
+  ],
+  "bytes": 1148568,
+  "draws": 5,
+  "verts": 42436
+ },
+ "balustrade_lanterns": {
+  "file": "balustrade_lanterns.glb",
+  "width": 3.0,
+  "depth": 0.56,
+  "height": 2.75,
+  "tris": 48264,
+  "front": "-Y",
+  "lights": [
+   [
+    -1.235,
+    2.243,
+    0.016
+   ],
+   [
+    1.235,
+    2.243,
+    0.016
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 9.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 9.0,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "balustrade",
+  "variant": "stair_lanterns",
+  "min": [
+   -1.5,
+   0.0,
+   -0.28
+  ],
+  "max": [
+   1.5,
+   2.75,
+   0.28
+  ],
+  "bytes": 1178668,
+  "draws": 11,
+  "verts": 44894
+ },
+ "bridge_stone": {
+  "file": "bridge_stone.glb",
+  "width": 7.0,
+  "depth": 3.86,
+  "height": 4.59,
+  "tris": 73298,
+  "front": "-Y",
+  "lights": [
+   [
+    -3.165,
+    2.463,
+    1.365
+   ],
+   [
+    3.165,
+    2.463,
+    -1.365
+   ],
+   [
+    0.0,
+    -0.549,
+    -0.0
+   ],
+   [
+    0.0,
+    0.9,
+    1.83
+   ],
+   [
+    0.0,
+    0.9,
+    -1.83
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 34.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 34.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 20.4,
+    "range": 9.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 3.4000000000000004,
+    "range": 6.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 3.4000000000000004,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "bridge_stone",
+  "variant": "default",
+  "min": [
+   -3.5,
+   -1.75,
+   -1.93
+  ],
+  "max": [
+   3.5,
+   2.84,
+   1.93
+  ],
+  "bytes": 2072288,
+  "draws": 9,
+  "verts": 81883
+ },
+ "gate_pier_lantern": {
+  "file": "gate_pier_lantern.glb",
+  "width": 1.58,
+  "depth": 1.36,
+  "height": 5.67,
+  "tris": 65584,
+  "front": "-Y",
+  "lights": [
+   [
+    0.001,
+    4.979,
+    0.002
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 32.0,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "gate_pier",
+  "variant": "grand_lantern",
+  "min": [
+   -0.79,
+   0.01,
+   -0.68
+  ],
+  "max": [
+   0.79,
+   5.68,
+   0.68
+  ],
+  "bytes": 1457408,
+  "draws": 13,
+  "verts": 52951
+ },
+ "iron_gate_grand": {
+  "file": "iron_gate_grand.glb",
+  "width": 5.94,
+  "depth": 0.99,
+  "height": 5.36,
+  "tris": 71422,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.002,
+    3.986,
+    0.022
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 55.0,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "iron_gate",
+  "variant": "grand_rusticated",
+  "min": [
+   -2.97,
+   -0.0,
+   -0.49
+  ],
+  "max": [
+   2.97,
+   5.36,
+   0.49
+  ],
+  "bytes": 1820700,
+  "draws": 10,
+  "verts": 71172
+ },
+ "pergola_trellis": {
+  "file": "pergola_trellis.glb",
+  "width": 6.68,
+  "depth": 2.87,
+  "height": 3.05,
+  "tris": 49460,
+  "front": "-Y",
+  "lights": [
+   [
+    -1.729,
+    2.1,
+    -0.03
+   ],
+   [
+    -0.002,
+    2.1,
+    -0.028
+   ],
+   [
+    1.737,
+    2.1,
+    -0.01
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 8.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 8.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 8.0,
+    "range": 7.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "pergola",
+  "variant": "painted_trellis",
+  "min": [
+   -3.34,
+   -0.0,
+   -1.44
+  ],
+  "max": [
+   3.34,
+   3.04,
+   1.44
+  ],
+  "bytes": 1625240,
+  "draws": 9,
+  "verts": 65743
+ },
+ "lamp_globe_five": {
+  "file": "lamp_globe_five.glb",
+  "width": 1.56,
+  "depth": 1.56,
+  "height": 5.0,
+  "tris": 24838,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.0,
+    4.646,
+    -0.0
+   ],
+   [
+    -0.0,
+    1.861,
+    -0.0
+   ],
+   [
+    -0.0,
+    2.765,
+    -0.0
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffcf94",
+    "intensity": 2.5,
+    "range": 6.0
+   },
+   {
+    "color": "#ffcf94",
+    "intensity": 14.688000000000002,
+    "range": 11.0
+   },
+   {
+    "color": "#ffcf94",
+    "intensity": 6.912000000000001,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "lamp_post_globe",
+  "variant": "five_grand",
+  "min": [
+   -0.78,
+   0.0,
+   -0.78
+  ],
+  "max": [
+   0.78,
+   5.0,
+   0.78
+  ],
+  "bytes": 556240,
+  "draws": 8,
+  "verts": 20337
+ },
+ "lamp_gas_triple": {
+  "file": "lamp_gas_triple.glb",
+  "width": 1.89,
+  "depth": 0.49,
+  "height": 5.58,
+  "tris": 28921,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.701,
+    4.718,
+    0.001
+   ],
+   [
+    0.0,
+    5.016,
+    0.0
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 42.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 42.0,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "lamp_post_gas",
+  "variant": "triple",
+  "min": [
+   -0.95,
+   0.0,
+   -0.25
+  ],
+  "max": [
+   0.95,
+   5.58,
+   0.25
+  ],
+  "bytes": 686428,
+  "draws": 6,
+  "verts": 25554
+ },
+ "lamp_gas_twin": {
+  "file": "lamp_gas_twin.glb",
+  "width": 1.64,
+  "depth": 0.47,
+  "height": 4.75,
+  "tris": 25703,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.6,
+    4.207,
+    -0.005
+   ],
+   [
+    0.6,
+    4.204,
+    -0.005
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 45.0,
+    "range": 11.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 45.0,
+    "range": 11.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "lamp_post_gas",
+  "variant": "twin",
+  "min": [
+   -0.82,
+   0.0,
+   -0.24
+  ],
+  "max": [
+   0.82,
+   4.75,
+   0.24
+  ],
+  "bytes": 600704,
+  "draws": 4,
+  "verts": 22267
+ },
+ "festoon_fairground": {
+  "file": "festoon_fairground.glb",
+  "width": 7.0,
+  "depth": 0.07,
+  "height": 1.13,
+  "tris": 12904,
+  "front": "-Y",
+  "lights": [
+   [
+    0.812,
+    -0.627,
+    -0.0
+   ],
+   [
+    2.448,
+    -1.077,
+    0.003
+   ],
+   [
+    3.438,
+    -1.156,
+    -0.001
+   ],
+   [
+    5.496,
+    -0.867,
+    -0.004
+   ],
+   [
+    6.136,
+    -0.646,
+    -0.004
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#e7b079",
+    "intensity": 12.0,
+    "range": 7.0
+   },
+   {
+    "color": "#deb283",
+    "intensity": 12.0,
+    "range": 7.0
+   },
+   {
+    "color": "#e7b079",
+    "intensity": 12.0,
+    "range": 7.0
+   },
+   {
+    "color": "#e7a291",
+    "intensity": 12.0,
+    "range": 7.0
+   },
+   {
+    "color": "#e7b079",
+    "intensity": 12.0,
+    "range": 7.0
+   }
+  ],
+  "mount": "hang",
+  "asset": "festoon_lights",
+  "variant": "fairground",
+  "min": [
+   0.0,
+   -1.09,
+   -0.04
+  ],
+  "max": [
+   7.0,
+   0.04,
+   0.04
+  ],
+  "bytes": 339640,
+  "draws": 9,
+  "verts": 12509
+ },
+ "marquee_grand": {
+  "file": "marquee_grand.glb",
+  "width": 3.75,
+  "depth": 0.17,
+  "height": 2.07,
+  "tris": 16312,
+  "front": "-Y",
+  "lights": [
+   [
+    -1.35,
+    0.0,
+    0.9
+   ],
+   [
+    -0.45,
+    0.0,
+    0.9
+   ],
+   [
+    0.45,
+    0.0,
+    0.9
+   ],
+   [
+    1.35,
+    0.0,
+    0.9
+   ],
+   [
+    0.0,
+    0.861,
+    0.9
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffd9a0",
+    "intensity": 2.5,
+    "range": 6.0
+   },
+   {
+    "color": "#ffd9a0",
+    "intensity": 2.5,
+    "range": 6.0
+   },
+   {
+    "color": "#ffd9a0",
+    "intensity": 2.5,
+    "range": 6.0
+   },
+   {
+    "color": "#ffd9a0",
+    "intensity": 2.5,
+    "range": 6.0
+   },
+   {
+    "color": "#ffd9a0",
+    "intensity": 1.5,
+    "range": 4.5
+   }
+  ],
+  "mount": "wall",
+  "asset": "marquee_sign",
+  "variant": "grand_gable",
+  "min": [
+   -1.88,
+   -0.69,
+   -0.0
+  ],
+  "max": [
+   1.88,
+   1.39,
+   0.17
+  ],
+  "bytes": 410392,
+  "draws": 5,
+  "verts": 16794
+ },
+ "banner_purple": {
+  "file": "banner_purple.glb",
+  "width": 1.82,
+  "depth": 0.33,
+  "height": 1.68,
+  "tris": 10837,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "wall",
+  "asset": "banner_crown",
+  "variant": "purple_star_dagged",
+  "min": [
+   -0.91,
+   -1.62,
+   -0.0
+  ],
+  "max": [
+   0.91,
+   0.06,
+   0.33
+  ],
+  "bytes": 282864,
+  "draws": 5,
+  "verts": 10385
+ },
+ "banner_crimson": {
+  "file": "banner_crimson.glb",
+  "width": 1.17,
+  "depth": 0.26,
+  "height": 1.95,
+  "tris": 9802,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "wall",
+  "asset": "banner_crown",
+  "variant": "crimson_fleur",
+  "min": [
+   -0.59,
+   -1.89,
+   -0.0
+  ],
+  "max": [
+   0.59,
+   0.06,
+   0.26
+  ],
+  "bytes": 257592,
+  "draws": 5,
+  "verts": 9432
+ },
+ "wall_lantern_grand": {
+  "file": "wall_lantern_grand.glb",
+  "width": 0.37,
+  "depth": 0.99,
+  "height": 1.5,
+  "tris": 14130,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    -0.862,
+    0.9
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffac54",
+    "intensity": 4.8,
+    "range": 7.5
+   }
+  ],
+  "mount": "wall",
+  "asset": "wall_lantern",
+  "variant": "grand_scroll",
+  "min": [
+   -0.18,
+   -1.06,
+   -0.0
+  ],
+  "max": [
+   0.18,
+   0.44,
+   0.99
+  ],
+  "bytes": 367896,
+  "draws": 9,
+  "verts": 13882
+ },
+ "kiosk_bell": {
+  "file": "kiosk_bell.glb",
+  "width": 4.1,
+  "depth": 4.1,
+  "height": 5.21,
+  "tris": 73859,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    1.976,
+    -0.0
+   ],
+   [
+    0.811,
+    2.282,
+    1.958
+   ],
+   [
+    -0.811,
+    2.282,
+    1.958
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc27a",
+    "intensity": 24.0,
+    "range": 8.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 2.16,
+    "range": 5.0
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 2.16,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "newspaper_kiosk",
+  "variant": "bell_grand",
+  "min": [
+   -2.05,
+   -0.01,
+   -2.05
+  ],
+  "max": [
+   2.05,
+   5.19,
+   2.05
+  ],
+  "bytes": 2118448,
+  "draws": 7,
+  "verts": 83293
+ },
+ "market_stall_bakery": {
+  "file": "market_stall_bakery.glb",
+  "width": 2.46,
+  "depth": 2.22,
+  "height": 2.6,
+  "tris": 42836,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    1.87,
+    0.223
+   ],
+   [
+    -1.062,
+    1.473,
+    0.785
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 18.0,
+    "range": 7.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 9.0,
+    "range": 5.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "market_stall",
+  "variant": "bakery_green",
+  "min": [
+   -1.23,
+   -0.0,
+   -1.11
+  ],
+  "max": [
+   1.23,
+   2.59,
+   1.11
+  ],
+  "bytes": 1147864,
+  "draws": 10,
+  "verts": 43722
+ },
+ "street_clock": {
+  "file": "street_clock.glb",
+  "width": 1.39,
+  "depth": 0.89,
+  "height": 5.19,
+  "tris": 24755,
+  "front": "-Y",
+  "lights": [
+   [
+    0.0,
+    3.9,
+    0.017
+   ],
+   [
+    0.0,
+    -0.3,
+    1.617
+   ],
+   [
+    0.0,
+    -0.3,
+    -1.583
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffc98a",
+    "intensity": 120.0,
+    "range": 10.0
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 16.8,
+    "range": 6.0
+   },
+   {
+    "color": "#ffc98a",
+    "intensity": 16.8,
+    "range": 6.0
+   }
+  ],
+  "mount": "ground",
+  "asset": "street_clock",
+  "variant": "station",
+  "min": [
+   -0.69,
+   0.0,
+   -0.45
+  ],
+  "max": [
+   0.69,
+   5.19,
+   0.45
+  ],
+  "bytes": 616172,
+  "draws": 8,
+  "verts": 23088
+ },
+ "signpost_gilt": {
+  "file": "signpost_gilt.glb",
+  "width": 1.69,
+  "depth": 0.54,
+  "height": 3.89,
+  "tris": 34060,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "signpost_finger",
+  "variant": "gilt_pineapple",
+  "min": [
+   -0.84,
+   -0.0,
+   -0.27
+  ],
+  "max": [
+   0.84,
+   3.89,
+   0.27
+  ],
+  "bytes": 781480,
+  "draws": 3,
+  "verts": 32205
+ },
+ "planter_urn": {
+  "file": "planter_urn.glb",
+  "width": 0.94,
+  "depth": 0.97,
+  "height": 1.31,
+  "tris": 17156,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "planter_urn",
+  "variant": "flower_tazza",
+  "min": [
+   -0.47,
+   -0.0,
+   -0.48
+  ],
+  "max": [
+   0.47,
+   1.31,
+   0.48
+  ],
+  "bytes": 493012,
+  "draws": 6,
+  "verts": 18904
+ },
+ "wisteria_ancient": {
+  "file": "wisteria_ancient.glb",
+  "width": 4.56,
+  "depth": 1.04,
+  "height": 5.84,
+  "tris": 59882,
+  "front": "-Y",
+  "lights": [
+   [
+    -1.274,
+    3.315,
+    0.585
+   ],
+   [
+    -0.292,
+    3.365,
+    0.585
+   ],
+   [
+    0.34,
+    2.535,
+    0.585
+   ],
+   [
+    1.29,
+    2.585,
+    0.585
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffcd96",
+    "intensity": 2.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcd96",
+    "intensity": 2.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcd96",
+    "intensity": 2.4,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcd96",
+    "intensity": 2.4,
+    "range": 5.5
+   }
+  ],
+  "mount": "wall_ground",
+  "asset": "vine_wisteria",
+  "variant": "ancient_tall",
+  "min": [
+   -2.26,
+   -0.0,
+   -0.0
+  ],
+  "max": [
+   2.29,
+   5.84,
+   1.04
+  ],
+  "bytes": 2088312,
+  "draws": 8,
+  "verts": 85898
+ },
+ "wisteria_pink": {
+  "file": "wisteria_pink.glb",
+  "width": 3.0,
+  "depth": 1.01,
+  "height": 3.26,
+  "tris": 28345,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.494,
+    2.145,
+    0.585
+   ],
+   [
+    0.516,
+    2.195,
+    0.585
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffcd96",
+    "intensity": 1.7,
+    "range": 5.5
+   },
+   {
+    "color": "#ffcd96",
+    "intensity": 1.7,
+    "range": 5.5
+   }
+  ],
+  "mount": "wall_ground",
+  "asset": "vine_wisteria",
+  "variant": "pink_small",
+  "min": [
+   -1.5,
+   -0.0,
+   -0.0
+  ],
+  "max": [
+   1.5,
+   3.26,
+   1.01
+  ],
+  "bytes": 920044,
+  "draws": 8,
+  "verts": 36880
+ },
+ "tree_weeping_pink": {
+  "file": "tree_weeping_pink.glb",
+  "width": 2.9,
+  "depth": 2.96,
+  "height": 3.51,
+  "tris": 55883,
+  "front": "-Y",
+  "lights": [
+   [
+    -0.14,
+    2.145,
+    1.092
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 6.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "tree_ornamental",
+  "variant": "weeping_pink",
+  "min": [
+   -1.45,
+   -0.01,
+   -1.48
+  ],
+  "max": [
+   1.45,
+   3.49,
+   1.48
+  ],
+  "bytes": 1937108,
+  "draws": 9,
+  "verts": 79270
+ },
+ "tree_blossom_white": {
+  "file": "tree_blossom_white.glb",
+  "width": 3.03,
+  "depth": 3.04,
+  "height": 4.87,
+  "tris": 57697,
+  "front": "-Y",
+  "lights": [
+   [
+    0.36,
+    2.161,
+    0.39
+   ],
+   [
+    -0.159,
+    2.161,
+    -0.476
+   ],
+   [
+    -0.802,
+    2.144,
+    0.183
+   ]
+  ],
+  "light_info": [
+   {
+    "color": "#ffbf6a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 5.0,
+    "range": 5.5
+   },
+   {
+    "color": "#ffbf6a",
+    "intensity": 5.0,
+    "range": 5.5
+   }
+  ],
+  "mount": "ground",
+  "asset": "tree_ornamental",
+  "variant": "vase_white",
+  "min": [
+   -1.51,
+   -0.01,
+   -1.52
+  ],
+  "max": [
+   1.51,
+   4.86,
+   1.52
+  ],
+  "bytes": 1903264,
+  "draws": 9,
+  "verts": 77073
+ },
+ "tree_cypress": {
+  "file": "tree_cypress.glb",
+  "width": 1.24,
+  "depth": 1.21,
+  "height": 8.01,
+  "tris": 27089,
+  "front": "-Y",
+  "lights": [],
+  "light_info": [],
+  "mount": "ground",
+  "asset": "tree_cypress",
+  "variant": "tall_spire",
+  "min": [
+   -0.62,
+   -0.0,
+   -0.6
+  ],
+  "max": [
+   0.62,
+   8.01,
+   0.6
+  ],
+  "bytes": 1449028,
+  "draws": 5,
+  "verts": 63812
+ }
+}

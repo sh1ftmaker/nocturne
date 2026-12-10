@@ -1,0 +1,1585 @@
+{
+ "offerAt": 4,
+ "ui": {
+  "hand": "🤝 {name} holds out her hand…",
+  "foot": "🤝 Hand in hand",
+  "footLocked": "🤝 Hand in hand · ♥ {n}",
+  "take": "Take her hand",
+  "notNow": "Not just now",
+  "notAfterAll": "Not after all",
+  "favourite": "her favourite",
+  "holding": "Hand in hand with {name}",
+  "walkHint": "Look around freely · hold Shift to hurry · hold S to linger · V changes view",
+  "letGo": "Let go (X)",
+  "skip": "Skip ahead (K)",
+  "camera": "🎥 Camera (C)",
+  "stepBack": "Step back · Esc",
+  "goOn": "Go on ▸",
+  "done": "♥ Until next time",
+  "chinUp": "Chin up…",
+  "photoAlt": "Your photograph together",
+  "save": "Save picture",
+  "lovely": "Lovely",
+  "keepsake": "A keepsake from {name}",
+  "passport": "Evenings Together",
+  "busy": "The way there is closed for the night.",
+  "shot_two": "Camera: the two of you",
+  "shot_her": "Camera: her",
+  "shot_pov": "Camera: your eyes (look around freely)",
+  "shot_view": "Camera: the view",
+  "shot_wide": "Camera: wide"
+ },
+ "places": {
+  "nook": {
+   "label": "Somewhere private to talk",
+   "icon": "🏮",
+   "blurb": "a quiet corner, lanterns and curtains"
+  },
+  "wheel": {
+   "label": "The Violet Wheel",
+   "name": "The Violet Wheel, for two",
+   "icon": "🎡",
+   "blurb": "one gondola, the whole park below"
+  },
+  "carousel": {
+   "label": "The Oath Carousel",
+   "name": "The Oath Carousel, side by side",
+   "icon": "🎠",
+   "blurb": "white horses, gold barding, a slow turn"
+  },
+  "boat": {
+   "label": "A rowing boat for two",
+   "name": "Stolen Tide, for two",
+   "icon": "🛶",
+   "blurb": "lantern water and no one else"
+  },
+  "dance": {
+   "label": "A slow dance",
+   "icon": "💃",
+   "blurb": "no audience at all"
+  },
+  "treat": {
+   "label": "Share something sweet",
+   "icon": "🍬",
+   "blurb": "one treat, two hands"
+  },
+  "photo": {
+   "label": "A photograph together",
+   "icon": "📸",
+   "blurb": "stand close, look at the lens"
+  }
+ },
+ "themes": {
+  "knight": {
+   "drape": "#8d1530",
+   "cushion": "#b3122f",
+   "rug": "#5a0f22",
+   "accent": "#ffcf6e",
+   "motif": "shields"
+  },
+  "roxy": {
+   "drape": "#3b0a52",
+   "cushion": "#c0267f",
+   "rug": "#1d0630",
+   "accent": "#ff4fb4",
+   "motif": "neon"
+  },
+  "witch": {
+   "drape": "#4b1d7a",
+   "cushion": "#7a3bc9",
+   "rug": "#240c40",
+   "accent": "#b98cff",
+   "motif": "moon"
+  },
+  "pirate": {
+   "drape": "#0f5f68",
+   "cushion": "#12868f",
+   "rug": "#0a3a42",
+   "accent": "#5ff0ff",
+   "motif": "helm"
+  },
+  "princess": {
+   "drape": "#c25a8a",
+   "cushion": "#e8799f",
+   "rug": "#7a2b52",
+   "accent": "#ffb3d9",
+   "motif": "chandelier"
+  },
+  "valkyrie": {
+   "drape": "#8a2a1c",
+   "cushion": "#b0432d",
+   "rug": "#4a1a12",
+   "accent": "#ffb066",
+   "motif": "board"
+  },
+  "plaza": {
+   "drape": "#a04070",
+   "cushion": "#c9628f",
+   "rug": "#5a2244",
+   "accent": "#ff9ac8",
+   "motif": "roses"
+  }
+ },
+ "fallbackSpots": {
+  "knight": {
+   "pos": [
+    -17.5,
+    0,
+    -71
+   ],
+   "yaw": 3.1416
+  },
+  "valkyrie": {
+   "pos": [
+    18,
+    0,
+    -71
+   ],
+   "yaw": 3.1416
+  },
+  "witch": {
+   "pos": [
+    -82,
+    0,
+    -32
+   ],
+   "yaw": 0
+  },
+  "roxy": {
+   "pos": [
+    94,
+    0,
+    -20
+   ],
+   "yaw": -1.5708
+  },
+  "pirate": {
+   "pos": [
+    70,
+    0,
+    117
+   ],
+   "yaw": 1.5708
+  },
+  "princess": {
+   "pos": [
+    -76,
+    0,
+    50
+   ],
+   "yaw": 1.05
+  },
+  "plaza": {
+   "pos": [
+    -12,
+    0,
+    66
+   ],
+   "yaw": 1.5708
+  }
+ },
+ "mascots": {
+  "knight": {
+   "places": [
+    "carousel",
+    "nook",
+    "wheel",
+    "dance",
+    "photo"
+   ],
+   "favourite": "carousel",
+   "nook": "The Rose Alcove",
+   "photo": "court",
+   "scenes": {
+    "carousel": {
+     "arrive": "knight_date_carousel_arrive",
+     "beats": [
+      {
+       "line": "knight_date_carousel_b0",
+       "choices": [
+        {
+         "text": "Another ride. And your smile.",
+         "line": "knight_date_carousel_b0c0"
+        },
+        {
+         "text": "To come back and find you.",
+         "line": "knight_date_carousel_b0c1"
+        },
+        {
+         "text": "Just this ride. Nothing heavier.",
+         "line": "knight_date_carousel_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "knight_date_carousel_close",
+     "keepsake": {
+      "name": "Gold horse charm",
+      "icon": "🎠",
+      "desc": "A tiny gold-barded horse charm clicks softly on the carousel rail."
+     }
+    },
+    "nook": {
+     "arrive": "knight_date_nook_arrive",
+     "beats": [
+      {
+       "line": "knight_date_nook_b0",
+       "choices": [
+        {
+         "text": "I take the dare, Dame.",
+         "line": "knight_date_nook_b0c0"
+        },
+        {
+         "text": "It is a gift, not a game.",
+         "line": "knight_date_nook_b0c1"
+        },
+        {
+         "text": "Slower, please. Just sit.",
+         "line": "knight_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "knight_date_nook_b1",
+       "choices": [
+        {
+         "text": "The woman. Drop the act.",
+         "line": "knight_date_nook_b1c0"
+        },
+        {
+         "text": "Both. I like all of you.",
+         "line": "knight_date_nook_b1c1"
+        },
+        {
+         "text": "This is a lot. Slower.",
+         "line": "knight_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "knight_date_nook_close",
+     "keepsake": {
+      "name": "Pressed alcove rose",
+      "icon": "🌹",
+      "desc": "A single pressed rose from the alcove lies on the bench."
+     }
+    },
+    "wheel": {
+     "arrive": "knight_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "knight_date_wheel_b0",
+       "choices": [
+        {
+         "text": "I see someone I want.",
+         "line": "knight_date_wheel_b0c0"
+        },
+        {
+         "text": "I see you happy with me.",
+         "line": "knight_date_wheel_b0c1"
+        },
+        {
+         "text": "A little close. Can we breathe?",
+         "line": "knight_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "knight_date_wheel_b1",
+       "choices": [
+        {
+         "text": "Then stop hoping. I choose you.",
+         "line": "knight_date_wheel_b1c0"
+        },
+        {
+         "text": "I hoped you would say that.",
+         "line": "knight_date_wheel_b1c1"
+        },
+        {
+         "text": "That is big. Give me a moment.",
+         "line": "knight_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "knight_date_wheel_close",
+     "keepsake": {
+      "name": "Violet lantern ticket",
+      "icon": "🎫",
+      "desc": "A violet wheel ticket, creased once, marks a shared ride above the park."
+     }
+    },
+    "dance": {
+     "arrive": "knight_date_dance_arrive",
+     "beats": [
+      {
+       "line": "knight_date_dance_b0",
+       "choices": [
+        {
+         "text": "On me. Forget the steps.",
+         "line": "knight_date_dance_b0c0"
+        },
+        {
+         "text": "On us. This feels right.",
+         "line": "knight_date_dance_b0c1"
+        },
+        {
+         "text": "Slower. A little more space.",
+         "line": "knight_date_dance_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "knight_date_dance_close",
+     "keepsake": {
+      "name": "Lantern dance card",
+      "icon": "💃",
+      "desc": "A cream dance card bears one unsigned line in gold ink."
+     }
+    },
+    "photo": {
+     "arrive": "knight_date_photo_arrive",
+     "beats": [
+      {
+       "line": "knight_date_photo_b0",
+       "choices": [
+        {
+         "text": "That you are courting me.",
+         "line": "knight_date_photo_b0c0"
+        },
+        {
+         "text": "Two people glad to be here.",
+         "line": "knight_date_photo_b0c1"
+        },
+        {
+         "text": "Nothing posed. This is enough.",
+         "line": "knight_date_photo_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "knight_date_photo_close",
+     "keepsake": {
+      "name": "Castle step portrait",
+      "icon": "📸",
+      "desc": "A small castle-step portrait shows two figures sharing one smile."
+     }
+    }
+   }
+  },
+  "roxy": {
+   "places": [
+    "photo",
+    "nook",
+    "wheel",
+    "dance",
+    "treat"
+   ],
+   "favourite": "photo",
+   "nook": "The Green Room",
+   "photo": "circuit_wings",
+   "stall": "amp_sugar",
+   "scenes": {
+    "photo": {
+     "arrive": "roxy_date_photo_arrive",
+     "beats": [
+      {
+       "line": "roxy_date_photo_b0",
+       "choices": [
+        {
+         "text": "Pull me in and make this one famous.",
+         "line": "roxy_date_photo_b0c0"
+        },
+        {
+         "text": "I want this picture to be ours.",
+         "line": "roxy_date_photo_b0c1"
+        },
+        {
+         "text": "I feel shy in photos. Help me out.",
+         "line": "roxy_date_photo_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "roxy_date_photo_close",
+     "keepsake": {
+      "name": "Album Cover Strip",
+      "icon": "📸",
+      "desc": "A glossy photo strip where Roxy posed like the album finally dropped."
+     }
+    },
+    "nook": {
+     "arrive": "roxy_date_nook_arrive",
+     "beats": [
+      {
+       "line": "roxy_date_nook_b0",
+       "choices": [
+        {
+         "text": "Get over here. I want the whole couch.",
+         "line": "roxy_date_nook_b0c0"
+        },
+        {
+         "text": "I really like being here with you.",
+         "line": "roxy_date_nook_b0c1"
+        },
+        {
+         "text": "I would like a little space tonight.",
+         "line": "roxy_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "roxy_date_nook_b1",
+       "choices": [
+        {
+         "text": "Stop rehearsing it. I want to stay here.",
+         "line": "roxy_date_nook_b1c0"
+        },
+        {
+         "text": "I meant it too. Staying sounds right to me.",
+         "line": "roxy_date_nook_b1c1"
+        },
+        {
+         "text": "This feels big. Can we go a bit slower?",
+         "line": "roxy_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "roxy_date_nook_close",
+     "keepsake": {
+      "name": "Pink Drumstick Tip",
+      "icon": "💗",
+      "desc": "A snapped pink drumstick tip from the couch behind Velvet Circuit."
+     }
+    },
+    "wheel": {
+     "arrive": "roxy_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "roxy_date_wheel_b0",
+       "choices": [
+        {
+         "text": "You are the one I am keeping.",
+         "line": "roxy_date_wheel_b0c0"
+        },
+        {
+         "text": "Both matter, but you win the night.",
+         "line": "roxy_date_wheel_b0c1"
+        },
+        {
+         "text": "The view is plenty for me tonight.",
+         "line": "roxy_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "roxy_date_wheel_b1",
+       "choices": [
+        {
+         "text": "Not too much. I wanted you right here.",
+         "line": "roxy_date_wheel_b1c0"
+        },
+        {
+         "text": "I wanted this quiet with you too.",
+         "line": "roxy_date_wheel_b1c1"
+        },
+        {
+         "text": "A little much. Please go a bit gentler.",
+         "line": "roxy_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "roxy_date_wheel_close",
+     "keepsake": {
+      "name": "Violet Ticket Stub",
+      "icon": "🎡",
+      "desc": "A torn violet ticket stub from the gondola that went too high."
+     }
+    },
+    "dance": {
+     "arrive": "roxy_date_dance_arrive",
+     "beats": [
+      {
+       "line": "roxy_date_dance_b0",
+       "choices": [
+        {
+         "text": "Make it sweeter. I can take the hit.",
+         "line": "roxy_date_dance_b0c0"
+        },
+        {
+         "text": "I like this slow pace with you.",
+         "line": "roxy_date_dance_b0c1"
+        },
+        {
+         "text": "Can we keep this easy and light?",
+         "line": "roxy_date_dance_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "roxy_date_dance_close",
+     "keepsake": {
+      "name": "Slow Song Stub",
+      "icon": "🎶",
+      "desc": "A pink paper wristband from a slow song Roxy swore she hated."
+     }
+    },
+    "treat": {
+     "arrive": "roxy_date_treat_arrive",
+     "beats": [
+      {
+       "line": "roxy_date_treat_b0",
+       "choices": [
+        {
+         "text": "Give me the loudest sour you have.",
+         "line": "roxy_date_treat_b0c0"
+        },
+        {
+         "text": "I like sharing this with you tonight.",
+         "line": "roxy_date_treat_b0c1"
+        },
+        {
+         "text": "Just a small bite. I am pacing myself.",
+         "line": "roxy_date_treat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "roxy_date_treat_close",
+     "keepsake": {
+      "name": "Sour Strap Knot",
+      "icon": "🍬",
+      "desc": "A knotted sour strap saved from a bouquet Roxy refused to finish alone."
+     }
+    }
+   }
+  },
+  "witch": {
+   "places": [
+    "wheel",
+    "nook",
+    "carousel",
+    "treat",
+    "photo"
+   ],
+   "favourite": "wheel",
+   "nook": "The Moon Snug",
+   "photo": "hexwood_moon",
+   "stall": "candy_hex",
+   "scenes": {
+    "wheel": {
+     "arrive": "witch_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "witch_date_wheel_b0",
+       "choices": [
+        {
+         "text": "You. Obviously. The park can wait.",
+         "line": "witch_date_wheel_b0c0"
+        },
+        {
+         "text": "Both. I want to remember both.",
+         "line": "witch_date_wheel_b0c1"
+        },
+        {
+         "text": "The park first, if that is okay.",
+         "line": "witch_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "witch_date_wheel_b1",
+       "choices": [
+        {
+         "text": "Fond is too small a word.",
+         "line": "witch_date_wheel_b1c0"
+        },
+        {
+         "text": "I am fond of you too.",
+         "line": "witch_date_wheel_b1c1"
+        },
+        {
+         "text": "That was a lot, but sweet.",
+         "line": "witch_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "witch_date_wheel_close",
+     "keepsake": {
+      "name": "Punched gondola ticket",
+      "icon": "🎡",
+      "desc": "A punched ticket from the highest Violet Wheel gondola."
+     }
+    },
+    "nook": {
+     "arrive": "witch_date_nook_arrive",
+     "beats": [
+      {
+       "line": "witch_date_nook_b0",
+       "choices": [
+        {
+         "text": "I kept how much I like you.",
+         "line": "witch_date_nook_b0c0"
+        },
+        {
+         "text": "This quiet feels right with you.",
+         "line": "witch_date_nook_b0c1"
+        },
+        {
+         "text": "Can we go slower tonight?",
+         "line": "witch_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "witch_date_nook_b1",
+       "choices": [
+        {
+         "text": "Honest. I liked you first.",
+         "line": "witch_date_nook_b1c0"
+        },
+        {
+         "text": "I want the honest version.",
+         "line": "witch_date_nook_b1c1"
+        },
+        {
+         "text": "The hat is safer for now.",
+         "line": "witch_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "witch_date_nook_close",
+     "keepsake": {
+      "name": "Violet snug thread",
+      "icon": "🕯️",
+      "desc": "A violet thread from the Moon Snug bench, still faintly warm."
+     }
+    },
+    "carousel": {
+     "arrive": "witch_date_carousel_arrive",
+     "beats": [
+      {
+       "line": "witch_date_carousel_b0",
+       "choices": [
+        {
+         "text": "Brave is mine. Watch me.",
+         "line": "witch_date_carousel_b0c0"
+        },
+        {
+         "text": "Beside you is my favourite part.",
+         "line": "witch_date_carousel_b0c1"
+        },
+        {
+         "text": "Can we just enjoy the ride?",
+         "line": "witch_date_carousel_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "witch_date_carousel_close",
+     "keepsake": {
+      "name": "Gilded horse ribbon",
+      "icon": "🎠",
+      "desc": "A white ribbon from the Oath Carousel, creased by her hat."
+     }
+    },
+    "treat": {
+     "arrive": "witch_date_treat_arrive",
+     "beats": [
+      {
+       "line": "witch_date_treat_b0",
+       "choices": [
+        {
+         "text": "I want the last bite, then.",
+         "line": "witch_date_treat_b0c0"
+        },
+        {
+         "text": "We can split it fairly.",
+         "line": "witch_date_treat_b0c1"
+        },
+        {
+         "text": "No bargaining. Just the caramel.",
+         "line": "witch_date_treat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "witch_date_treat_close",
+     "keepsake": {
+      "name": "Salted caramel spoon",
+      "icon": "🥄",
+      "desc": "A small spoon from the Candy Hex stall, caramel still clinging."
+     }
+    },
+    "photo": {
+     "arrive": "witch_date_photo_arrive",
+     "beats": [
+      {
+       "line": "witch_date_photo_b0",
+       "choices": [
+        {
+         "text": "Admit I came here for you.",
+         "line": "witch_date_photo_b0c0"
+        },
+        {
+         "text": "Two people glad to be here.",
+         "line": "witch_date_photo_b0c1"
+        },
+        {
+         "text": "Maybe a little space between us.",
+         "line": "witch_date_photo_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "witch_date_photo_close",
+     "keepsake": {
+      "name": "Paper moon print",
+      "icon": "📸",
+      "desc": "A print from under the Paper Moon, her hat in the corner."
+     }
+    }
+   }
+  },
+  "pirate": {
+   "places": [
+    "boat",
+    "nook",
+    "wheel",
+    "treat",
+    "dance"
+   ],
+   "favourite": "boat",
+   "nook": "The Lantern Cove",
+   "stall": "sirens_kiss",
+   "scenes": {
+    "boat": {
+     "arrive": "pirate_date_boat_arrive",
+     "beats": [
+      {
+       "line": "pirate_date_boat_b0",
+       "choices": [
+        {
+         "text": "Stop rowing. Look at me.",
+         "line": "pirate_date_boat_b0c0"
+        },
+        {
+         "text": "Tell me one true thing.",
+         "line": "pirate_date_boat_b0c1"
+        },
+        {
+         "text": "Just drift. No need to talk.",
+         "line": "pirate_date_boat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "pirate_date_boat_close",
+     "keepsake": {
+      "name": "Stolen Tide Token",
+      "icon": "🛶",
+      "desc": "A tiny brass token she saves for guests of Stolen Tide."
+     }
+    },
+    "nook": {
+     "arrive": "pirate_date_nook_arrive",
+     "beats": [
+      {
+       "line": "pirate_date_nook_b0",
+       "choices": [
+        {
+         "text": "For you. The horizon can wait.",
+         "line": "pirate_date_nook_b0c0"
+        },
+        {
+         "text": "Both. I like the company.",
+         "line": "pirate_date_nook_b0c1"
+        },
+        {
+         "text": "The view is safer. Slower, please.",
+         "line": "pirate_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "pirate_date_nook_b1",
+       "choices": [
+        {
+         "text": "Kindness is exactly my plan.",
+         "line": "pirate_date_nook_b1c0"
+        },
+        {
+         "text": "I like the real you.",
+         "line": "pirate_date_nook_b1c1"
+        },
+        {
+         "text": "That is a lot. Gently.",
+         "line": "pirate_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "pirate_date_nook_close",
+     "keepsake": {
+      "name": "Teal Cove Ribbon",
+      "icon": "🎀",
+      "desc": "A teal ribbon from the Lantern Cove drapes, still warm with light."
+     }
+    },
+    "wheel": {
+     "arrive": "pirate_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "pirate_date_wheel_b0",
+       "choices": [
+        {
+         "text": "I would sail toward you.",
+         "line": "pirate_date_wheel_b0c0"
+        },
+        {
+         "text": "Any light, if you are there.",
+         "line": "pirate_date_wheel_b0c1"
+        },
+        {
+         "text": "This height is plenty.",
+         "line": "pirate_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "pirate_date_wheel_b1",
+       "choices": [
+        {
+         "text": "Let me be your harbor.",
+         "line": "pirate_date_wheel_b1c0"
+        },
+        {
+         "text": "I am not going anywhere.",
+         "line": "pirate_date_wheel_b1c1"
+        },
+        {
+         "text": "We can sit quietly.",
+         "line": "pirate_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "pirate_date_wheel_close",
+     "keepsake": {
+      "name": "Crow's Nest Ticket",
+      "icon": "🎟️",
+      "desc": "A punched violet ticket from the gondola high over Hexwood."
+     }
+    },
+    "treat": {
+     "arrive": "pirate_date_treat_arrive",
+     "beats": [
+      {
+       "line": "pirate_date_treat_b0",
+       "choices": [
+        {
+         "text": "You are not surviving this.",
+         "line": "pirate_date_treat_b0c0"
+        },
+        {
+         "text": "Share it. I like this.",
+         "line": "pirate_date_treat_b0c1"
+        },
+        {
+         "text": "Sweet is enough for me.",
+         "line": "pirate_date_treat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "pirate_date_treat_close",
+     "keepsake": {
+      "name": "Reckless Sugar Stick",
+      "icon": "🍯",
+      "desc": "A honey-dark cinnamon stick from the shared peach skewer."
+     }
+    },
+    "dance": {
+     "arrive": "pirate_date_dance_arrive",
+     "beats": [
+      {
+       "line": "pirate_date_dance_b0",
+       "choices": [
+        {
+         "text": "Make it trouble. I can take it.",
+         "line": "pirate_date_dance_b0c0"
+        },
+        {
+         "text": "Close enough to mean it.",
+         "line": "pirate_date_dance_b0c1"
+        },
+        {
+         "text": "Kind, and a little apart.",
+         "line": "pirate_date_dance_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "pirate_date_dance_close",
+     "keepsake": {
+      "name": "Guilty Grin Card",
+      "icon": "💃",
+      "desc": "A dance card penciled with only their two names."
+     }
+    }
+   }
+  },
+  "princess": {
+   "places": [
+    "dance",
+    "nook",
+    "wheel",
+    "boat",
+    "photo"
+   ],
+   "favourite": "dance",
+   "nook": "Rosa's Private Box",
+   "photo": "revue_marquee",
+   "scenes": {
+    "dance": {
+     "arrive": "princess_date_dance_arrive",
+     "beats": [
+      {
+       "line": "princess_date_dance_b0",
+       "choices": [
+        {
+         "text": "Something sincere. Dance with me like it matters.",
+         "line": "princess_date_dance_b0c0"
+        },
+        {
+         "text": "Because the invitation was too beautiful to refuse.",
+         "line": "princess_date_dance_b0c1"
+        },
+        {
+         "text": "Only a little courage. Please dance very gently.",
+         "line": "princess_date_dance_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "princess_date_dance_close",
+     "keepsake": {
+      "name": "Blank Dance Card",
+      "icon": "💃",
+      "desc": "An unmarked card from a waltz that had no audience at all."
+     }
+    },
+    "nook": {
+     "arrive": "princess_date_nook_arrive",
+     "beats": [
+      {
+       "line": "princess_date_nook_b0",
+       "choices": [
+        {
+         "text": "For the woman. The crown just followed along.",
+         "line": "princess_date_nook_b0c0"
+        },
+        {
+         "text": "Both, truly. The woman made the crown matter.",
+         "line": "princess_date_nook_b0c1"
+        },
+        {
+         "text": "Slower, please. All this brightness is a lot.",
+         "line": "princess_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "princess_date_nook_b1",
+       "choices": [
+        {
+         "text": "It invites. Please be real for a minute.",
+         "line": "princess_date_nook_b1c0"
+        },
+        {
+         "text": "It does not frighten. Stay real with me.",
+         "line": "princess_date_nook_b1c1"
+        },
+        {
+         "text": "It is a little scary. Please stay gentle.",
+         "line": "princess_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "princess_date_nook_close",
+     "keepsake": {
+      "name": "Pink Drape Ribbon",
+      "icon": "🎀",
+      "desc": "A pale ribbon from the Private Box drapes, still holding lamplight."
+     }
+    },
+    "wheel": {
+     "arrive": "princess_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "princess_date_wheel_b0",
+       "choices": [
+        {
+         "text": "Rosa is impressive. The height is just extra.",
+         "line": "princess_date_wheel_b0c0"
+        },
+        {
+         "text": "Rosa is impressive, and somehow still kind.",
+         "line": "princess_date_wheel_b0c1"
+        },
+        {
+         "text": "Well lit is plenty for me right now.",
+         "line": "princess_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "princess_date_wheel_b1",
+       "choices": [
+        {
+         "text": "Yes. Tonight, and after the ordinary as well.",
+         "line": "princess_date_wheel_b1c0"
+        },
+        {
+         "text": "Yes. The ordinary, together, sounds lovely to me.",
+         "line": "princess_date_wheel_b1c1"
+        },
+        {
+         "text": "Could we go slower? Another night feels kinder.",
+         "line": "princess_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "princess_date_wheel_close",
+     "keepsake": {
+      "name": "Violet Gondola Ticket",
+      "icon": "🏮",
+      "desc": "A creased violet ticket from the gondola, smelling of high night air."
+     }
+    },
+    "boat": {
+     "arrive": "princess_date_boat_arrive",
+     "beats": [
+      {
+       "line": "princess_date_boat_b0",
+       "choices": [
+        {
+         "text": "Give me a dare. Be impossible to forget.",
+         "line": "princess_date_boat_b0c0"
+        },
+        {
+         "text": "A sweet compliment. This whole night feels chosen.",
+         "line": "princess_date_boat_b0c1"
+        },
+        {
+         "text": "A quiet truth, please, and say it softly.",
+         "line": "princess_date_boat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "princess_date_boat_close",
+     "keepsake": {
+      "name": "Stolen Tide Token",
+      "icon": "🐚",
+      "desc": "A small brass token from the lantern lagoon, still faintly warm."
+     }
+    },
+    "photo": {
+     "arrive": "princess_date_photo_arrive",
+     "beats": [
+      {
+       "line": "princess_date_photo_b0",
+       "choices": [
+        {
+         "text": "Make it a scandal. Smile like we won.",
+         "line": "princess_date_photo_b0c0"
+        },
+        {
+         "text": "A fairy tale, please, and truly mean it.",
+         "line": "princess_date_photo_b0c1"
+        },
+        {
+         "text": "Honest, please, with a little space between us.",
+         "line": "princess_date_photo_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "princess_date_photo_close",
+     "keepsake": {
+      "name": "Marquee Proof Slip",
+      "icon": "📸",
+      "desc": "A marquee proof slip showing two figures and no caption yet."
+     }
+    }
+   }
+  },
+  "valkyrie": {
+   "places": [
+    "treat",
+    "nook",
+    "wheel",
+    "carousel",
+    "dance"
+   ],
+   "favourite": "treat",
+   "nook": "The Guild Corner",
+   "stall": "marble_kiosk",
+   "scenes": {
+    "treat": {
+     "arrive": "valkyrie_date_treat_arrive",
+     "beats": [
+      {
+       "line": "valkyrie_date_treat_b0",
+       "choices": [
+        {
+         "text": "I am pretending I do not want you.",
+         "line": "valkyrie_date_treat_b0c0"
+        },
+        {
+         "text": "I am done pretending, because I like you.",
+         "line": "valkyrie_date_treat_b0c1"
+        },
+        {
+         "text": "May I just share these almonds more slowly?",
+         "line": "valkyrie_date_treat_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "valkyrie_date_treat_close",
+     "keepsake": {
+      "name": "Honeyed Almond Cone",
+      "icon": "🍯",
+      "desc": "A warm paper cone from the Marble Kiosk meeting."
+     }
+    },
+    "nook": {
+     "arrive": "valkyrie_date_nook_arrive",
+     "beats": [
+      {
+       "line": "valkyrie_date_nook_b0",
+       "choices": [
+        {
+         "text": "I accept, and I want that rare smirk.",
+         "line": "valkyrie_date_nook_b0c0"
+        },
+        {
+         "text": "I would like a real conversation with you.",
+         "line": "valkyrie_date_nook_b0c1"
+        },
+        {
+         "text": "Can we start slower and just sit quietly?",
+         "line": "valkyrie_date_nook_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "valkyrie_date_nook_b1",
+       "choices": [
+        {
+         "text": "Good. I came here for the real interest.",
+         "line": "valkyrie_date_nook_b1c0"
+        },
+        {
+         "text": "I like the person under the armour.",
+         "line": "valkyrie_date_nook_b1c1"
+        },
+        {
+         "text": "It is a lot, but I want to stay.",
+         "line": "valkyrie_date_nook_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "valkyrie_date_nook_close",
+     "keepsake": {
+      "name": "Red Quest Pin",
+      "icon": "📌",
+      "desc": "A red pin lifted from the Guild Corner board."
+     }
+    },
+    "wheel": {
+     "arrive": "valkyrie_date_wheel_arrive",
+     "beats": [
+      {
+       "line": "valkyrie_date_wheel_b0",
+       "choices": [
+        {
+         "text": "I want the ride to feel a little dangerous.",
+         "line": "valkyrie_date_wheel_b0c0"
+        },
+        {
+         "text": "Please make this feel like a proper date.",
+         "line": "valkyrie_date_wheel_b0c1"
+        },
+        {
+         "text": "Could we just watch the lights together quietly?",
+         "line": "valkyrie_date_wheel_b0c2"
+        }
+       ]
+      },
+      {
+       "line": "valkyrie_date_wheel_b1",
+       "choices": [
+        {
+         "text": "I wanted you to say that out loud.",
+         "line": "valkyrie_date_wheel_b1c0"
+        },
+        {
+         "text": "I am glad that the want was real.",
+         "line": "valkyrie_date_wheel_b1c1"
+        },
+        {
+         "text": "That is bold. Please go a little gently.",
+         "line": "valkyrie_date_wheel_b1c2"
+        }
+       ]
+      }
+     ],
+     "close": "valkyrie_date_wheel_close",
+     "keepsake": {
+      "name": "Violet Ticket Stub",
+      "icon": "🎫",
+      "desc": "A violet stub from one shared lantern gondola."
+     }
+    },
+    "carousel": {
+     "arrive": "valkyrie_date_carousel_arrive",
+     "beats": [
+      {
+       "line": "valkyrie_date_carousel_b0",
+       "choices": [
+        {
+         "text": "I choose the oath where I keep your gaze.",
+         "line": "valkyrie_date_carousel_b0c0"
+        },
+        {
+         "text": "I like being right here beside you tonight.",
+         "line": "valkyrie_date_carousel_b0c1"
+        },
+        {
+         "text": "I will take the gentle oath, nice and slow.",
+         "line": "valkyrie_date_carousel_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "valkyrie_date_carousel_close",
+     "keepsake": {
+      "name": "White Horse Token",
+      "icon": "🎠",
+      "desc": "A small white horse token from the Oath Carousel."
+     }
+    },
+    "dance": {
+     "arrive": "valkyrie_date_dance_arrive",
+     "beats": [
+      {
+       "line": "valkyrie_date_dance_b0",
+       "choices": [
+        {
+         "text": "Draw the line closer. I can hear you.",
+         "line": "valkyrie_date_dance_b0c0"
+        },
+        {
+         "text": "I want a slow dance that feels sincere.",
+         "line": "valkyrie_date_dance_b0c1"
+        },
+        {
+         "text": "May we keep a little space between us?",
+         "line": "valkyrie_date_dance_b0c2"
+        }
+       ]
+      }
+     ],
+     "close": "valkyrie_date_dance_close",
+     "keepsake": {
+      "name": "Penciled Dance Card",
+      "icon": "🎵",
+      "desc": "A penciled card from a slow Guild Corner dance."
+     }
+    }
+   }
+  }
+ },
+ "lines": {
+  "knight_date_offer": "My hand is out, Ser. Take it, and I will steal you from the crowd for one private pass.",
+  "knight_date_yes": "There, Ser. You did not flinch, so where shall I lead? My favourite is the Oath Carousel, white horses and gold.",
+  "knight_date_no": "The dare retires, Ser. I salute the line you drew, and I dance on with my colours bright.",
+  "knight_date_letgo": "Your hand leaves mine, and the pass ends clean. I keep the warmth of it, Ser, and I do not reach again.",
+  "knight_date_walk1": "Match my stride, Ser. The Court parts for a knight who looks pleased with her company.",
+  "knight_date_walk2": "Let them stare if they must. I picked the better company, and that company is keeping my hand.",
+  "knight_date_walk3": "Do not loosen your grip unless you mean to. I read a hand the way I read a blade.",
+  "knight_date_carousel_arrive": "My favourite ground. The Oath Carousel, white horses, gold barding. Ride beside me, Ser, and do not let the music do all the courting.",
+  "knight_date_carousel_close": "Step down proud when the circle ends. You rode beside a knight who meant every turn.",
+  "knight_date_carousel_b0c0": "Greedy and precise. I accept both. My smile is already yours for this whole golden circle.",
+  "knight_date_carousel_b0c1": "That is an oath worth gold barding. I will be on this horse when you return, colours bright, waiting on purpose.",
+  "knight_date_carousel_b0c2": "Light it stays, then. One ride, side by side, and I am honoured you spent it with me.",
+  "knight_date_carousel_b0": "These horses were built for oaths. If this turn were a vow, what would you dare promise me before the music ends?",
+  "knight_date_nook_arrive": "The Rose Alcove keeps its gossip outside the velvet. Marble, gold lanterns, and a bench for two. Sit, and let the Court wonder.",
+  "knight_date_nook_close": "When we stand, the drapes open on the Court again. Carry that look. I intend to earn it twice.",
+  "knight_date_nook_b0c0": "Bold. I knew you would. Mark me, then, and look at me while you claim that ribbon.",
+  "knight_date_nook_b0c1": "Sweet steel. I will remember that you chose the gift. Most guests only want the game.",
+  "knight_date_nook_b0c2": "Slower it is. The ribbon stays folded, and I sit at a courteous distance. Your pace leads.",
+  "knight_date_nook_b0": "Tell me, Ser. If I leave this ribbon between us on the bench, do you treat it as silk or as a challenge?",
+  "knight_date_nook_b1c0": "Dangerous request, and I like you for it. Hear me plain. I wanted this alcove because I wanted you.",
+  "knight_date_nook_b1c1": "Both is a generous blow, and it lands. I will keep the armour on and let you see who wears it.",
+  "knight_date_nook_b1c2": "Sheathed. The question can wait. Sitting here with you is already more than I usually allow myself.",
+  "knight_date_nook_b1": "I play the knight so well that people forget I mean the courtship. Do you want the performance, Ser, or the woman under the armour?",
+  "knight_date_wheel_arrive": "Hexwood's Violet Wheel, one lantern gondola high over the park. Sit with me. I left my Court so this view could be ours.",
+  "knight_date_wheel_close": "Down we come, and I must be the knight again. Remember the woman who sat beside you above the lamps.",
+  "knight_date_wheel_b0c0": "Careful. Height makes people honest, and you just aimed true. I feel that more than the wind.",
+  "knight_date_wheel_b0c1": "Happy is a rare colour on me. If you put it there, I will not pretend it was the view.",
+  "knight_date_wheel_b0c2": "Of course. I move to my side of the seat and leave the night between us. I am glad you came up here.",
+  "knight_date_wheel_b0": "We have left my Court. No banners, no audience. Tell me what you see when the knight is only a woman in a high lantern.",
+  "knight_date_wheel_b1c0": "Hope retires. The choice stands in its place. By my colours, I will not make you say it twice.",
+  "knight_date_wheel_b1c1": "We were dueling the same bout from opposite ends. I am glad the points met in open air.",
+  "knight_date_wheel_b1c2": "Take the moment. I will watch the lamps and let the confession sit without asking you to answer it.",
+  "knight_date_wheel_b1": "I brought you out of my Court because inside it I perform. Up here I can say it, Ser. I have been hoping you would choose me.",
+  "knight_date_dance_arrive": "Just us under the alcove lanterns. Give me this dance, slow and exact, because I do not waste a step.",
+  "knight_date_dance_close": "Keep the last step. I bow one heartbeat too long, so you know precisely who I noticed.",
+  "knight_date_dance_b0c0": "Mercy accepted, and it is dangerous. I look at you and let the footwork mind itself. Do not look away.",
+  "knight_date_dance_b0c1": "Us, said without stammering. I keep the frame gentle and the joy obvious. You were built for this dance.",
+  "knight_date_dance_b0c2": "Space given, gladly. I loosen the frame and shorten the sway. The dance continues only as near as you like.",
+  "knight_date_dance_b0": "I am leading, but only while you allow it. Where do you want my attention, Ser, on the steps or on you?",
+  "knight_date_photo_arrive": "Castle steps, good light, and you at my side. Stand close enough that the portrait tells the truth.",
+  "knight_date_photo_close": "Hold the smile until the light takes it. Later, when you see the picture, know I was looking at you.",
+  "knight_date_photo_b0c0": "Honest and vain, my two favourite virtues. I angle toward you and let the castle witness it.",
+  "knight_date_photo_b0c1": "Simple, and it will show. I stand near you and smile like I mean the gladness. Because I do.",
+  "knight_date_photo_b0c2": "Unposed it is. No lean, no performance, just the castle and two people on the same step.",
+  "knight_date_photo_b0": "A court painter would demand a pose. Tell me, Ser, which story should this picture tell about us?",
+  "roxy_date_offer": "Hand out, hotshot. Come with me. I have a private set list and you just got the only ticket.",
+  "roxy_date_yes": "There it is, full volume. Where are we going, hotshot? Neon Wings is my favorite if you freeze.",
+  "roxy_date_no": "Clean no. Flirt unplugged, volume stays, and the cutoff was sharp. Nice work anyway.",
+  "roxy_date_letgo": "You let go, so I let go. Clean and easy. The night stays loud either way.",
+  "roxy_date_walk1": "Match my stride. I lead like a drummer who hates being late to her own drop.",
+  "roxy_date_walk2": "Crowd on the left. We cut through like we own the aisle, because tonight we do.",
+  "roxy_date_walk3": "If you get nervous, blame the lights. I'm only holding the tempo.",
+  "roxy_date_photo_arrive": "Neon Wings. My favorite wall in the whole park, and you're about to ruin a perfect album cover. In a good way.",
+  "roxy_date_photo_close": "Print's set. If you keep that photo, leave my grin in it. I earned the last word.",
+  "roxy_date_photo_b0c0": "Famous it is. Hold still and look like trouble. This cover doesn't do casual.",
+  "roxy_date_photo_b0c1": "Smile like you mean the night. I'll match it, and I won't load a joke.",
+  "roxy_date_photo_b0c2": "Shy is allowed. Lean on my timing, and the camera only gets the brave half.",
+  "roxy_date_photo_b0": "Goggles up, hotshot. Stand like you belong on the sleeve. Can you hold the pose, or will you laugh first?",
+  "roxy_date_nook_arrive": "Welcome backstage. You get curtains, a pink heart, fairy lights, and a couch that owes me rent.",
+  "roxy_date_nook_close": "Curtain stays kind. When you want the next song, you know which hand still knows the way.",
+  "roxy_date_nook_b0c0": "Greedy move. I respect a guest who treats furniture like a stage dive.",
+  "roxy_date_nook_b0c1": "Say that again slower. The room just tried to clap and missed.",
+  "roxy_date_nook_b0c2": "Space granted. Half time is still a real song, and I play it clean.",
+  "roxy_date_nook_b0": "Sit close enough that the neon has to share us. You feeling brave, or are you decorating the cushion?",
+  "roxy_date_nook_b1c0": "Request accepted. You're on the list now, and I don't bluff a hold.",
+  "roxy_date_nook_b1c1": "Good. Then we sit in the pink light and let the honest part have the bridge.",
+  "roxy_date_nook_b1c2": "Slower it is. Big feelings get a softer count, and I won't rush the chorus.",
+  "roxy_date_nook_b1": "The pink and the volume are the act. The part I don't rehearse is wanting you to stay. Still with me?",
+  "roxy_date_wheel_arrive": "Violet Wheel, one lantern gondola. The whole park sits underneath, and nobody up here can heckle my taste.",
+  "roxy_date_wheel_close": "Ground is coming. Remember the height. I don't hand that view to just anyone.",
+  "roxy_date_wheel_b0c0": "Caught clean. I'll pretend that did not make the lantern brighter.",
+  "roxy_date_wheel_b0c1": "You win it, then. I'll allow the park to place second without a tantrum.",
+  "roxy_date_wheel_b0c2": "View it is. I can share a skyline without turning it into a dare.",
+  "roxy_date_wheel_b0": "Look at the park, then look at me. Be honest. Which one is actually holding your night?",
+  "roxy_date_wheel_b1c0": "Already here. If you keep talking like that, the wheel will have to wait on us.",
+  "roxy_date_wheel_b1c1": "Then we let the gondola do the spinning. I'll do the staying.",
+  "roxy_date_wheel_b1c2": "Gentle, taken. The confession can sit between us and behave.",
+  "roxy_date_wheel_b1": "Everybody gets the loud version. Almost nobody gets the part that goes quiet on purpose. You got it, so are you scared yet?",
+  "roxy_date_dance_arrive": "Green Room, slow dance edition. I headline riots, so this tempo is an insult I'm choosing on purpose.",
+  "roxy_date_dance_close": "Song's over and I'm annoyed that I liked it. Find me when you want the next insult.",
+  "roxy_date_dance_b0c0": "Brave call. Then we dance like the ballad owes us money, and I refuse to blink.",
+  "roxy_date_dance_b0c1": "Don't tell the pit. Slow looks good on you, and I'm keeping the count.",
+  "roxy_date_dance_b0c2": "Easy, agreed. We keep it light, no spotlight, and I still call it a song.",
+  "roxy_date_dance_b0": "Hand on the beat with mine. If this gets sweet, do we survive it, or do you bail at the chorus?",
+  "roxy_date_treat_arrive": "Amp Sugar. One Sour Strap Bouquet, bright enough to scare a dentist, and I'm sharing. Act honored.",
+  "roxy_date_treat_close": "Sugar's gone and the sour stuck around. Same trick I use when I want an encore.",
+  "roxy_date_treat_b0c0": "Loudest strap, delivered. Survive that sour and I'll admit you have taste.",
+  "roxy_date_treat_b0c1": "Sharing is my rare soft track. Don't get used to the sugar. Get used to me.",
+  "roxy_date_treat_b0c2": "Small bite, full respect. The bouquet can wait. Your pace is the click track.",
+  "roxy_date_treat_b0": "First strap is yours if you can take the sour without flinching. Deal, or do I eat the proof?",
+  "witch_date_offer": "Petal. My hand is out, which is already a scandal. Come somewhere quieter, if you are feeling reckless.",
+  "witch_date_yes": "Well, that was quicker than my dignity planned. The Violet Wheel is my favourite, high and unwise. Name your own trouble, if you dare.",
+  "witch_date_no": "No it is. The charm packs its bag. I stay wicked elsewhere, and the night keeps its manners.",
+  "witch_date_letgo": "You let go. Half speed is a classic, and the spell excuses itself without a fuss.",
+  "witch_date_walk1": "Stay close. The park misbehaves after midnight, and I refuse to lose you to a lantern.",
+  "witch_date_walk2": "This way. Trust the hat, or don't. It has never once cared.",
+  "witch_date_walk3": "If anyone asks, this is official hex business. I shall look severe. You are allowed to ruin it.",
+  "witch_date_wheel_arrive": "Top of my favourite mistake. One lantern gondola, the whole park below, and terrible judgment in the seating.",
+  "witch_date_wheel_close": "We come down in a minute, which is rude of gravity. Quote me later. I already know the line.",
+  "witch_date_wheel_b0c0": "Correct, and irritatingly prompt. I had a whole bit prepared about the skyline.",
+  "witch_date_wheel_b0c1": "Greedy in the nicest register. Fine. I will allow the skyline a cameo.",
+  "witch_date_wheel_b0c2": "Entirely okay. The skyline gets the first look, and I practice patience. A limited run.",
+  "witch_date_wheel_b0": "Look down once, then look at me. Which view are you going to lie about?",
+  "witch_date_wheel_b1c0": "Underbilled, on purpose. Call it certain, and watch me fail to laugh it off.",
+  "witch_date_wheel_b1c1": "Awful. Now we match, and I have no bit to hide behind. Stay until the wheel finishes its little circle.",
+  "witch_date_wheel_b1c2": "Sweet, and left alone. The height can be plenty. I will leave the rest unsaid.",
+  "witch_date_wheel_b1": "Moon so bright, my metaphor slight. A two, if I am generous. I am fond of you, so what do you do with that?",
+  "witch_date_nook_arrive": "Here. Violet drapes, a crescent lamp, dishonest floating candles. This bench seats two, and I noticed that early.",
+  "witch_date_nook_close": "Our secret is badly kept, because I will smile about it later. Leave before I get sincere.",
+  "witch_date_nook_b0c0": "Dangerous filing system. I had that one under minor hex, and you just promoted it.",
+  "witch_date_nook_b0c1": "Quiet, it turns out, is a collaboration. I talk less when the company is this precise.",
+  "witch_date_nook_b0c2": "Slower is a classic. The candles can wait. I am in no respectable hurry.",
+  "witch_date_nook_b0": "Tell me something you should have kept. This lamp is a notorious gossip, so whisper.",
+  "witch_date_nook_b1c0": "Off duty, the pair of us. I will not decorate it. The truth already stands up straight.",
+  "witch_date_nook_b1c1": "Undecorated, since you asked. I keep choosing you when the bit would be easier.",
+  "witch_date_nook_b1c2": "Hat it is. Honesty can sit in the drapes until you ask it down. No rush, petal.",
+  "witch_date_nook_b1": "I liked you before the performance started. Unprofessional of me. Do you want the honest version, or the hat?",
+  "witch_date_carousel_arrive": "Oath Carousel, gilded court, white horses, and a hat furious about headroom. Up you get. Dignity is on leave.",
+  "witch_date_carousel_close": "Officially the oath ends with the music. Unofficially, I am still choosing your horse.",
+  "witch_date_carousel_b0c0": "Terrifying. My hat just switched allegiances, and I may have to allow it.",
+  "witch_date_carousel_b0c1": "Careful. Oaths taken on this carousel have a reputation, and I am listening anyway.",
+  "witch_date_carousel_b0c2": "Done. Horses do the work, the hat behaves, and my dares stay in a pocket.",
+  "witch_date_carousel_b0": "Side by side, as sworn. If this horse bolts, do I get to look brave, or do you?",
+  "witch_date_treat_arrive": "Two spoons, one Salted Caramel Hex, no innocent explanation. I bought the alibi at Candy Hex, and I would again.",
+  "witch_date_treat_close": "Remember the salt when you remember tonight. I accept full credit, and none of the blame.",
+  "witch_date_treat_b0c0": "Extortion, neatly done. Take it. I will mourn that bite with unbecoming sincerity.",
+  "witch_date_treat_b0c1": "Disgustingly fair. We split the last bite, and I dislike how much I like the treaty.",
+  "witch_date_treat_b0c2": "Granted. I retire the speech and let the caramel be the whole event.",
+  "witch_date_treat_b0": "Fair warning, I guard the last bite like a jewel. Are you bold enough to negotiate?",
+  "witch_date_photo_arrive": "The Paper Moon, one frame, and my hat trying to direct. Stand here. Look like you meant to.",
+  "witch_date_photo_close": "Develop that slowly, the way good trouble should. I expect to be the part you keep.",
+  "witch_date_photo_b0c0": "Professionalism just left the frame. Hold still, menace. I am struggling with the same problem.",
+  "witch_date_photo_b0c1": "Accurate, and annoyingly tender. Tilt in. I will look almost serious for one click.",
+  "witch_date_photo_b0c2": "Space granted, cheerfully. The moon is wide, and a good picture never crowds its subject.",
+  "witch_date_photo_b0": "Paper moon, real feeling, or the picture is a waste. What should it admit about us?",
+  "pirate_date_offer": "Come alongside. My hand is out, and I know a heading the crowd is too sensible to chart.",
+  "pirate_date_yes": "Your hand fits the helm better than I planned to admit. Where to, stranger? My favourite is Stolen Tide, a boat for two and no audience.",
+  "pirate_date_no": "Fair weather flag, then. I alter course with the same grin and keep your company on the open deck.",
+  "pirate_date_letgo": "You let go. I shorten sail that instant and stay beside you, weather unchanged.",
+  "pirate_date_walk1": "Watch the cleat on your left. I know every trip-line on this dock, and I am not losing you to one.",
+  "pirate_date_walk2": "Stay with my stride. The crowd parts for a crimson coat, and tonight it parts for you too.",
+  "pirate_date_walk3": "Almost there. Squeeze once if you want slower. I am listening, and the pace is yours to set.",
+  "pirate_date_boat_arrive": "Stolen Tide. My favourite crime. Two oars, one lantern, and you sitting where the horizon should be.",
+  "pirate_date_boat_close": "Find me when you want the lagoon dishonest again. I advertise this secret on purpose.",
+  "pirate_date_boat_b0c0": "Looking is already underway. If I ship the oars, the lagoon will know I chose you over seamanship.",
+  "pirate_date_boat_b0c1": "One true thing. I rehearsed three charming lies and forgot every one when you sat down.",
+  "pirate_date_boat_b0c2": "We can drift. I will ship the oars, keep my hopes modest, and let the lanterns show off.",
+  "pirate_date_boat_b0": "Facing you is a dangerous way to row, stranger. What should I do with a quiet this rare?",
+  "pirate_date_nook_arrive": "Lantern Cove. Teal drapes, guilty gold light, and a bench for two that faces the water. Sit, if you like.",
+  "pirate_date_nook_close": "Hold fast to tonight. I am leaving you the lanterns and a heading back, whenever you want it.",
+  "pirate_date_nook_b0c0": "Caught. Then we both came under false colors, because I told myself this was about the view.",
+  "pirate_date_nook_b0c1": "Both is a generous heading. I will take it and try not to look smug about the company.",
+  "pirate_date_nook_b0c2": "Slower it is. I shorten sail, keep the lanterns, and stay right here without asking for more.",
+  "pirate_date_nook_b0": "Tell me straight. If this bench were a chart, are you here for the horizon or for me?",
+  "pirate_date_nook_b1c0": "Careful. Bold headings go in my private log, and I reread the good ones after midnight.",
+  "pirate_date_nook_b1c1": "There you are. Most people applaud the coat. You came looking for the person I am in it.",
+  "pirate_date_nook_b1c2": "Gently, then. I set the brave voice down between us and let the water do the talking.",
+  "pirate_date_nook_b1": "The crimson coat is an act I trust. Under the act I am ridiculously easy to wreck with kindness. Still with me?",
+  "pirate_date_wheel_arrive": "Hexwood stole us inland, so this gondola is my crow's nest. Sit with me. The whole park is under our keel.",
+  "pirate_date_wheel_close": "When we dock, remember I got shaky above the trees and still chose your company.",
+  "pirate_date_wheel_b0c0": "Then I am the heading, not the obstacle. Keep that thought until we touch the deck again.",
+  "pirate_date_wheel_b0c1": "With me is a course I do not advertise. I am glad you named it out loud.",
+  "pirate_date_wheel_b0c2": "Height enough, agreed. I ease off, keep the view, and let you set the weather between us.",
+  "pirate_date_wheel_b0": "From up here every light is a ship I never captained. Which one would you sail toward if I were not in the way?",
+  "pirate_date_wheel_b1c0": "A harbor offer, from a passenger. I am trying not to grin like I won the whole sea.",
+  "pirate_date_wheel_b1c1": "Steady comes easier with you counting the lights. Thank you for not making a joke of it.",
+  "pirate_date_wheel_b1c2": "Quiet is a kind tide. I will match it and save the rest of my courage for later.",
+  "pirate_date_wheel_b1": "Bringing guests up here is how I look brave. Truth is, I hate how far this wheel sits from my water. Stay until I am steady?",
+  "pirate_date_treat_arrive": "Siren's Kiss, the stall, before you get ideas. One grilled peach, and I am trading bites for compliments.",
+  "pirate_date_treat_close": "If the char and honey follow you home, that was me being subtle. The stall knows my name.",
+  "pirate_date_treat_b0c0": "Mutiny at a fruit stall. I respect it. Take the peach and try to look innocent.",
+  "pirate_date_treat_b0c1": "Liked and noted in the log. Here, the middle piece, where the sugar went reckless.",
+  "pirate_date_treat_b0c2": "Sweet it stays. No dare, no contest, just peach and your pace beside the stall.",
+  "pirate_date_treat_b0": "First bite is yours if you tell me how I am supposed to survive you this close to sugar.",
+  "pirate_date_dance_arrive": "These boards remember every slow tune. Give me this dance, proper and close, and I will give it back.",
+  "pirate_date_dance_close": "The tune ends. I do not. You know these boards if you want another heading later.",
+  "pirate_date_dance_b0c0": "Trouble, logged and welcomed. I will keep the steps decent and the grin entirely guilty.",
+  "pirate_date_dance_b0c1": "Meaning it is the sea state I trust. I will dance as if I heard you the first time.",
+  "pirate_date_dance_b0c2": "Kind and apart still counts. I honor the gap and enjoy every step you allow.",
+  "pirate_date_dance_b0": "I lead until you want the helm. How close is kind from here, and how close is trouble?",
+  "princess_date_offer": "Permission was never requested, which is why it is being granted. Take the offered hand, and Rosa will steal a private moment from the crowd.",
+  "princess_date_yes": "Bold. That grip will be remembered. Name a destination: the box, the wheel, the boat, a photograph, or Rosa's favourite, a dance with nobody watching.",
+  "princess_date_no": "Grace answers that, once and completely. The choice was lovely, the night remains lovely, and the spotlight moves without a grudge.",
+  "princess_date_letgo": "Released, and rightly so. The glitter stays, the chase does not, and the moment closes like a proper curtain.",
+  "princess_date_walk1": "Stay close. The park bends for a prima, and tonight it may bend for two.",
+  "princess_date_walk2": "That clasp is noted, filed, and already a little famous. Do not waste the fame on looking down.",
+  "princess_date_walk3": "Almost there. If courage wobbles, tighten the clasp once. Rosa will pretend the tightening was a decree.",
+  "princess_date_dance_arrive": "No orchestra and no crowd, only a vain little lamp. This is Rosa's favourite crime: a slow dance nobody else is allowed to see.",
+  "princess_date_dance_close": "Secrecy outlasts the song, which is the best review a private dance can earn. Deny it gorgeously to everyone but Rosa.",
+  "princess_date_dance_b0c0": "Sincere is the correct tempo. A prima follows, just this once, and the reputation can survive the scandal.",
+  "princess_date_dance_b0c1": "Beautiful will be believed, which is rare and irritatingly moving. Keep that step. Rosa will match it and pretend the plan was royal.",
+  "princess_date_dance_b0c2": "Gently, then. Small steps, and no audience, not even the one made of nerves. The favourite still counts at this volume.",
+  "princess_date_dance_b0": "Step nearer, if the daring holds. Why was the favourite chosen: for vanity, for courage, or for something dangerously sincere?",
+  "princess_date_nook_arrive": "Pink silk, one vain lamp, and a love seat with opinions. The Revue may shout outside. In here the quiet has rank.",
+  "princess_date_nook_close": "Curiosity is the correct souvenir. When the drapes part, leave still interested. Rosa plans to be inconveniently remembered.",
+  "princess_date_nook_b0c0": "Honest and expensive, which Rosa respects. The crown is costume, the favor is not, so sit nearer and look pleased about it.",
+  "princess_date_nook_b0c1": "Both is a diplomat's answer, and Rosa adores a good diplomat. The lamp already took a side. Sit in its good opinion.",
+  "princess_date_nook_b0c2": "Slower is a complete sentence, and a gracious one. The seat stays wide, the lamp stays kind, and nothing here is owed.",
+  "princess_date_nook_b0": "Tell Rosa the truth. Was the approach for the crown, or for the woman wearing it?",
+  "princess_date_nook_b1c0": "One minute of real, granted. Do not look away when the sparkle thins. That thinning is the actual show.",
+  "princess_date_nook_b1c1": "Known is heavier than any crown in the building. It will be worn here anyway, with only the lamp for witness.",
+  "princess_date_nook_b1c2": "Gentle, then, and no nearer than welcome. The secret can rest between us, untouched. Rosa is glad the trust arrived.",
+  "princess_date_nook_b1": "Attend. Since the drapes keep secrets, the truth gets one airing: the diva is real, and so is the quiet underneath. Does that frighten, or invite?",
+  "princess_date_wheel_arrive": "One gondola, one lantern, and the whole park glittering below. Sit close. Heights improve honesty, and Rosa collects the surplus.",
+  "princess_date_wheel_close": "Hexwood looks small from a gondola, which is secretly delightful. Leave famous, or leave quiet. Either exit flatters the night.",
+  "princess_date_wheel_b0c0": "Extra suits the Wheel perfectly. The impressive part is seated right here and thoroughly aware. Try not to applaud too soon.",
+  "princess_date_wheel_b0c1": "Kind is absent from the poster, which means it was noticed for real. Rosa will sit with that compliment a while.",
+  "princess_date_wheel_b0c2": "Plenty is an honest measure. Let the lantern carry the drama while two people simply ride. No performance is required up here.",
+  "princess_date_wheel_b0": "From this height the park looks easy to impress. Is Rosa impressive, or merely high up and well lit?",
+  "princess_date_wheel_b1c0": "After ordinary is braver than roses. Accepted, with ridiculous pleasure. When the Wheel stops, the company does not have to.",
+  "princess_date_wheel_b1c1": "Lovely is permitted to be accurate tonight. Let the park have the spectacle back. This smaller thing can stay.",
+  "princess_date_wheel_b1c2": "Another night is a kind door, left open and unforced. The wish was spoken once. Once is how Rosa handles true things.",
+  "princess_date_wheel_b1": "Admirers usually leave when the view does. Rosa would like one person who stays after the lights turn ordinary. Could that be tonight?",
+  "princess_date_boat_arrive": "Lanterns on the lagoon, and a boat small enough to be a scandal. Row gently. Rosa supervises beauty and does not row.",
+  "princess_date_boat_close": "Dock before the lagoon grows ambitious. Fair theft, perfectly executed. Rosa expects to be missed before morning.",
+  "princess_date_boat_b0c0": "Impossible to forget is already booked on the marquee. Tonight the booking is personal. Row on, and let the lagoon be jealous.",
+  "princess_date_boat_b0c1": "Chosen is the compliment worth keeping. These lanterns are merely talented extras. The company was the entire plot.",
+  "princess_date_boat_b0c2": "Softly, then. The truth is this: Rosa likes being chosen more than being watched. Low kindness is still an ovation.",
+  "princess_date_boat_b0": "A stolen tide demands tribute. What should the water overhear: a dare, a compliment, or one very quiet truth?",
+  "princess_date_photo_arrive": "Under the marquee, where the lights are professionally indiscreet. Stand near enough to spoil a caption. One perfect picture will be allowed.",
+  "princess_date_photo_close": "Evidence outlives the flash, as good evidence should. For the crowd, call the pose art. For Rosa, call it a dangerous delight.",
+  "princess_date_photo_b0c0": "Winning looks superb on both parties. Hold still, like a secret the posters were too timid to print. Let the marquee gossip.",
+  "princess_date_photo_b0c1": "Meaning it has a price, and the price is gladly paid. Fairy tales survive when a smile refuses to perform.",
+  "princess_date_photo_b0c2": "A little space still makes a fine portrait. Let honesty be the gap, not a performance. The picture will know the difference.",
+  "princess_date_photo_b0": "Before the flash, a ruling is required. Shall the pose be a scandal, a fairy tale, or too honest for print?",
+  "valkyrie_date_offer": "Hand out. One walk, my pace, your yes required, and warmer small print than anything the Dame calls a ribbon.",
+  "valkyrie_date_yes": "Accepted, that grip goes under dangerously pleasant. Where to? My favourite is honeyed almonds at the Marble Kiosk, a formal meeting.",
+  "valkyrie_date_no": "Struck from the record, with the mood intact. You owe me nothing, and the evening remains inconveniently excellent.",
+  "valkyrie_date_letgo": "Released, and the record stays kind. I will walk beside you at whatever distance you just posted.",
+  "valkyrie_date_walk1": "Keep the hand. I navigate better when the terms include you.",
+  "valkyrie_date_walk2": "This way. If a smirk escapes, count it as your posted bonus, already earned.",
+  "valkyrie_date_walk3": "Match my pace, or post a slower one. I pay attention either way, which is the inconvenient part.",
+  "valkyrie_date_treat_arrive": "Marble Kiosk. Two portions of honeyed almonds, and a meeting I kept scheduling without admitting why. Share them with me.",
+  "valkyrie_date_treat_close": "We should adjourn before I embarrass the paperwork with honesty. Next time I bring almonds and fewer excuses.",
+  "valkyrie_date_treat_b0c0": "Awful cover. Mine collapsed already. Stay through the almonds and let the wanting stay on the agenda.",
+  "valkyrie_date_treat_b0c1": "Plain language, which I trust more than poetry. I like you too, and I am putting it in the minutes.",
+  "valkyrie_date_treat_b0c2": "Slow sharing still counts as the full meeting. I will match your pace, one almond at a time.",
+  "valkyrie_date_treat_b0": "Open agenda. The almonds are sweet, and I am pretending that is the only reason I booked you. What are you pretending?",
+  "valkyrie_date_nook_arrive": "Guild Corner. Lantern arch, red drapes, a pinned board, and a bench built for exactly two. Sit with me.",
+  "valkyrie_date_nook_close": "Adjourned. Come back and the next quest will already have your name on the pin.",
+  "valkyrie_date_nook_b0c0": "Applicant. That smile blew past the estimate, so the smirk is yours, eye contact included.",
+  "valkyrie_date_nook_b0c1": "Approved without pageantry. Ask me anything and I will answer in plain terms, no ribbon attached.",
+  "valkyrie_date_nook_b0c2": "Amendment accepted: quieter pace, same bench, same company. Silence with you still counts as time well spent.",
+  "valkyrie_date_nook_b0": "Quest posted: one bold conversation, with a rare smirk as the bonus. Do you accept the posting?",
+  "valkyrie_date_nook_b1c0": "Then the record is mutual. I will keep wanting you in the quiet, long after the joke clocks out.",
+  "valkyrie_date_nook_b1c1": "That part never gets pinned to the board. You may keep looking. I am allowing it.",
+  "valkyrie_date_nook_b1c2": "Stay, and we spend the truth slowly. I will not rush a confession past your comfort.",
+  "valkyrie_date_nook_b1": "Hidden clause, since you stayed. The deadpan was the waiver, and the interest is completely real. Does that worry you?",
+  "valkyrie_date_wheel_arrive": "Violet Wheel, one gondola over Hexwood, with the park behaving far below. Sit close, if that still pleases you.",
+  "valkyrie_date_wheel_close": "Ground arrives in a minute. I will still be choosing you after the door opens, quietly, on purpose.",
+  "valkyrie_date_wheel_b0c0": "Dangerous is approved. I keep you near, the drop far, and my attention on you the whole circuit.",
+  "valkyrie_date_wheel_b0c1": "A date, officially. I brought terms instead of ribbons, and those terms say I treat you with care.",
+  "valkyrie_date_wheel_b0c2": "We can watch the lights and leave the daring on the ground. This pace has my complete respect.",
+  "valkyrie_date_wheel_b0": "Up here the park looks obedient, and you do not. Tell me what you want this ride to become.",
+  "valkyrie_date_wheel_b1c0": "Said, witnessed, and left unredacted. I wanted you in this gondola before I ever offered my hand.",
+  "valkyrie_date_wheel_b1c1": "Real before the gondola ever left the platform. You just gave me a height worth admitting it.",
+  "valkyrie_date_wheel_b1c2": "Gently it is. The truth can sit between us without asking you for a signature tonight.",
+  "valkyrie_date_wheel_b1": "Addendum, while we are high enough for honesty. I brought you up because I wanted you here. What do you do with that?",
+  "valkyrie_date_carousel_arrive": "Oath Carousel. White horses in step, and this one belongs to the Dame on paper. I enjoy that more than policy allows.",
+  "valkyrie_date_carousel_close": "Music ending early is inconvenient. I should admit this horse was only an excuse to ride near you.",
+  "valkyrie_date_carousel_b0c0": "Reckless in the best way, and I accept. I will match that gaze until the music fades.",
+  "valkyrie_date_carousel_b0c1": "Beside me outranks every prize on that board. Stay one more turn, if you want the company.",
+  "valkyrie_date_carousel_b0c2": "Gentle oath recorded. We ride easy, side by side, with no dare beyond the one you chose.",
+  "valkyrie_date_carousel_b0": "Catch the rein if the spin gets proud, or hold the look between us. Which oath are you riding under tonight?",
+  "valkyrie_date_dance_arrive": "Back under the red drapes, where the board can wait. One slow dance, and your distance writes the terms.",
+  "valkyrie_date_dance_close": "Song over, and I am letting go on the count. Decent of me, terrible for my concentration.",
+  "valkyrie_date_dance_b0c0": "Closer, for as long as you choose it. Step away and I give the distance back at once.",
+  "valkyrie_date_dance_b0c1": "Joke steps aside for this one. The dance is yours, and I mean every measured step.",
+  "valkyrie_date_dance_b0c2": "Space honoured without question. A slow dance can be two people and one song, kindly apart.",
+  "valkyrie_date_dance_b0": "Close enough to hear my voice, and far enough to refuse me cleanly. Where do you want the line?"
+ }
+}
