@@ -90,7 +90,7 @@
    "items": [
     {
      "id": "ribbon_clip",
-     "name": "Aurelia Ribbon Clip",
+     "name": "Solina Ribbon Clip",
      "price": 8,
      "icon": "🎀",
      "desc": "Crimson silk, tied in a knight's own knot. Fake it and the silk tells."
@@ -112,9 +112,9 @@
    ]
   },
   "voss_vow": {
-   "name": "Voss & Vow",
+   "name": "Varrow & Vow",
    "zone": "court",
-   "blurb": "Voss & Vow stocks oath cards, sealing wax and pens for promises with a spine.",
+   "blurb": "Varrow & Vow stocks oath cards, sealing wax and pens for promises with a spine.",
    "items": [
     {
      "id": "oath_card",
@@ -196,13 +196,13 @@
    ]
   },
   "riot_wear": {
-   "name": "Riot Wear",
+   "name": "Rask Wear",
    "zone": "circuit",
    "blurb": "Jackets, goggle replicas, setlists that left the green room at a run.",
    "items": [
     {
      "id": "riot_jacket",
-     "name": "Studded Riot Jacket",
+     "name": "Studded Rask Jacket",
      "price": 40,
      "icon": "🧥",
      "desc": "Black leather look, pink lining. Front-row attitude, sewn in and not for rent."
@@ -252,7 +252,7 @@
    ]
   },
   "keel_compass": {
-   "name": "Keel & Compass",
+   "name": "Corsen & Compass",
    "zone": "lagoon",
    "blurb": "Charts, toy telescopes, and buttons that deserted a very good coat.",
    "items": [
@@ -550,7 +550,7 @@
      "name": "Salted Caramel Hex",
      "price": 5,
      "icon": "🍮",
-     "desc": "Carmine recommends this against bad poetry: salt, caramel, end of verse."
+     "desc": "Delyth recommends this against bad poetry: salt, caramel, end of verse."
     },
     {
      "id": "violet_toffee",
@@ -823,7 +823,7 @@
      "name": "Rose Cream Puff",
      "price": 6,
      "icon": "🧁",
-     "desc": "Rosa calls it a very small ballgown. The cream agrees. So should you."
+     "desc": "Marci calls it a very small ballgown. The cream agrees. So should you."
     },
     {
      "id": "pistachio_chocolate",
@@ -910,10 +910,10 @@
    "blurb": "Toss a glimmer and speak your wish. The Promise hears whispers and pretends to be discreet."
   },
   "ringtoss": {
-   "name": "Rue's Ring Toss",
+   "name": "Glynn's Ring Toss",
    "zone": "hexwood",
    "price": 4,
-   "blurb": "Three rings and a hat with loyalties. Near-misses delight Carmine. Walking away delights her more."
+   "blurb": "Three rings and a hat with loyalties. Near-misses delight Delyth. Walking away delights her more."
   },
   "highstriker": {
    "name": "The Swooning Bell",
@@ -931,7 +931,7 @@
    "name": "Downbeat",
    "zone": "circuit",
    "price": 5,
-   "blurb": "Hit the lights in time. Roxy approves of an honest off-beat and tells the whole band."
+   "blurb": "Hit the lights in time. Fenna approves of an honest off-beat and tells the whole band."
   },
   "cannon": {
    "name": "Broadside of Roses",
@@ -945,7 +945,7 @@
    "name": "Soundcheck for One City",
    "zone": "circuit",
    "duration": 75,
-   "blurb": "Roxy Riot warms up the Circuit stage, and a guest may call the key. She treats that like fame.",
+   "blurb": "Fenna Rask warms up the Circuit stage, and a guest may call the key. She treats that like fame.",
    "lines": [
     "show_soundcheck_1",
     "show_soundcheck_2",
@@ -960,7 +960,7 @@
    "name": "Changing of the Charm",
    "zone": "court",
    "duration": 55,
-   "blurb": "Dame Aurelia hands paper orders to three volunteers on the castle steps. The ribbons pick favourites.",
+   "blurb": "Dame Solina hands paper orders to three volunteers on the castle steps. The ribbons pick favourites.",
    "lines": [
     "show_changing_1",
     "show_changing_2",
@@ -975,7 +975,7 @@
    "name": "Paper Star Reading",
    "zone": "hexwood",
    "duration": 55,
-   "blurb": "Carmine Rue reads three fortunes on the manor lawn. Revoke any from your seat. She will call the exit a classic.",
+   "blurb": "Delyth Glynn reads three fortunes on the manor lawn. Revoke any from your seat. She will call the exit a classic.",
    "lines": [
     "show_paperstar_1",
     "show_paperstar_2",
@@ -990,7 +990,7 @@
    "name": "Watch, If You Please",
    "zone": "lagoon",
    "duration": 55,
-   "blurb": "Captain Nyra names the falls, the ship, and any guest who asked to be bowed to. Attendance is shameless.",
+   "blurb": "Captain Nima names the falls, the ship, and any guest who asked to be bowed to. Attendance is shameless.",
    "lines": [
     "show_watch_1",
     "show_watch_2",
@@ -1005,7 +1005,7 @@
    "name": "One More Bow",
    "zone": "revue",
    "duration": 80,
-   "blurb": "Princess Rosalind's cabaret: three songs, one willing partner, and a curtsy to all. Chandeliers take notes.",
+   "blurb": "Princess Marcella's cabaret: three songs, one willing partner, and a curtsy to all. Chandeliers take notes.",
    "lines": [
     "show_cabaret_1",
     "show_cabaret_2",
@@ -1073,7 +1073,7 @@
   },
   {
    "id": "pa_07",
-   "text": "Princess Rosalind takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not."
+   "text": "Princess Marcella takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not."
   },
   {
    "id": "pa_08",
@@ -1085,7 +1085,7 @@
   },
   {
    "id": "pa_10",
-   "text": "Captain Nyra's lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point."
+   "text": "Captain Nima's lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point."
   },
   {
    "id": "pa_11",
@@ -1182,8 +1182,8 @@
   },
   {
    "id": "near_miss",
-   "title": "Rue the Ring Toss",
-   "desc": "Play Rue's Ring Toss. A near miss delights her more than a prize.",
+   "title": "A Near Miss for Delyth",
+   "desc": "Play Glynn's Ring Toss. A near miss delights her more than a prize.",
    "type": "game",
    "target": "ringtoss",
    "count": 1,
@@ -1192,7 +1192,7 @@
   {
    "id": "arcade_night",
    "title": "Downbeat at Full Volume",
-   "desc": "Play Downbeat in the Velvet Circuit. Roxy treats swagger as a valid note.",
+   "desc": "Play Downbeat in the Velvet Circuit. Fenna treats swagger as a valid note.",
    "type": "game",
    "target": "rhythm",
    "count": 1,
@@ -1200,8 +1200,8 @@
   },
   {
    "id": "sweet_tooth",
-   "title": "Rosa's Rose Cream Puff",
-   "desc": "Pick up Rosa's favourite, a Rose Cream Puff. Arriving with it looks expensive.",
+   "title": "Marci's Rose Cream Puff",
+   "desc": "Pick up Marci's favourite, a Rose Cream Puff. Arriving with it looks expensive.",
    "type": "item",
    "target": "rose_puff",
    "count": 1,
@@ -1210,7 +1210,7 @@
   {
    "id": "ribbon_bearer",
    "title": "Buy the Ribbon Dare",
-   "desc": "Buy an Aurelia Ribbon Clip. You can pin the dare where people see it.",
+   "desc": "Buy an Solina Ribbon Clip. You can pin the dare where people see it.",
    "type": "item",
    "target": "ribbon_clip",
    "count": 1,
@@ -1219,7 +1219,7 @@
   {
    "id": "knight_favour",
    "title": "Earn the Dame's Favour",
-   "desc": "Reach 25 affection with Dame Aurelia. Every compliment strikes with perfect aim.",
+   "desc": "Reach 25 affection with Dame Solina. Every compliment strikes with perfect aim.",
    "type": "affection",
    "target": "knight",
    "count": 25,
@@ -1227,8 +1227,8 @@
   },
   {
    "id": "riot_favour",
-   "title": "Roxy's Front-Row Pass",
-   "desc": "Reach 25 affection with Roxy. A pink light starts saving your spot.",
+   "title": "Fenna's Front-Row Pass",
+   "desc": "Reach 25 affection with Fenna. A pink light starts saving your spot.",
    "type": "affection",
    "target": "roxy",
    "count": 25,
@@ -1236,8 +1236,8 @@
   },
   {
    "id": "witch_favour",
-   "title": "Wickedly Fond of Carmine",
-   "desc": "Reach 25 affection with Carmine. She saw it coming and acted shocked anyway.",
+   "title": "Wickedly Fond of Delyth",
+   "desc": "Reach 25 affection with Delyth. She saw it coming and acted shocked anyway.",
    "type": "affection",
    "target": "witch",
    "count": 25,
@@ -1245,8 +1245,8 @@
   },
   {
    "id": "pirate_favour",
-   "title": "Win Captain Nyra Over",
-   "desc": "Reach 25 affection with Captain Nyra. You get close enough to read her flags.",
+   "title": "Win Captain Nima Over",
+   "desc": "Reach 25 affection with Captain Nima. You get close enough to read her flags.",
    "type": "affection",
    "target": "pirate",
    "count": 25,
@@ -1254,8 +1254,8 @@
   },
   {
    "id": "princess_favour",
-   "title": "In Rosa's Spotlight",
-   "desc": "Reach 25 affection with Princess Rosalind. Her spotlight budges for nerve.",
+   "title": "In Marci's Spotlight",
+   "desc": "Reach 25 affection with Princess Marcella. Her spotlight budges for nerve.",
    "type": "affection",
    "target": "princess",
    "count": 25,
@@ -1263,8 +1263,8 @@
   },
   {
    "id": "guild_favour",
-   "title": "Tamsin's Yes in Ink",
-   "desc": "Reach 25 affection with Tamsin of the Lantern Guild. The smile is in the small print.",
+   "title": "Revna's Yes in Ink",
+   "desc": "Reach 25 affection with Revna of the Lantern Guild. The smile is in the small print.",
    "type": "affection",
    "target": "valkyrie",
    "count": 25,

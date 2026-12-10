@@ -28,7 +28,7 @@ const FALLBACK_LINES = {
   changing: ['Steps, all of you. The charm is changing hands, and I am enjoying it.', 'Three volunteers. Three paper orders. Decline one and I will salute you harder.', 'The watch is changed. I am yours until the final note leaves the steps.'],
   paperstar: ['Three stars. Three fortunes. Heckle the weak ones.', 'Violets are pushy and my meter just died. Have a caramel.', 'If a fortune bores you, hand it back. I rewrite without pouting.'],
   watch: ['Eyes to the falls. They perform if you give them a proper audience.', 'The crimson ship, still faithfully here, and the lanterns gossiping gold beside her.', 'A bow if you asked. A smile if you only drifted close and hoped.'],
-  cabaret: ['Rosa requests the attention. May it be spared, gloriously?', 'This one is the ballad. Phones down. Eyes may rest where they like.', 'A curtsy for all who watched. Attention was the ticket, paid in full.'],
+  cabaret: ['Marci requests the attention. May it be spared, gloriously?', 'This one is the ballad. Phones down. Eyes may rest where they like.', 'A curtsy for all who watched. Attention was the ticket, paid in full.'],
   parade: ['The Lantern Parade is on the prowl.', 'Wave if the spirit\'s wicked. A nod spends just as well.', 'Thank you for hemming the night in light.'],
   fireworks: ['Eyes up. The castle wants a word, and it dressed.', 'Gold. The promises you kept just paid.', 'A comma in gold. The night has more to say.'],
 };
@@ -39,10 +39,10 @@ const PA_FALLBACK = [
   'The Violet Wheel is boarding. Curtains close from the inside and open again whenever you fancy.',
   'A velvet rope is a question wearing nicer fabric than most answers. Use your own voice.',
   'Lost a glove, a glimmer, or your nerve? The Promise keeps them safe until you ask.',
-  'Princess Rosalind takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not.',
+  'Princess Marcella takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not.',
   'For selfies with the company, flash off, chin up, and wait for her count. She will count. She lives for it.',
   'Lantern parade shortly on the ring road. Tell your wish to a person, then let the sky have a turn.',
-  'Captain Nyra\'s lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point.',
+  'Captain Nima\'s lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point.',
   'Passing on an offered hand is the scene done properly. The lights stay up. So does the grin.',
   'Fireworks soon, in the key of gold. Look up, or leave the encore early and keep the mystery.',
 ].map((text, i) => ({ id: `pa_${String(i + 1).padStart(2, '0')}`, text }));
@@ -126,7 +126,7 @@ function speakShowLine(show, state, elapsed, duration) {
   quiet = Math.max(quiet, 8);
 }
 
-// Tamsin's guild muster fills the quiet minute at the top of the cycle: her lines only,
+// Revna's guild muster fills the quiet minute at the top of the cycle: her lines only,
 // heard near her quest board. No stage, no stamp.
 const MUSTER = { start: 2, gap: 7.5, lines: 7, hear: 40 };
 let musterSaid = -1;
@@ -143,7 +143,7 @@ function muster() {
   const p = ctx.player.position;
   if (Math.hypot(spot.pos.x - p.x, spot.pos.z - p.z) > MUSTER.hear) return;
   safe('muster', () => {
-    ctx.ui.subtitle('Tamsin Ardent', text, clamp(text.length * 0.07, 3.5, 7));
+    ctx.ui.subtitle('Revna Harth', text, clamp(text.length * 0.07, 3.5, 7));
     ctx.audio.voice(id, { pos: spot.pos });
   });
   quiet = Math.max(quiet, 8);

@@ -15,7 +15,7 @@ export default {
   prizes: [
     { id: 'prize_glow_mallet', name: 'Pocket Glow Mallet', icon: '🔨', desc: 'Squeaks with bad intent.' },
     { id: 'prize_bell_charm', name: 'Little Bell Charm', icon: '🔔', desc: 'It sighs when shaken. Guilty.' },
-    { id: 'prize_plush_knight', name: 'Mini Aurelia Plush', icon: '🧸', desc: 'Bound to your shelf.', color: '#f0c848' },
+    { id: 'prize_plush_knight', name: 'Mini Solina Plush', icon: '🧸', desc: 'Bound to your shelf.', color: '#f0c848' },
   ],
   create(api) {
     const { fx, sfx } = api;

@@ -1,4 +1,4 @@
-// Rue's Ring Toss: aim with the mouse, hold to wind up, release to throw. Pseudo-3D booth.
+// Glynn's Ring Toss: aim with the mouse, hold to wind up, release to throw. Pseudo-3D booth.
 import { W, backdrop, awning, glowText } from '../arcade.js';
 import { clamp, lerp, pick, rand } from '../common.js';
 
@@ -11,12 +11,12 @@ const NECK = 0.42;
 
 export default {
   id: 'ringtoss',
-  title: "Rue's Ring Toss",
+  title: "Glynn's Ring Toss",
   howto: 'Move to aim. HOLD to wind up (the meter swings), RELEASE to throw. Three rings. Back row pays best; the golden bottle pays most. Mind the breeze; it gossips badly.',
   prizes: [
     { id: 'prize_star_ribbon', name: 'Paper Star Ribbon', icon: '🌟', desc: 'Tipped out of an unwise hat.' },
-    { id: 'prize_mini_hat', name: 'Carmine Mini Hat', icon: '🎩', desc: 'Gold filigree, one thimble of nerve.' },
-    { id: 'prize_plush_witch', name: 'Mini Carmine Plush', icon: '🧸', desc: 'Dry wit. Unfairly soft.', color: '#9a4fd0' },
+    { id: 'prize_mini_hat', name: 'Delyth Mini Hat', icon: '🎩', desc: 'Gold filigree, one thimble of nerve.' },
+    { id: 'prize_plush_witch', name: 'Mini Delyth Plush', icon: '🧸', desc: 'Dry wit. Unfairly soft.', color: '#9a4fd0' },
   ],
   create(api) {
     const { fx, sfx } = api;
@@ -99,7 +99,7 @@ export default {
         const tier = goldHit || score >= 70 ? 3 : score >= 35 ? 2 : hits ? 1 : 0;
         api.finish({
           score, tier, glimmers: Math.floor(score / 12),
-          text: hits ? `${hits} of 3 ringed. Carmine tips that unwise brim.` : '"Rings come back. Pride may stay. Rhymes won\'t."',
+          text: hits ? `${hits} of 3 ringed. Delyth tips that unwise brim.` : '"Rings come back. Pride may stay. Rhymes won\'t."',
         });
       }
     }

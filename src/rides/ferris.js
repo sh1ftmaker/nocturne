@@ -171,7 +171,7 @@ export function createFerris(ctx) {
       cabins[best].visible = false;
       rig.visible = true;
       curtains.forEach((c) => { c.visible = false; });
-      session.say('Carmine Rue', 'Up we go. View is complimentary. The swoon is billed extra.', 4);
+      session.say('Delyth Glynn', 'Up we go. View is complimentary. The swoon is billed extra.', 4);
       session.sfx('bell');
     },
 
@@ -188,14 +188,14 @@ export function createFerris(ctx) {
       rig.position.copy(cabins[r.cabin].position);
 
       const once = (key, at, fn) => { if (r.t >= at && !r.said.has(key)) { r.said.add(key); fn(); } };
-      once('mid', 12, () => session.say('Carmine Rue', 'Under us, the districts glitter and pretend they are subtle.', 4.5));
+      once('mid', 12, () => session.say('Delyth Glynn', 'Under us, the districts glitter and pretend they are subtle.', 4.5));
       once('top', RISE - 0.8, () => {
         session.sfx('magic');
         session.title('Everything From The Top', 'all of Nocturne, held still. Yours to look at.', 6);
         ctx.bus.emit('ferris:top', {});
       });
-      once('sun', RISE + 4, () => session.say('Carmine Rue', 'The sun is loitering in the royal box. Make a wish before it notices you.', 5.5));
-      once('down', RISE + HOLD + 3, () => session.say('Carmine Rue', 'Down we come. Things return, a little wiser, a little more dangerous.', 4.5));
+      once('sun', RISE + 4, () => session.say('Delyth Glynn', 'The sun is loitering in the royal box. Make a wish before it notices you.', 5.5));
+      once('down', RISE + HOLD + 3, () => session.say('Delyth Glynn', 'Down we come. Things return, a little wiser, a little more dangerous.', 4.5));
 
       const atTop = smooth(RISE - 7, RISE, r.t) * (1 - smooth(RISE + HOLD, RISE + HOLD + 7, r.t));
       const eye = rig.position.clone().add(v3(0.3, floorY + 1.5, 0));
@@ -213,7 +213,7 @@ export function createFerris(ctx) {
         ride.curtain = !ride.curtain;
         curtains.forEach((c) => { c.visible = ride.curtain; });
         session.sfx('whoosh', { volume: 0.4 });
-        session.say('Carmine Rue', ride.curtain ? 'Curtain drawn. Your own small theatre. I am a terrible audience.' : 'And the city rushes back, thrilled to have caught us looking.', 3);
+        session.say('Delyth Glynn', ride.curtain ? 'Curtain drawn. Your own small theatre. I am a terrible audience.' : 'And the city rushes back, thrilled to have caught us looking.', 3);
       },
     },
 

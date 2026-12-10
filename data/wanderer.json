@@ -1,6 +1,6 @@
 {
- "name": "Willa Dane",
- "short": "Willa",
+ "name": "Orla Calder",
+ "short": "Orla",
  "title": "Wandering Vigil",
  "age": 31,
  "color": "#f3d98a",
@@ -23,7 +23,7 @@
   "darkness_bark_8": "Stare from my ribs a second longer. I go shy, then I like it, so your move.",
   "darkness_bark_9": "I keep no lane, only a tall shadow. Step into it, or nod me on.",
   "darkness_bark_10": "A wave will do, or a longer look. The gold hem performs either way, from up here.",
-  "darkness_greet_first": "I am Willa Dane, walker with no post. One shy breath, then I like the look from down there.",
+  "darkness_greet_first": "I am Orla Calder, walker with no post. One shy breath, then I like the look from down there.",
   "darkness_greet_again": "You again, under the bow at my collar. Nowhere to be, so I take the long way down.",
   "darkness_reply_a": "Then I stay bent a moment, bow and all. Take the view while it is near.",
   "darkness_reply_b": "I kneel to say it: a post would steal the next lamp, and this view.",
@@ -46,7 +46,7 @@
   "darkness_bark_10"
  ],
  "greeting": {
-  "prompt": "Say hello to Willa",
+  "prompt": "Say hello to Orla",
   "first": "darkness_greet_first",
   "again": "darkness_greet_again",
   "replies": [

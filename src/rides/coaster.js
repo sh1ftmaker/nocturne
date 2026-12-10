@@ -210,7 +210,7 @@ export function createCoaster(ctx) {
       r.t += dt;
       const remaining = r.total - r.s;
       if (r.t > 3.6) {
-        if (!r.launched) { r.launched = true; session.sfx('launch'); session.say('Roxy Riot', 'Grip the bar, hotshot. I want you back in one piece.', 2.5); }
+        if (!r.launched) { r.launched = true; session.sfx('launch'); session.say('Fenna Rask', 'Grip the bar, hotshot. I want you back in one piece.', 2.5); }
         const target = brake(profile(r.s), remaining);
         r.v = lerp(r.v, target, Math.min(1, dt * (r.s < 30 ? 1.3 : 3)));
         r.s = Math.min(r.total, r.s + r.v * dt);
@@ -280,7 +280,7 @@ export function createCoaster(ctx) {
       if (r.s >= r.total - 0.6) {
         r.done += dt;
         if (r.done > 1.6) {
-          session.say('Roxy Riot', 'Back in one piece. Heart rate gorgeous. I approve the survival.', 3.5);
+          session.say('Fenna Rask', 'Back in one piece. Heart rate gorgeous. I approve the survival.', 3.5);
           return true;
         }
       }
