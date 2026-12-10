@@ -1,0 +1,209 @@
+{
+ "civic_hall_ruby": {
+  "front": 0.0,
+  "back": 13.33,
+  "across": 11.91,
+  "along": 0.0,
+  "across48": 11.91,
+  "along48": 0.0,
+  "h": 34.0
+ },
+ "clock_tower_default": {
+  "front": 0.0,
+  "back": 0.0,
+  "across": 9.97,
+  "along": 0.53,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 25.45
+ },
+ "hotel_inn": {
+  "front": 10.94,
+  "back": 10.94,
+  "across": 11.68,
+  "along": 4.44,
+  "across48": 10.9,
+  "along48": 3.75,
+  "h": 17.42
+ },
+ "hotel_splendide": {
+  "front": 15.16,
+  "back": 16.56,
+  "across": 16.81,
+  "along": 14.14,
+  "across48": 14.11,
+  "along48": 3.76,
+  "h": 20.65
+ },
+ "house_stone_gable": {
+  "front": 9.83,
+  "back": 9.83,
+  "across": 10.14,
+  "along": 2.55,
+  "across48": 9.72,
+  "along48": 0.0,
+  "h": 16.58
+ },
+ "house_stone_grand": {
+  "front": 10.72,
+  "back": 10.72,
+  "across": 11.19,
+  "along": 10.36,
+  "across48": 10.54,
+  "along48": 0.16,
+  "h": 17.26
+ },
+ "house_stone_rose": {
+  "front": 9.99,
+  "back": 0.25,
+  "across": 13.48,
+  "along": 0.0,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 16.53
+ },
+ "house_timber_default": {
+  "front": 6.38,
+  "back": 6.38,
+  "across": 6.68,
+  "along": 10.6,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 12.64
+ },
+ "house_timber_eaves_inn": {
+  "front": 6.92,
+  "back": 6.94,
+  "across": 10.45,
+  "along": 6.19,
+  "across48": 10.44,
+  "along48": 0.0,
+  "h": 12.11
+ },
+ "house_timber_herringbone": {
+  "front": 8.68,
+  "back": 0.09,
+  "across": 8.91,
+  "along": 11.62,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 13.73
+ },
+ "shop_corner_charms": {
+  "front": 7.82,
+  "back": 0.0,
+  "across": 11.35,
+  "along": 7.03,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 13.88
+ },
+ "shop_corner_curios": {
+  "front": 10.66,
+  "back": 0.0,
+  "across": 14.2,
+  "along": 9.88,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 16.12
+ },
+ "shop_keepsakes": {
+  "front": 6.59,
+  "back": 7.52,
+  "across": 10.17,
+  "along": 0.0,
+  "across48": 10.17,
+  "along48": 0.0,
+  "h": 12.1
+ },
+ "shop_patisserie": {
+  "front": 9.59,
+  "back": 10.47,
+  "across": 12.39,
+  "along": 0.0,
+  "across48": 11.87,
+  "along48": 0.0,
+  "h": 15.75
+ },
+ "shop_perfume": {
+  "front": 8.88,
+  "back": 8.88,
+  "across": 9.15,
+  "along": 2.13,
+  "across48": 8.72,
+  "along48": 0.0,
+  "h": 14.8
+ },
+ "shop_tailor_harlequin": {
+  "front": 10.06,
+  "back": 10.06,
+  "across": 10.31,
+  "along": 13.81,
+  "across48": 9.87,
+  "along48": 0.0,
+  "h": 15.38
+ },
+ "tower_house_slate": {
+  "front": 9.59,
+  "back": 0.0,
+  "across": 0.0,
+  "along": 0.15,
+  "across48": 0.0,
+  "along48": 0.0,
+  "h": 18.76
+ },
+ "tower_keep_royal": {
+  "front": 33.78,
+  "back": 33.78,
+  "across": 33.97,
+  "along": 33.93,
+  "across48": 28.87,
+  "along48": 28.87,
+  "h": 41.46
+ },
+ "townhouse_blue": {
+  "front": 13.01,
+  "back": 12.91,
+  "across": 13.21,
+  "along": 15.1,
+  "across48": 12.77,
+  "along48": 0.0,
+  "h": 18.18
+ },
+ "townhouse_cream": {
+  "front": 0.0,
+  "back": 10.07,
+  "across": 10.34,
+  "along": 12.25,
+  "across48": 9.9,
+  "along48": 0.0,
+  "h": 15.21
+ },
+ "townhouse_mint": {
+  "front": 0.0,
+  "back": 9.39,
+  "across": 9.63,
+  "along": 11.65,
+  "across48": 9.23,
+  "along48": 0.0,
+  "h": 14.09
+ },
+ "townhouse_rose": {
+  "front": 0.0,
+  "back": 12.25,
+  "across": 12.43,
+  "along": 14.3,
+  "across48": 12.11,
+  "along48": 0.0,
+  "h": 16.33
+ },
+ "warehouse_wharf": {
+  "front": 0.0,
+  "back": 0.0,
+  "across": 13.89,
+  "along": 10.73,
+  "across48": 0.0,
+  "along48": 9.99,
+  "h": 15.92
+ }
+}

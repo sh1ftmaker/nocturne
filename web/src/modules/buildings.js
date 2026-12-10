@@ -1,0 +1,210 @@
+// LanternTown models (assets/glb/lt/, see catalog.json) placed by the zones with nk.building().
+// Each model is loaded once; every placement is an instance. Instances are grouped by model and area so that
+// whole blocks drop out of the frustum, and small things stop being drawn at a distance. Materials and
+// textures are shared across all files (a material name means the same material in every model).
+// Geometry is the full-detail build only: there are no lower levels.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const BASE = 'assets/glb/lt/';
+const CELL = 20; // metres: a street block, so buildings behind the camera leave the frustum
+const PARALLEL = 6;
+
+const chunks = [];
+const materials = new Map();
+let ctxRef = null;
+let timer = 0;
+
+function sharedLoader() {
+  const images = new Map(); // uri -> Promise<Texture>
+  const loader = new GLTFLoader();
+  loader.register((parser) => {
+    const load = parser.loadImageSource.bind(parser);
+    parser.loadImageSource = (index, imageLoader) => {
+      const uri = parser.json.images[index].uri;
+      if (!uri) return load(index, imageLoader);
+      if (!images.has(uri)) images.set(uri, load(index, imageLoader));
+      return images.get(uri).then((t) => t.clone()); // clones share one GPU upload
+    };
+    return { name: 'nk_shared_images' };
+  });
+  return loader;
+}
+
+// ---------------------------------------------------------------- materials
+
+// All of these share one shader edit: a roughness floor. A lamp sits inside its own lantern, and a mirror-smooth
+// surface that close to a point light overflows the half-float frame buffer (bloom smears it into blue blotches).
+function patch(material, key, edit) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+      '#include <roughnessmap_fragment>\n\troughnessFactor = max(roughnessFactor, 0.3);');
+    edit?.(shader);
+  };
+  material.customProgramCacheKey = () => key;
+}
+
+// light a surface a little by its own colour, so it does not go black in the twilight
+const selfLit = (amount) => (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+    `#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * ${amount.toFixed(3)};`);
+};
+
+// COLOR_0 carries each window's brightness
+const windowGlow = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\n\t#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb * 1.2;\n\t#endif');
+};
+
+// leaf cards carry the normals of the crown as a volume: do not flip them on the back face
+const leafCard = (shader) => {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <normal_fragment_begin>',
+      THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
+    .replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * 0.2;');
+};
+
+function tune(m, anisotropy) {
+  const name = m.name || '';
+  for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+    if (m[k]) m[k].anisotropy = anisotropy;
+  }
+  m.envMapIntensity = 1;
+  let key = 'lt', edit = null;
+  if (name.startsWith('lt:window:')) {
+    key = 'lt-window'; edit = windowGlow;
+    m.envMapIntensity = 0.7;
+  } else if (name.startsWith('lt:leafcard')) {
+    key = 'lt-leafcard'; edit = leafCard;
+  } else if (name.startsWith('lt:leaf') || name.startsWith('lt:hedge')) {
+    key = 'lt-leaf'; edit = selfLit(0.14);
+  } else if (name.startsWith('lt:brass')) {
+    key = 'lt-brass'; edit = selfLit(0.1); // gilding
+    m.envMapIntensity = 1.6;
+  } else if (name.startsWith('lt:window_dark') || name.startsWith('lt:glass')) {
+    m.envMapIntensity = 1.5;
+  } else if (name === 'lt:water') {
+    m.depthWrite = true;
+    m.envMapIntensity = 1.6;
+  }
+  patch(m, key, edit);
+  return m;
+}
+
+function share(m, anisotropy) {
+  // the texture transform is part of the identity: a model with very long UVs keeps unquantised ones
+  const key = `${m.name}|${m.map?.repeat.x ?? m.emissiveMap?.repeat.x ?? 0}|${m.vertexColors ? 1 : 0}`;
+  let out = materials.get(key);
+  if (!out) {
+    out = tune(m, anisotropy);
+    materials.set(key, out);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- placement
+
+function distanceLimit(entry) {
+  const size = Math.max(entry.width, entry.depth, entry.height);
+  if (size < 2.5) return 55;
+  if (size < 6) return 85;
+  if (size < 9) return 130;
+  return Infinity;
+}
+
+function place(holder, name, entry, parts, marks) {
+  const cells = new Map();
+  for (const m of marks) {
+    const key = `${m.zone}|${m.props.vis || ''}|${Math.floor(m.pos.x / CELL)}|${Math.floor(m.pos.z / CELL)}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(m);
+  }
+  const q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const base = new THREE.Matrix4(), tmp = new THREE.Matrix4();
+  const limit = distanceLimit(entry);
+  for (const list of cells.values()) {
+    const meshes = [];
+    const box = new THREE.Box3();
+    for (const part of parts) {
+      const inst = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      list.forEach((m, i) => {
+        q.setFromAxisAngle(Y, m.yaw);
+        s.setScalar(m.props.scale || 1);
+        base.compose(m.pos, q, s);
+        inst.setMatrixAt(i, tmp.multiplyMatrices(base, part.matrix));
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      inst.computeBoundingBox();
+      inst.computeBoundingSphere();
+      box.union(inst.boundingBox);
+      inst.name = `lt_${name}`;
+      inst.matrixAutoUpdate = false;
+      holder.add(inst);
+      meshes.push(inst);
+    }
+    // which land it belongs to decides when it is drawn at all (core/world.js vis)
+    ctxRef.world.vis.register({ meshes, box, limit, zone: list[0].zone, sky: list[0].props.vis === 'sky' });
+  }
+}
+
+export default {
+  id: 'buildings',
+
+  async init(ctx) {
+    ctxRef = ctx;
+    const marks = ctx.world.marks('BUILDING');
+    let catalog = null;
+    try {
+      const r = await fetch(`${BASE}catalog.json`, { cache: 'no-cache' });
+      if (r.ok) catalog = await r.json();
+    } catch (e) { console.warn('[buildings] catalog unreadable', e); }
+    if (!catalog) { console.warn('[buildings] assets/glb/lt/catalog.json missing: no buildings'); return; }
+    ctx.buildings = { catalog };
+    if (!marks.length) return;
+
+    const byName = new Map();
+    const missing = new Set();
+    for (const m of marks) {
+      if (!catalog[m.id]) { missing.add(m.id); continue; }
+      if (!byName.has(m.id)) byName.set(m.id, []);
+      byName.get(m.id).push(m);
+    }
+    if (missing.size) console.warn('[buildings] not in the catalogue:', [...missing].join(', '));
+
+    const holder = new THREE.Group();
+    holder.name = 'buildings';
+    ctx.scene.add(holder);
+
+    const loader = sharedLoader();
+    const anisotropy = Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy());
+    // nearest the gate first, so what the visitor sees appears first
+    const spawn = ctx.world.mark('SPAWN', 'player')?.pos ?? new THREE.Vector3(0, 0, 140);
+    const nearest = (list) => Math.min(...list.map((m) => m.pos.distanceToSquared(spawn)));
+    const queue = [...byName].sort((a, b) => nearest(a[1]) - nearest(b[1]));
+
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const [name, list] = job;
+        try {
+          const gltf = await loader.loadAsync(BASE + catalog[name].file);
+          gltf.scene.updateMatrixWorld(true);
+          const parts = [];
+          gltf.scene.traverse((o) => {
+            if (!o.isMesh) return;
+            parts.push({ geometry: o.geometry, material: share(o.material, anisotropy), matrix: o.matrixWorld.clone() });
+          });
+          place(holder, name, catalog[name], parts, list);
+        } catch (e) {
+          console.warn(`[buildings] could not load ${name}: ${e?.message || e}`);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL }, worker));
+    timer = 0;
+  },
+
+  update(dt) {
+    void dt; void timer; void chunks; // visibility is world.vis's job now
+  },
+};

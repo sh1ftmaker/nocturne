@@ -1,0 +1,12 @@
+# Local-only source material (not redistributable or not needed to run the demo)
+.DS_Store
+tools/node_modules/
+third_party/
+animations/mixamo_raw/
+characters/tripo/
+art/refs/
+blender/previews/
+*.blend1
+bible/v2/prompts/*.err
+bible/v2/prompts/books.log
+bible/grok.log

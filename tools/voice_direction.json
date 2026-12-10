@@ -1,0 +1,5302 @@
+{
+"knight_bark_1": [
+[
+"teasing",
+"You there."
+],
+[
+"flirty",
+"The stare is mutual."
+],
+[
+"proud",
+"And mine has better posture."
+]
+],
+"knight_bark_2": [
+[
+"proud",
+"Hold your ground."
+],
+[
+"teasing",
+"That walk just volunteered as tribute."
+]
+],
+"knight_bark_3": [
+[
+"proud",
+"By my colours."
+],
+[
+"flirty",
+"That face is a duel I would enjoy."
+]
+],
+"knight_bark_4": [
+[
+"teasing",
+"Brave ones stop."
+],
+[
+"hushed",
+"The steps are white, gold, and watching."
+]
+],
+"knight_bark_5": [
+[
+"flirty",
+"Ser."
+],
+[
+"teasing",
+"If you pass, do it slowly."
+],
+[
+"amused",
+"I collect previews."
+]
+],
+"knight_bark_6": [
+[
+"proud",
+"Red ribbon means a dare."
+],
+[
+"teasing",
+"You looked."
+],
+[
+"flirty",
+"Finish the thought."
+]
+],
+"knight_bark_7": [
+[
+"proud",
+"I court the way I fence."
+],
+[
+"flirty",
+"Lingering counts as interest."
+]
+],
+"knight_bark_8": [
+[
+"teasing",
+"Lost, or circling me on purpose?"
+],
+[
+"amused",
+"Both flatter."
+],
+[
+"flirty",
+"Pick one."
+]
+],
+"knight_bark_9": [
+[
+"warm",
+"Castle likes you."
+],
+[
+"amused",
+"I am its less patient ambassador."
+]
+],
+"knight_bark_10": [
+[
+"flirty",
+"Eyes up, Ser."
+],
+[
+"proud",
+"I did not polish this steel for flagstones."
+]
+],
+"knight_hello": [
+[
+"flirty",
+"Ser."
+],
+[
+"teasing",
+"New to me or shamelessly back."
+],
+[
+"amused",
+"You arrive like a glove thrown at my feet."
+]
+],
+"knight_about": [
+[
+"warm",
+"Ask me anything, Ser."
+],
+[
+"deadpan",
+"Public answers are free."
+],
+[
+"flirty",
+"The good ones cost a little nerve."
+]
+],
+"knight_work": [
+[
+"proud",
+"Knight-Consort of the castle steps."
+],
+[
+"warm",
+"I keep the district honest."
+],
+[
+"flirty",
+"And the bold well rewarded."
+]
+],
+"knight_show_tip": [
+[
+"proud",
+"Changing of the Charm, castle steps, when the lanterns lean gold."
+],
+[
+"teasing",
+"Come be implicated, Ser."
+]
+],
+"knight_likes": [
+[
+"flirty",
+"I adore a clean parry and a bow held too long."
+],
+[
+"deadpan",
+"Limp handshakes I refuse."
+],
+[
+"warm",
+"Your favourite, Ser?"
+]
+],
+"knight_your_turn": [
+[
+"flirty",
+"Mark me."
+],
+[
+"surprised",
+"That landed like a glove on steel."
+],
+[
+"amused",
+"I am charmed, which I admit under light duress."
+]
+],
+"knight_tease": [
+[
+"amused",
+"I felt that hit, and I am delighted."
+],
+[
+"teasing",
+"Your mercy is late."
+],
+[
+"flirty",
+"Your footwork is pure theatre."
+]
+],
+"knight_boundaries": [
+[
+"warm",
+"Questions, looks, and offered gloves are welcome."
+],
+[
+"proud",
+"Unasked hands on my ribbons are not the sport."
+]
+],
+"knight_promise_kept": [
+[
+"tender",
+"You promised and meant it."
+],
+[
+"flirty",
+"Ruinously attractive, Ser."
+],
+[
+"amused",
+"The court would never survive the gossip."
+]
+],
+"knight_your_boundary": [
+[
+"warm",
+"Noted, gladly, no fuss at all."
+],
+[
+"tender",
+"Your line stands."
+],
+[
+"warm",
+"I am still having a wonderful time."
+]
+],
+"knight_signature": [
+[
+"hushed",
+"Down on one knee, glove open between us."
+],
+[
+"proud",
+"This is the Open Gauntlet."
+],
+[
+"warm",
+"I can wait for your answer."
+]
+],
+"knight_signature_yes": [
+[
+"excited",
+"Taken, without a flinch!"
+],
+[
+"proud",
+"By my colours, my evening has a favourite."
+],
+[
+"tender",
+"And it is you."
+]
+],
+"knight_signature_play": [
+[
+"amused",
+"A flourish, returned with interest."
+],
+[
+"surprised",
+"My composure slipped one honest inch."
+],
+[
+"flirty",
+"I am keeping it."
+]
+],
+"knight_signature_no": [
+[
+"warm",
+"The glove comes home, pride untouched."
+],
+[
+"tender",
+"Because a graceful refusal is excellent fencing."
+]
+],
+"knight_flirt": [
+[
+"excited",
+"I can court you at a gallop!"
+],
+[
+"tender",
+"Or at an easy walk."
+],
+[
+"flirty",
+"Which of me do you want?"
+]
+],
+"knight_bold": [
+[
+"surprised",
+"Bold as a thrown gauntlet."
+],
+[
+"amused",
+"I nearly lost my next line."
+],
+[
+"flirty",
+"And I liked the stumble."
+]
+],
+"knight_sweet": [
+[
+"amused",
+"Sincerity is an unfair tactic."
+],
+[
+"tender",
+"My guard just went gentle."
+],
+[
+"warm",
+"And I am letting it."
+]
+],
+"knight_witty": [
+[
+"amused",
+"You brought a joke with an edge, and I laughed."
+],
+[
+"flirty",
+"So the pass is yours."
+],
+[
+"teasing",
+"Gloat visibly."
+]
+],
+"knight_game": [
+[
+"teasing",
+"Quick test of the heart."
+],
+[
+"flirty",
+"Which earns my colours:"
+],
+[
+"amused",
+"A steady gaze or a very loud boast?"
+]
+],
+"knight_game_win": [
+[
+"warm",
+"Steady gaze wins it, Ser."
+],
+[
+"amused",
+"I suspected as much."
+],
+[
+"flirty",
+"Claim a prize worthy of my colours."
+]
+],
+"knight_game_lose": [
+[
+"amused",
+"Wonderfully committed, and wrong."
+],
+[
+"teasing",
+"A loud boast will not steer my colours."
+],
+[
+"warm",
+"But you nearly did."
+]
+],
+"knight_pet_name": [
+[
+"flirty",
+"May I call you Brightsteel?"
+],
+[
+"teasing",
+"Only if it sparks."
+],
+[
+"warm",
+"Your own name already carries beautifully."
+]
+],
+"knight_pet_yes": [
+[
+"hushed",
+"Brightsteel."
+],
+[
+"flirty",
+"I will spend it rarely, so the edge stays keen."
+],
+[
+"tender",
+"Listen. It fits you."
+]
+],
+"knight_pet_no": [
+[
+"warm",
+"Your own name, then."
+],
+[
+"tender",
+"I will not hang ribbon on a blade that was already singing."
+]
+],
+"knight_favours": [
+[
+"warm",
+"Name the favour."
+],
+[
+"amused",
+"A picture, a dance, a treat from a stall."
+],
+[
+"flirty",
+"Or my company on the path."
+]
+],
+"knight_selfie_done": [
+[
+"amused",
+"There."
+],
+[
+"flirty",
+"You, the white and gold, and a smile I failed to delay."
+],
+[
+"teasing",
+"Dangerous evidence, Ser."
+]
+],
+"knight_dance_done": [
+[
+"tender",
+"You dance as if footwork were a love letter."
+],
+[
+"flirty",
+"I am pink at the ears."
+],
+[
+"amused",
+"The tempo is half guilty."
+]
+],
+"knight_gift_thanks": [
+[
+"proud",
+"Accepted, with honour."
+],
+[
+"amused",
+"And a shameless grin."
+],
+[
+"flirty",
+"Tribute from you counts double on my ledger."
+]
+],
+"knight_follow_on": [
+[
+"warm",
+"Company accepted."
+],
+[
+"excited",
+"Point the way!"
+],
+[
+"flirty",
+"I match pace, and I save my best asides for the corners."
+]
+],
+"knight_follow_off": [
+[
+"warm",
+"A fine length of path."
+],
+[
+"amused",
+"I take this grin back to the steps."
+],
+[
+"tender",
+"And blame you, fondly."
+]
+],
+"knight_return_visit": [
+[
+"surprised",
+"You came back, Ser."
+],
+[
+"amused",
+"My ribbon knew before I did."
+],
+[
+"tender",
+"I kept the good greeting unspent."
+]
+],
+"knight_memory": [
+[
+"proud",
+"You held your ground in the crush."
+],
+[
+"tender",
+"And looked at me as if the steel were only a suggestion."
+]
+],
+"knight_secret": [
+[
+"hushed",
+"I retie this ribbon twice before the steps."
+],
+[
+"wistful",
+"The second knot hopes you are somewhere in the crowd."
+]
+],
+"knight_secret_kept": [
+[
+"hushed",
+"Sealed, then."
+],
+[
+"tender",
+"Trust looks almost unfair on you."
+],
+[
+"flirty",
+"Stay if you like. I may forget to blink."
+]
+],
+"knight_secret_traded": [
+[
+"hushed",
+"Received and housed."
+],
+[
+"warm",
+"Your secret sits where court gossip cannot pry."
+],
+[
+"tender",
+"I am honoured, truly."
+]
+],
+"knight_evening": [
+[
+"hushed",
+"There is a ledge behind the steps where I stop performing."
+],
+[
+"tender",
+"Will you come see it with me?"
+]
+],
+"knight_stroll": [
+[
+"warm",
+"A narrow stair, warm stone."
+],
+[
+"amused",
+"And one vain lantern."
+],
+[
+"hushed",
+"I come here when the show is too loud to think."
+]
+],
+"knight_stay": [
+[
+"tender",
+"Then here."
+],
+[
+"amused",
+"The steps can spare me."
+],
+[
+"warm",
+"Any ground you decide to keep becomes the point of the night."
+]
+],
+"knight_stroll_talk": [
+[
+"hushed",
+"Offstage I am quieter, and worse at pretending not to care."
+],
+[
+"deadpan",
+"The steel is work."
+],
+[
+"tender",
+"This voice is me."
+]
+],
+"knight_seen": [
+[
+"hushed",
+"You saw past the white and gold."
+],
+[
+"tender",
+"And you stayed."
+],
+[
+"warm",
+"That is the compliment I actually wanted."
+]
+],
+"knight_listened": [
+[
+"tender",
+"You listened as if the plain version were worth the armour."
+],
+[
+"warm",
+"I am grateful."
+],
+[
+"hushed",
+"I will remember it."
+]
+],
+"knight_vow": [
+[
+"hushed",
+"Ser, be my particular someone tonight?"
+],
+[
+"warm",
+"Fully, or slowly, or as my dear friend."
+],
+[
+"tender",
+"All three answers honour me."
+]
+],
+"knight_vow_yes": [
+[
+"excited",
+"Then I am joyfully yours until the lanterns tire!"
+],
+[
+"flirty",
+"Expect a bow that overstays."
+],
+[
+"teasing",
+"On purpose."
+]
+],
+"knight_vow_slow": [
+[
+"warm",
+"Slow is a perfect order."
+],
+[
+"tender",
+"I shorten the pass, keep the aim, and rush absolutely nothing."
+]
+],
+"knight_vow_friend": [
+[
+"warm",
+"Friends, cheerfully."
+],
+[
+"warm",
+"The flirt makes a fine bow and leaves."
+],
+[
+"tender",
+"I still like you in this light."
+]
+],
+"knight_graceful_no": [
+[
+"warm",
+"Heard, cheerful, immediate."
+],
+[
+"tender",
+"The pass ends where you set it."
+],
+[
+"warm",
+"My mood stays wonderfully intact."
+]
+],
+"knight_farewell": [
+[
+"warm",
+"Go brightly, Ser."
+],
+[
+"flirty",
+"The steps keep my ribbon and a standing dare."
+],
+[
+"tender",
+"Whenever you want them."
+]
+],
+"show_changing_1": [
+[
+"excited",
+"Castle steps, eyes to me!"
+],
+[
+"proud",
+"I am Aurelia Voss."
+],
+[
+"excited",
+"And the charm changes hands tonight."
+]
+],
+"show_changing_2": [
+[
+"warm",
+"Last watch's dare retires."
+],
+[
+"excited",
+"A brighter one rises."
+],
+[
+"proud",
+"Red ribbon, white steel, no wasted motion."
+]
+],
+"show_changing_3": [
+[
+"warm",
+"Three willing adults, if you please."
+],
+[
+"deadpan",
+"Each receives a paper order."
+],
+[
+"proud",
+"A no still looks like valour."
+]
+],
+"show_changing_4": [
+[
+"amused",
+"Your order may ask you to hold a door, pay a compliment."
+],
+[
+"warm",
+"Or take a no as tribute."
+]
+],
+"show_changing_5": [
+[
+"warm",
+"Read it, then choose."
+],
+[
+"excited",
+"Performing delights me."
+],
+[
+"tender",
+"Declining earns the very same bow. I mean that."
+]
+],
+"show_changing_6": [
+[
+"proud",
+"Manners, nerve, and a clean refusal where needed."
+],
+[
+"excited",
+"The charm has changed hands."
+],
+[
+"flirty",
+"Look at you."
+]
+],
+"show_changing_7": [
+[
+"proud",
+"Watch changed."
+],
+[
+"warm",
+"Carry the dare kindly."
+],
+[
+"amused",
+"I remain on the steps, collecting interesting aftermath."
+]
+],
+"roxy_bark_1": [
+[
+"flirty",
+"Hotshot."
+],
+[
+"teasing",
+"Your walk just heckled my chorus."
+]
+],
+"roxy_bark_2": [
+[
+"flirty",
+"Pink light picked you."
+],
+[
+"hype",
+"I agree, loudly!"
+]
+],
+"roxy_bark_3": [
+[
+"hype",
+"Goggles up!"
+],
+[
+"teasing",
+"You are today's excellent problem."
+]
+],
+"roxy_bark_4": [
+[
+"teasing",
+"That grin is late to the beat."
+],
+[
+"flirty",
+"Stay."
+]
+],
+"roxy_bark_5": [
+[
+"excited",
+"Hey!"
+],
+[
+"flirty",
+"The chorus wants its missing piece."
+]
+],
+"roxy_bark_6": [
+[
+"deadpan",
+"Leather's the costume."
+],
+[
+"amused",
+"Your timing is worse."
+]
+],
+"roxy_bark_7": [
+[
+"hype",
+"Clap once!"
+],
+[
+"teasing",
+"If you plan to be trouble."
+]
+],
+"roxy_bark_8": [
+[
+"surprised",
+"You passed the stage."
+],
+[
+"amused",
+"And stole the hit."
+]
+],
+"roxy_bark_9": [
+[
+"proud",
+"Encore is a privilege."
+],
+[
+"teasing",
+"You look suspicious."
+]
+],
+"roxy_bark_10": [
+[
+"hype",
+"Circuit's open!"
+],
+[
+"amused",
+"So is my very loud opinion."
+]
+],
+"roxy_hello": [
+[
+"excited",
+"Hotshot!"
+],
+[
+"teasing",
+"Back again or brand new, you still enter like a downbeat."
+],
+[
+"flirty",
+"Stay."
+]
+],
+"roxy_about": [
+[
+"warm",
+"Ask anything."
+],
+[
+"excited",
+"Loud answers, true answers."
+],
+[
+"amused",
+"Joke parked on the final word."
+]
+],
+"roxy_work": [
+[
+"proud",
+"Velvet Circuit, headliner."
+],
+[
+"excited",
+"Pink spikes, leather."
+],
+[
+"warm",
+"And a city that sings back on cue."
+]
+],
+"roxy_show_tip": [
+[
+"hype",
+"Soundcheck for One City, Circuit stage!"
+],
+[
+"amused",
+"Patter between the noise."
+],
+[
+"teasing",
+"Come be trouble in the front."
+]
+],
+"roxy_likes": [
+[
+"excited",
+"I adore a wicked backbeat and hot-pink trouble!"
+],
+[
+"deadpan",
+"Dead air makes me itch."
+],
+[
+"flirty",
+"Your favourite?"
+]
+],
+"roxy_your_turn": [
+[
+"surprised",
+"That favourite has teeth."
+],
+[
+"flirty",
+"Consider me charmed."
+],
+[
+"amused",
+"And a little professionally jealous."
+]
+],
+"roxy_tease": [
+[
+"amused",
+"Roast received."
+],
+[
+"teasing",
+"I laughed, which means you are in danger."
+],
+[
+"flirty",
+"Your cool has a tell."
+]
+],
+"roxy_boundaries": [
+[
+"deadpan",
+"Simple mix. Ask before you touch the leather."
+],
+[
+"warm",
+"Flirt stays welcome."
+],
+[
+"deadpan",
+"A grab is a hard cut."
+]
+],
+"roxy_promise_kept": [
+[
+"warm",
+"You promised like a count-in."
+],
+[
+"flirty",
+"Attractive."
+],
+[
+"amused",
+"Filed under keepsakes, in ink."
+]
+],
+"roxy_your_boundary": [
+[
+"warm",
+"Heard, locked, played inside."
+],
+[
+"warm",
+"Your line does not dent the fun."
+],
+[
+"tender",
+"It tunes it."
+]
+],
+"roxy_signature": [
+[
+"flirty",
+"Horn hand, into a heart, and I point."
+],
+[
+"hype",
+"Your solo!"
+],
+[
+"teasing",
+"Point back, bow, or wave me off."
+]
+],
+"roxy_signature_yes": [
+[
+"excited",
+"You pointed back."
+],
+[
+"hype",
+"The cymbal took your side!"
+],
+[
+"amused",
+"And I will pretend that was the plan."
+]
+],
+"roxy_signature_play": [
+[
+"surprised",
+"A flourish of your own."
+],
+[
+"teasing",
+"Thief."
+],
+[
+"amused",
+"I grinned so hard the goggles fogged."
+]
+],
+"roxy_signature_no": [
+[
+"warm",
+"Wave-off accepted."
+],
+[
+"warm",
+"Solo retired, mood intact, volume untouched."
+],
+[
+"tender",
+"Clean work."
+]
+],
+"roxy_flirt": [
+[
+"amused",
+"That look is a heckle dressed as a compliment."
+],
+[
+"flirty",
+"Commit to one, hotshot."
+]
+],
+"roxy_bold": [
+[
+"excited",
+"Said out loud."
+],
+[
+"proud",
+"In my house, with the lights as witnesses."
+],
+[
+"amused",
+"The tape stays mine."
+]
+],
+"roxy_sweet": [
+[
+"surprised",
+"You meant it."
+],
+[
+"amused",
+"There goes my punchline, late to its own joke."
+],
+[
+"tender",
+"Stay in that key."
+]
+],
+"roxy_witty": [
+[
+"excited",
+"You stuck the landing on a real joke."
+],
+[
+"deadpan",
+"Evidence board."
+],
+[
+"teasing",
+"Your name goes near the top."
+]
+],
+"roxy_game": [
+[
+"teasing",
+"After the last hit, which do you want:"
+],
+[
+"flirty",
+"Alley lights with me."
+],
+[
+"amused",
+"Or fireworks that misspell my name?"
+]
+],
+"roxy_game_win": [
+[
+"excited",
+"Alley lights."
+],
+[
+"warm",
+"Real favourite, over the big spectacle."
+],
+[
+"hype",
+"Winner. I will brag."
+]
+],
+"roxy_game_lose": [
+[
+"amused",
+"Misspelled fireworks."
+],
+[
+"teasing",
+"Awful choice, excellent comedy."
+],
+[
+"warm",
+"I like you anyway. The alley can wait."
+]
+],
+"roxy_pet_name": [
+[
+"deadpan",
+"Permission first."
+],
+[
+"flirty",
+"May I call you Downbeat?"
+],
+[
+"warm",
+"It means you start the song."
+]
+],
+"roxy_pet_yes": [
+[
+"excited",
+"Downbeat. It hooks."
+],
+[
+"teasing",
+"Expect to hear it until the word gives up."
+],
+[
+"hype",
+"Encore!"
+]
+],
+"roxy_pet_no": [
+[
+"warm",
+"No garnish."
+],
+[
+"warm",
+"The name you brought can take a shout."
+],
+[
+"tender",
+"And it will."
+]
+],
+"roxy_favours": [
+[
+"excited",
+"Name the chaos!"
+],
+[
+"amused",
+"Photo, dance, a stall treat."
+],
+[
+"flirty",
+"Or my company on a walk."
+]
+],
+"roxy_selfie_done": [
+[
+"amused",
+"Two disasters."
+],
+[
+"excited",
+"Perfect pink light."
+],
+[
+"flirty",
+"This one lives on the green room mirror."
+]
+],
+"roxy_dance_done": [
+[
+"excited",
+"You found the pocket and stayed there."
+],
+[
+"amused",
+"My cool did not survive."
+],
+[
+"flirty",
+"Worth it."
+]
+],
+"roxy_gift_thanks": [
+[
+"surprised",
+"Fed the headliner on purpose."
+],
+[
+"teasing",
+"Sabotage, or romance."
+],
+[
+"flirty",
+"Romance wins. Obviously."
+]
+],
+"roxy_follow_on": [
+[
+"excited",
+"Post abandoned."
+],
+[
+"teasing",
+"Your bad idea now."
+],
+[
+"hype",
+"So lead like the night owes you!"
+]
+],
+"roxy_follow_off": [
+[
+"warm",
+"We split here."
+],
+[
+"amused",
+"I stroll back before the lights riot."
+],
+[
+"tender",
+"You were the good kind of loud."
+]
+],
+"roxy_return_visit": [
+[
+"surprised",
+"You again, hotshot."
+],
+[
+"amused",
+"And the downbeat snitched before I even looked up."
+]
+],
+"roxy_memory": [
+[
+"warm",
+"You showed up and stayed through the loud part."
+],
+[
+"tender",
+"Which is more than most people manage."
+]
+],
+"roxy_secret": [
+[
+"deadpan",
+"I hate this kind of soft."
+],
+[
+"warm",
+"Before each show I tap the mic twice."
+],
+[
+"tender",
+"And wish the city answers."
+]
+],
+"roxy_secret_kept": [
+[
+"surprised",
+"You pocketed it and skipped the bit."
+],
+[
+"tender",
+"Dangerously decent."
+],
+[
+"excited",
+"I owe you a louder night."
+]
+],
+"roxy_secret_traded": [
+[
+"warm",
+"Backstage, no spotlight, no gossip."
+],
+[
+"tender",
+"A secret like that gets a guard, not a song."
+]
+],
+"roxy_evening": [
+[
+"deadpan",
+"Question."
+],
+[
+"warm",
+"Catwalk behind the Circuit, city humming under the grate."
+],
+[
+"tender",
+"Come hear it with me?"
+]
+],
+"roxy_stroll": [
+[
+"warm",
+"Pink spill through the grate, the city harmonizing underneath."
+],
+[
+"tender",
+"I quit performing up here."
+]
+],
+"roxy_stay": [
+[
+"tender",
+"Here works better than clever."
+],
+[
+"amused",
+"The noise shouts around us like it knows."
+]
+],
+"roxy_stroll_talk": [
+[
+"deadpan",
+"Offstage I count the exits."
+],
+[
+"tender",
+"And still hope the city talks back."
+],
+[
+"warm",
+"Quieter. Worse at pretending."
+]
+],
+"roxy_seen": [
+[
+"warm",
+"Past the spikes."
+],
+[
+"deadpan",
+"People usually stop at leather."
+],
+[
+"tender",
+"You did not, and the kick drum knows."
+]
+],
+"roxy_listened": [
+[
+"tender",
+"A quiet solo, and you let it finish."
+],
+[
+"warm",
+"Hotshot, that is rarer than applause."
+],
+[
+"tender",
+"Thank you."
+]
+],
+"roxy_vow": [
+[
+"tender",
+"Be my someone for the evening."
+],
+[
+"deadpan",
+"Not the crowd's."
+],
+[
+"flirty",
+"Mine, if you want the song."
+]
+],
+"roxy_vow_yes": [
+[
+"excited",
+"Mine, then!"
+],
+[
+"flirty",
+"Whole evening, new key."
+],
+[
+"amused",
+"I plan on being gloriously unbearable."
+]
+],
+"roxy_vow_slow": [
+[
+"warm",
+"Half-time still counts as a song."
+],
+[
+"tender",
+"Evening stays."
+],
+[
+"warm",
+"Nobody rushes my chorus."
+]
+],
+"roxy_vow_friend": [
+[
+"warm",
+"Friends. Loud ones."
+],
+[
+"warm",
+"The sulk never made the set list."
+],
+[
+"tender",
+"Front-row loyalty still stands."
+]
+],
+"roxy_graceful_no": [
+[
+"warm",
+"Clean no."
+],
+[
+"warm",
+"I unplug the flirt and leave the volume up. Sharp cutoff."
+],
+[
+"tender",
+"We are good."
+]
+],
+"roxy_farewell": [
+[
+"teasing",
+"Go make trouble without me, hotshot."
+],
+[
+"warm",
+"Your seat survives."
+],
+[
+"excited",
+"I expect the comeback."
+]
+],
+"show_soundcheck_1": [
+[
+"hype",
+"Check, check!"
+],
+[
+"teasing",
+"One City, this is soundcheck, not a lullaby."
+],
+[
+"flirty",
+"Pretty people, stand closer."
+]
+],
+"show_soundcheck_2": [
+[
+"excited",
+"Next one is a city that talks back."
+],
+[
+"teasing",
+"You all look suspiciously qualified."
+]
+],
+"show_soundcheck_3": [
+[
+"hype",
+"Hands up for trouble!"
+],
+[
+"teasing",
+"Hands down if you lied."
+],
+[
+"amused",
+"Too late. I already saw."
+]
+],
+"show_soundcheck_4": [
+[
+"hype",
+"Here comes the bridge!"
+],
+[
+"excited",
+"If the floor feels it, you are doing my job with me."
+]
+],
+"show_soundcheck_5": [
+[
+"flirty",
+"You, catching the spikes' glare."
+],
+[
+"teasing",
+"Stop pretending the bass was an accident."
+]
+],
+"show_soundcheck_6": [
+[
+"amused",
+"One more before I go sincere and bruise the brand."
+],
+[
+"hype",
+"Dance!"
+],
+[
+"warm",
+"The grate listens."
+]
+],
+"show_soundcheck_7": [
+[
+"proud",
+"Soundcheck's done."
+],
+[
+"amused",
+"Late, loud, and weirdly correct."
+],
+[
+"hype",
+"Earn the encore or haunt the rail."
+]
+],
+"witch_bark_1": [
+[
+"deadpan",
+"Petal."
+],
+[
+"surprised",
+"The brim just chose you."
+],
+[
+"amused",
+"Condolences."
+]
+],
+"witch_bark_2": [
+[
+"flirty",
+"You, with the grin."
+],
+[
+"deadpan",
+"My next rhyme got worse."
+]
+],
+"witch_bark_3": [
+[
+"deadpan",
+"Incoming paper star."
+],
+[
+"teasing",
+"Duck, or accept a fortune."
+]
+],
+"witch_bark_4": [
+[
+"deadpan",
+"That glance was unprofessional."
+],
+[
+"flirty",
+"I will allow it."
+]
+],
+"witch_bark_5": [
+[
+"warm",
+"Manor lawn, later."
+],
+[
+"teasing",
+"Bring a face worth fortune-telling."
+]
+],
+"witch_bark_6": [
+[
+"deadpan",
+"If you are lost,"
+],
+[
+"flirty",
+"Remain lost within earshot."
+]
+],
+"witch_bark_7": [
+[
+"surprised",
+"Fine coat."
+],
+[
+"amused",
+"My taste is improving against my will."
+]
+],
+"witch_bark_8": [
+[
+"deadpan",
+"Regrettably, you are the interesting kind."
+],
+[
+"amused",
+"I had plans."
+]
+],
+"witch_bark_9": [
+[
+"hushed",
+"Hand the star back"
+],
+[
+"teasing",
+"If it flatters too honestly."
+]
+],
+"witch_bark_10": [
+[
+"deadpan",
+"Bores, stage left."
+],
+[
+"amused",
+"You appear to be mis-sorted."
+]
+],
+"witch_hello": [
+[
+"amused",
+"Either you are new, or I am pretending."
+],
+[
+"surprised",
+"The hat picked you."
+],
+[
+"flirty",
+"I am catching up."
+]
+],
+"witch_about": [
+[
+"warm",
+"Ask me anything."
+],
+[
+"deadpan",
+"I will answer true, then insult the truth. It keeps me humble."
+],
+[
+"amused",
+"It does not."
+]
+],
+"witch_work": [
+[
+"proud",
+"High Hex of the Hexwood Carnival."
+],
+[
+"deadpan",
+"Paper stars, bad rhymes,"
+],
+[
+"amused",
+"Hat with tenure."
+]
+],
+"witch_show_tip": [
+[
+"proud",
+"Paper Star Reading, manor lawn."
+],
+[
+"amused",
+"Three fortunes, and you may return the dull ones."
+],
+[
+"warm",
+"Come."
+]
+],
+"witch_likes": [
+[
+"amused",
+"I adore a doomed rhyme and a hat that misbehaves."
+],
+[
+"deadpan",
+"I cannot stand pep."
+],
+[
+"warm",
+"Your favorite?"
+]
+],
+"witch_your_turn": [
+[
+"amused",
+"That goes in the act."
+],
+[
+"teasing",
+"I will pretend it was my idea."
+],
+[
+"flirty",
+"Stand near the credit."
+]
+],
+"witch_tease": [
+[
+"deadpan",
+"Correct, unfortunately."
+],
+[
+"amused",
+"I rate that tease dreadful."
+],
+[
+"flirty",
+"I demand a rematch I will lose."
+]
+],
+"witch_boundaries": [
+[
+"warm",
+"Ask before you touch the hat or the hem."
+],
+[
+"flirty",
+"Flirt is welcome."
+],
+[
+"deadpan",
+"Grabbing cancels the hex."
+]
+],
+"witch_promise_kept": [
+[
+"flirty",
+"A promise that stands up straight is unfairly attractive,"
+],
+[
+"amused",
+"And I am failing not to preen."
+]
+],
+"witch_your_boundary": [
+[
+"warm",
+"Kept, gladly, and without a speech."
+],
+[
+"tender",
+"Your edge stays sharp."
+],
+[
+"warm",
+"So does my mood."
+]
+],
+"witch_signature": [
+[
+"amused",
+"Hat-tip."
+],
+[
+"warm",
+"Stars, everywhere."
+],
+[
+"teasing",
+"Keep one for a fortune, or hand it back unharmed."
+]
+],
+"witch_signature_yes": [
+[
+"tender",
+"You kept it."
+],
+[
+"hushed",
+"The fortune says you linger."
+],
+[
+"amused",
+"I rate that prophecy embarrassingly obvious."
+]
+],
+"witch_signature_play": [
+[
+"surprised",
+"A counter-tip with criminal aim."
+],
+[
+"deadpan",
+"The hat is offended."
+],
+[
+"teasing",
+"I am taking its side, mostly."
+]
+],
+"witch_signature_no": [
+[
+"warm",
+"Handed back with a grin."
+],
+[
+"tender",
+"The star retires."
+],
+[
+"warm",
+"I return to being dangerous at large."
+]
+],
+"witch_flirt": [
+[
+"deadpan",
+"I flirt like a bad rhyme."
+],
+[
+"teasing",
+"You see the ending coming,"
+],
+[
+"flirty",
+"And lean toward it anyway."
+]
+],
+"witch_bold": [
+[
+"amused",
+"Bold enough to ruin my timing."
+],
+[
+"flirty",
+"Again, if you please."
+],
+[
+"hushed",
+"I want the second one worse."
+]
+],
+"witch_sweet": [
+[
+"surprised",
+"That landed softer than I permit."
+],
+[
+"tender",
+"I am leaving it there."
+],
+[
+"hushed",
+"Do not tidy the moment."
+]
+],
+"witch_witty": [
+[
+"amused",
+"A joke with a clean landing."
+],
+[
+"deadpan",
+"I am offended in public,"
+],
+[
+"hushed",
+"And delighted in private."
+]
+],
+"witch_game": [
+[
+"deadpan",
+"Heart test."
+],
+[
+"teasing",
+"Keep my worst rhyme forever, or swap it for a perfect one?"
+]
+],
+"witch_game_win": [
+[
+"amused",
+"Winner, you kept the wreck on purpose,"
+],
+[
+"flirty",
+"So stay and enjoy the gorgeous damage."
+]
+],
+"witch_game_lose": [
+[
+"deadpan",
+"Perfect, and therefore wrong."
+],
+[
+"amused",
+"Polish bores me."
+],
+[
+"tender",
+"I like you in spite of the crime."
+]
+],
+"witch_pet_name": [
+[
+"hushed",
+"May I call you Comet?"
+],
+[
+"flirty",
+"You keep arriving,"
+],
+[
+"amused",
+"Which is vain of me to enjoy."
+]
+],
+"witch_pet_yes": [
+[
+"tender",
+"Comet."
+],
+[
+"hushed",
+"I shall spend it rarely, so it stays costly."
+],
+[
+"amused",
+"There. Already spent."
+]
+],
+"witch_pet_no": [
+[
+"warm",
+"Your name, unimproved."
+],
+[
+"warm",
+"Bold."
+],
+[
+"tender",
+"I respect anyone who declines a garnish."
+]
+],
+"witch_favours": [
+[
+"deadpan",
+"Name the favor."
+],
+[
+"warm",
+"A photo, a dance, a stall treat,"
+],
+[
+"flirty",
+"Or my company walking."
+]
+],
+"witch_selfie_done": [
+[
+"amused",
+"The hat invaded the portrait. I look surprised."
+],
+[
+"deadpan",
+"I staged it."
+],
+[
+"teasing",
+"Hideous. Perfect."
+]
+],
+"witch_dance_done": [
+[
+"tender",
+"We fit like a rhyme I refuse to repair."
+],
+[
+"hushed",
+"Deny it if the moon asks."
+]
+],
+"witch_gift_thanks": [
+[
+"surprised",
+"For me? Catastrophic."
+],
+[
+"amused",
+"You fed the bit I was about to perform."
+],
+[
+"teasing",
+"I accept, dreadfully."
+]
+],
+"witch_follow_on": [
+[
+"warm",
+"Accepted."
+],
+[
+"flirty",
+"I will drift beside you,"
+],
+[
+"amused",
+"And blame every turn on the hat."
+]
+],
+"witch_follow_off": [
+[
+"warm",
+"Back to the lawn I go."
+],
+[
+"flirty",
+"Come spoil my composure again whenever you like."
+]
+],
+"witch_return_visit": [
+[
+"surprised",
+"You again,"
+],
+[
+"tender",
+"And the indifference I rehearsed slipped off at the brim,"
+],
+[
+"deadpan",
+"Annoyingly."
+]
+],
+"witch_memory": [
+[
+"tender",
+"You stayed after a rhyme failed."
+],
+[
+"deadpan",
+"Most flee a bad landing."
+],
+[
+"amused",
+"You did not. Suspicious."
+]
+],
+"witch_secret": [
+[
+"hushed",
+"Here is a small one..."
+],
+[
+"warm",
+"And you may still wave it off."
+],
+[
+"tender",
+"I keep my kind rhymes off the lawn."
+]
+],
+"witch_secret_kept": [
+[
+"tender",
+"Safe, then."
+],
+[
+"amused",
+"I shall be unbearable about the trust for one elegant minute."
+]
+],
+"witch_secret_traded": [
+[
+"hushed",
+"Pocketed, in the inner hat, where the good things go."
+],
+[
+"tender",
+"I do not lend those."
+]
+],
+"witch_evening": [
+[
+"hushed",
+"There is a bench behind the manor, quiet as a held breath..."
+],
+[
+"tender",
+"Shall I show you?"
+]
+],
+"witch_stroll": [
+[
+"warm",
+"Past the peeling roses, left of the lanterns."
+],
+[
+"hushed",
+"Quiet enough to hear paper land."
+]
+],
+"witch_stay": [
+[
+"tender",
+"Here, then."
+],
+[
+"amused",
+"I declare this patch a private scandal."
+],
+[
+"hushed",
+"Small. Wickedly sufficient."
+]
+],
+"witch_stroll_talk": [
+[
+"hushed",
+"After the reading I go quiet,"
+],
+[
+"tender",
+"And the jokes get kinder."
+],
+[
+"amused",
+"Do not tell the lawn."
+]
+],
+"witch_seen": [
+[
+"surprised",
+"Caught, then."
+],
+[
+"hushed",
+"The quiet part, which I do not put on the lawn."
+],
+[
+"amused",
+"My joke retired itself."
+]
+],
+"witch_listened": [
+[
+"tender",
+"Silence from you did more than applause."
+],
+[
+"deadpan",
+"No repairs, no pep,"
+],
+[
+"hushed",
+"And I am dangerously pleased."
+]
+],
+"witch_vow": [
+[
+"tender",
+"Petal, be my someone until the lanterns tire."
+],
+[
+"warm",
+"Refuse cleanly,"
+],
+[
+"flirty",
+"Or ruin me a little."
+]
+],
+"witch_vow_yes": [
+[
+"surprised",
+"There goes my composure."
+],
+[
+"amused",
+"Rude, effective, deeply inconvenient."
+],
+[
+"tender",
+"Come be impossible with me."
+]
+],
+"witch_vow_slow": [
+[
+"warm",
+"Slow is a classic."
+],
+[
+"tender",
+"I shorten the spell, keep the company, and do not rush the rhyme."
+]
+],
+"witch_vow_friend": [
+[
+"warm",
+"Friends, then."
+],
+[
+"tender",
+"The flirt packs up. The wit stays."
+],
+[
+"warm",
+"I am glad of you, undiminished."
+]
+],
+"witch_graceful_no": [
+[
+"warm",
+"Noted on the first beat."
+],
+[
+"warm",
+"Grin intact."
+],
+[
+"tender",
+"Nothing owed, nothing chased, nothing sour."
+]
+],
+"witch_farewell": [
+[
+"warm",
+"Go on."
+],
+[
+"tender",
+"The lawn keeps a star with your name on it."
+],
+[
+"flirty",
+"Bring back trouble."
+]
+],
+"show_paperstar_1": [
+[
+"proud",
+"Paper Star Reading."
+],
+[
+"warm",
+"Three fortunes, manor lawn."
+],
+[
+"deadpan",
+"Skeptics may sit. I judge anyway."
+]
+],
+"show_paperstar_2": [
+[
+"hushed",
+"Fortune one."
+],
+[
+"flirty",
+"You leave this lawn quoted."
+],
+[
+"teasing",
+"Hand the star back if modesty insists."
+]
+],
+"show_paperstar_3": [
+[
+"hushed",
+"Fortune two."
+],
+[
+"teasing",
+"A look you meant to hide has joined the act."
+],
+[
+"amused",
+"Return it if you blush."
+]
+],
+"show_paperstar_4": [
+[
+"deadpan",
+"Fortune three."
+],
+[
+"amused",
+"Gossip walks you home and behaves."
+],
+[
+"hushed",
+"Hand it back if that is too true."
+]
+],
+"show_paperstar_5": [
+[
+"warm",
+"Any fortune may be returned."
+],
+[
+"tender",
+"I do not pout at a vacancy."
+],
+[
+"warm",
+"The star simply tries again."
+]
+],
+"show_paperstar_6": [
+[
+"teasing",
+"Roses are red, my hat knows too much."
+],
+[
+"deadpan",
+"Dreadful."
+],
+[
+"amused",
+"I stand by the accusation anyway."
+]
+],
+"show_paperstar_7": [
+[
+"warm",
+"Reading closed."
+],
+[
+"flirty",
+"If a star followed you out, that was intent."
+],
+[
+"amused",
+"Blame me with style."
+]
+],
+"pirate_bark_1": [
+[
+"warm",
+"Stranger,"
+],
+[
+"flirty",
+"That bearing just improved my watch."
+]
+],
+"pirate_bark_2": [
+[
+"amused",
+"Signal flag of a smile."
+],
+[
+"flirty",
+"Consider it returned."
+]
+],
+"pirate_bark_3": [
+[
+"warm",
+"Fair wind to you,"
+],
+[
+"teasing",
+"And excellent mischief."
+]
+],
+"pirate_bark_4": [
+[
+"proud",
+"Crimson coat, teal trouble."
+],
+[
+"flirty",
+"You looked."
+],
+[
+"amused",
+"Good."
+]
+],
+"pirate_bark_5": [
+[
+"teasing",
+"Passing me counts as a bold error."
+]
+],
+"pirate_bark_6": [
+[
+"excited",
+"Lanterns up!"
+],
+[
+"teasing",
+"Innocence is unconvincing tonight."
+]
+],
+"pirate_bark_7": [
+[
+"warm",
+"Room on my heading,"
+],
+[
+"flirty",
+"If yours is curious."
+]
+],
+"pirate_bark_8": [
+[
+"warm",
+"The lagoon likes you."
+],
+[
+"teasing",
+"I am worse."
+],
+[
+"flirty",
+"Hello."
+]
+],
+"pirate_bark_9": [
+[
+"flirty",
+"Nice wake."
+],
+[
+"hushed",
+"You walk like a decision."
+]
+],
+"pirate_bark_10": [
+[
+"hushed",
+"Linger,"
+],
+[
+"flirty",
+"And I will take it as a gift."
+]
+],
+"pirate_hello": [
+[
+"flirty",
+"You walked up like weather I ordered."
+],
+[
+"warm",
+"I am curious already, stranger."
+]
+],
+"pirate_about": [
+[
+"warm",
+"Ask me anything."
+],
+[
+"amused",
+"I am a poor liar,"
+],
+[
+"flirty",
+"And an excellent coastline."
+]
+],
+"pirate_work": [
+[
+"proud",
+"Siren's Lagoon answers to me."
+],
+[
+"warm",
+"I keep the gangway, read the weather,"
+],
+[
+"flirty",
+"And prefer troublesome company."
+]
+],
+"pirate_show_tip": [
+[
+"warm",
+"Find me at the gangway for Watch, If You Please."
+],
+[
+"proud",
+"Falls, ship,"
+],
+[
+"flirty",
+"And a bow with your name on it."
+]
+],
+"pirate_likes": [
+[
+"warm",
+"I adore a following breeze and gold lanterns at dusk."
+],
+[
+"deadpan",
+"Slack flags I cannot abide."
+],
+[
+"warm",
+"Your favourite?"
+]
+],
+"pirate_your_turn": [
+[
+"surprised",
+"That favourite just hoisted colour."
+],
+[
+"warm",
+"I am charmed,"
+],
+[
+"flirty",
+"And my lee side is suddenly available."
+]
+],
+"pirate_tease": [
+[
+"amused",
+"Ha. You reefed my dignity and left the grin."
+],
+[
+"deadpan",
+"Fine."
+],
+[
+"teasing",
+"Your coat has opinions too."
+]
+],
+"pirate_boundaries": [
+[
+"warm",
+"Ask before you board my space."
+],
+[
+"deadpan",
+"The coat stays where I put it."
+],
+[
+"warm",
+"Company, invited, is fair weather."
+]
+],
+"pirate_promise_kept": [
+[
+"warm",
+"A promise with clean edges."
+],
+[
+"flirty",
+"Attractive, frankly."
+],
+[
+"tender",
+"I trust people who steer exactly as they say."
+]
+],
+"pirate_your_boundary": [
+[
+"warm",
+"Logged, gladly."
+],
+[
+"tender",
+"Your line changes the course and leaves the grin exactly where it was."
+]
+],
+"pirate_signature": [
+[
+"warm",
+"The dock bow, then."
+],
+[
+"hushed",
+"Boot braced, brim offered to you."
+],
+[
+"flirty",
+"Touch it if my watch may have you."
+]
+],
+"pirate_signature_yes": [
+[
+"tender",
+"Done."
+],
+[
+"hushed",
+"My watch has you,"
+],
+[
+"amused",
+"And the lanterns just turned conspiratorial."
+]
+],
+"pirate_signature_play": [
+[
+"surprised",
+"A flourish with better footwork than mine."
+],
+[
+"amused",
+"I am impressed, and slightly competitive."
+],
+[
+"flirty",
+"Come alongside."
+]
+],
+"pirate_signature_no": [
+[
+"warm",
+"Flag says off."
+],
+[
+"warm",
+"I pin it up like fair weather,"
+],
+[
+"tender",
+"And alter course."
+]
+],
+"pirate_flirt": [
+[
+"hushed",
+"If I charted that glance,"
+],
+[
+"flirty",
+"The margin would say trouble."
+],
+[
+"warm",
+"Your move, in plain weather."
+]
+],
+"pirate_bold": [
+[
+"surprised",
+"Bold as a bowsprit."
+],
+[
+"flirty",
+"That landed square on my coat buttons."
+],
+[
+"teasing",
+"I may have to answer in kind."
+]
+],
+"pirate_sweet": [
+[
+"surprised",
+"Oh..."
+],
+[
+"tender",
+"You said that like a harbour light."
+],
+[
+"hushed",
+"I go quiet for those. Thank you, truly."
+]
+],
+"pirate_witty": [
+[
+"amused",
+"That joke took the wave and kept its hat."
+],
+[
+"flirty",
+"I am wrecked,"
+],
+[
+"teasing",
+"And I will deny it ashore."
+]
+],
+"pirate_game": [
+[
+"warm",
+"Quick test."
+],
+[
+"hushed",
+"Do you trust the lantern that stays, or the horizon that will not?"
+]
+],
+"pirate_game_win": [
+[
+"proud",
+"Winner."
+],
+[
+"tender",
+"You picked the light that keeps faith."
+],
+[
+"warm",
+"Prize is a favour, if you want to claim it."
+]
+],
+"pirate_game_lose": [
+[
+"amused",
+"Wrong, and I like you for it."
+],
+[
+"teasing",
+"Horizons are flirts."
+],
+[
+"tender",
+"Lanterns are the ones who stay."
+]
+],
+"pirate_pet_name": [
+[
+"hushed",
+"May I call you Northlight?"
+],
+[
+"warm",
+"Only with your yes."
+],
+[
+"flirty",
+"It suits a guest who changes my weather."
+]
+],
+"pirate_pet_yes": [
+[
+"tender",
+"Northlight."
+],
+[
+"hushed",
+"I will spend that sparingly, so it keeps its gold."
+]
+],
+"pirate_pet_no": [
+[
+"warm",
+"Your own name, then."
+],
+[
+"tender",
+"Proper on the chart, and still music when I say it."
+]
+],
+"pirate_favours": [
+[
+"warm",
+"Name the favour."
+],
+[
+"amused",
+"A picture, a dance, a stall treat,"
+],
+[
+"flirty",
+"Or my company on the rail."
+]
+],
+"pirate_selfie_done": [
+[
+"excited",
+"Look at that!"
+],
+[
+"amused",
+"Two fools in one frame, and neither of us blinked."
+],
+[
+"warm",
+"I call it luck."
+]
+],
+"pirate_dance_done": [
+[
+"flirty",
+"You follow a beat like a clever tide."
+],
+[
+"amused",
+"My coat is still laughing."
+],
+[
+"warm",
+"Again, someday, if you wish."
+]
+],
+"pirate_gift_thanks": [
+[
+"surprised",
+"Stall treasure, delivered by hand."
+],
+[
+"flirty",
+"You are dangerous to a captain's composure."
+],
+[
+"tender",
+"Thank you."
+]
+],
+"pirate_follow_on": [
+[
+"warm",
+"Lead, and I will fall in beside you."
+],
+[
+"teasing",
+"The lagoon gossips, but I walk discreetly."
+],
+[
+"amused",
+"Mostly."
+]
+],
+"pirate_follow_off": [
+[
+"warm",
+"Back to my post."
+],
+[
+"flirty",
+"I am taking the grin you lent me,"
+],
+[
+"amused",
+"And the watch can have the rest."
+]
+],
+"pirate_return_visit": [
+[
+"warm",
+"There you are."
+],
+[
+"flirty",
+"My favourite repeat on the water."
+],
+[
+"amused",
+"The lagoon noticed first, which is rude."
+]
+],
+"pirate_memory": [
+[
+"hushed",
+"You lingered half a beat past polite,"
+],
+[
+"flirty",
+"Then smiled like you meant the whole lagoon."
+],
+[
+"tender",
+"I kept that."
+]
+],
+"pirate_secret": [
+[
+"hushed",
+"Secret, since you asked."
+],
+[
+"warm",
+"I practice the dock bow alone,"
+],
+[
+"tender",
+"In case the night needs one more kindness."
+]
+],
+"pirate_secret_kept": [
+[
+"tender",
+"Safe with you."
+],
+[
+"hushed",
+"That steadies me more than a calm chart."
+],
+[
+"warm",
+"Stay, if the tide agrees."
+]
+],
+"pirate_secret_traded": [
+[
+"tender",
+"You handed me weather of your own."
+],
+[
+"hushed",
+"I will keep it in the lee, where gossip cannot reach."
+]
+],
+"pirate_evening": [
+[
+"hushed",
+"There is a bench under the falls where the roar becomes privacy..."
+],
+[
+"warm",
+"Will you come see?"
+]
+],
+"pirate_stroll": [
+[
+"hushed",
+"Mist on the rail, gold in the spray,"
+],
+[
+"warm",
+"And a seat no queue ever finds."
+],
+[
+"amused",
+"I hoard it."
+]
+],
+"pirate_stay": [
+[
+"tender",
+"Here, then."
+],
+[
+"hushed",
+"This plank, this lantern, this exact bit of weather."
+],
+[
+"proud",
+"I hereby declare it famous."
+]
+],
+"pirate_stroll_talk": [
+[
+"hushed",
+"Off the gangway I am simpler."
+],
+[
+"warm",
+"I like quiet company, honest jokes,"
+],
+[
+"tender",
+"And being chosen without a crowd."
+]
+],
+"pirate_seen": [
+[
+"surprised",
+"You saw past the hat and the swagger."
+],
+[
+"tender",
+"I will carry that on every quiet tide."
+]
+],
+"pirate_listened": [
+[
+"tender",
+"You let the sentence finish."
+],
+[
+"amused",
+"Most people jump at the splash."
+],
+[
+"warm",
+"Thank you for the dry deck."
+]
+],
+"pirate_vow": [
+[
+"hushed",
+"Hold fast."
+],
+[
+"tender",
+"Be my particular someone for the evening?"
+],
+[
+"warm",
+"I ask once, and I can hear a no."
+]
+],
+"pirate_vow_yes": [
+[
+"excited",
+"Yes!"
+],
+[
+"warm",
+"The whole lagoon just turned gold,"
+],
+[
+"amused",
+"And I am trying not to cheer like a fool."
+]
+],
+"pirate_vow_slow": [
+[
+"warm",
+"Slow suits this water perfectly."
+],
+[
+"tender",
+"I shorten sail and keep you company."
+],
+[
+"warm",
+"Nothing about you needs rushing."
+]
+],
+"pirate_vow_friend": [
+[
+"warm",
+"Friends."
+],
+[
+"tender",
+"That flag flies clean."
+],
+[
+"warm",
+"I am honestly glad, and the grin stays on duty."
+]
+],
+"pirate_graceful_no": [
+[
+"warm",
+"Heard."
+],
+[
+"warm",
+"Grin the same, course brand new."
+],
+[
+"tender",
+"You owe me nothing for the turning."
+]
+],
+"pirate_farewell": [
+[
+"warm",
+"Off you go, stranger."
+],
+[
+"amused",
+"Come back before the lagoon starts telling lies about us."
+]
+],
+"show_watch_1": [
+[
+"warm",
+"Watch, if you please."
+],
+[
+"amused",
+"Hats may stay on."
+],
+[
+"teasing",
+"Your attention may not."
+]
+],
+"show_watch_2": [
+[
+"deadpan",
+"Gangway rules: you arrived,"
+],
+[
+"amused",
+"Which means you already agreed to be delighted."
+]
+],
+"show_watch_3": [
+[
+"proud",
+"Name the first wonder."
+],
+[
+"amused",
+"The falls, vain as any star,"
+],
+[
+"hushed",
+"And loud enough to hide a secret."
+]
+],
+"show_watch_4": [
+[
+"hushed",
+"Borrow their noise for any sentence you want kept."
+],
+[
+"deadpan",
+"I am famously discreet."
+],
+[
+"amused",
+"Briefly."
+]
+],
+"show_watch_5": [
+[
+"proud",
+"Name the second."
+],
+[
+"warm",
+"The Crimson Excuse, my ship,"
+],
+[
+"tender",
+"Loyal to this exact patch of water."
+]
+],
+"show_watch_6": [
+[
+"wistful",
+"She has never sailed out."
+],
+[
+"amused",
+"Ask her why and you will get a better story than mine."
+]
+],
+"show_watch_7": [
+[
+"warm",
+"Bow to the watch. Boot on the bollard, brim swept low."
+],
+[
+"hushed",
+"You were the point."
+],
+[
+"tender",
+"Thank you."
+]
+],
+"princess_bark_1": [
+[
+"flirty",
+"You, with the unhurried walk."
+],
+[
+"proud",
+"Rosa noticed."
+],
+[
+"deadpan",
+"Obviously."
+]
+],
+"princess_bark_2": [
+[
+"flirty",
+"Your timing just lightened..."
+],
+[
+"tender",
+"a very heavy crown."
+]
+],
+"princess_bark_3": [
+[
+"deadpan",
+"Passing without a glance is ambitious,"
+],
+[
+"amused",
+"and doomed."
+]
+],
+"princess_bark_4": [
+[
+"flirty",
+"Pink light likes you."
+],
+[
+"proud",
+"Rosa accepts the credit,"
+],
+[
+"deadpan",
+"naturally."
+]
+],
+"princess_bark_5": [
+[
+"teasing",
+"If that smile was accidental,"
+],
+[
+"amused",
+"schedule a rehearsal."
+]
+],
+"princess_bark_6": [
+[
+"flirty",
+"Rumour says you looked."
+],
+[
+"deadpan",
+"The chandeliers started it."
+]
+],
+"princess_bark_7": [
+[
+"teasing",
+"That lapel is campaigning for Rosa's attention."
+],
+[
+"proud",
+"Granted."
+]
+],
+"princess_bark_8": [
+[
+"amused",
+"Admiration gets loud."
+],
+[
+"flirty",
+"Rosa hears it in full colour."
+]
+],
+"princess_bark_9": [
+[
+"proud",
+"You."
+],
+[
+"teasing",
+"An empty glove hates a waste of good nerve."
+]
+],
+"princess_bark_10": [
+[
+"warm",
+"One More Bow still needs a witness."
+],
+[
+"proud",
+"You qualify."
+]
+],
+"princess_hello": [
+[
+"proud",
+"Rosa spotted that entrance from the crown."
+],
+[
+"warm",
+"New face or old habit, the light stays."
+]
+],
+"princess_about": [
+[
+"warm",
+"Ask Rosa anything."
+],
+[
+"teasing",
+"The interesting answers wear gloves and a price."
+]
+],
+"princess_work": [
+[
+"proud",
+"Prima of the Velvet Revue."
+],
+[
+"deadpan",
+"The spotlight pays Rosa rent,"
+],
+[
+"amused",
+"and the echo tips."
+]
+],
+"princess_show_tip": [
+[
+"proud",
+"One More Bow, at the Velvet Revue."
+],
+[
+"amused",
+"Spoken cabaret, too many curtsies."
+],
+[
+"warm",
+"Join Rosa."
+]
+],
+"princess_likes": [
+[
+"tender",
+"Late ovations and a glove with memory: adored."
+],
+[
+"deadpan",
+"A timid clap: unbearable."
+],
+[
+"teasing",
+"Your favourite?"
+]
+],
+"princess_your_turn": [
+[
+"warm",
+"That offering just bought a better seat."
+],
+[
+"flirty",
+"Charmed,"
+],
+[
+"deadpan",
+"Rosa regrets to announce."
+]
+],
+"princess_tease": [
+[
+"amused",
+"Tease received, laughing."
+],
+[
+"teasing",
+"Fair warning: the crown's reply has better timing than yours."
+]
+],
+"princess_boundaries": [
+[
+"proud",
+"Ask first, always."
+],
+[
+"warm",
+"Wit and dancing are welcome."
+],
+[
+"deadpan",
+"The gown, crown, and glove are not handles."
+]
+],
+"princess_promise_kept": [
+[
+"proud",
+"A promise with posture."
+],
+[
+"flirty",
+"Rosa finds good manners ruinously attractive."
+]
+],
+"princess_your_boundary": [
+[
+"warm",
+"Gladly."
+],
+[
+"tender",
+"Drawn lines get velvet rope and Rosa's best behaviour."
+]
+],
+"princess_signature": [
+[
+"flirty",
+"Curtsy. Kiss blown, caught, glove extended."
+],
+[
+"hushed",
+"Rosa waits."
+],
+[
+"tender",
+"The next move is yours."
+]
+],
+"princess_signature_yes": [
+[
+"flirty",
+"Accepted, and the glove will be insufferable about it."
+],
+[
+"proud",
+"Rosa planned that."
+],
+[
+"amused",
+"Allegedly."
+]
+],
+"princess_signature_play": [
+[
+"amused",
+"A flourish, returned to the glove."
+],
+[
+"surprised",
+"Rosa nearly broke character."
+],
+[
+"deadpan",
+"Tragic. Brief."
+]
+],
+"princess_signature_no": [
+[
+"warm",
+"Returned uncaught."
+],
+[
+"tender",
+"Nothing wilted."
+],
+[
+"warm",
+"Rosa found a new angle and likes it there."
+]
+],
+"princess_flirt": [
+[
+"flirty",
+"Rosa grants one dangerous compliment."
+],
+[
+"teasing",
+"Make it expensive."
+],
+[
+"amused",
+"Failure will still be entertaining."
+]
+],
+"princess_bold": [
+[
+"surprised",
+"Outrageous."
+],
+[
+"proud",
+"Correct."
+],
+[
+"flirty",
+"Rosa may frame that compliment beside the crown."
+]
+],
+"princess_sweet": [
+[
+"hushed",
+"Sincerity, arrived without glitter."
+],
+[
+"tender",
+"A crowned stillness."
+],
+[
+"warm",
+"Rosa felt that land."
+]
+],
+"princess_witty": [
+[
+"surprised",
+"Tailored joke."
+],
+[
+"amused",
+"Rosa laughed, which is billed separately,"
+],
+[
+"flirty",
+"and was worth the fee."
+]
+],
+"princess_game": [
+[
+"teasing",
+"Which guest does Rosa crown:"
+],
+[
+"warm",
+"one who stays for the bow,"
+],
+[
+"amused",
+"or one who exits glittering?"
+]
+],
+"princess_game_win": [
+[
+"proud",
+"Stays for the bow."
+],
+[
+"deadpan",
+"Correct."
+],
+[
+"amused",
+"Rosa owes a favour and resents how right you are."
+]
+],
+"princess_game_lose": [
+[
+"deadpan",
+"Glittering exit, wrong crown."
+],
+[
+"warm",
+"Rosa likes you anyway."
+],
+[
+"amused",
+"Inconvenient, really."
+]
+],
+"princess_pet_name": [
+[
+"hushed",
+"May Rosa bestow a name?"
+],
+[
+"tender",
+"Vesper, like evening's best light."
+],
+[
+"warm",
+"Only if wanted."
+]
+],
+"princess_pet_yes": [
+[
+"tender",
+"Vesper."
+],
+[
+"excited",
+"Rosa will mint that name until the chandeliers learn it too."
+]
+],
+"princess_pet_no": [
+[
+"warm",
+"The given name stands."
+],
+[
+"proud",
+"A classic with spine outranks any nickname Rosa invented."
+]
+],
+"princess_favours": [
+[
+"warm",
+"State the wish: a portrait, a dance, a stall treat,"
+],
+[
+"tender",
+"or Rosa walking beside you."
+]
+],
+"princess_selfie_done": [
+[
+"amused",
+"The camera survived Rosa."
+],
+[
+"deadpan",
+"Barely."
+],
+[
+"teasing",
+"Chandeliers will gossip about that portrait."
+]
+],
+"princess_dance_done": [
+[
+"deadpan",
+"The floor may file a complaint."
+],
+[
+"excited",
+"You kept up with Rosa,"
+],
+[
+"flirty",
+"scandalously well."
+]
+],
+"princess_gift_thanks": [
+[
+"proud",
+"Tribute accepted."
+],
+[
+"warm",
+"Treasure, obviously."
+],
+[
+"teasing",
+"Any stall would boast. Rosa beat them to it."
+]
+],
+"princess_follow_on": [
+[
+"proud",
+"Company granted."
+],
+[
+"flirty",
+"Rosa will parade at your side,"
+],
+[
+"amused",
+"and critique every lantern."
+]
+],
+"princess_follow_off": [
+[
+"warm",
+"Parade over."
+],
+[
+"wistful",
+"Rosa drifts back to the Revue,"
+],
+[
+"tender",
+"pocketing the pleasure of that walk."
+]
+],
+"princess_return_visit": [
+[
+"warm",
+"There you are."
+],
+[
+"hushed",
+"The rope remembers,"
+],
+[
+"proud",
+"and Rosa had already saved the sightline."
+]
+],
+"princess_memory": [
+[
+"hushed",
+"You looked at Rosa as if the spotlight had a rival."
+],
+[
+"tender",
+"Rosa kept the look."
+]
+],
+"princess_secret": [
+[
+"hushed",
+"Before every curtain, Rosa bows to one empty seat,"
+],
+[
+"wistful",
+"hoping someone will earn it."
+]
+],
+"princess_secret_kept": [
+[
+"warm",
+"Then the empty seat has a keeper."
+],
+[
+"hushed",
+"Rosa's glitter will go quieter,"
+],
+[
+"tender",
+"and mean it."
+]
+],
+"princess_secret_traded": [
+[
+"hushed",
+"Handed over like a glove,"
+],
+[
+"tender",
+"kept warmer than any ovation Rosa knows."
+]
+],
+"princess_evening": [
+[
+"hushed",
+"Behind the last box is a gilt rail."
+],
+[
+"tender",
+"Will you see Rosa's quiet spot?"
+]
+],
+"princess_stroll": [
+[
+"hushed",
+"Pink gels cool on a brass rail there."
+],
+[
+"tender",
+"No applause."
+],
+[
+"wistful",
+"Rosa listens to the room exhale."
+]
+],
+"princess_stay": [
+[
+"warm",
+"Here it is, then."
+],
+[
+"proud",
+"Rosa will inform this carpet —"
+],
+[
+"amused",
+"it has been promoted."
+]
+],
+"princess_stroll_talk": [
+[
+"deadpan",
+"Minus the trumpet:"
+],
+[
+"wistful",
+"Rosa likes the minute after applause,"
+],
+[
+"tender",
+"when the room forgets to perform."
+]
+],
+"princess_seen": [
+[
+"surprised",
+"Seen, past the follow spot."
+],
+[
+"hushed",
+"Rosa may need a moment to wear that gracefully."
+]
+],
+"princess_listened": [
+[
+"warm",
+"Rarer than roses,"
+],
+[
+"tender",
+"that listening."
+],
+[
+"hushed",
+"Rosa will not drown it in extra trumpets."
+]
+],
+"princess_vow": [
+[
+"hushed",
+"The saved question, heart on the cue:"
+],
+[
+"tender",
+"be Rosa's someone for this one evening?"
+]
+],
+"princess_vow_yes": [
+[
+"excited",
+"Yes."
+],
+[
+"proud",
+"This evening has a headliner now,"
+],
+[
+"flirty",
+"and Rosa is disgracefully, utterly alight."
+]
+],
+"princess_vow_slow": [
+[
+"warm",
+"Slow, then."
+],
+[
+"tender",
+"Softer glitter, same company,"
+],
+[
+"hushed",
+"and Rosa will not hurry a single bow."
+]
+],
+"princess_vow_friend": [
+[
+"warm",
+"Friends, with a full curtsy and a true smile."
+],
+[
+"tender",
+"Rosa is glad of exactly that."
+]
+],
+"princess_graceful_no": [
+[
+"warm",
+"Heard, clean as a bell."
+],
+[
+"proud",
+"One curtsy, spotlight moved,"
+],
+[
+"tender",
+"Rosa still entirely delighted."
+]
+],
+"princess_farewell": [
+[
+"proud",
+"Go brilliantly."
+],
+[
+"warm",
+"A light stays warm at the Revue,"
+],
+[
+"tender",
+"tilted for your return."
+]
+],
+"show_cabaret_1": [
+[
+"warm",
+"Welcome into One More Bow."
+],
+[
+"teasing",
+"If you found a seat,"
+],
+[
+"amused",
+"Rosa considers you brave."
+]
+],
+"show_cabaret_2": [
+[
+"proud",
+"Your Prima for the evening:"
+],
+[
+"warm",
+"pink ringlets, a working crown,"
+],
+[
+"teasing",
+"and very expensive attention."
+]
+],
+"show_cabaret_3": [
+[
+"flirty",
+"The Velvet Revue deals in glances, gloves,"
+],
+[
+"proud",
+"and bows that refuse to be the last."
+]
+],
+"show_cabaret_4": [
+[
+"hushed",
+"First piece needs no orchestra."
+],
+[
+"warm",
+"A curtsy for the brave row."
+],
+[
+"teasing",
+"Keep it if it fits."
+]
+],
+"show_cabaret_5": [
+[
+"hushed",
+"Next, the ballad, spoken rather than sung."
+],
+[
+"deadpan",
+"Phones down."
+],
+[
+"tender",
+"Let the room go tender."
+]
+],
+"show_cabaret_6": [
+[
+"deadpan",
+"Spotlight sharing is against Rosa's religion."
+],
+[
+"teasing",
+"Nerve, however, may rent a beam."
+]
+],
+"show_cabaret_7": [
+[
+"excited",
+"Curtain! One more bow, because the title was a promise."
+],
+[
+"hype",
+"If dazzled, rise!"
+],
+[
+"tender",
+"Rosa sees you."
+]
+],
+"valkyrie_bark_1": [
+[
+"deadpan",
+"You there."
+],
+[
+"flirty",
+"The interesting column just gained a name."
+]
+],
+"valkyrie_bark_2": [
+[
+"deadpan",
+"Nice stride."
+],
+[
+"teasing",
+"Don't make me post a quest about it."
+]
+],
+"valkyrie_bark_3": [
+[
+"warm",
+"Lantern light likes you."
+],
+[
+"deadpan",
+"I am withholding comment."
+]
+],
+"valkyrie_bark_4": [
+[
+"deadpan",
+"If you're lost,"
+],
+[
+"teasing",
+"the interesting trouble is this way."
+]
+],
+"valkyrie_bark_5": [
+[
+"deadpan",
+"Eyes up."
+],
+[
+"flirty",
+"The small print is flirting on purpose."
+]
+],
+"valkyrie_bark_6": [
+[
+"deadpan",
+"Passing is legal."
+],
+[
+"flirty",
+"Lingering is where it gets good."
+]
+],
+"valkyrie_bark_7": [
+[
+"deadpan",
+"Applicant."
+],
+[
+"amused",
+"That walk is a filing I did not approve."
+]
+],
+"valkyrie_bark_8": [
+[
+"deadpan",
+"Castle steps."
+],
+[
+"warm",
+"Good light."
+],
+[
+"teasing",
+"Questionable decisions welcome."
+]
+],
+"valkyrie_bark_9": [
+[
+"deadpan",
+"Hold the grin."
+],
+[
+"teasing",
+"I'm trying to stay professional."
+],
+[
+"amused",
+"Failing."
+]
+],
+"valkyrie_bark_10": [
+[
+"deadpan",
+"Quest of the hour:"
+],
+[
+"flirty",
+"come back and make it interesting."
+]
+],
+"valkyrie_hello": [
+[
+"deadpan",
+"New face or repeat offense,"
+],
+[
+"warm",
+"you improve these steps just by standing on them."
+]
+],
+"valkyrie_about": [
+[
+"warm",
+"Ask whatever you like."
+],
+[
+"deadpan",
+"I price honesty cheap and pageantry expensive."
+]
+],
+"valkyrie_work": [
+[
+"proud",
+"Guildblade. Castle steps, quest board, prop sword."
+],
+[
+"deadpan",
+"The Dame has ribbons."
+],
+[
+"amused",
+"I have jurisdiction."
+]
+],
+"valkyrie_show_tip": [
+[
+"deadpan",
+"I don't keep a show time."
+],
+[
+"warm",
+"Find the board by the castle steps,"
+],
+[
+"teasing",
+"and look recruited."
+]
+],
+"valkyrie_likes": [
+[
+"warm",
+"I love a fair haggle and lantern-light on red braid."
+],
+[
+"deadpan",
+"Sloppy titles offend me."
+],
+[
+"teasing",
+"Your favourite?"
+]
+],
+"valkyrie_your_turn": [
+[
+"surprised",
+"That answer just beat the house estimate."
+],
+[
+"deadpan",
+"I'm amending my opinion upward."
+]
+],
+"valkyrie_tease": [
+[
+"deadpan",
+"Fine."
+],
+[
+"amused",
+"I walked into that."
+],
+[
+"flirty",
+"Your grin is doing unlicensed work on my composure."
+]
+],
+"valkyrie_boundaries": [
+[
+"warm",
+"Welcome: a bold ask, a clean no, real nerve."
+],
+[
+"deadpan",
+"Unwelcome: grabbing the guild colours."
+],
+[
+"flirty",
+"Ask, then enjoy."
+]
+],
+"valkyrie_promise_kept": [
+[
+"deadpan",
+"Clause."
+],
+[
+"tender",
+"A promise kept is the most attractive paperwork I know."
+]
+],
+"valkyrie_your_boundary": [
+[
+"warm",
+"Struck in as written."
+],
+[
+"tender",
+"I like a person who knows the edge of the page."
+]
+],
+"valkyrie_signature": [
+[
+"deadpan",
+"Sword in the step."
+],
+[
+"flirty",
+"Quest slip out."
+],
+[
+"warm",
+"Sign it, haggle it, or hand it back."
+]
+],
+"valkyrie_signature_yes": [
+[
+"proud",
+"Ink's dry."
+],
+[
+"warm",
+"You're posted,"
+],
+[
+"amused",
+"and my professional distance just failed its review."
+]
+],
+"valkyrie_signature_play": [
+[
+"amused",
+"You haggled like you meant to win."
+],
+[
+"deadpan",
+"Unprofessional of me to enjoy it."
+],
+[
+"tender",
+"I do."
+]
+],
+"valkyrie_signature_no": [
+[
+"warm",
+"Slip returned."
+],
+[
+"deadpan",
+"No penalty, no pout."
+],
+[
+"warm",
+"The sword stays planted and so does my grin."
+]
+],
+"valkyrie_flirt": [
+[
+"deadpan",
+"Careful."
+],
+[
+"flirty",
+"I flirt in footnotes,"
+],
+[
+"hushed",
+"and this one has your name in the margin."
+]
+],
+"valkyrie_bold": [
+[
+"surprised",
+"That landed."
+],
+[
+"deadpan",
+"The armour held."
+],
+[
+"amused",
+"My composure filed a formal complaint."
+]
+],
+"valkyrie_sweet": [
+[
+"surprised",
+"Sincerity, unscheduled."
+],
+[
+"tender",
+"I had a joke loaded and you disarmed it cleanly."
+],
+[
+"warm",
+"Well."
+]
+],
+"valkyrie_witty": [
+[
+"amused",
+"A joke with aim."
+],
+[
+"teasing",
+"The Dame would ribbon it."
+],
+[
+"warm",
+"I am simply impressed, which is worse."
+]
+],
+"valkyrie_game": [
+[
+"deadpan",
+"Posted test."
+],
+[
+"flirty",
+"Which do you claim: the lantern beside me,"
+],
+[
+"teasing",
+"or a grand title with worse company?"
+]
+],
+"valkyrie_game_win": [
+[
+"warm",
+"You picked the lantern."
+],
+[
+"deadpan",
+"Winner by a margin I refuse to call romantic."
+],
+[
+"tender",
+"It is."
+]
+],
+"valkyrie_game_lose": [
+[
+"deadpan",
+"Grand title, worse company."
+],
+[
+"amused",
+"Incorrect."
+],
+[
+"warm",
+"You remain suspiciously hireable."
+]
+],
+"valkyrie_pet_name": [
+[
+"deadpan",
+"Pet name, if you sign off:"
+],
+[
+"warm",
+"Starred Line."
+],
+[
+"hushed",
+"It means I look for you first."
+]
+],
+"valkyrie_pet_yes": [
+[
+"warm",
+"Starred Line."
+],
+[
+"deadpan",
+"I will not spend it on anyone else tonight."
+],
+[
+"tender",
+"Or possibly ever."
+]
+],
+"valkyrie_pet_no": [
+[
+"warm",
+"Kept as written: your own name."
+],
+[
+"tender",
+"I like it better than my clever idea."
+]
+],
+"valkyrie_favours": [
+[
+"deadpan",
+"Photo, dance, a treat from a stall,"
+],
+[
+"flirty",
+"or the long way round with me."
+],
+[
+"warm",
+"Name it."
+]
+],
+"valkyrie_selfie_done": [
+[
+"deadpan",
+"Ledger will want a copy."
+],
+[
+"flirty",
+"I want the original."
+],
+[
+"amused",
+"This is a conflict of interest."
+]
+],
+"valkyrie_dance_done": [
+[
+"amused",
+"The steps behaved."
+],
+[
+"surprised",
+"I did not."
+],
+[
+"deadpan",
+"Deadpan is supposed to survive a dance. It failed."
+]
+],
+"valkyrie_gift_thanks": [
+[
+"warm",
+"Freely given, gladly taken."
+],
+[
+"tender",
+"Kindness just bought a guildblade's favour."
+],
+[
+"teasing",
+"Dangerous move."
+]
+],
+"valkyrie_follow_on": [
+[
+"deadpan",
+"Company approved."
+],
+[
+"amused",
+"I leave the board manned by a sword and a threat."
+],
+[
+"warm",
+"Lead."
+]
+],
+"valkyrie_follow_off": [
+[
+"warm",
+"You were good company on the path."
+],
+[
+"tender",
+"The steps get their guildblade back, smiling."
+]
+],
+"valkyrie_return_visit": [
+[
+"amused",
+"Back again."
+],
+[
+"deadpan",
+"I pretended the board needed sorting."
+],
+[
+"tender",
+"It needed you."
+]
+],
+"valkyrie_memory": [
+[
+"warm",
+"You listened like the small print mattered,"
+],
+[
+"amused",
+"then smiled like it didn't."
+],
+[
+"hushed",
+"I kept that."
+]
+],
+"valkyrie_secret": [
+[
+"hushed",
+"Secret:"
+],
+[
+"tender",
+"I keep one unsigned slip with nobody's name,"
+],
+[
+"wistful",
+"in case the right one arrives."
+]
+],
+"valkyrie_secret_kept": [
+[
+"hushed",
+"Then the unsigned slip has a witness."
+],
+[
+"tender",
+"I trust you with it."
+],
+[
+"warm",
+"That is not nothing."
+]
+],
+"valkyrie_secret_traded": [
+[
+"hushed",
+"Received under seal."
+],
+[
+"tender",
+"Yours sits beside mine, same drawer, no spectators."
+],
+[
+"warm",
+"Thank you."
+]
+],
+"valkyrie_evening": [
+[
+"warm",
+"Question, not an order."
+],
+[
+"hushed",
+"The side stair above the board is quiet."
+],
+[
+"tender",
+"Come see it with me?"
+]
+],
+"valkyrie_stroll": [
+[
+"hushed",
+"Past the muster noise."
+],
+[
+"warm",
+"A landing, three lanterns,"
+],
+[
+"amused",
+"and a view that minds its business."
+]
+],
+"valkyrie_stay": [
+[
+"warm",
+"Here, then."
+],
+[
+"teasing",
+"I can make a castle step feel exclusive."
+],
+[
+"deadpan",
+"Watch. Already done."
+]
+],
+"valkyrie_stroll_talk": [
+[
+"wistful",
+"After the muster..."
+],
+[
+"hushed",
+"I am just a woman with ink on her thumb,"
+],
+[
+"tender",
+"who wants one person to stay."
+]
+],
+"valkyrie_seen": [
+[
+"surprised",
+"You looked past the armour and the job title."
+],
+[
+"tender",
+"That is a rare filing."
+],
+[
+"amused",
+"I will be impossible later."
+]
+],
+"valkyrie_listened": [
+[
+"warm",
+"You let the sentence finish."
+],
+[
+"deadpan",
+"Most people edit me for sport."
+],
+[
+"tender",
+"I owe you a quiet thanks."
+]
+],
+"valkyrie_vow": [
+[
+"deadpan",
+"Addendum."
+],
+[
+"tender",
+"Be my someone for the evening."
+],
+[
+"warm",
+"The no, if it comes, costs you nothing."
+]
+],
+"valkyrie_vow_yes": [
+[
+"tender",
+"The evening has a name on it."
+],
+[
+"hushed",
+"Yours."
+],
+[
+"amused",
+"I am going to be unbearable, privately."
+]
+],
+"valkyrie_vow_slow": [
+[
+"warm",
+"Slow is a term I honour."
+],
+[
+"tender",
+"We take the evening at your pace, and I stay glad."
+]
+],
+"valkyrie_vow_friend": [
+[
+"warm",
+"Friends."
+],
+[
+"tender",
+"I mean that with a straight face and a real smile."
+],
+[
+"amused",
+"Both are rare."
+]
+],
+"valkyrie_graceful_no": [
+[
+"warm",
+"Clean no, or a slower tempo."
+],
+[
+"tender",
+"I take the correction like a compliment and carry on."
+]
+],
+"valkyrie_farewell": [
+[
+"warm",
+"Go well."
+],
+[
+"tender",
+"I left a line open in your handwriting."
+],
+[
+"warm",
+"Come make the steps interesting again."
+]
+],
+"valkyrie_show_1": [
+[
+"proud",
+"Volunteers, to the steps."
+],
+[
+"warm",
+"I need nerve, decent handwriting,"
+],
+[
+"deadpan",
+"and no grabbing the sword."
+]
+],
+"valkyrie_show_2": [
+[
+"deadpan",
+"First posting:"
+],
+[
+"warm",
+"borrow a lantern's glow,"
+],
+[
+"teasing",
+"and return it with a better story."
+]
+],
+"valkyrie_show_3": [
+[
+"amused",
+"Next, outsmile the Dame."
+],
+[
+"deadpan",
+"Ribbons allowed."
+],
+[
+"proud",
+"Winning is not optional."
+]
+],
+"valkyrie_show_4": [
+[
+"deadpan",
+"Last slip:"
+],
+[
+"warm",
+"pay one sincere compliment to a passerby,"
+],
+[
+"teasing",
+"and survive it."
+]
+],
+"valkyrie_show_5": [
+[
+"teasing",
+"Hidden bonus: make me break deadpan."
+],
+[
+"flirty",
+"Reward is one expensive smirk."
+]
+],
+"valkyrie_show_6": [
+[
+"warm",
+"Sign, haggle, or return the slip."
+],
+[
+"flirty",
+"Loitering will be entered as interest."
+]
+],
+"valkyrie_show_7": [
+[
+"warm",
+"Muster dismissed."
+],
+[
+"teasing",
+"Cause elegant trouble."
+],
+[
+"deadpan",
+"Gossip returns. The sword stays."
+]
+],
+"pa_01": [
+[
+"warm",
+"Good evening."
+],
+[
+"amused",
+"The sun took a seat and is pretending that was always the arrangement."
+],
+[
+"proud",
+"Nocturne is yours."
+]
+],
+"pa_02": [
+[
+"proud",
+"In the Gilded Court, armour is ceremonial."
+],
+[
+"warm",
+"Your yes is coin,"
+],
+[
+"hushed",
+"and you spend it only when you mean to."
+]
+],
+"pa_03": [
+[
+"hype",
+"Heartbreaker Express boards on the downbeat!"
+],
+[
+"warm",
+"Hold your keepsakes close,"
+],
+[
+"flirty",
+"and your courage closer."
+]
+],
+"pa_04": [
+[
+"excited",
+"The Violet Wheel is boarding."
+],
+[
+"hushed",
+"Curtains close from the inside..."
+],
+[
+"warm",
+"and open again whenever you fancy."
+]
+],
+"pa_05": [
+[
+"flirty",
+"A velvet rope is a question wearing nicer fabric than most answers."
+],
+[
+"warm",
+"Use your own voice."
+]
+],
+"pa_06": [
+[
+"warm",
+"Lost a glove, a glimmer, or your nerve?"
+],
+[
+"tender",
+"The Promise keeps them safe until you ask."
+]
+],
+"pa_07": [
+[
+"excited",
+"Princess Rosalind takes the stage soon."
+],
+[
+"flirty",
+"Late seating is romantic."
+],
+[
+"deadpan",
+"The aisle stays clear, romance or not."
+]
+],
+"pa_08": [
+[
+"warm",
+"For selfies with the company,"
+],
+[
+"deadpan",
+"flash off, chin up, and wait for her count."
+],
+[
+"amused",
+"She will count. She lives for it."
+]
+],
+"pa_09": [
+[
+"excited",
+"Lantern parade shortly on the ring road."
+],
+[
+"warm",
+"Tell your wish to a person,"
+],
+[
+"hushed",
+"then let the sky have a turn."
+]
+],
+"pa_10": [
+[
+"flirty",
+"Captain Nyra's lagoon runs deep."
+],
+[
+"proud",
+"The gold clip vest is couture. Do wear yours."
+],
+[
+"teasing",
+"The silhouette is the point."
+]
+],
+"pa_11": [
+[
+"warm",
+"Passing on an offered hand is the scene done properly."
+],
+[
+"tender",
+"The lights stay up."
+],
+[
+"warm",
+"So does the grin."
+]
+],
+"pa_12": [
+[
+"hype",
+"Fireworks soon, in the key of gold."
+],
+[
+"excited",
+"Look up,"
+],
+[
+"warm",
+"or leave the encore early and keep the mystery."
+]
+],
+"pa_13": [
+[
+"teasing",
+"Your Night Passport is hungry."
+],
+[
+"excited",
+"Each district keeps a golden lectern,"
+],
+[
+"flirty",
+"and a stamp impatient for you."
+]
+],
+"pa_14": [
+[
+"warm",
+"Either party may end the scene."
+],
+[
+"proud",
+"Both doors get applause, gold light,"
+],
+[
+"amused",
+"and absolutely no sad violin."
+]
+],
+"pa_15": [
+[
+"warm",
+"The kitchens are open."
+],
+[
+"flirty",
+"Offering a treat is charming."
+],
+[
+"tender",
+"Declining one is also delicious, just quieter."
+]
+],
+"pa_16": [
+[
+"proud",
+"Nocturne is for grown guests who ask with style."
+],
+[
+"warm",
+"Thank you for showing up already fluent."
+]
+],
+"pa_17": [
+[
+"excited",
+"The Lantern Guild has posted new quests in the Gilded Court."
+],
+[
+"warm",
+"Accepting is a flourish, never a fee."
+]
+],
+"show_parade_1": [
+[
+"hype",
+"Tonight the Lantern Parade moves with six stars,"
+],
+[
+"proud",
+"including Tamsin of the Lantern Guild."
+]
+],
+"show_parade_2": [
+[
+"excited",
+"First, the white horses of the Gilded Court,"
+],
+[
+"proud",
+"and Dame Aurelia saluting every eye that met hers."
+]
+],
+"show_parade_3": [
+[
+"hype",
+"Velvet Circuit next, loud and pink."
+],
+[
+"excited",
+"Roxy says wave back,"
+],
+[
+"warm",
+"or give her one honest nod."
+]
+],
+"show_parade_4": [
+[
+"hushed",
+"Hexwood lanterns float past."
+],
+[
+"amused",
+"Carmine promises only pleasant curses tonight,"
+],
+[
+"deadpan",
+"then awards the rhyme no points at all."
+]
+],
+"show_parade_5": [
+[
+"hype",
+"All hands to the rail for Captain Nyra,"
+],
+[
+"teasing",
+"and a crew buttoned well enough to start rumours."
+]
+],
+"show_parade_6": [
+[
+"proud",
+"Rose and cream announce Princess Rosalind,"
+],
+[
+"flirty",
+"who sends the whole street one kiss,"
+],
+[
+"amused",
+"and invoices the air."
+]
+],
+"show_parade_7": [
+[
+"warm",
+"You lined the night beautifully."
+],
+[
+"tender",
+"Keep the wish,"
+],
+[
+"amused",
+"or tell it to someone who can survive the compliment."
+]
+],
+"show_fireworks_1": [
+[
+"hype",
+"Eyes up!"
+],
+[
+"excited",
+"The castle would like a word,"
+],
+[
+"amused",
+"and it spent all evening on the outfit."
+]
+],
+"show_fireworks_2": [
+[
+"proud",
+"Gold,"
+],
+[
+"warm",
+"for the promises you kept this evening,"
+],
+[
+"amused",
+"without a shred of modesty."
+]
+],
+"show_fireworks_3": [
+[
+"flirty",
+"Magenta,"
+],
+[
+"teasing",
+"for the compliments you nearly kept,"
+],
+[
+"amused",
+"as if the sky were not a gossip."
+]
+],
+"show_fireworks_4": [
+[
+"amused",
+"Violet, for the sun,"
+],
+[
+"teasing",
+"still lodged in the royal box,"
+],
+[
+"deadpan",
+"and clapping like it bought the seat."
+]
+],
+"show_fireworks_5": [
+[
+"hushed",
+"One last bloom."
+],
+[
+"warm",
+"Hold a hand only if offered,"
+],
+[
+"tender",
+"and if you offer one, make it kind."
+]
+],
+"show_fireworks_6": [
+[
+"amused",
+"That was a comma in gold,"
+],
+[
+"warm",
+"not a full stop."
+],
+[
+"hushed",
+"Goodnight starts whenever you give the word."
+]
+]
+}

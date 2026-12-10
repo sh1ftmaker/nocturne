@@ -1,0 +1,235 @@
+{
+ "bounds": [
+  -100.0,
+  100.0,
+  -104.0,
+  100.0
+ ],
+ "order": [
+  "hub",
+  "court",
+  "hexwood",
+  "circuit",
+  "lagoon",
+  "revue"
+ ],
+ "zones": {
+  "hub": {
+   "rects": [
+    [
+     -26,
+     26,
+     22,
+     100
+    ],
+    [
+     -34,
+     34,
+     -40,
+     22
+    ]
+   ],
+   "reveal": 34,
+   "sees": []
+  },
+  "court": {
+   "rects": [
+    [
+     -44,
+     44,
+     -104,
+     -40
+    ]
+   ],
+   "reveal": 26,
+   "sees": []
+  },
+  "hexwood": {
+   "rects": [
+    [
+     -100,
+     -34,
+     -40,
+     22
+    ],
+    [
+     -100,
+     -44,
+     -104,
+     -40
+    ]
+   ],
+   "reveal": 26,
+   "sees": []
+  },
+  "circuit": {
+   "rects": [
+    [
+     34,
+     100,
+     -40,
+     22
+    ],
+    [
+     44,
+     100,
+     -104,
+     -40
+    ]
+   ],
+   "reveal": 26,
+   "sees": []
+  },
+  "lagoon": {
+   "rects": [
+    [
+     26,
+     100,
+     22,
+     100
+    ]
+   ],
+   "reveal": 26,
+   "sees": []
+  },
+  "revue": {
+   "rects": [
+    [
+     -100,
+     -26,
+     22,
+     100
+    ]
+   ],
+   "reveal": 26,
+   "sees": []
+  }
+ },
+ "portals": [
+  {
+   "id": "revue_gate",
+   "zones": [
+    "hub",
+    "revue"
+   ],
+   "pos": [
+    -26,
+    3.0,
+    40
+   ],
+   "width": 7
+  },
+  {
+   "id": "lagoon_gate",
+   "zones": [
+    "hub",
+    "lagoon"
+   ],
+   "pos": [
+    26,
+    3.0,
+    40
+   ],
+   "width": 7
+  },
+  {
+   "id": "hexwood_gate",
+   "zones": [
+    "hub",
+    "hexwood"
+   ],
+   "pos": [
+    -34,
+    3.0,
+    -4
+   ],
+   "width": 7
+  },
+  {
+   "id": "circuit_gate",
+   "zones": [
+    "hub",
+    "circuit"
+   ],
+   "pos": [
+    34,
+    3.0,
+    -4
+   ],
+   "width": 7
+  },
+  {
+   "id": "court_gate",
+   "zones": [
+    "hub",
+    "court"
+   ],
+   "pos": [
+    0,
+    5.0,
+    -40
+   ],
+   "width": 10
+  },
+  {
+   "id": "witch_walk",
+   "zones": [
+    "hexwood",
+    "revue"
+   ],
+   "pos": [
+    -64,
+    3.0,
+    22
+   ],
+   "width": 6
+  },
+  {
+   "id": "smuggler_stair",
+   "zones": [
+    "circuit",
+    "lagoon"
+   ],
+   "pos": [
+    64,
+    3.0,
+    22
+   ],
+   "width": 6
+  },
+  {
+   "id": "west_postern",
+   "zones": [
+    "court",
+    "hexwood"
+   ],
+   "pos": [
+    -44,
+    9.0,
+    -72
+   ],
+   "width": 6
+  },
+  {
+   "id": "east_postern",
+   "zones": [
+    "court",
+    "circuit"
+   ],
+   "pos": [
+    44,
+    9.0,
+    -72
+   ],
+   "width": 6
+  }
+ ],
+ "spawn": {
+  "pos": [
+   0.0,
+   0.0,
+   95.0
+  ],
+  "yaw": 3.141592653589793
+ }
+}
