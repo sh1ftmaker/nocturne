@@ -97,7 +97,7 @@ export function createSwingShip(ctx) {
       ride = { t: 0, side: 0, seat: Number(session.choice) || 0.12, shout: false };
       phase = 0;
       amp = 0;
-      session.say('Captain Nyra Keel', ride.seat > 0.2 ? 'Front row. Bold choice. Boot braced, hat ready, grin unwise.' : 'The middle. Wise, and I mean that without a drop of teasing.', 3.5);
+      session.say('Captain Nima Corsen', ride.seat > 0.2 ? 'Front row. Bold choice. Boot braced, hat ready, grin unwise.' : 'The middle. Wise, and I mean that without a drop of teasing.', 3.5);
       session.sfx('bell');
     },
 
@@ -119,7 +119,7 @@ export function createSwingShip(ctx) {
       }
       if (!r.shout && amp > 0.95) {
         r.shout = true;
-        session.say('Captain Nyra Keel', 'A following sea. In plain speech, your stomach is still two waves back.', 4);
+        session.say('Captain Nima Corsen', 'A following sea. In plain speech, your stomach is still two waves back.', 4);
       }
 
       q.setFromAxisAngle(axis, angle);
@@ -136,7 +136,7 @@ export function createSwingShip(ctx) {
     },
 
     action: {
-      label: 'Cheer with Nyra\'s crew',
+      label: 'Cheer with Nima\'s crew',
       use(session) { if (ride) { session.sfx('cheer'); session.say('The crew', 'Huzzah! (They practised that.)', 2); } },
     },
 

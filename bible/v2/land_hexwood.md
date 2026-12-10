@@ -1,9 +1,9 @@
 # Hexwood Carnival
-*Land book. id: `hexwood`. West of the Promise, through the Asking Arch. Gothic carnival built through a lantern wood. Resident: Carmine Rue, High Hex, 2.45 m, crimson hair, wide purple hat with gold filigree, purple gown, cape. She does not lift. She escorts.*
+*Land book. id: `hexwood`. West of the Promise, through the Asking Arch. Gothic carnival built through a lantern wood. Resident: Delyth Glynn, High Hex, 2.45 m, crimson hair, wide purple hat with gold filigree, purple gown, cape. She does not lift. She escorts.*
 
 ## 1. The Feeling
 
-Hexwood is a secret told on a loudspeaker and then, if you step closer, told again under a hat. Black trees stay standing. Canvas, copper, and violet glass are hung through them, so the midway is a throat, not a plaza. Ten steps gets you a counter, a crank, a curtain, or two coats touching. Booth lips meet a guest at the ribs and meet Carmine at the hip, so every booth has a tall lip and a kneeling sill. Bulbs tick as they heat. Sugar scorches. The calliope is in a minor key and, upstairs, a bar late. The joke is ceremony tripping on a cobble and rising with the hat straight. The heat is a brim that can cancel the midway, a cape drawn only after the brow goes up, a fortune penciled so it can be erased without a speech. Catch her cheating. Stay, or don't. Both are readings.
+Hexwood is a secret told on a loudspeaker and then, if you step closer, told again under a hat. Black trees stay standing. Canvas, copper, and violet glass are hung through them, so the midway is a throat, not a plaza. Ten steps gets you a counter, a crank, a curtain, or two coats touching. Booth lips meet a guest at the ribs and meet Delyth at the hip, so every booth has a tall lip and a kneeling sill. Bulbs tick as they heat. Sugar scorches. The calliope is in a minor key and, upstairs, a bar late. The joke is ceremony tripping on a cobble and rising with the hat straight. The heat is a brim that can cancel the midway, a cape drawn only after the brow goes up, a fortune penciled so it can be erased without a speech. Catch her cheating. Stay, or don't. Both are readings.
 
 **Palette.** Violet glass, ecclesiastical purple, filigree gold, lamp-black, bone paper, dried-blood crimson, leaf-green that has agreed to be night. One leak of Court white at the postern. One fray of Revue powder-pink on Witch Walk.
 
@@ -11,7 +11,7 @@ Hexwood is a secret told on a loudspeaker and then, if you step closer, told aga
 
 **Light.** Wheel bulbs ticking on from the hub outward. Paper lanterns in the branches, many and low. One oil lamp in Brim Alley. Manor practicals, dim as a kept whisper. Filigree throwing lace on the ground. No white flood. The brightest object is an apple turning.
 
-**Sound.** Canvas inhaling. Bulbs ticking. Rings on glass. The Swooning Bell exhaling instead of clanging. Paper stars like dry leaves. The Wheel's chain, polite and huge. Carmine, unhurried, already talking to the air in case the air is you.
+**Sound.** Canvas inhaling. Bulbs ticking. Rings on glass. The Swooning Bell exhaling instead of clanging. Paper stars like dry leaves. The Wheel's chain, polite and huge. Delyth, unhurried, already talking to the air in case the air is you.
 
 **Smell.** Hot sugar, then clove steam, bitter rind, warm bread, cedar and felt, cold iron, paper dust, soft wax.
 
@@ -24,7 +24,7 @@ Hexwood is a secret told on a loudspeaker and then, if you step closer, told aga
 1. **The Asking Arch.** Gold wire at the west lip of the Promise spells nothing until two people stand under it. Both shadows read ASK. Stay in the wire's heat, or take the first step while it still has you.
 2. **Candy Hex's lip.** Copper counter, violet apples on a spit, a rail for one forearm and a second body just behind. Point, lean, or pay before anyone noble can.
 3. **The rind crank.** Guest-height handle on Ring & Rind. One quarter-turn beads oil on a slate. Two can crowd it. Only one hand fits, so the other hand needs a polite home.
-4. **Oath bottles.** Rue's bottles wear paper hats: TILL DAWN, NOT YET, ASK AGAIN, THE OTHER LAMP. Misses hang on a nail called LATER. Stand hip to hip and argue which bottle is leaning.
+4. **Oath bottles.** Glynn's bottles wear paper hats: TILL DAWN, NOT YET, ASK AGAIN, THE OTHER LAMP. Misses hang on a nail called LATER. Stand hip to hip and argue which bottle is leaning.
 5. **Mallet rest.** Violet velvet at guest height. Chalk above it: 2.45 — HEX, ALREADY KNOWN. Take the mallet, or stand at the striker's shoulder and gasp on a delay.
 6. **Pell's shutter.** Brass on a cabinet: MADAME ARGENT PELL, RETIRED. The shutter sticks open exactly a bow-length. Prop it with a shoulder. Two can study the empty drawer.
 7. **Star curtain.** Witch Walk begins as paper stars on threads. A Revue playbill on the first tree has a calm pencil note: *Short reading. Ends at midnight.* Part the stars. Go single file. The second guest inherits a star and may keep it.
@@ -61,7 +61,7 @@ Hexwood is a secret told on a loudspeaker and then, if you step closer, told aga
 
 **Thrill.** The gondola surrendering a thumb's width toward the heavy side, and the ground becoming a story at the exact height where a whisper needs a bend.
 **Photo.** Crest flash. Violet rim as halo. An empty half-bench stays in frame if you rode single. The horn adds, after, "The empty seat is a reading."
-**With Carmine in the next seat.** She enters sideways. The gown floods the footwell. The brim becomes the ceiling and the park ends. She contradicts the horn out loud: "It was early. I had not decided about you." She asks before wedging a boot to stop your slide. She will not lift you in. Crook of the arm, then the bench. You tap twice, take the mitten on the drop, or keep the bar. At the arch of the unload she says "Still?"
+**With Delyth in the next seat.** She enters sideways. The gown floods the footwell. The brim becomes the ceiling and the park ends. She contradicts the horn out loud: "It was early. I had not decided about you." She asks before wedging a boot to stop your slide. She will not lift you in. Crook of the arm, then the bench. You tap twice, take the mitten on the drop, or keep the bar. At the arch of the unload she says "Still?"
 
 She cannot be on the Wheel and in the tent. While she rides, the tent tells the truth.
 
@@ -77,9 +77,9 @@ She cannot be on the Wheel and in the tent. While she rides, the tent tells the 
 
 **Thrill.** The breath at the shut door, and the second where the hand in the cloth might not be paper.
 **Photo.** Parlor flash, paper palm in front. If a cape was offered and accepted, two heads in one shadow. If not, two shadows. The porter asks before the bulb. A mitten over the lens is law. A paper mitten counts.
-**With Carmine beside you.** Sideways through the car door, hat first. The Maybe lists. She lays her mitten next to the paper hand. "Mine is warmer. The paper one has better manners." At the shut door the brim dips and her mouth leaves the scene. She will not decorate that beat. You watch the door, take the warm mitten, or sit back. In the bay she spends "Still?" You answer, or the curtain does.
+**With Delyth beside you.** Sideways through the car door, hat first. The Maybe lists. She lays her mitten next to the paper hand. "Mine is warmer. The paper one has better manners." At the shut door the brim dips and her mouth leaves the scene. She will not decorate that beat. You watch the door, take the warm mitten, or sit back. In the bay she spends "Still?" You answer, or the curtain does.
 
-### Rue's Ring Toss
+### Glynn's Ring Toss
 
 **Queue.** A rail, not a maze. Four oath-bottles. A tin horn that has quit grandeur. A broom with a ribbon on it, badly disguised as a wand.
 
@@ -90,7 +90,7 @@ She cannot be on the Wheel and in the tent. While she rides, the tent tells the 
 
 **Thrill.** Catching the cheat and still wanting the glass.
 **Photo.** The ring in the air, a bulb or a brim making a halo with bad aim.
-**With Carmine at your elbow.** She looms, gasps a full second late, then steadies the bottle and looks at the rigging as if the rigging had a conscience. The prize tag vanishes into the mitten. She startles, opens the palm, shows it safe. You take it, make her keep it, or call the rematch. She bows from the waist. The hat hovers. Under it the midway goes quiet for one face.
+**With Delyth at your elbow.** She looms, gasps a full second late, then steadies the bottle and looks at the rigging as if the rigging had a conscience. The prize tag vanishes into the mitten. She startles, opens the palm, shows it safe. You take it, make her keep it, or call the rematch. She bows from the waist. The hat hovers. Under it the midway goes quiet for one face.
 
 ### The Swooning Bell
 
@@ -103,7 +103,7 @@ She cannot be on the Wheel and in the tent. While she rides, the tent tells the 
 
 **Thrill.** A dignified object losing composure while a taller one tries not to, at your eye, because she went down to the cobbles.
 **Photo.** Mallet at the top of the swing, her mitten a second late over her mouth, ribbon mid-swoon.
-**With Carmine.** She cannot play and will say so before you ask. Gown, mitten, and the sign. She kneels so the strike meets her eyes, purple pooling, a terrible audience with the gasp delayed. You show off, tell her to look at the Wheel, or offer the mallet and watch her refuse to be illegal. The offer stays on the velvet. A no is worn. She rises only when you do, hat last, so the brim brushes your shoulder on the way up like an accident she will not confess.
+**With Delyth.** She cannot play and will say so before you ask. Gown, mitten, and the sign. She kneels so the strike meets her eyes, purple pooling, a terrible audience with the gasp delayed. You show off, tell her to look at the Wheel, or offer the mallet and watch her refuse to be illegal. The offer stays on the velvet. A no is worn. She rises only when you do, hat last, so the brim brushes your shoulder on the way up like an accident she will not confess.
 
 ### Paper Star Reading
 
@@ -143,14 +143,14 @@ Felt walls, gold wire stalled in the air like handwriting, boxes to the rafters,
 
 **Shopkeeper.** Measures the pause, not the skull, and charges more when you decide too fast. Speaks to brims first.
 
-1. **Brim Thread** — 8 G — **Wear** (wrist or collar). "One knot. Till dawn. No speech required to untie." **Gift for Aurelia.** She will retie a perfect ribbon. Let her.
-2. **Filigree Pin** — 16 G — **Wear.** "Catches a lamp. Does not cage it." **Gift for Carmine.** It vanishes in the palm. She shows it safe.
-3. **Half-Brim** — 26 G — **Wear.** "A ceiling for one conversation. Not her hat." **Gift for Carmine** if you want the edit. She will be gracious, and the real hat will sit a little straighter.
-4. **Guest Hatbox, empty** — 12 G. "Already empty, so the panic can be shorter." **Gift for Carmine.**
-5. **Bottle Ring** — 9 G — **Wear,** on a ribbon. "Lands on an oath or a toast. Mittens cannot place it." **Gift for Nyra.**
-6. **Pell Seal** — 14 G. "Argent is retired. The wax still wants a stamp." **Gift for Tamsin.**
-7. **Blank Stars, five** — 6 G. "Write nothing. She will try to be right about the nothing." **Gift for Carmine.**
-8. **Curtain Clasp** — 22 G — **Wear.** "A cape should ask before it closes. Small hands do the small work." **Gift for Carmine,** who will ask you to work the clasp and then pretend that was always the hex.
+1. **Brim Thread** — 8 G — **Wear** (wrist or collar). "One knot. Till dawn. No speech required to untie." **Gift for Solina.** She will retie a perfect ribbon. Let her.
+2. **Filigree Pin** — 16 G — **Wear.** "Catches a lamp. Does not cage it." **Gift for Delyth.** It vanishes in the palm. She shows it safe.
+3. **Half-Brim** — 26 G — **Wear.** "A ceiling for one conversation. Not her hat." **Gift for Delyth** if you want the edit. She will be gracious, and the real hat will sit a little straighter.
+4. **Guest Hatbox, empty** — 12 G. "Already empty, so the panic can be shorter." **Gift for Delyth.**
+5. **Bottle Ring** — 9 G — **Wear,** on a ribbon. "Lands on an oath or a toast. Mittens cannot place it." **Gift for Nima.**
+6. **Pell Seal** — 14 G. "Argent is retired. The wax still wants a stamp." **Gift for Revna.**
+7. **Blank Stars, five** — 6 G. "Write nothing. She will try to be right about the nothing." **Gift for Delyth.**
+8. **Curtain Clasp** — 22 G — **Wear.** "A cape should ask before it closes. Small hands do the small work." **Gift for Delyth,** who will ask you to work the clasp and then pretend that was always the hex.
 
 ### The Charm Cabinet
 
@@ -159,13 +159,13 @@ A wall of tiny drawers and one tall cabinet in retired brass: ARGENT PELL. Glass
 **Shopkeeper.** Has never said "magic," and takes your doubt as the coin that matters.
 
 1. **Doubt Locket** — 20 G — **Wear.** "Opens on empty. Shut it on a glimmer you refuse to spend."
-2. **Confessed Bead** — 11 G — **Wear.** "The hex is fake. The bead says so. String it where she can see the confession." **Gift for Carmine.**
-3. **Court Thread, red** — 9 G — **Wear.** "She will call it already perfect." **Gift for Aurelia.**
-4. **Paper Tricorn** — 7 G. "Too small for a head. Right size to be shown safe." **Gift for Nyra.**
-5. **Honest Paste** — 15 G — **Wear.** "Glass, with nerve. Bow as if it were the city." **Gift for Rosa.**
-6. **Resin Pick** — 13 G. "One wrong note, kept. She will drum her thigh and call it arranged." **Gift for Roxy.**
-7. **Margin Pin** — 5 G — **Wear.** "A blank slip. Do not write the quest." **Gift for Tamsin.** Hand it over and let the board get jealous.
-8. **Palm Weight** — 8 G. "A smooth worry, sized for a mitten." **Gift for Carmine.** She holds it like a client who might stay.
+2. **Confessed Bead** — 11 G — **Wear.** "The hex is fake. The bead says so. String it where she can see the confession." **Gift for Delyth.**
+3. **Court Thread, red** — 9 G — **Wear.** "She will call it already perfect." **Gift for Solina.**
+4. **Paper Tricorn** — 7 G. "Too small for a head. Right size to be shown safe." **Gift for Nima.**
+5. **Honest Paste** — 15 G — **Wear.** "Glass, with nerve. Bow as if it were the city." **Gift for Marci.**
+6. **Resin Pick** — 13 G. "One wrong note, kept. She will drum her thigh and call it arranged." **Gift for Fenna.**
+7. **Margin Pin** — 5 G — **Wear.** "A blank slip. Do not write the quest." **Gift for Revna.** Hand it over and let the board get jealous.
+8. **Palm Weight** — 8 G. "A smooth worry, sized for a mitten." **Gift for Delyth.** She holds it like a client who might stay.
 
 ## 6. Food and Drink
 
@@ -243,7 +243,7 @@ Copper press screwed to the tree-wall. Salt in a hat-shaped bowl. Bread rings on
 5. "If we both go under the brim, check the sign. I want to be sure I'm tempted."
 6. "Don't wave at the crest. I am not ready to be a palm."
 7. "Buy the split. Give me the small half. I want the argument."
-8. "Someone penciled Rosa's playbill. The pencil was very polite. I am frightened."
+8. "Someone penciled Marci's playbill. The pencil was very polite. I am frightened."
 9. "The bell fainted and took my dignity with it. Hold this. I'm going again."
 10. "I told both lamps. The Courtesy was so civil I need the bitter cup."
 11. "The pin vanished, and then she showed me her whole palm, like a rescue."
@@ -268,7 +268,7 @@ Copper press screwed to the tree-wall. Salt in a hat-shaped bowl. Bread rings on
 
 ## 9. After Dark Turns Darker
 
-**Act I — Rope's Up.** Bulbs tick from the hub outward, one spoke at a time, a violet wave you can walk beside. Canvas is still being tied. Ropes are not hands. Candy Hex scorches its first apple. The Laugh Vane is bored. Brim Alley's curtain is tied back, storage showing. Bell Yard's ribbon stays staff-tied. Carmine is on the midway, reading empty air loud enough to be a lure, loop unbroken until someone waves from the arch. She touches the brim. She does not cross yet. The Asking Arch begins to spell.
+**Act I — Rope's Up.** Bulbs tick from the hub outward, one spoke at a time, a violet wave you can walk beside. Canvas is still being tied. Ropes are not hands. Candy Hex scorches its first apple. The Laugh Vane is bored. Brim Alley's curtain is tied back, storage showing. Bell Yard's ribbon stays staff-tied. Delyth is on the midway, reading empty air loud enough to be a lure, loop unbroken until someone waves from the arch. She touches the brim. She does not cross yet. The Asking Arch begins to spell.
 
 **Act II — Small Oaths.** The throat fills. Landings and the receiving hall grow queues. People arrive from the fountain with wish-slips still folded, and the slips look like stars, which flatters the tent. She turns her back and tips the hat. The brim is a door. Go under, refuse with the smile left on, or miss a door the size of a room on purpose. Pell's shutter spends the act propped on someone's shoulder. The postern cushion earns a sitter. The vane finds a laugh and commits.
 

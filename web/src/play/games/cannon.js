@@ -14,7 +14,7 @@ export default {
   prizes: [
     { id: 'prize_rose', name: 'Cannon Rose', icon: '🌹', desc: 'Soft as a fair tide.' },
     { id: 'prize_toy_spyglass', name: 'Brass Spyglass Charm', icon: '🔭', desc: 'For eyes that catch swans.' },
-    { id: 'prize_plush_pirate', name: 'Mini Nyra Plush', icon: '🧸', desc: 'Off-duty captain, your pillow.', color: '#2fc4c9' },
+    { id: 'prize_plush_pirate', name: 'Mini Nima Plush', icon: '🧸', desc: 'Off-duty captain, your pillow.', color: '#2fc4c9' },
   ],
   create(api) {
     const { fx, sfx } = api;

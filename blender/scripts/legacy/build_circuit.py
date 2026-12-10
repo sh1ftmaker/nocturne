@@ -142,7 +142,7 @@ for i in range(9):  # chevrons leading to the stage
     for s in (-1, 1):
         nk.box((1.7, 0.12, 0.015), (cx, 6 + s * 0.6, 0.035), "neon_cyan" if i % 2 else "neon_violet", yaw=-s * 0.75)
 for r, m in ((3.2, "neon_pink"), (4.0, "neon_violet")):
-    nk.disc(r, (82, 24, 0.045), m, seg=40, inner=r - 0.09)   # Roxy's spot
+    nk.disc(r, (82, 24, 0.045), m, seg=40, inner=r - 0.09)   # Fenna's spot
 nk.disc(3.11, (82, 24, 0.04), "marble_dark", seg=40)
 
 
@@ -543,9 +543,9 @@ townhouse_neon("infield_c", "neon_violet", "neon_cyan", blade=False)
 townhouse_neon("infield_d", "neon_pink", "neon_cyan", blade=False)
 townhouse_neon("backdrop_b", "neon_cyan", "neon_violet", blade=False)
 
-# Riot Wear: the harlequin house
+# Rask Wear: the harlequin house
 F, yw, sc = lt_frame("riot_wear")
-neon_board("riot_wear", 0.0, -4.45, 3.2, 5.7, 1.15, "Riot Wear", "neon_pink")
+neon_board("riot_wear", 0.0, -4.45, 3.2, 5.7, 1.15, "Rask Wear", "neon_pink")
 steps = [(3.44, 10.15), (3.44, 11.1), (2.74, 11.1), (2.74, 12.05), (2.04, 12.05), (2.04, 12.95), (1.34, 12.95),
          (1.34, 13.85), (0.64, 13.85), (0.64, 14.8)]
 gable = [(-x, z) for x, z in steps] + steps[::-1]
@@ -555,7 +555,7 @@ for sx in (-1, 1):
     line(F(sx * 3.27, -4.2, 0.4), F(sx * 3.27, -4.2, 9.9), 0.055, "neon_violet", 5)
 line(F(-3.45, -4.4, 10.05), F(3.45, -4.4, 10.05), 0.07, "neon_cyan", 5)
 bolt(F, yw, 0, -3.9, 16.2, 1.0)
-nk.mark("SHOP", "riot_wear", (78.2, 34.6, 0), yw, name="Riot Wear")
+nk.mark("SHOP", "riot_wear", (78.2, 34.6, 0), yw, name="Rask Wear")
 for s in (-1, 1):                       # jackets on dress stands
     q = F(s * 2.9, -4.9, 0)
     nk.cyl(0.05, 1.0, q, "chrome", seg=8)
@@ -1110,13 +1110,13 @@ for y, h in ((18, 5.2), (31, 5.4), (43, 5.4), (57, 5.4), (69, 5.2)):
     for k in (3, 7):
         x = 76.3 + (87.0 - 76.3) * k / 10
         neon_heart(frame((x, y, 0), 0), 0, 0, h - 1.05, 0.55, mat="neon_pink" if k == 3 else "neon_violet", r=0.04)
-# Roxy Riot live board beside Amp Sugar
+# Fenna Rask live board beside Amp Sugar
 F = frame((113.6, 15.8, 0), 0.0)
 for s in (-1, 1):
     lbox(F, 0, (0.2, 0.2, 2.0), s * 1.4, 0, 0, STEEL)
 lbox(F, 0, (3.6, 0.25, 2.4), 0, 0.05, 1.8, "black", bevel=0.08)
 rect_outline(F, -1.8, 1.8, 1.8, 4.2, -0.12, "neon_gold", 0.07)
-nk.sign("ROXY RIOT", tuple(F(0, -0.2, 3.4)), 0, 3.2, 1.0, style="marquee", sub="LIVE at Velvet Circuit tonight. Ears.")
+nk.sign("FENNA RASK", tuple(F(0, -0.2, 3.4)), 0, 3.2, 1.0, style="marquee", sub="LIVE at Velvet Circuit tonight. Ears.")
 nk.sign("FRONT ROW, THE KEY IS YOUR WEAPON.", tuple(F(0, -0.2, 2.4)), 0, 3.2, 0.45, style="neon_cyan")
 nk.collider_box(113.6, 15.8, 3.2, 0.35)
 
@@ -1418,13 +1418,13 @@ def validate():
             curve = spline([V((p[0], -p[2], 0)) for p in m["props"]["points"]], 24)
             near = min(math.hypot(q.x - 82, q.y - 24) for q in curve)
             if near < 4:
-                print("CHECK lane inside Roxy's circle", m["id"], round(near, 2))
+                print("CHECK lane inside Fenna's circle", m["id"], round(near, 2))
                 bad += 1
     for m in cols:
         x, y = _bl(m)
         r = m["props"].get("r", min(m["props"].get("w", 0), m["props"].get("d", 0)) / 2)
         if math.hypot(x - 82, y - 24) < 4 + r:
-            print("CHECK collider inside Roxy's circle", (x, y))
+            print("CHECK collider inside Fenna's circle", (x, y))
             bad += 1
         if not (68 <= x <= 165 and -30 <= y <= 95):
             print("CHECK collider outside region", (x, y))

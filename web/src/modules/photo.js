@@ -19,7 +19,7 @@ const REPLIES = {
   roxy: ['Hotshot, the lens showed up late. I was already the picture.', 'Chin up. Front light flirts harder than I do. Use it.'],
   witch: ['Tilt toward me. The hat behaves only if you look guilty.', 'And the brim, please. A portrait without it is fiction.'],
   pirate: ['Hold steady for me. Give the frame that grin you walked in with.', 'Both of us in frame. Two headings, one bit of gold trouble.'],
-  princess: ['Rosa is ready. Glove poised, crown certain, scandal on a leash.', 'Clean cue. Rosa holds still, and the smile charges admission.'],
+  princess: ['Marci is ready. Glove poised, crown certain, scandal on a leash.', 'Clean cue. Marci holds still, and the smile charges admission.'],
   valkyrie: ['Terms accepted. Hold still. The ledger wants proof, and so do I.', 'Smile like you meant the signature. The guild ledger is a gossip.'],
 };
 const CLEAR_KEYS = /^(Key[WASDQERVMJGP]|Space|Arrow\w+|Escape)$/;

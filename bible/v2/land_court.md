@@ -3,7 +3,7 @@
 
 ## 1. The Feeling
 
-The Gilded Court is a fortress that dressed for a wedding and refused to change back. Marble stays cool until a huge body warms it; gold has been mitten-polished into a sulk; red wool and red ribbon turn every corner into a room the cape might close. The climb is the flirt. Ten steps and there is a vow in the tread, a rail to retie, a scuff where a knight learned to kneel, a quest slip that is a date in better handwriting. Dame Aurelia Voss holds the right-hand steps and is tired of being the skyline. Tamsin Ardent holds the left, board open, softness leaking out of the paperwork. Both stand 2.45 m. A guest's eyes land at armour. A real whisper costs a kneel, and the posters never kneel. The land wants that difference used.
+The Gilded Court is a fortress that dressed for a wedding and refused to change back. Marble stays cool until a huge body warms it; gold has been mitten-polished into a sulk; red wool and red ribbon turn every corner into a room the cape might close. The climb is the flirt. Ten steps and there is a vow in the tread, a rail to retie, a scuff where a knight learned to kneel, a quest slip that is a date in better handwriting. Dame Solina Varrow holds the right-hand steps and is tired of being the skyline. Revna Harth holds the left, board open, softness leaking out of the paperwork. Both stand 2.45 m. A guest's eyes land at armour. A real whisper costs a kneel, and the posters never kneel. The land wants that difference used.
 
 **Palette.** Cool white marble with a grey vein. Gold that reads warm, never yellow, rubbed bright at hand-height and pauldron-height. Cape red, brown in the fold and bright on the pile. A cleaner scarlet for ribbon. Cream wax, cream shortbread, cream porcelain. Violet only as sky caught in polish. A purple leak at the west postern and a pink leak at the east, visitors, never mixed into the stone.
 
@@ -11,7 +11,7 @@ The Gilded Court is a fortress that dressed for a wedding and refused to change 
 
 **Light.** Permanent violet sky. Palm-shaped niches with gold lanterns. Alabaster behind the charm. Oath-inlays that warm on a cue. The carousel as a crown of bulbs when it runs. One honest work-lamp in the gallery until candle practicals take it. The Needle's finial, a permanent gold point. Fireworks, when they come, are the key light. Pauldrons and the red ribbon move reflections around the court.
 
-**Sound.** A four-note trumpet phrase from the barbican, the fourth note late, until the evening means it. Armour tick on a kneel. Ribbon on stone. A stamp. Porcelain set down at two heights. The Promise fountain, small, through the notches. From the west crack, a carnival bell and Carmine's weather if she is near. From the east bench, a tooth of bass. Wax crackle. Mortar-hood cloth in the wind. The trumpeter is staff, a face in a high window and a sound. Not a lamp.
+**Sound.** A four-note trumpet phrase from the barbican, the fourth note late, until the evening means it. Armour tick on a kneel. Ribbon on stone. A stamp. Porcelain set down at two heights. The Promise fountain, small, through the notches. From the west crack, a carnival bell and Delyth's weather if she is near. From the east bench, a tooth of bass. Wax crackle. Mortar-hood cloth in the wind. The trumpeter is staff, a face in a high window and a sound. Not a lamp.
 
 **Smell.** Cold stone, then citrus polish, beeswax, hot shortbread, hibiscus, wool warmed by lanterns. A sugar ghost through the Hexwood chain. A hot-dust ghost through the Circuit chain. Gold-leaf pastry, sweet and faintly metallic. At the rampart, orange peel in the last warm cup.
 
@@ -37,7 +37,7 @@ The street climbs from the Promise arch to the paired steps. The rampart is the 
 
 7. **The Two Ledges.** Marble Kiosk's window: a guest ledge, and a higher fold-down scuffed by plate. A guest orders low. Two share the low stone while she tries the high one, then folds, annoyed at how much she likes the fold.
 
-8. **The Paired Steps.** The last treads, a groove on the left for Tamsin's plate and on the right for the cape's drag. A guest sits the warm middle. Two sit and the tread dips toward fleece unless someone braces.
+8. **The Paired Steps.** The last treads, a groove on the left for Revna's plate and on the right for the cape's drag. A guest sits the warm middle. Two sit and the tread dips toward fleece unless someone braces.
 
 ### Rampart
 
@@ -69,11 +69,11 @@ The street climbs from the Promise arch to the paired steps. The rampart is the 
 
 ## 3. Ride and Shows
 
-The Court keeps no cabinet game. Tamsin's board is a posting. The contests are ceremonial: a circle, a charm, a sky.
+The Court keeps no cabinet game. Revna's board is a posting. The contests are ceremonial: a circle, a charm, a sky.
 
 ### Oath Carousel
 
-The queue is a wedding aisle the couple keeps postponing until dawn. Lanterns, white carpet worn to the weave, portraits of Aurelia that get more honest as the guest climbs: skyline, then kneel, then an open mitten. The horse is the one seat on the hill that lifts a guest into her eye-line. She is 2.45 m on the walking ring. Seated, a guest finally meets the poster without asking it to come down. The ring is scuffed. The poles are ribboned. Capacity is one guest to a horse. A resident walks, or takes the tall outer saddle if a quest demands she sit.
+The queue is a wedding aisle the couple keeps postponing until dawn. Lanterns, white carpet worn to the weave, portraits of Solina that get more honest as the guest climbs: skyline, then kneel, then an open mitten. The horse is the one seat on the hill that lifts a guest into her eye-line. She is 2.45 m on the walking ring. Seated, a guest finally meets the poster without asking it to come down. The ring is scuffed. The poles are ribboned. Capacity is one guest to a horse. A resident walks, or takes the tall outer saddle if a quest demands she sit.
 
 **Beat 1 — Ribbon arch.** The thrill is being counted. PA: "Palms up to be seen. Fists closed to be secret. The horse takes both."
 
@@ -91,7 +91,7 @@ The queue is a wedding aisle the couple keeps postponing until dawn. Lanterns, w
 
 **Unload on the rampart side.** PA: "Off high. The park is in the hand. Give it back, or don't."
 
-**Beside a mascot.** A horse carries. It cannot retie a ribbon, check at an arch, or spend a name. Aurelia walks the ring and the height becomes a choice: offer the prize ribbon, ask her onto the next horse (she will try; the horse will complain; armour ticks the whole attempt), or ride one turn in silence while she matches it, which costs her more than a speech. She calls a kept guest "my oath," and on the open side, if the ribbon has already betrayed her, "you, specifically." Tamsin sits the tall saddle only when the slip says ride. Deadpan, knees a filing error, one soft look when the grounds forget themselves and become the city. Her mitten on the grip is a stamp she does not ink. Either woman makes the flash a Keep. Alone, the circle is still beautiful, and it does not look back.
+**Beside a mascot.** A horse carries. It cannot retie a ribbon, check at an arch, or spend a name. Solina walks the ring and the height becomes a choice: offer the prize ribbon, ask her onto the next horse (she will try; the horse will complain; armour ticks the whole attempt), or ride one turn in silence while she matches it, which costs her more than a speech. She calls a kept guest "my oath," and on the open side, if the ribbon has already betrayed her, "you, specifically." Revna sits the tall saddle only when the slip says ride. Deadpan, knees a filing error, one soft look when the grounds forget themselves and become the city. Her mitten on the grip is a stamp she does not ink. Either woman makes the flash a Keep. Alone, the circle is still beautiful, and it does not look back.
 
 ### Changing of the Charm
 
@@ -101,13 +101,13 @@ Once in the show block, on the paired steps, watched from the Unlit Box and from
 
 **Beat 2 — The pass.** Two officers cross capes. The charm wobbles. PA: "The charm changes. The holders are temporary. Applaud the metal if you need somewhere to look."
 
-**Beat 3 — The break.** If Aurelia attends, she descends and kneels at a guest's tread. Protocol forgets itself. That is the thrill: the ceremony was about the castle, and the castle lost. PA, drier: "Out-of-rank bow. Two favours stay legal." If Tamsin attends, she reads a slip with no name. "Objective: be looked at. Duration: one trumpet. Failure: blinking first."
+**Beat 3 — The break.** If Solina attends, she descends and kneels at a guest's tread. Protocol forgets itself. That is the thrill: the ceremony was about the castle, and the castle lost. PA, drier: "Out-of-rank bow. Two favours stay legal." If Revna attends, she reads a slip with no name. "Objective: be looked at. Duration: one trumpet. Failure: blinking first."
 
 **Beat 4 — The trumpet finishes its fourth note on time.** Staff freeze. Whoever knelt holds the kneel one breath past the note. PA: "The charm has learned nothing. The step might have."
 
 **Photo.** A hood hidden in the charm's cushion fires when mitten and metal meet, aimed at kneel-height so her face and the chosen tread share the frame. No yes, no flash. She can cover it and finish the bow as if the bow were the number.
 
-**Beside her.** The show is the job. Being chosen before she has performed the knight is the hunger. A guest can bow, throw a kiss from the tread, freeze and be covered, or stay put and make her come the rest of the way. At Favour, Aurelia offers one step up: "Onto the tread. I'm asking where the charm can see me." Tamsin's version is extraction: "This stair is rude. Permission to relocate you." A no is worn as style. She rises, cape or plates settled, and the ceremony pretends it meant to do that.
+**Beside her.** The show is the job. Being chosen before she has performed the knight is the hunger. A guest can bow, throw a kiss from the tread, freeze and be covered, or stay put and make her come the rest of the way. At Favour, Solina offers one step up: "Onto the tread. I'm asking where the charm can see me." Revna's version is extraction: "This stair is rude. Permission to relocate you." A no is worn as style. She rises, cape or plates settled, and the ceremony pretends it meant to do that.
 
 ### Fireworks in the Key of Gold
 
@@ -131,13 +131,13 @@ The finale fires from the mortar rope. The Needle is the aiming stake. Guests fi
 
 Hexwood side, one turn before the door into the wood. Entry is the west crack, then a ribbon curtain. The Code is the lock. One guest. The room knows. Inside: a single red cushion, a murder-slit onto the Wheel's violet, carnival air, the bell, sometimes a laugh in a wide hat. The trumpet still wins, muffled. The cushion is guest-sized. Plate sits on the step-down anyway, greaves stacked, because the insult is comfortable.
 
-Aurelia and Carmine trade their one true sentence in the crack, where the draft can witness, and then one of them leaves. The cushion is for whoever remains. Aurelia uses it to be off duty for a song, cape shut, posters outside. Tamsin uses it to write a margin the steps are not allowed to read, stamp hovering, asking the guest to hold the card. Carmine, if she is the one who stays, tips the hat. Brim plus curtain is two rooms, and she will say the hex is fake. A guest can enter, ask who else may know, or stay in the doorway, where the night is still public. She does not pull a wrist past the ribbon.
+Solina and Delyth trade their one true sentence in the crack, where the draft can witness, and then one of them leaves. The cushion is for whoever remains. Solina uses it to be off duty for a song, cape shut, posters outside. Revna uses it to write a margin the steps are not allowed to read, stamp hovering, asking the guest to hold the card. Delyth, if she is the one who stays, tips the hat. Brim plus curtain is two rooms, and she will say the hex is fake. A guest can enter, ask who else may know, or stay in the doorway, where the night is still public. She does not pull a wrist past the ribbon.
 
 ### The Unlit Box
 
 A dark theatre box over the paired steps. Access is a narrow stair off the rampart, taken sideways in armour, marked by a rope and a card: *one guest.* Gold dust on the rail comes off on whoever leans. From the seat, Changing of the Charm is hats, trumpet bells, and the charm's glint. Faces belong to the steps. The PA arrives a half-second late, a rumour with good diction. When the rockets fire, the dust jumps and the box briefly becomes a gold lung.
 
-Aurelia uses it to practice the kneel where no portrait can sell it. The rail takes her folded arms. The cape pools on the guest's side only after she asks. Tamsin uses it as a margin with a view, hair tucked like a nuisance, the strand on her mouth ignored. The cheek-kiss, if it is wanted, has a door in the sentence and a dark already behind it. A no is a nod, a kinder distance, the offer left on the dusty rail. A guest can sit, stand at the rope, or take the stair back down into applause. The box keeps one secret. It will not keep a crowd.
+Solina uses it to practice the kneel where no portrait can sell it. The rail takes her folded arms. The cape pools on the guest's side only after she asks. Revna uses it as a margin with a view, hair tucked like a nuisance, the strand on her mouth ignored. The cheek-kiss, if it is wanted, has a door in the sentence and a dark already behind it. A no is a nod, a kinder distance, the offer left on the dusty rail. A guest can sit, stand at the rope, or take the stair back down into applause. The box keeps one secret. It will not keep a crowd.
 
 ## 5. Shops
 
@@ -145,26 +145,26 @@ Aurelia uses it to practice the kneel where no portrait can sell it. The rail ta
 
 Guardroom left of the paired steps. White walls, gold tool-hooks, cape-forms built at 2.45 m so the hems pool, a kneeling-stool worn shiny. Polish, wool, warm metal. The fitter apologises to the cape, measures the guest second, and calls the stool a tool.
 
-1. **Practice Ribbon** — 3 Glimmers. **Wear.** **Gift: Aurelia.** "Already perfect. Retie it where she can see."
-2. **Consort Clasp** — 8 Glimmers. **Wear.** **Gift: Aurelia.** "The cape fits two. The clasp finally admits it."
-3. **Plate Polish** — 4 Glimmers. **Gift: Tamsin.** "For armour that has been kneeling on the job."
-4. **Bow-Length Chain** — 6 Glimmers. **Wear.** **Gift: Tamsin.** "Polite distance, in gold. It tattles when it swings."
-5. **Windbreak Brooch** — 5 Glimmers. **Wear.** **Gift: Tamsin.** "A little shield. Ask before you make her the wall."
+1. **Practice Ribbon** — 3 Glimmers. **Wear.** **Gift: Solina.** "Already perfect. Retie it where she can see."
+2. **Consort Clasp** — 8 Glimmers. **Wear.** **Gift: Solina.** "The cape fits two. The clasp finally admits it."
+3. **Plate Polish** — 4 Glimmers. **Gift: Revna.** "For armour that has been kneeling on the job."
+4. **Bow-Length Chain** — 6 Glimmers. **Wear.** **Gift: Revna.** "Polite distance, in gold. It tattles when it swings."
+5. **Windbreak Brooch** — 5 Glimmers. **Wear.** **Gift: Revna.** "A little shield. Ask before you make her the wall."
 6. **Civilian Sash** — 12 Glimmers. **Wear.** "White, gold edge. She will salute the cloth, then the person in it."
-7. **Stolen-Red Thread** — 4 Glimmers. **Wear.** **Gift: Nyra.** "Court scarlet, cut short. A thief can wear it as a dare."
-8. **Step-Chip** — 7 Glimmers. **Wear,** on a cord. **Gift: Aurelia.** "Cast from the kneel-scuff. The real step stays."
+7. **Stolen-Red Thread** — 4 Glimmers. **Wear.** **Gift: Nima.** "Court scarlet, cut short. A thief can wear it as a dare."
+8. **Step-Chip** — 7 Glimmers. **Wear,** on a cord. **Gift: Solina.** "Cast from the kneel-scuff. The real step stays."
 
-### Voss & Vow
+### Varrow & Vow
 
 Scriptorium right of the stair, window onto the inlays, so a woman on the steps can see a guest shopping and fail at being casual. Vellum, red wax, gold corners, a scale too small for her hands. The clerk sells promises that die at dawn and wraps them tighter than jewellery.
 
-1. **Dawn Slip** — 2 Glimmers. **Gift: Tamsin.** "Blank. Expires even blank. She will rewrite it smaller."
-2. **Small-Oath Wax** — 3 Glimmers. **Gift: Aurelia.** "Too soft, too red, doomed to her palm."
-3. **Palm-Word** — 4 Glimmers. **Gift: Aurelia.** "One word: *specifically.* She will panic and show it safe."
-4. **Two-Favour Book** — 9 Glimmers. **Gift: Aurelia.** "Legal. Petty. Corners for a woman keeping score."
-5. **Margin Card** — 5 Glimmers. **Gift: Tamsin.** "The line she writes when the form loses its nerve."
-6. **Unpracticed Goodnight** — 5 Glimmers. **Gift: Aurelia.** "She is excellent at endings. This one is harder."
-7. **Wet Ink** — 6 Glimmers. **Gift: Tamsin.** "Stays open. Bring it back and so does the posting."
+1. **Dawn Slip** — 2 Glimmers. **Gift: Revna.** "Blank. Expires even blank. She will rewrite it smaller."
+2. **Small-Oath Wax** — 3 Glimmers. **Gift: Solina.** "Too soft, too red, doomed to her palm."
+3. **Palm-Word** — 4 Glimmers. **Gift: Solina.** "One word: *specifically.* She will panic and show it safe."
+4. **Two-Favour Book** — 9 Glimmers. **Gift: Solina.** "Legal. Petty. Corners for a woman keeping score."
+5. **Margin Card** — 5 Glimmers. **Gift: Revna.** "The line she writes when the form loses its nerve."
+6. **Unpracticed Goodnight** — 5 Glimmers. **Gift: Solina.** "She is excellent at endings. This one is harder."
+7. **Wet Ink** — 6 Glimmers. **Gift: Revna.** "Stays open. Bring it back and so does the posting."
 8. **Until-Dawn Pin** — 7 Glimmers. **Wear.** **Gift: the lamp being claimed.** "Enamel deadline. The gold can read it from the steps."
 
 A bought thing held out stills her in the good way. Tiny gifts vanish in the mitten. She shows the palm. A guest may give it plain, give it as a joke, or hand it over and flee. Fleeing is an answer. She does not chase past the arch.
@@ -249,7 +249,7 @@ She will try to pay, then fret she stole the treat. A guest can allow it, pay he
 7. "Inside the cape the city turned into gossip. Fair trade."
 8. "The box was dark enough for truth. I spent it on a joke."
 9. "She asked for the cheek at the rope. I said after the gold."
-10. "Tamsin wrote *sit*, then went shy about the bench she invented."
+10. "Revna wrote *sit*, then went shy about the bench she invented."
 11. "I grabbed the cape. Winter. I bowed. The weather improved."
 12. "You can see the Wheel from the cushion. I still picked marble."
 13. "She walked all three turns. The pole did most of the talking."
@@ -272,12 +272,12 @@ She will try to pay, then fret she stole the treat. A guest can allow it, pay he
 
 ## 9. After Dark Turns Darker
 
-**Act I — Rope's Up.** The lamp-wave climbs from the Promise and hits the Court last. Niches gold one palm at a time. The Needle's finial catches. The ribbon wakes. The trumpet starts and withholds the fourth note. Marble is still cold. Cape Rank is full. Mortars hooded. Both posterns chained. Gallery dark under a work-lamp. Aurelia takes the right groove and clocks who looks up. Tamsin pretends to correct a slip and writes the same glance smaller. A guest can wave, bow, read a tread, or keep climbing. Leaving keeps the Glint warm.
+**Act I — Rope's Up.** The lamp-wave climbs from the Promise and hits the Court last. Niches gold one palm at a time. The Needle's finial catches. The ribbon wakes. The trumpet starts and withholds the fourth note. Marble is still cold. Cape Rank is full. Mortars hooded. Both posterns chained. Gallery dark under a work-lamp. Solina takes the right groove and clocks who looks up. Revna pretends to correct a slip and writes the same glance smaller. A guest can wave, bow, read a tread, or keep climbing. Leaving keeps the Glint warm.
 
-**Act II — Small Oaths.** Inlays warm, as if the vows had been sleeping. Voss & Vow opens the window. Carousel queue lanterns go full. The trumpet completes the phrase and starts repeating it. Posterns crack: sugar from the west, bass from the east. Aurelia comes when waved at, as if the stair had summoned her, and kneels where the fountain could see the offence. Tamsin offers a quest whose failure is boredom and whose seat is the dip bench. Shops do their real business. A guest can buy the panic-sized gift, share nothing yet, or take a slip and sit.
+**Act II — Small Oaths.** Inlays warm, as if the vows had been sleeping. Varrow & Vow opens the window. Carousel queue lanterns go full. The trumpet completes the phrase and starts repeating it. Posterns crack: sugar from the west, bass from the east. Solina comes when waved at, as if the stair had summoned her, and kneels where the fountain could see the offence. Revna offers a quest whose failure is boredom and whose seat is the dip bench. Shops do their real business. A guest can buy the panic-sized gift, share nothing yet, or take a slip and sit.
 
-**Act III — Company.** Show block. Changing of the Charm joins the five applauses rising from the plaza. The carousel runs. Gallery candles replace the work-lamp. Cape hooks thin out because the wool is in use. Aurelia walks the ring with a hand on the pole, armour ticking, ribbon looking for a shoulder. Tamsin rides only if the slip demands, deadpan until the Promise side opens her face. At Keep, someone bows out of rank. At Favour, someone is offered one ruder step. A guest can ride, stand the tread, send her back with a kiss over the shoulder, or finish one shared tart. Finishing it climbs.
+**Act III — Company.** Show block. Changing of the Charm joins the five applauses rising from the plaza. The carousel runs. Gallery candles replace the work-lamp. Cape hooks thin out because the wool is in use. Solina walks the ring with a hand on the pole, armour ticking, ribbon looking for a shoulder. Revna rides only if the slip demands, deadpan until the Promise side opens her face. At Keep, someone bows out of rank. At Favour, someone is offered one ruder step. A guest can ride, stand the tread, send her back with a kiss over the shoulder, or finish one shared tart. Finishing it climbs.
 
-**Act IV — The Key of Gold.** Parade lamps arrive uphill and the Standard lags if she has found her guest. Brass bow-circles on the landing mark where rivals do the Courtesy: a compliment, a bow, an ordinary sip. Niche lights dim. The Pocket and the Box go truly dark. Hoods come off the mortars. She gets plain. Aurelia names the rival she actually fears, and it is the woman with the coat, down at the water, who spends promises Aurelia would frame. Tamsin revises a contested slot in front of the guest and does not make a speech. Then the crown. Marble warms for three breaths. A guest chooses shoulder, sky, or a split the rocket will publish. Two lamps may flank. The full secret waits for a night with one keep.
+**Act IV — The Key of Gold.** Parade lamps arrive uphill and the Standard lags if she has found her guest. Brass bow-circles on the landing mark where rivals do the Courtesy: a compliment, a bow, an ordinary sip. Niche lights dim. The Pocket and the Box go truly dark. Hoods come off the mortars. She gets plain. Solina names the rival she actually fears, and it is the woman with the coat, down at the water, who spends promises Solina would frame. Revna revises a contested slot in front of the guest and does not make a speech. Then the crown. Marble warms for three breaths. A guest chooses shoulder, sky, or a split the rocket will publish. Two lamps may flank. The full secret waits for a night with one keep.
 
-**Act V — Last Lamp.** Embers follow the order the lamps were lit, arch first, stair next, Needle last. The trumpet plays the phrase and stops before the fourth note, on purpose, unfinished. Horses still. Fountain Cups keeps one warm urn. Staff fold capes. The kneel-scuff looks louder when the polish light dies. A favourite walks the guest downhill and gets clumsy with the goodbye, ribbon retied that was already perfect, "as you were" said to nobody. A second favourite spends a look from her own arch that is a sequel. Everyone else returns to a groove and blows a kiss that does not follow. If the night kept no one, Tamsin pins *Come back while the ink is wet* and Aurelia, if the steps can spare her, gives the gate a professional goodnight with a crack in it. A guest can ask an encore minute, take the cheek if it was offered, wave like a person who returns, or give silence and let her keep it. The gate knows the difference between leaving and discarding. Dawn kills the oath. That is why the hill sold it.
+**Act V — Last Lamp.** Embers follow the order the lamps were lit, arch first, stair next, Needle last. The trumpet plays the phrase and stops before the fourth note, on purpose, unfinished. Horses still. Fountain Cups keeps one warm urn. Staff fold capes. The kneel-scuff looks louder when the polish light dies. A favourite walks the guest downhill and gets clumsy with the goodbye, ribbon retied that was already perfect, "as you were" said to nobody. A second favourite spends a look from her own arch that is a sequel. Everyone else returns to a groove and blows a kiss that does not follow. If the night kept no one, Revna pins *Come back while the ink is wet* and Solina, if the steps can spare her, gives the gate a professional goodnight with a crack in it. A guest can ask an encore minute, take the cheek if it was offered, wave like a person who returns, or give silence and let her keep it. The gate knows the difference between leaving and discarding. Dawn kills the oath. That is why the hill sold it.

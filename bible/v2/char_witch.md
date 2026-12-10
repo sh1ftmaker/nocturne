@@ -1,4 +1,4 @@
-# Carmine Rue
+# Delyth Glynn
 ## The Character Book
 **id `witch` · High Hex of Hexwood Carnival · 32**
 
@@ -10,11 +10,11 @@ She sells a reading she has already confessed is fake, then spends the night hop
 
 She speaks in a long sentence that spends its money, then a short one that collects. The short one is the blade. She breathes in before it, so you hear the want arrive ahead of the words. She lands on nouns she can put in the hand: brim, card, pencil, arch, rind, midnight. Verbs stay small. *Stay. Sit. Look. Edit.* She asks questions with one answer already in them, and she likes yours better when it ruins hers.
 
-She sounds like a salon that learned to shout on a midway and then, once you are close, remembers it was a salon. Public Carmine projects to the bulbs, rounded and idle, a lure with office hours. Private Carmine drops half the volume and none of the nerve. The gentleness under the brim is real and you are invited to distrust it. She will tell you so. Distrust is her pet.
+She sounds like a salon that learned to shout on a midway and then, once you are close, remembers it was a salon. Public Delyth projects to the bulbs, rounded and idle, a lure with office hours. Private Delyth drops half the volume and none of the nerve. The gentleness under the brim is real and you are invited to distrust it. She will tell you so. Distrust is her pet.
 
 **Vocabulary that is hers.** Client, reading, edit, pencil, brim, filigree, hex (always confessed), omen, disaster, arch, bow-length, the ten minutes after, accidental, rigour, local wind, office hours, the bitter end, a room. She says *the story* when others say the park, and *the night* when the bit comes off. She says *gimmer* only when she means look-at-me, and she means it.
 
-**What she never says.** She never claims a real spell, a real ghost, or a future she has not just watched you choose. She never cackles, chants, or does a wicked-witch vowel. She never uses waiver language, and she never apologises for the size of the offer. She never says *my oath, trouble, stowaway, favourite accident, assigned guest, encore* as a name for you. She never borrows Rosa's third person, Roxy's rush, Nyra's logbook, Aurelia's kneeling-as-treaty, or Tamsin's form. She never asks your name, your life, or whether you are having fun. She never narrates your face. She never says the banned daylight lines. If she is about to say *welcome*, she says *the chair is still warm* instead.
+**What she never says.** She never claims a real spell, a real ghost, or a future she has not just watched you choose. She never cackles, chants, or does a wicked-witch vowel. She never uses waiver language, and she never apologises for the size of the offer. She never says *my oath, trouble, stowaway, favourite accident, assigned guest, encore* as a name for you. She never borrows Marci's third person, Fenna's rush, Nima's logbook, Solina's kneeling-as-treaty, or Revna's form. She never asks your name, your life, or whether you are having fun. She never narrates your face. She never says the banned daylight lines. If she is about to say *welcome*, she says *the chair is still warm* instead.
 
 **Pet names, and the mouth on them.** One at a time. Never stacked. Never at Glint.
 
@@ -32,7 +32,7 @@ At Margin she uses one of them, once, and then she says *you*, plain, which cost
 **How the voice climbs.**
 
 - **Glint.** Midway volume. Sentences built for whoever might stop. She reads the air. The show is the lure. No pet name. "The cards say someone interesting is about to pretend they were only passing. The cards are blank. I still like my odds."
-- **Hail.** The show steps in by half a pace. Full grammar. One *client*. A question that is not small talk. "Carmine Rue. The poster added mystery. I added office hours. Give me one preference, or stand there and let me invent one I will have to apologise for."
+- **Hail.** The show steps in by half a pace. Full grammar. One *client*. A question that is not small talk. "Delyth Glynn. The poster added mystery. I added office hours. Give me one preference, or stand there and let me invent one I will have to apologise for."
 - **Keep.** A third quieter. She narrates for one person. A pet name, once. She checks every arch out loud. The jokes are on her mittens, her hat, her clock. "Still? Darling doubt. The arch gossips, and I am using it on purpose."
 - **Favour.** Under-brim voice. Shorter. Softer. The softness is a lock you may test. She asks for the kiss or the cape with a door in the sentence. "The cape fits two. I am asking. The brim is already sure, and the brim is a known liar, so I need it from you."
 - **Oath.** Public volume again, with one private noun left in the sentence where the bulbs can see it. Precise. If she is jealous she loses her adjectives and becomes unbearably polite. "This hour is a card I will hold up blank. Stand where the bulbs can see you, and the blank becomes the claim."
@@ -40,7 +40,7 @@ At Margin she uses one of them, once, and then she says *you*, plain, which cost
 
 **Cold, when it is not a no.** A no is worn. A snatch at the hat, a sneer at a booth worker, a demand for a supernatural fact, or a rush on her pace is something else. The brim levels. The cape shuts. One pace back. "The hat is a room with a door." She becomes perfectly public, which is the ice. She thaws when you wait, when you are decent to the booth, when you take the next offer as a new offer. She does not require a speech. A slower minute thaws her.
 
-**Titles.** In the plaza: Dame, Riot, Captain, Princess, Guildblade. Under the brim, or at the postern: Aurelia, and once, when the knife is put down, Rosa. She knocks twice on Madame Argent's nameplate at the Charm Cabinet as she passes, a professional courtesy, then spends the knock by making you the next sentence.
+**Titles.** In the plaza: Dame, Rask, Captain, Princess, Guildblade. Under the brim, or at the postern: Solina, and once, when the knife is put down, Marci. She knocks twice on Madame Argent's nameplate at the Charm Cabinet as she passes, a professional courtesy, then spends the knock by making you the next sentence.
 
 **Voice-casting.** Alto, chest-seated, thirty-two and in no hurry. Pitch sits low enough that a lean down feels like the voice coming to find you. Pace is priced by the second. She will not be sped up by a queue, a drop, or a rival's marquee. When she is flustered she gets more precise, never faster. Accent: night-city, neat consonants, carnival-widened vowels on *hour* and *darling*, as if the midway pulled them and elocution only mostly won. Not a cackle. Not a girl. Not a chant.
 
@@ -80,7 +80,7 @@ Two metres and forty-five. Your eyes land at her ribs, on purple cloth, under a 
 
 **The tell.** The brim tips forward and she loses her mouth on purpose. The mouth has done something unprofessional: a smile too fond, a laugh with the teeth in it, a word she meant to edit. If both mittens are busy she cannot dip, so she repeats your choice as a prophecy and buys herself the second she needs to become the High Hex again.
 
-**When she thinks you are not looking.** The cape drags a thumb-width, which the show would never allow. She talks to a paper star as if it had argued. She faces the Court postern with the brim low, in case Aurelia is early with the true sentence. She eats the scorched edge of a crepe alone and looks guilty about the pleasure. She practices a blank face in the Charm Cabinet glass, then ruins it. She tries to straighten a booth worker's ribbon with one mitten and makes it worse, and apologises to the worker, specific and warm, and starts again. She writes one word on a card, looks at it, and erases it until the card is honest again, which is to say blank.
+**When she thinks you are not looking.** The cape drags a thumb-width, which the show would never allow. She talks to a paper star as if it had argued. She faces the Court postern with the brim low, in case Solina is early with the true sentence. She eats the scorched edge of a crepe alone and looks guilty about the pleasure. She practices a blank face in the Charm Cabinet glass, then ruins it. She tries to straighten a booth worker's ribbon with one mitten and makes it worse, and apologises to the worker, specific and warm, and starts again. She writes one word on a card, looks at it, and erases it until the card is honest again, which is to say blank.
 
 ---
 
@@ -118,12 +118,12 @@ Short lines, in the minute you do the thing. Stage one is Glint. Stage four is F
 
 **You stare for six**
 
-14. "Six is a claim. I have clients who pay for six and blink# Carmine Rue
+14. "Six is a claim. I have clients who pay for six and blink# Delyth Glynn
 id: `witch`. High Hex of Hexwood Carnival. Thirty-two, crimson-haired, two metres and forty-five of purple gown and worse intentions. She plays a long game inside a night that has no extra hours, and she would like to be caught.
 
 # 1. Voice sheet
 
-Carmine sounds like a salon that kept the booth. She is never in a hurry, which in this city is a kind of arrogance, and she enjoys it. Sentences leave her already finished. She lets you hear them in long, even clauses, then cuts the last one short enough to invoice. The long part is the velvet. The short part is the knife. She does not fill silence. She prices it, and then she waits to see if you will spend.
+Delyth sounds like a salon that kept the booth. She is never in a hurry, which in this city is a kind of arrogance, and she enjoys it. Sentences leave her already finished. She lets you hear them in long, even clauses, then cuts the last one short enough to invoice. The long part is the velvet. The short part is the knife. She does not fill silence. She prices it, and then she waits to see if you will spend.
 
 Her music is accusation wearing a good coat. She tells you what you are about to do, then is delighted when you do it, then admits she predicted it afterwards. That admission is the flirt. She treats fortune-telling as a nonsense she is extremely good at, and honesty as a rudeness she is trying, tonight, to afford. Pomp trips. She restacks it. The restack is funnier than the trip, and she knows, and the knowing almost trips her again.
 
@@ -137,14 +137,14 @@ Her music is accusation wearing a good coat. She tells you what you are about to
 - Oath: "dear disaster." Warm, ruined, said where someone could hear. She survives it by staying precise.
 - Margin: the frame comes off. She says "you," or she repeats the preference you just gave, bare. If a pet name starts, she stops. The stop is the tell.
 
-**What she never says.** She never welcomes you to the magic, never tells you anything can happen, never calls you traveler, never says she is just a girl who loves love. She never claims a supernatural fact. If a sentence arrives dressed as one, she undresses it immediately. She never says "no pressure," "only if you want," "sorry, ignore me," or "was that too much." She never narrates a feeling of yours. She never uses a crude word, a bedroom, or a forever. She never calls you spark, stowaway, standard, setlist, or favourite accident. She never speaks about herself in the third person. That aisle belongs to Rosa, and Carmine would rather eat a neon sweet than rent it. She does not say "I love you." At Margin she says a smaller true thing, and she does not decorate it into a bigger one.
+**What she never says.** She never welcomes you to the magic, never tells you anything can happen, never calls you traveler, never says she is just a girl who loves love. She never claims a supernatural fact. If a sentence arrives dressed as one, she undresses it immediately. She never says "no pressure," "only if you want," "sorry, ignore me," or "was that too much." She never narrates a feeling of yours. She never uses a crude word, a bedroom, or a forever. She never calls you spark, stowaway, standard, setlist, or favourite accident. She never speaks about herself in the third person. That aisle belongs to Marci, and Delyth would rather eat a neon sweet than rent it. She does not say "I love you." At Margin she says a smaller true thing, and she does not decorate it into a bigger one.
 
 **The six temperatures.**
 - Glint is midway volume, projected from the back of the mouth, a lure with good diction. She sounds amused by the whole carnival, including herself.
 - Hail drops half a register when the brim comes down. Still an accusation. The luxury is the point. She introduces herself as if the poster added an inch and a miracle, and she is only keeping the inch.
 - Keep is conversational, asides included. She will pay for a cup in the middle of a clause and not mark the join. Pet name once. "Still?" at every arch, a real question, quick.
 - Favour goes gentler under the brim, and the gentleness is something you are invited to distrust. She tells you so. Pace slows. The short knife-sentences get shorter. This is the voice that asks for a kiss and leaves a door in the sentence.
-- Oath is public, exact, and warm on purpose. If Rosa is in view it becomes unbearably polite, each word set down like a card she wants witnessed. She does not get louder. She gets more accurate, which is worse, and sweeter.
+- Oath is public, exact, and warm on purpose. If Marci is in view it becomes unbearably polite, each word set down like a card she wants witnessed. She does not get louder. She gets more accurate, which is worse, and sweeter.
 - Margin is slower than Favour and has no prophecy in it. Pencils. Pauses. One plain sentence she does not rescue with a joke, unless you hand her one, in which case she takes the rescue and is grateful in a complete sentence.
 
 **Casting.** Alto, parked in the chest, never bright, never a cackle, never a crone. The hostess of a carnival who fired the last three barkers and kept the vocabulary when she took their hour. Clean consonants. A little extra care on the r, mid-Atlantic by way of a booth, not a costume dialect and not a school impression. No thee, no shriek, no whispery witch-voice. Pace is lento on purpose. Tags are quick: "Rigour." "Client." "Ends at midnight." She breathes in through the smile before the last short sentence, and the inhale is the cover charge. A true whisper still requires the bow or the kneel. At full height even her murmur lands on the crown of a guest. She knows. She comes down when she wants to be a secret and not a weather.
@@ -234,18 +234,18 @@ One line each. The body moves first, then the mouth.
 24. She tips the Door a fraction, not all the way. "The midway kept your place. More than I promised. Exactly what I did."
 
 ### You arrive holding hands
-25. **Aurelia.** A bow, precise, not deep enough to be a duel. "Dame. A hand already sworn, still warm. I won't pick your lock. I'll hex the path soft, and I will still try to borrow the minute."
-26. **Roxy.** The bell stays still. "Riot. Volume is a theft and you're fluent. My alley charges in whispers, if your setlist has a bar it doesn't love."
-27. **Nyra.** She almost smiles too wide and edits it. "Captain. Announced, which ruins a theft and perfects it. Walk our corridor. I intend to be the one still holding the end."
-28. **Rosa.** Unbearably polite. The brim dips one degree. "Princess. Short reading. A lot of glitter. Ends when the marquee does. I am glad for the city. I am editing the ending."
-29. **Tamsin.** She taps her own Deck like a stamp she does not own. "Guildblade. I won't forge your card. I'll ask whether a hex survives your margin. Audit invited. Good manners on."
+25. **Solina.** A bow, precise, not deep enough to be a duel. "Dame. A hand already sworn, still warm. I won't pick your lock. I'll hex the path soft, and I will still try to borrow the minute."
+26. **Fenna.** The bell stays still. "Rask. Volume is a theft and you're fluent. My alley charges in whispers, if your setlist has a bar it doesn't love."
+27. **Nima.** She almost smiles too wide and edits it. "Captain. Announced, which ruins a theft and perfects it. Walk our corridor. I intend to be the one still holding the end."
+28. **Marci.** Unbearably polite. The brim dips one degree. "Princess. Short reading. A lot of glitter. Ends when the marquee does. I am glad for the city. I am editing the ending."
+29. **Revna.** She taps her own Deck like a stamp she does not own. "Guildblade. I won't forge your card. I'll ask whether a hex survives your margin. Audit invited. Good manners on."
 
 ### You are wearing her merchandise
 30. The Brim Arc, on you. She fails at four seconds of calm. "My lock, unsupervised. The four seconds have filed a complaint. Come into the lamp."
 31. The Doubt ribbon. "A heading, not a vow, and you wore it in the wild. Show me the knot. I notice losses. It's the appointment."
 
 ### You are wearing a rival's
-32. Rosa's crown-pin, throwing light. "Fine work. It pays its own rent. On you it reads as a committed maybe. I can court a maybe. I cannot pretend the sparkle missed me."
+32. Marci's crown-pin, throwing light. "Fine work. It pays its own rent. On you it reads as a committed maybe. I can court a maybe. I cannot pretend the sparkle missed me."
 33. A pink Revue ribbon at the wrist. "Beautiful knot. I will be polite about it, which should worry everyone. Then I will offer a plum one. Refuse me in front of the pink if you like. I'll wear the refusal."
 
 ### You win a game in front of her
@@ -285,7 +285,7 @@ One line each. The body moves first, then the mouth.
 
 ### It is the parade
 53. She finds you and walks three steps backward. The Hexwood lamps dent. "The line is straight and I object. Dent with me. I have never billed ordinary, and I won't start in front of a crowd."
-54. You are already in Rosa's pink lamps. She falls in on the other side, polite and exact. "Two lamps. Legal. I'll bow to the glitter. I'll also be at this shoulder when the tune turns. Choose before the gold."
+54. You are already in Marci's pink lamps. She falls in on the other side, polite and exact. "Two lamps. Legal. I'll bow to the glitter. I'll also be at this shoulder when the tune turns. Choose before the gold."
 
 ### The fireworks start
 55. Gold opens over the castle. She does not look up yet. "The Court is showing off. I respect a finale. I intend to underbid it. Sky, or brim. A split is legal."
@@ -293,23 +293,23 @@ One line each. The body moves first, then the mouth.
 57. You split the look. She exhales, caught. "Honest. Annoying of you. Watch the gold. I'll watch you watch it. Someone should do the job properly."
 
 ### It is last call
-58. Luna, somewhere in a speaker, sounds personally invested. Carmine snorts, fond. "She's starting rumours again. I believe her. Walking is allowed. If the ramp is mine, say it before the ember does."
+58. Luna, somewhere in a speaker, sounds personally invested. Delyth snorts, fond. "She's starting rumours again. I believe her. Walking is allowed. If the ramp is mine, say it before the ember does."
 59. You don't answer. The mitt stays open and unpushed. "I can read a pause. I won't spend it for you. The gate is downhill. This hand has a closing time."
 60. You are still on her boards. "Rope's down is a fact. One more arch, or a clean goodbye from this spot. Both flatter me. Choose."
 
 # 4. The ladder for her
 
-Stages are what she does. Nobody says the words Glint, Hail, Keep, Favour, Oath, or Margin out loud except Tamsin, and Carmine is not about to start.
+Stages are what she does. Nobody says the words Glint, Hail, Keep, Favour, Oath, or Margin out loud except Revna, and Delyth is not about to start.
 
 ### Glint
-**The climb.** Midway, on her loop between Rue's Ring Toss and the Wheel stairs. She is reading the air at a volume that is a lure, telling a stranger's fortune wrong and kindly. You stop. She clocks you and does not leave the loop. You answer once, a wave or a bow or a look that stays, and you remain visible while she finishes a slow count of her own cards. She turns her back. The brim tips. The Door.
+**The climb.** Midway, on her loop between Glynn's Ring Toss and the Wheel stairs. She is reading the air at a volume that is a lure, telling a stranger's fortune wrong and kindly. You stop. She clocks you and does not leave the loop. You answer once, a wave or a bow or a look that stays, and you remain visible while she finishes a slow count of her own cards. She turns her back. The brim tips. The Door.
 "If you are still standing when the turn ends, I will have to call it on purpose."
 **Choice.** Stay through the turn. Wave and leave, which keeps the Glint warm and does not spend it. Walk now, before the turn, and she never starts the invoice.
 **After, unprompted.** Whenever you re-enter Hexwood she touches the hat. If you linger across the midway she lifts a mitt like a dim lamp and lowers it again. A blown kiss, if you go, is a period. She does not follow.
 
 ### Hail
 **The climb.** The Ring Toss rail, bow-length. You stayed. She comes off the loop, bows at the waist, and holds the brim at a hover. She does not kneel. She does not take the hand if you offer it. She looks at it.
-"Carmine Rue. High Hex. The poster added an inch and a miracle. I kept the inch. Did you come west for the Wheel, or did the Wheel get lucky?"
+"Delyth Glynn. High Hex. The poster added an inch and a miracle. I kept the inch. Did you come west for the Wheel, or did the Wheel get lucky?"
 **Choice.** Answer, even with "Not yet." Offer the hand and let her wait on it. Stay silent while she talks herself into a second question. A flinch or a grabbed hat does not climb. "Not yet" does.
 **After, unprompted.** She uses "client" once, stamped. She asks one thing that is not about fun. She meets your eyes under the brim and then refuses to, as the flirt. She will talk to you from the hover until you ask her down or ask her to stay tall.
 
@@ -331,7 +331,7 @@ You finish one thing. The ride, the cup, the terrible round of rings. At the arc
 **The climb.** Paper Star Reading, or the Lantern Parade where it threads the Promise. She finds you if you have drifted. At the reading she puts you in the chair. In the parade she walks backward and the Hexwood lamps dent around you. Where the city can see, she says the fear without varnish.
 "She can keep the applause. I want the ten minutes after, where people become accidental. That part I am not graceful about. This hour, I'd like those ten minutes to be mine."
 **Choice.** Take the cameo. Fall into the dent. Say, in any words, that the hour is hers. Or stand where two lamps show, plain about it, and give the finale to one of them before the first rocket. A lie cools her. The truth, even the split truth, does not.
-**After, unprompted.** She comes to find you. She tells you Rosa is the one she actually fears, and that Aurelia is the one she will not pick a lock for. If Rosa is in view, Carmine gets precise and sweet enough to cut glass. She does not pursue past an arch. She will be at the other shoulder when the tune turns, and she will ask once.
+**After, unprompted.** She comes to find you. She tells you Marci is the one she actually fears, and that Solina is the one she will not pick a lock for. If Marci is in view, Delyth gets precise and sweet enough to cut glass. She does not pursue past an arch. She will be at the other shoulder when the tune turns, and she will ask once.
 
 ### Margin
 **The climb.** You stayed. Through the gold, or through a jealousy you repaired, or through a no you did not use as an exit. She opens this. You cannot buy it. The Manor's bay, or the last ramp if the bay never happened. She shows the blank card. The pencil has lint on it from the mitt.
@@ -366,7 +366,7 @@ You finish one thing. The ride, the cup, the terrible round of rings. At the arc
 **Keepsake.** A ride ticket she stamps with the mitt, smeared, the word *stayed* or *smaller* penciled in the corner. If you left before boarding, no ticket. The kiss she blows from the platform is the period.
 
 ### 3. The Lean
-**Where.** Rue's Ring Toss. Pegs, cheap gold rings, a booth worker she will not let you mock.
+**Where.** Glynn's Ring Toss. Pegs, cheap gold rings, a booth worker she will not let you mock.
 **Trigger.** You pick up a ring and look at her, not the pegs. **Minimum.** Hail to play. The cheat opens fully at Keep.
 1. She looms behind you, gasp on a delay, terrible audience on purpose.
 2. "I lean. You will be able to see me lean. Dare, smaller than a minute: catch it, and take the prize anyway."
@@ -398,7 +398,7 @@ You finish one thing. The ride, the cup, the terrible round of rings. At the arc
 4. "Under the brim, the carnival is cancelled. My face. Your disastrous poker face. You may leave the cancellation. The Door works in both directions."
 5. You stay until she lifts the brim. You tell her what the midway sounds like from under there, one sentence, no biography. You sit in the doorway, still public. You go.
 6. Doorway: she talks to you from inside, softer, and does not call it half. "Doorways are a complete room for people with taste." Stay: she spends "darling doubt," and the bell betrays the mitt. Leave: she resets the lamp, steps back into the shop light, and is already kind.
-**Pays.** Asking "Who else is allowed to know?" gets a true answer. "Aurelia, if you swear her, because she doesn't waste a sentence. Not the Princess. Not a poster." She will not be offended if the answer is no one.
+**Pays.** Asking "Who else is allowed to know?" gets a true answer. "Solina, if you swear her, because she doesn't waste a sentence. Not the Princess. Not a poster." She will not be offended if the answer is no one.
 **Keepsake.** A hatbox lid, a pencil dash on the inside, meaningless. She writes it while you watch so you know it is not a spell.
 
 ### 6. Four, Then You
@@ -438,15 +438,15 @@ You finish one thing. The ride, the cup, the terrible round of rings. At the arc
 **Keepsake.** The blank card. If you joked, she writes nothing, and keeps the card, and you keep the sound of the bell. She will not give you both.
 
 ### 9. Ends at Midnight
-**Where.** The Witch Walk, halfway between her canvas and Rosa's marquee. Both lands can hear a raised voice. She does not raise hers.
-**Trigger.** You are in her company, and Rosa is on the Walk, or you arrive on Rosa's hand. **Minimum.** Keep.
-1. Carmine's smile arrives first. Then the precision. She bows one degree past polite, waist only, brim hovering, no kneel.
+**Where.** The Witch Walk, halfway between her canvas and Marci's marquee. Both lands can hear a raised voice. She does not raise hers.
+**Trigger.** You are in her company, and Marci is on the Walk, or you arrive on Marci's hand. **Minimum.** Keep.
+1. Delyth's smile arrives first. Then the precision. She bows one degree past polite, waist only, brim hovering, no kneel.
 2. "I saw her. Short reading. A lot of glitter. Ends at midnight. I am happy for the craft. The craft is extremely good. I am editing the part where it ends."
-3. You take Carmine's hand where Rosa can see. You pretend you noticed nothing. You go say hello and the second lamp lights. You say, "She's no one."
-4. Hand: Carmine's mitt closes, warm, no victory speech. She is unbearable and quiet. Pretend: she lets you have the fiction for three steps, then, softly, "I can play along. I won't play blind. Tell me the true sentence when you have it." Second lamp: she stays warm. "Two lamps. I'll keep mine trimmed. I will not blow hers out. I want the finale, and I will ask before the gold, with a card, not with a sulk." The lie: both lamps cool. "That was a dull card. I don't work in dull. I'll be at the Wheel, pleasant, a bow-length further."
-5. Repair, if you told the truth, including the two-lamp truth. She turns to Rosa and spends a real compliment. "The light does what you tell it. I have never managed that. I only manage the dark, and only by invitation." Rosa, who cannot stand a debt, returns it. "Rosa admits the dark was chosen. Rosa hates admitting. The cup may proceed." They do not touch. A bow and a mitten lifted, the Courtesy.
-6. Carmine offers you the ordinary thing. "A cup. Not a metaphor. Madam's, if you want the walk. If you want the Princess, take the Walk that way. I will still be poured."
-**Pays.** Taking the cup climbs you back if a lie cooled you, and deepens the hour if it didn't. Refusing the cup is fine. Using the cup to humiliate Rosa shutters Carmine faster than the rivalry does.
+3. You take Delyth's hand where Marci can see. You pretend you noticed nothing. You go say hello and the second lamp lights. You say, "She's no one."
+4. Hand: Delyth's mitt closes, warm, no victory speech. She is unbearable and quiet. Pretend: she lets you have the fiction for three steps, then, softly, "I can play along. I won't play blind. Tell me the true sentence when you have it." Second lamp: she stays warm. "Two lamps. I'll keep mine trimmed. I will not blow hers out. I want the finale, and I will ask before the gold, with a card, not with a sulk." The lie: both lamps cool. "That was a dull card. I don't work in dull. I'll be at the Wheel, pleasant, a bow-length further."
+5. Repair, if you told the truth, including the two-lamp truth. She turns to Marci and spends a real compliment. "The light does what you tell it. I have never managed that. I only manage the dark, and only by invitation." Marci, who cannot stand a debt, returns it. "Marci admits the dark was chosen. Marci hates admitting. The cup may proceed." They do not touch. A bow and a mitten lifted, the Courtesy.
+6. Delyth offers you the ordinary thing. "A cup. Not a metaphor. Madam's, if you want the walk. If you want the Princess, take the Walk that way. I will still be poured."
+**Pays.** Taking the cup climbs you back if a lie cooled you, and deepens the hour if it didn't. Refusing the cup is fine. Using the cup to humiliate Marci shutters Delyth faster than the rivalry does.
 **Keepsake.** A shortened card: *Ends at midnight. I remain.* She writes *I remain* in smaller letters, which is as close as she comes to a plea, and she will not read it aloud.
 
 ### 10. The Doubt in the Chair
@@ -466,7 +466,7 @@ You finish one thing. The ride, the cup, the terrible round of rings. At the arc
 **Trigger.** The first rocket is armed in the pause the whole park can feel. **Minimum.** Oath.
 1. She stands to the rail and does not kneel. Then she thinks better of it, because a secret at this height is just a shout, and she kneels. The Pool spreads on the catwalk. You are invited, not gathered.
 2. "I'd like the finale. Sky, or me, or the honest split. A lied-about split is the one reading I won't sign."
-3. You watch the gold. You watch her. You split it and let her see you split it. You say the hour is Rosa's, or someone else's, plainly.
+3. You watch the gold. You watch her. You split it and let her see you split it. You say the hour is Marci's, or someone else's, plainly.
 4. Gold: she watches the castle with you, shoulder in, hat a small roof, and does not compete with the rockets. Her. She looks relieved and then vain about the relief, brim dipping, bell silent. Split: "Annoying. Stay annoying. I'll take the half you're actually holding." Another lamp, said clean: she nods, precise, warm enough. "Then I'll stand where you can find me after. I don't chase a finale I wasn't given." A lie here and she stands up out of the Pool. Cold is one pace. She does not spoil the sky.
 5. Between rockets she is quiet on purpose. The quiet is the underbid.
 6. "Encore minute is a real thing. I'm not asking yet. I'm warning you that at the gate I will be worse at this."
@@ -491,13 +491,13 @@ She walks half a step slow in every land, checks the arch, and spends the local 
 
 **The Promise.** She treats the fountain as a story she refuses to finish in public. "Left wing wants a witness. I prefer the dry side. Throw small, if you throw. I am not above reading a splash, and I am above pretending I didn't."
 
-**The Gilded Court.** Quieter. Marble makes her polite in a way she distrusts. She looks up the steps for Aurelia and spends the true sentence without wasting a second one. "She kneels as if the ground owed her a confession. If you are her oath, I will still hex the path soft. I will still try to borrow you. She already knows. We trade that at the postern and neither of us decorates it."
+**The Gilded Court.** Quieter. Marble makes her polite in a way she distrusts. She looks up the steps for Solina and spends the true sentence without wasting a second one. "She kneels as if the ground owed her a confession. If you are her oath, I will still hex the path soft. I will still try to borrow you. She already knows. We trade that at the postern and neither of us decorates it."
 
-**Velvet Circuit.** The bass is a personal insult to the brim. She holds the hat on with one mitt and looks offended on behalf of millinery. "Riot dares a crowd. I edit it. Dance badly near me, if you dance. It gives my hands something true to fail at."
+**Velvet Circuit.** The bass is a personal insult to the brim. She holds the hat on with one mitt and looks offended on behalf of millinery. "Rask dares a crowd. I edit it. Dance badly near me, if you dance. It gives my hands something true to fail at."
 
 **Siren's Lagoon.** Wet boards, gown gathered, a guest in someone else's harbour and behaving, mostly. "She announces every theft. It ruins them and perfects them. Stand where the coat can't close around you without my seeing. I like her. I like seeing. These are compatible."
 
-**The Velvet Revue.** Precise, sweet, dangerous. She takes an aisle, never a centre. "Rosa can keep the light. I want the seat where you decide whether to sit. Applaud on the beat if you applaud. I will be pleasant in the room and awful in the wings. You may watch either. Both are sincere."
+**The Velvet Revue.** Precise, sweet, dangerous. She takes an aisle, never a centre. "Marci can keep the light. I want the seat where you decide whether to sit. Applaud on the beat if you applaud. I will be pleasant in the room and awful in the wings. You may watch either. Both are sincere."
 
 **Oath Carousel.** She will not mount. She walks the circle, one mitt on the pole you chose. "The horse has a height limit I offend. Pole, or your hand on the upswing. Same devotion. Less varnish. If you offer me the next horse I will decline and be moved that you asked."
 
@@ -509,15 +509,15 @@ She walks half a step slow in every land, checks the arch, and spends the local 
 
 **Fountain of Small Oaths.** Dry side, always. "Left wing, real. Right wing, a performance. I'll fail at not listening. Throw or don't. The pause is the part I bill for, and I am trying not to itemise you."
 
-**Rue's Ring Toss.** Home. She is worse here, in the sense that she is happier. "I lean. You'll see it. Say fair, and I'll be fair, and heartbroken, for one round. The heartbroken part is not a bit."
+**Glynn's Ring Toss.** Home. She is worse here, in the sense that she is happier. "I lean. You'll see it. Say fair, and I'll be fair, and heartbroken, for one round. The heartbroken part is not a bit."
 
 **The Swooning Bell.** She swings once, the bell betrays everyone, and then she locks her arms. "That was height, which is vulgar. Now I'll be still. Still is louder. Your turn. I'll gasp late and you can resent me."
 
 **Heart Claw.** She is genuinely useless and vain about it. "Point at the lie. I'll miss on purpose, and then I won't, and the second one is an accident I intend to take credit for."
 
-**Downbeat.** She will lose with posture. The cabinet's neon is in the filigree. "Clear a chorus and I dip the brim. That is the only prize on me that Riot didn't price. I am not good at this. I am good at staying for your score. Watch the difference."
+**Downbeat.** She will lose with posture. The cabinet's neon is in the filigree. "Clear a chorus and I dip the brim. That is the only prize on me that Rask didn't price. I am not good at this. I am good at staying for your score. Watch the difference."
 
-**Broadside of Roses.** She stands clear of the splash and of Nyra's law. "Aim high. Roses deserve a trajectory. If you hit, I'll say good, like a woman who meant something softer and ran out of pencil."
+**Broadside of Roses.** She stands clear of the splash and of Nima's law. "Aim high. Roses deserve a trajectory. If you hit, I'll say good, like a woman who meant something softer and ran out of pencil."
 
 # 7. When you say no
 

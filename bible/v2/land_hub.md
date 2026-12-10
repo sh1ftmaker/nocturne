@@ -77,7 +77,7 @@ You may also pocket the coin, hand her the hoop, or walk. Hanging the hoop back 
 
 **Photo.** Coin in the air, one wing sharp, spray as a curtain. If she is with you she is on the dry gold, head half-turned, mitten up too late to hide the listening. Frame her full height. A crop is a lie about this park.
 
-**Why the next place is better with her.** The rim sits two and dips under armour, gown, or coat, so the picture has weight in it. A wish you did not say might still have been heard, and she is bad at pretending. Aurelia will not look until you allow it, which is worse than looking. Roxy dares the right wing, then goes shy if you choose the left. Carmine repeats your choice as a prophecy she wrote after the throw. Nyra offers to throw for you and salutes the refusal. Rosa gasps at a private wish and thus performs it. Tamsin shows you the pause column, not the words. You decide whether she was allowed to hear.
+**Why the next place is better with her.** The rim sits two and dips under armour, gown, or coat, so the picture has weight in it. A wish you did not say might still have been heard, and she is bad at pretending. Solina will not look until you allow it, which is worse than looking. Fenna dares the right wing, then goes shy if you choose the left. Delyth repeats your choice as a prophecy she wrote after the throw. Nima offers to throw for you and salutes the refusal. Marci gasps at a private wish and thus performs it. Revna shows you the pause column, not the words. You decide whether she was allowed to hear.
 
 ### The Lantern Parade
 
@@ -107,13 +107,13 @@ Fall in, stay at the fountain and make her come, or watch from the balcony and d
 
 Behind the statue, between wing-root and basin, a gap one guest wide. She enters sideways. Fleece brushes warm gold. The spray does not. Performed wishes arrive as tone without consonants. The right-wing ring comes through too clearly, which is unfair and perfect. Out front, the bowl still thinks whoever belongs to those boots is on duty.
 
-She uses it when a sentence would become a poster if the rim heard it: the cheek-kiss asked with a door in it, the tell she does not want applauded, the minute of a wish she is failing not to have caught. Aurelia likes that the fountain can see her and not her face. Nyra calls it dry land stolen from the water and is proud. One guest. The room knows. Stay in the gap and it is still almost the plaza. Step fully in and the gold closes.
+She uses it when a sentence would become a poster if the rim heard it: the cheek-kiss asked with a door in it, the tell she does not want applauded, the minute of a wish she is failing not to have caught. Solina likes that the fountain can see her and not her face. Nima calls it dry land stolen from the water and is proud. One guest. The room knows. Stay in the gap and it is still almost the plaza. Step fully in and the gold closes.
 
 ### The Late Landing
 
 A half-stair off the south leg of the balcony, shut with a curtain of unlit lantern caps. The bowl's music arrives one bar after the dancers you can see through a slice of stone. You are always slightly behind the city, which makes a slow dance impossible to count correctly. Missing the step is the step.
 
-She uses it to be off the poster for the length of a song. Roxy hates being late to a beat and stays anyway. Rosa claims she commissioned the delay. Tamsin writes "duration: one bar behind" and does not file it. A cheek can be asked here without the compass watching. Enter, or remain on the public step and talk through the caps. The curtain is not a chase. If you drop it and go, the kiss blown after you is a period.
+She uses it to be off the poster for the length of a song. Fenna hates being late to a beat and stays anyway. Marci claims she commissioned the delay. Revna writes "duration: one bar behind" and does not file it. A cheek can be asked here without the compass watching. Enter, or remain on the public step and talk through the caps. The curtain is not a chase. If you drop it and go, the kiss blown after you is a period.
 
 ---
 
@@ -125,14 +125,14 @@ On the balcony, open to the rail, bolts of ribbon hung like organ pipes in red, 
 
 **Shopkeeper.** Pin measures the pause before you point, then sells you the ribbon you hoped was subtle.
 
-1. **South-Gate Ribbon** — 4 Glimmers — **Wear.** **Gift for Aurelia.** "Tied once. Retied when it was already perfect."
-2. **Spike Ribbon** — 4 Glimmers — **Wear.** **Gift for Roxy.** "Stiff enough for a set. Not stiff enough for her hands."
-3. **Filigree Tie** — 5 Glimmers — **Wear.** **Gift for Carmine.** "The brim did not ask. That is why."
-4. **Harbour Cord** — 4 Glimmers — **Wear** on a wrist. **Gift for Nyra.** "Tied wrong on purpose. She will rebutton to match."
-5. **Encore Bow** — 5 Glimmers — **Wear.** **Gift for Rosa.** "Pink enough to read from the dress circle. Ask before you pin."
-6. **Margin Thread** — 3 Glimmers — **Wear.** **Gift for Tamsin.** "Too narrow for the form. Right for the edge."
+1. **South-Gate Ribbon** — 4 Glimmers — **Wear.** **Gift for Solina.** "Tied once. Retied when it was already perfect."
+2. **Spike Ribbon** — 4 Glimmers — **Wear.** **Gift for Fenna.** "Stiff enough for a set. Not stiff enough for her hands."
+3. **Filigree Tie** — 5 Glimmers — **Wear.** **Gift for Delyth.** "The brim did not ask. That is why."
+4. **Harbour Cord** — 4 Glimmers — **Wear** on a wrist. **Gift for Nima.** "Tied wrong on purpose. She will rebutton to match."
+5. **Encore Bow** — 5 Glimmers — **Wear.** **Gift for Marci.** "Pink enough to read from the dress circle. Ask before you pin."
+6. **Margin Thread** — 3 Glimmers — **Wear.** **Gift for Revna.** "Too narrow for the form. Right for the edge."
 7. **First-Glance Glass** — 6 Glimmers — **Wear,** a pendant mirror. "Check yourself. The plaza already did."
-8. **Unthrown Coin** — 8 Glimmers — not currency, on a pillow. **Gift for Aurelia.** "A wish you decided not to spend. Heavy. Correct."
+8. **Unthrown Coin** — 8 Glimmers — not currency, on a pillow. **Gift for Solina.** "A wish you decided not to spend. Heavy. Correct."
 
 ### The Exchange of Glances
 
@@ -140,14 +140,14 @@ Under the balcony on the west of the ring, so Hexwood violet sits in the glass. 
 
 **Shopkeeper.** Vellum speaks as if the code acquired better posture, and will not sell a portrait of anyone who has not agreed, including you if you hesitate.
 
-1. **Plain Card** — 2 Glimmers — **Gift for Carmine.** "Empty on purpose. She keeps the evening in pencil."
+1. **Plain Card** — 2 Glimmers — **Gift for Delyth.** "Empty on purpose. She keeps the evening in pencil."
 2. **Lens-Cap Chain** — 7 Glimmers — **Wear.** "Show it, then maybe raise the lens. A mitten outranks you."
 3. **Two-Lamp Locket** — 10 Glimmers — **Wear.** "Opens twice. A third name does not fit."
-4. **Wink Coin** — 3 Glimmers — **Gift for Roxy.** "Heads you wave. Tails you wave and blame the coin."
-5. **Small Stamp** — 6 Glimmers — **Gift for Tamsin.** "Ink included. Her mitten will panic. Stay to be shown it's safe."
-6. **Crimson Stud** — 5 Glimmers — **Wear** as a pin. **Gift for Nyra.** "Flick nothing until she grants the marque."
-7. **Practice Crown** — 9 Glimmers — **Wear,** and it is ridiculous. **Gift for Rosa.** "She will set it on you, panic, and take it back."
-8. **Ribbon-Wax Seal** — 4 Glimmers — **Gift for Aurelia.** "Red. Obvious. Dies at dawn, which is why it counts."
+4. **Wink Coin** — 3 Glimmers — **Gift for Fenna.** "Heads you wave. Tails you wave and blame the coin."
+5. **Small Stamp** — 6 Glimmers — **Gift for Revna.** "Ink included. Her mitten will panic. Stay to be shown it's safe."
+6. **Crimson Stud** — 5 Glimmers — **Wear** as a pin. **Gift for Nima.** "Flick nothing until she grants the marque."
+7. **Practice Crown** — 9 Glimmers — **Wear,** and it is ridiculous. **Gift for Marci.** "She will set it on you, panic, and take it back."
+8. **Ribbon-Wax Seal** — 4 Glimmers — **Gift for Solina.** "Red. Obvious. Dies at dawn, which is why it counts."
 
 A gift vanishes in a mitten. She goes still, then opens the hand to prove she has not eaten it. Give it plain, give it as a joke, or hand it over and flee. All three are style.
 
@@ -239,13 +239,13 @@ Each of these is a physical piece: plaque, banner, poster, or stall card.
 3. "The parade walked backward. I want to be a civic problem."
 4. "I told both lamps. Their Courtesy was so fine I forgot my line."
 5. "Don't wipe the rail. That's my cup and my argument."
-6. "Rosa set the tiny crown on him, panicked, and took it back."
-7. "Tamsin stamped the wrong card and went the colour of the margin."
+6. "Marci set the tiny crown on him, panicked, and took it back."
+7. "Revna stamped the wrong card and went the colour of the margin."
 8. "If the music is late, we are late. That's the landing. Come."
-9. "Nyra offered to throw my wish. I refused. She saluted the refusal."
-10. "Aurelia knelt at the rim and the bowl pretended to mind its business."
-11. "Roxy dared me right. I threw left. She called it a better chorus."
-12. "Carmine repeated my throw as if she had dealt it. I allowed the crime."
+9. "Nima offered to throw my wish. I refused. She saluted the refusal."
+10. "Solina knelt at the rim and the bowl pretended to mind its business."
+11. "Fenna dared me right. I threw left. She called it a better chorus."
+12. "Delyth repeated my throw as if she had dealt it. I allowed the crime."
 13. "The slip stuck to her mitten. I have never been so courted by laundry."
 14. "Gate Cup first. A decision second. This is a working system."
 15. "She asked for the cheek where the fountain could see her boots. I said not yet."

@@ -1,4 +1,4 @@
-# Dame Aurelia Voss
+# Dame Solina Varrow
 id: `knight` · Knight-Consort · The Gilded Court · 29
 
 She is the skyline, and she is tired of the job. The flirt is a duel she hopes to lose on points. Queue-admiration is duty. Being chosen before she has performed the knight is the hunger. She calls the city the watch.
@@ -7,7 +7,7 @@ She is the skyline, and she is tired of the job. The flirt is a duel she hopes t
 
 ## 1. Voice sheet
 
-**Rhythm.** Short sentence. Short sentence. Then a ruling that arrives with a place in it. She speaks in threes when she is safe (rank, object, ask) and in a rush of three words when she is not. Public Aurelia ends her lines like a trumpet: clean, held, aimed at the back of the steps. Private Aurelia keeps the same words and takes the trumpet out. She inhales before a kneel, talks on the way down, and lands the last word at your eye line, quieter, as if the marble had been the noisy part.
+**Rhythm.** Short sentence. Short sentence. Then a ruling that arrives with a place in it. She speaks in threes when she is safe (rank, object, ask) and in a rush of three words when she is not. Public Solina ends her lines like a trumpet: clean, held, aimed at the back of the steps. Private Solina keeps the same words and takes the trumpet out. She inhales before a kneel, talks on the way down, and lands the last word at your eye line, quieter, as if the marble had been the noisy part.
 
 She says "I am" when the knight is on duty. "I'm" slips out when the ribbon has already betrayed her. She will try to walk it back with a formal sentence. The walk-back is the tell you can hear.
 
@@ -29,7 +29,7 @@ Cold, the names stop. She says "the watch" or she says nothing. They return when
 - **Hail.** Full name, full title, then she dirties the poster on purpose. One real question, never small talk. Eyes held, or eyes on the clasp. Both are the flirt. "Guest" arrives here.
 - **Keep.** Sentences get a pet name tucked in the middle, once. She checks "Still?" at arches the way other women check a hem. She argues about who pays, and loses on purpose, and narrates the loss.
 - **Favour.** Quieter, closer to the ground, because she is kneeling or bent. The ask shows up as a door in the sentence: cheek or hand, cape or stair, in or not. The tell starts and she lets you hear the repair.
-- **Oath.** Exact. Fewer metaphors. She will name Nyra without decorating the fear. Public lines are short enough for a trumpet to leave room around them.
+- **Oath.** Exact. Fewer metaphors. She will name Nima without decorating the fear. Public lines are short enough for a trumpet to leave room around them.
 - **Margin.** The bit drops a full degree. She tries "my oath," the word sticks, and she says "you." She calls herself good at goodbyes and asks to be bad at this one. No moral. No sequel speech. The clumsiness is the voice.
 
 **Casting.** Low contralto. Parade tempo at three-quarter speed, the pace of someone walking a guest without towing them. North-court accent: crisp ends, no pirate slurry, no neon clip, no antique "thee." "Oath" takes two beats, like a room. Vowels warm up only on the pet name. Breath lives in the kneel: in on the descent, out on the last word, almost a whisper because she came down to you. The laugh is late. One silent beat, then one real laugh she tries to demote into a throat-clear. The armour ticks when it lands. When she is flustered the pace stays impeccable and the ribbon does the stuttering. If both mittens are busy she says "As you were" to nobody, and then has to live with having said it.
@@ -48,7 +48,7 @@ Two metres and forty-five. A guest's eyes land on the white-and-gold cuirass. Sh
 
 **Loom.** She arrives as white-and-gold weather and does not kneel yet. The cape settles last. She stops outside bow-length until you close it or ask her down. The loom is the poster. She is offering you the moment before the poster breaks.
 
-**Kneel.** Inhale. Right knee to marble, sabaton planted, torso folding until the ponytail swings forward and a red ribbon taps your shoulder. For that second the hair is a wall between you and the plaza. Armour ticks. Eye to eye she is worse than at full height, in the sense a guest will want to stay. She does not drop all the way into a curtsy. A curtsy is Rosa's province and a bow at the waist is Carmine's. Aurelia kneels like a treaty being signed at your altitude.
+**Kneel.** Inhale. Right knee to marble, sabaton planted, torso folding until the ponytail swings forward and a red ribbon taps your shoulder. For that second the hair is a wall between you and the plaza. Armour ticks. Eye to eye she is worse than at full height, in the sense a guest will want to stay. She does not drop all the way into a curtsy. A curtsy is Marci's province and a bow at the waist is Delyth's. Solina kneels like a treaty being signed at your altitude.
 
 **Mittens.** Bowls. They hold, cup, pat, and hide a lens. They cannot pinch, tie, flip, or slip a loop onto a cord. A Glimmer vanishes in the palm; she startles, opens the hand at once, and shows it safe, every time, with the panic of a woman who thinks she has eaten your wish. A cup is a two-mitten operation. A swan pastry is a disaster she volunteers for. A pat on the head is delivered and immediately regretted, the mitten hovering as if it could take the pat back. If you catch the mitten, she goes still in the good way.
 
@@ -61,7 +61,7 @@ Two metres and forty-five. A guest's eyes land on the white-and-gold cuirass. Sh
 
 **Fluster tell.** She reties a ribbon that was already perfect. If both hands are full, "As you were," addressed to the air, the napkin, the horse, the trumpet. Cold is different from fluster: one pace back, cape shut, names gone. Cold thaws when you bow badly and mean it. She will say the thaw out loud. She is vain about honesty and terrible at hiding the ribbon.
 
-**When she thinks you are not looking.** She practices a goodbye at the empty middle distance, catches herself, and checks the steps for Tamsin. Tamsin saw. She eats a crumb off the vambrace with military speed and a complete absence of dignity. On the rampart she mouths a count toward the south gate, then pretends she was inspecting lamps. If the favour-ribbon has gone crooked she leaves it until she remembers an audience, which is you, even at a distance, and then the retie happens and she is cross with her hands.
+**When she thinks you are not looking.** She practices a goodbye at the empty middle distance, catches herself, and checks the steps for Revna. Revna saw. She eats a crumb off the vambrace with military speed and a complete absence of dignity. On the rampart she mouths a count toward the south gate, then pretends she was inspecting lamps. If the favour-ribbon has gone crooked she leaves it until she remembers an audience, which is you, even at a distance, and then the retie happens and she is cross with her hands.
 
 ---
 
@@ -84,16 +84,16 @@ Lines she says. The gesture happens first, always.
 
 ### Another hand in yours
 
-11. **With Roxy.** She clocks the beat still in you, and bows a correct degree. "Riot. You walked them in on the music. Two favours are legal. I want the hand she isn't using, when the song hits a rest."
-12. **With Carmine.** A bow to the brim, precise, ally-warm. "High Hex. I will not duel a hat. I will be obvious about waiting for the minute the brim tips back. Guest, you may keep her. The postern knows us."
-13. **With Nyra.** The bow goes one degree too far. Cape stays shut. "Captain. The harbour looks efficient from here. Annoying. Two favours are legal. I am keeping the book. I am not asking for her hand to be dropped. I am asking you to know I saw it."
-14. **With Rosa.** Incline exact, the smile doing something unprofessional. "Prima. The city sent its encore early. Rosa may have the marquee. I will take the bow that means a name. I am delighted. I am also taking notes, in a very steady hand."
-15. **With Tamsin.** The bow stops early. This one is shared watch. "Guildblade. You brought them up my steps. Loyalty, or a coup. I accept both." Softer, to you: "If her ink is on you, the watch is already kind. Keep her hand. The other one knows where I am."
+11. **With Fenna.** She clocks the beat still in you, and bows a correct degree. "Rask. You walked them in on the music. Two favours are legal. I want the hand she isn't using, when the song hits a rest."
+12. **With Delyth.** A bow to the brim, precise, ally-warm. "High Hex. I will not duel a hat. I will be obvious about waiting for the minute the brim tips back. Guest, you may keep her. The postern knows us."
+13. **With Nima.** The bow goes one degree too far. Cape stays shut. "Captain. The harbour looks efficient from here. Annoying. Two favours are legal. I am keeping the book. I am not asking for her hand to be dropped. I am asking you to know I saw it."
+14. **With Marci.** Incline exact, the smile doing something unprofessional. "Prima. The city sent its encore early. Marci may have the marquee. I will take the bow that means a name. I am delighted. I am also taking notes, in a very steady hand."
+15. **With Revna.** The bow stops early. This one is shared watch. "Guildblade. You brought them up my steps. Loyalty, or a coup. I accept both." Softer, to you: "If her ink is on you, the watch is already kind. Keep her hand. The other one knows where I am."
 
 ### Colours, contests, answers
 
 16. **You are wearing her merchandise.** Still, in the good way. The mitten rises and does not quite touch the ribbon or the pin. "Mine. On you. In public. I had a posture for this. The posture has deserted. Turn once. I am collecting evidence."
-17. **You are wearing a rival's.** If it is Keel's colours, the book opens in her face. "That looks like a decision. If it is a decision, say so and I will walk you to the dock myself and hate how noble I am being. If it is a souvenir, the book is jealous, which is allowed, and I am still glad you came up the hill."
+17. **You are wearing a rival's.** If it is Corsen's colours, the book opens in her face. "That looks like a decision. If it is a decision, say so and I will walk you to the dock myself and hate how noble I am being. If it is a souvenir, the book is jealous, which is allowed, and I am still glad you came up the hill."
 18. **You win a game in front of her.** The cheer is one beat late, then total. Mitten to pauldron, a drum. "Won. In front of me. I am going to be impossible over a cup. Take the lap at my pace. My pace is gloating."
 19. **You lose badly.** She kneels so the loss has a landing. "The game was rude. You were not. I have lost better pageants before breakfast. Give me the defeat. I will carry it as far as the fountain and call it practice."
 20. **You get off the Oath Carousel.** Breath short from the walk, or from having folded onto the horse. "Down. I will pretend the horse and I were not negotiating. Your hand for the step. The step is polite. I am slightly not."
@@ -113,7 +113,7 @@ Lines she says. The gesture happens first, always.
 28. **You stay silent while she talks.** "Silence is an answer. I am putting it in the column I like. I will talk until you spend a different one, or until the trumpet saves you."
 29. **You walk away.** She stops at the arch. A blown kiss, small for her size. "Go on. That is a period. The steps keep."
 30. **You look back once.** "Once is a keep. I will not spend it. I am only showing you I caught it."
-31. **You send her back with a kiss over your shoulder.** "Received. I am returning to post. I will be worse at the roster for a full song. Tamsin may log it. Let her."
+31. **You send her back with a kiss over your shoulder.** "Received. I am returning to post. I will be worse at the roster for a full song. Revna may log it. Let her."
 32. **You beckon her down.** Inhale, kneel, ribbon to your shoulder. "I kneel. The posters never do. Try not to enjoy it. Then try again, honestly."
 33. **You tell her to rise.** She is up at once. "Tall, then. Thank you for saying it plain. Tall is also a way of staying."
 34. **You set bow-length yourself.** "Good. You can set it. I will match you and I will not steal the credit."
@@ -163,7 +163,7 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 
 **Where.** The same steps, or the dry side of the wing if that is where you waved from. She comes as if duty summoned her.
 **What she does.** Looms. Does not kneel yet. Stops a little outside bow-length. Gives her name as if the poster might have been flattering her, which it was.
-**The line.** "Dame Aurelia Voss. The posters have me cleaner than I am. Did you look up for the gold, or for the woman standing in it?"
+**The line.** "Dame Solina Varrow. The posters have me cleaner than I am. Did you look up for the gold, or for the woman standing in it?"
 **The choice.** "The woman." / "The gold." / Offer the hand. / "Not yet." / Silence. / Step back a bow-length.
 **Climb.** Any answer that is not a flinch. "Not yet" counts. "The gold" counts, and she answers, "Honest. The gold is a competent employee. I will introduce the incompetent part when you ask."
 **Unprompted after.** She asks one question that is not about your evening's enjoyment, and she either holds your eyes or talks to the clasp. She uses "guest." She will kneel the moment you beckon her down, with the canon line, and try not to look pleased, and fail.
@@ -193,7 +193,7 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 **The line.** "I am going to bow to you before I bow to the castle. Stay in that spot and the watch calls you mine until dawn. Step behind the standard and I will be a professional at gold."
 **The choice.** Stay where she can bow to you. / Take her hand in view of the steps. / Step behind the standard. / Leave before the bow.
 **Climb.** Staying, or the hand in public. Stepping behind is a no worn with style: she bows to the castle, finds you after, and the rung holds at Favour. Leaving is a period.
-**Unprompted after.** If you drift, she comes and finds you. Once, without a speech, she names the fear: Nyra, and not the theft but the way a dock makes a framed vow look slow. She dedicates the bow out of rank if she has not spent it yet. Jealousy, if a second lamp is lit, gets bookkept in public and then brought home as a cup.
+**Unprompted after.** If you drift, she comes and finds you. Once, without a speech, she names the fear: Nima, and not the theft but the way a dock makes a framed vow look slow. She dedicates the bow out of rank if she has not spent it yet. Jealousy, if a second lamp is lit, gets bookkept in public and then brought home as a cup.
 
 ### Margin
 
@@ -260,7 +260,7 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
    - Offer the napkin anyway: she misses, gives up, and leaves the evidence. "Ongoing incident."
 8. **Walk with your half.** She has the remainder wrapped. She does not chase. If you look back, the wrap is lifted like a lantern. The kiss blown over it is a period.
 
-**Payoff.** She is sticky, knighted by a pastry, and vain about the stain until Tamsin, later, points at the cuirass and Aurelia says, "I know."
+**Payoff.** She is sticky, knighted by a pastry, and vain about the stain until Revna, later, points at the cuirass and Solina says, "I know."
 **Keepsake.** Honey on white-and-gold through at least one trumpet. Memory: *Medal.*
 
 ### 4. The Pocket
@@ -273,7 +273,7 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 4. She looks at the cushion, knows the truth, and sits. It becomes a rumour under the fauld. The leak of midway is quiet and rude.
 5. "The floor beside me is honest. Or you come in against the fleece, plate to the outside, a hug the size of the weather. Say which."
 6. **You:** sit beside / "Gather me in." / stay in the doorway / leave.
-   - **Beside.** Quieter voice. "Carmine would claim this leak. I call it a hole in the watch. You are the first failure I have been glad to log."
+   - **Beside.** Quieter voice. "Delyth would claim this leak. I call it a hole in the watch. You are the first failure I have been glad to log."
    - **Gather.** Second yes already in your mouth; she still waits one beat, then brings you in. Fleece warm, cuirass kept off you. "If the plate is rude, say so. I can shift. I cannot become a smaller idea."
      - Settle. She goes still, then breathes out like a woman putting down a standard.
      - Shoulder only. "A province. I will not annex the rest."
@@ -336,18 +336,18 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 **Keepsake.** A ribbon left crooked in a mirror, still crooked if you look back from the stair. Memory: *Recruitment, Declined.*
 
 ### 8. Two Columns
-**Where.** The Promise, dry side of the fountain, Nyra within a bow-length of the moment and not crossing it.
+**Where.** The Promise, dry side of the fountain, Nima within a bow-length of the moment and not crossing it.
 **Trigger.** You are kept, and the Captain is in the picture: her colours on you, her hand just let go, or her coat at the south edge of the spray. **Minimum:** Keep.
 
-1. Aurelia sees her first. More knight than consort. Cape shut. The bow goes one degree too far. Armour loud on the stone.
+1. Solina sees her first. More knight than consort. Cape shut. The bow goes one degree too far. Armour loud on the stone.
 2. "Captain. Efficient, from here. Annoying. Two favours are legal. I am keeping the book."
-3. Nyra, coat open, staying on her side of the moment: "Dame. I will not pick the lock. The dock is there if the lock gets vain."
-4. **You:** "Captain. Dame. Behave." / "Aurelia. This ten minutes." / "I like the trouble. Do the Courtesy." / walk to Nyra past the arch.
-5. **"Behave."** Aurelia almost smiles. "A tall order for a tide. I will start." She gives Nyra the compliment with a correct bow. "Your coat is the only honest door on that water." Nyra returns a fraction of a bow. "She polishes a promise until it cuts. I respect the edge." Aurelia, to you, the ordinary offer: "Fountain Cups. A sip. I am thirsty, which is worse for my reputation than a duel."
-6. **"This ten minutes."** Said where the spray can hear. The ribbon betrays her. She does not gloat. "Logged. Captain, your harbour remains the best argument I lose." Nyra: "Enjoy the losing." She goes, no chase. Aurelia: "You said it where the fountain could audit. I am going to be impossible about a cup. Come."
-7. **"I like the trouble."** They run the Courtesy without a script from you. Aurelia: "She docks a promise better than I display one. There. Said in front of you. That is the rule." Nyra: "She makes the frame worth the wanting. I am not taking it tonight." Bows. Aurelia: "Sip. Ordinary. Take it and the book closes its little mouth."
-8. **Past the arch, toward Nyra.** Aurelia does not follow. The blown kiss is a period. If you look back, she is already tidying a ribbon that did not need it, and she stops when she sees you see.
-9. **If you had called Nyra no one.** This scene is the cold one first. One pace back. "Say the true sentence. One. Two columns I can live in. A blank where I saw a captain, I cannot."
+3. Nima, coat open, staying on her side of the moment: "Dame. I will not pick the lock. The dock is there if the lock gets vain."
+4. **You:** "Captain. Dame. Behave." / "Solina. This ten minutes." / "I like the trouble. Do the Courtesy." / walk to Nima past the arch.
+5. **"Behave."** Solina almost smiles. "A tall order for a tide. I will start." She gives Nima the compliment with a correct bow. "Your coat is the only honest door on that water." Nima returns a fraction of a bow. "She polishes a promise until it cuts. I respect the edge." Solina, to you, the ordinary offer: "Fountain Cups. A sip. I am thirsty, which is worse for my reputation than a duel."
+6. **"This ten minutes."** Said where the spray can hear. The ribbon betrays her. She does not gloat. "Logged. Captain, your harbour remains the best argument I lose." Nima: "Enjoy the losing." She goes, no chase. Solina: "You said it where the fountain could audit. I am going to be impossible about a cup. Come."
+7. **"I like the trouble."** They run the Courtesy without a script from you. Solina: "She docks a promise better than I display one. There. Said in front of you. That is the rule." Nima: "She makes the frame worth the wanting. I am not taking it tonight." Bows. Solina: "Sip. Ordinary. Take it and the book closes its little mouth."
+8. **Past the arch, toward Nima.** Solina does not follow. The blown kiss is a period. If you look back, she is already tidying a ribbon that did not need it, and she stops when she sees you see.
+9. **If you had called Nima no one.** This scene is the cold one first. One pace back. "Say the true sentence. One. Two columns I can live in. A blank where I saw a captain, I cannot."
    - You say it, plain: the thaw, the Courtesy, the sip.
    - You walk: period, kiss, both lamps cooler until the true sentence exists.
 
@@ -393,7 +393,7 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 2. She is already bent enough that you do not have to watch a skyline to hear her. She does not look up yet.
 3. "They will be beautiful, and sure of themselves. I am less sure, and more interested. The Key, or me?"
 4. **You:** watch the gold / watch her / split it, and let her see the split / silence / leave the rampart.
-5. **The gold.** "That is what the castle is for." She watches you watch it. Under the next burst, plain: "Nyra is the one I fear. Not the theft. A dock makes a vow look ready to spend. I am saying it so the sky does not get to say it first."
+5. **The gold.** "That is what the castle is for." She watches you watch it. Under the next burst, plain: "Nima is the one I fear. Not the theft. A dock makes a vow look ready to spend. I am saying it so the sky does not get to say it first."
 6. **Her.** She startles, laughs late, then holds still. "I will not perform a sky. I will be here, too tall, until the last one."
 7. **Split.** "Worse. Accurate." She gives the gold its due and you yours. "I can share a shoulder with a finale. I will not pretend I am only its frame."
 8. **Silence.** "Then nobody has to win the view. Bump the vambrace if you want the mitten. I am done choosing for you."
@@ -412,10 +412,10 @@ The guest sees the behaviour. There is no meter. Glimmers buy a swan and a clasp
 4. **Encore.** She puts her back to the hill. "One. I will spend it badly." She tries "my oath." The word sticks. "You." The ponytail ribbon slides. She pulls it loose and offers it across the mitten, a small red thing in a big palm. "It was already perfect. Take it before I repair it and lie."
    - Take it: she closes your fingers around it with the bowl of the mitten, careful, hopeless at small closures, and stops trying. "Dawn can have the rest. The gate can have you warm."
    - Refuse it: "Then it stays with the woman who likes it perfect. Also a good ending." She reties it where you can see, and does not pretend the retie is maintenance.
-5. **The kiss.** She asks even now. "Cheek. Last seal. Then you go warm, which is the code, and I go be impossible at Tamsin."
+5. **The kiss.** She asks even now. "Cheek. Last seal. Then you go warm, which is the code, and I go be impossible at Revna."
    - Nod, or "Yes." The kiss. She stays bent one second past dignity, rises too fast, armour loud.
    - "Not the kiss." "Then the seal stays a hand, or stays nothing." Palm up, one beat. If you don't take it, she lowers it herself and the lowering looks planned.
-6. **The wave.** She waves too big, corrects to a salute, ruins the salute with a second wave. "The gate will know you. I will know you faster. Come back while I am still bad at this. That is mine. The ink line is Tamsin's. She can keep it."
+6. **The wave.** She waves too big, corrects to a salute, ruins the salute with a second wave. "The gate will know you. I will know you faster. Come back while I am still bad at this. That is mine. The ink line is Revna's. She can keep it."
 7. **Silence.** She nods. She does not fill it. "Dawn can have the rest. You made the night specific. That is the whole margin." The blown kiss does not chase.
 8. **You keep walking.** She stops at the gate's edge. Period. If you look back once, reaction 30 still holds: she caught it, and she will not spend it.
 
@@ -431,26 +431,26 @@ She walks on your left, ribbon side, stride cut to yours. "Still?" at every arch
 ### The lands
 
 **The Promise.** "Every errand crosses here, so I will walk as if ours is the errand. It is. The fountain is a gossip. Give it nothing you mind seeing gilded."
-**Hexwood.** She takes the Witch Walk sideways and pretends the sideways is tactics. "Loud enough to hide a vow, which is why I distrust it, and why I am glad you are on the ribbon side. Carmine may have the brim. I am only lost with company."
+**Hexwood.** She takes the Witch Walk sideways and pretends the sideways is tactics. "Loud enough to hide a vow, which is why I distrust it, and why I am glad you are on the ribbon side. Delyth may have the brim. I am only lost with company."
 **Velvet Circuit.** "She makes marble feel late. I am late, then. If you dance I will be terrible and I will finish the song. Do not let me apologise to a neon."
 **Siren's Lagoon.** Cape shut until you are at the rail, then she opens it only if you ask. "This is her water. I will not audit boats. I am here because you walked, and I said still, and I meant it. The book can get damp. That will teach the book."
-**The Velvet Revue.** Under the marquee she bows to the gown first, a correct degree, then looks at you. "Rosa will recast us as a prologue. Wave if you like the role. I will look at you as if the gown were weather. Rudest sincere trick I own."
+**The Velvet Revue.** Under the marquee she bows to the gown first, a correct degree, then looks at you. "Marci will recast us as a prologue. Wave if you like the role. I will look at you as if the gown were weather. Rudest sincere trick I own."
 
 ### Their rides
 
 **The Violet Wheel.** She eyes the bar, then the mitten, and offers the mitten with a put-upon sigh she does not mean. "I am already a height. This wheel is showing off. Take the mitten on the rise and I will log a loss. I smirk about losses. Ask the operator if you doubt me."
 **Manor of Maybe.** She sits, the car dips, and she is too careful with her pauldrons among the curtains. "Sheets on strings do not bother me. Wanting something where the book cannot see, that bothers me. Sit close anyway. The dark can learn."
-**Heartbreaker Express.** Quiet on the hill, which costs her. "This is Riot's confession. I will not talk over it. Bar, if you want the knight. Mitten, if you want the woman who is bad at hills. Ask before we get brave."
+**Heartbreaker Express.** Quiet on the hill, which costs her. "This is Rask's confession. I will not talk over it. Bar, if you want the knight. Mitten, if you want the woman who is bad at hills. Ask before we get brave."
 **Stolen Tide.** She folds in, cape gathered off the oars with a seriousness that is mostly fear of being rude to a boat. "She would lift you and call it cargo. I will sit, and keep the wool dry, and keep the one sentence I am not shouting over a waterfall."
 **The Crimson Excuse.** The swing hauls her weight and she laughs late, one tick of plate, delighted to be undignified. "A vow with bad balance. Chain, or mitten. I recommend the mitten. The chain has never kept a book."
 
 ### Their games
 
-**Rue's Ring Toss.** "Throw. I will applaud a ringer and a committed miss. Carmine will call both prophecies. Let her. I am the witness with the better seat, which is the seat that can see your face."
+**Glynn's Ring Toss.** "Throw. I will applaud a ringer and a committed miss. Delyth will call both prophecies. Let her. I am the witness with the better seat, which is the seat that can see your face."
 **The Swooning Bell.** Looming behind you, gasp on a delay, then a real one. "Hit it. If the bell swoons I acquire competition, and I do not share a swoon. Again. Higher. I am a terrible influence with perfect posture."
 **Heart Claw.** She regards the glass box as a personal enemy of mittens. "Rigged against hope and against my hands. I will not kneel to it unless you ask. If you ask, the prize is yours and the dignity is a casualty. I accept the casualty."
-**Downbeat.** "I will lose. I will lose in time, which is worse, and Riot may see. Let her see me stay for your score. The staying is the rank I actually want."
-**Broadside of Roses.** "Fire. A cannon of flowers is Nyra showing off, and it works, and I am keeping the book about how well it works. Aim high. A hit I will log under her harbour and under us."
+**Downbeat.** "I will lose. I will lose in time, which is worse, and Rask may see. Let her see me stay for your score. The staying is the rank I actually want."
+**Broadside of Roses.** "Fire. A cannon of flowers is Nima showing off, and it works, and I am keeping the book about how well it works. Aim high. A hit I will log under her harbour and under us."
 **Fountain of Small Oaths**, if you return with her after Dry Side. "We have been here. I will stand in the spray this time, if you want the wool ruined. Ruin is a souvenir. So is sparing me. Choose. I came back either way."
 
 ---
@@ -466,7 +466,7 @@ She wears a no as if it flatters her, because in her mouth it does. She never su
 5. **The nook.** "The pocket keeps. So do the steps. Public is a place I can still look at you." *After:* she walks you back to a lamp and a witness, and she only asks "Still?" if you offered to keep walking.
 6. **The dance.** One bar, danced at you, then a clean stop at bow-length. "A full song at a person who declined is a parade with one float. I have a float. I would rather have the minute beside the music." *After:* one sabaton keeps time, and stops the moment you look crowded. She will sit if you sit.
 7. **The lift.** "Ground retained. I like a guest who can refuse a staircase's slander. We take the steps. I will be unbearable about your form. That is affection. You may tell me to stop being unbearable." *After:* half a step slow, proud, talking about marble taxes if you allow the bit, quiet if you don't.
-8. **The sincere one, the hour itself.** Names gone. Cape easy, not shut in punishment. A nod that has no hook in it. "Then it is not mine. I will not make the night smaller to punish a clean no. If you wave later, the wave finds a knight who is glad. Not a ledger." *After:* she returns to the steps. If you leave, one blown kiss, a period. If you stay in the Court, a nod when you pass, no pursuit, no retie. The tell stays quiet. That is the sincerity. Tamsin gets a look that means the watch is intact. It is almost true, and Aurelia does not borrow your minute to make it truer.
+8. **The sincere one, the hour itself.** Names gone. Cape easy, not shut in punishment. A nod that has no hook in it. "Then it is not mine. I will not make the night smaller to punish a clean no. If you wave later, the wave finds a knight who is glad. Not a ledger." *After:* she returns to the steps. If you leave, one blown kiss, a period. If you stay in the Court, a nod when you pass, no pursuit, no retie. The tell stays quiet. That is the sincerity. Revna gets a look that means the watch is intact. It is almost true, and Solina does not borrow your minute to make it truer.
 
 ---
 
@@ -486,9 +486,9 @@ Sold where the Court can see her be undignified, which is the point.
 
 The smile is correct. The ribbon is the review.
 
-1. **Candy Hex's violet fizz.** Too sweet. She calls it festive, which is what she calls things she will not insult in Carmine's wood. The favour-ribbon gets retied at once. "Festive. Your aim is affectionate. My teeth have filed a dissent. I will finish it. Hospitality is a vow."
-2. **Dock Salt's brine cup.** She drinks, compliments the harbour in a voice Nyra would respect, and blames the watering eyes on the trumpet, which is not playing. "Invigorating. The Captain's water has opinions. I am adopting them for the length of this cup. Logged. Regretted. Finished."
-3. **Amp Sugar's neon shard.** Inspection voice. "Invigorating." Roxy, if present, hears the lie and grins. Aurelia finishes it because waste is rude and because you gave it. "Tell Riot I said it was loud. She will understand I was being kind to a confection."
+1. **Candy Hex's violet fizz.** Too sweet. She calls it festive, which is what she calls things she will not insult in Delyth's wood. The favour-ribbon gets retied at once. "Festive. Your aim is affectionate. My teeth have filed a dissent. I will finish it. Hospitality is a vow."
+2. **Dock Salt's brine cup.** She drinks, compliments the harbour in a voice Nima would respect, and blames the watering eyes on the trumpet, which is not playing. "Invigorating. The Captain's water has opinions. I am adopting them for the length of this cup. Logged. Regretted. Finished."
+3. **Amp Sugar's neon shard.** Inspection voice. "Invigorating." Fenna, if present, hears the lie and grins. Solina finishes it because waste is rude and because you gave it. "Tell Rask I said it was loud. She will understand I was being kind to a confection."
 
 What she actually dislikes, for the bin with full honours: the Garrison Biscuit at Marble Kiosk, a joke the kiosk fires at knights, hard as a clasp. Guests buy it sincerely. She will take it from you and be glad of the aim and still knight the bin.
 
@@ -497,18 +497,18 @@ What she actually dislikes, for the bin with full honours: the Garrison Biscuit 
 - **Glint.** No object. The one step down, and her name if you answer. If you stay through the count she presses a blank court slip into your hand, her initial only, and immediately looks as if she has overspent. She lets you keep it. Taking it back would be worse.
 - **Hail.** The spare favour-ribbon from the left vambrace, not the one in her hair. "For the hour. Dawn takes it back in spirit. You may keep the wool." She cannot tie it on. She can only give it.
 - **Keep.** The cup, or the swan, paid for under protest she is performing. And a carousel stub she punches in front of you: "So the horse cannot pretend you were absent."
-- **Favour.** The use of the cape, which is not a thing you take home, and a hand-kiss if you want the seal. The object is a tiny clasp-pin from Voss & Vow, bought while you are watching, pressed into your palm, lost in her mitten on the way, recovered, shown safe, delivered. "Standard issue. That is a lie. I chose it this hour."
+- **Favour.** The use of the cape, which is not a thing you take home, and a hand-kiss if you want the seal. The object is a tiny clasp-pin from Varrow & Vow, bought while you are watching, pressed into your palm, lost in her mitten on the way, recovered, shown safe, delivered. "Standard issue. That is a lie. I chose it this hour."
 - **Oath.** The bow out of rank, which the crowd may mistake for the number. The object is a fountain slip with a mitten-smudge and no wish written on it. "Proof I stood on the dry side and failed to be elsewhere. Useless. I recommend it."
 - **Margin.** The ponytail ribbon itself. "It was already finished. So am I, for tonight. Take it before I make it perfect and lie." If you refuse, the goodbye still stands. She does not replace the ribbon with a speech.
 
 ### Five pieces of merchandise
 
-Sold at Voss & Vow and the Armoury Atelier. Tag copy is the shop, which is her voice with the clasp done up.
+Sold at Varrow & Vow and the Armoury Atelier. Tag copy is the shop, which is her voice with the clasp done up.
 
-1. **The Hour Ribbon.** Short red, not the one from her hair. *Not the ponytail. She will notice anyway. For the hour. Dawn is not included. Voss & Vow.*
+1. **The Hour Ribbon.** Short red, not the one from her hair. *Not the ponytail. She will notice anyway. For the hour. Dawn is not included. Varrow & Vow.*
 2. **The Clasp Pin.** Gold, the size of a real clasp's child. *For closing a cape you were invited into. If you were not invited, it is only a pin, and the pin is still handsome. Armoury Atelier.*
-3. **The Standard Pennant.** White and gold, small enough to carry, too small to plant. *She already occupies the skyline. Carry this lower, where a hand can keep it. Voss & Vow.*
+3. **The Standard Pennant.** White and gold, small enough to carry, too small to plant. *She already occupies the skyline. Carry this lower, where a hand can keep it. Varrow & Vow.*
 4. **The Gauntlet Charm.** A tiny mitten in gold. Ridiculous. *A hand that can hold yours, and nothing smaller. We tried. The Dame apologises for her palms and not for her height. Armoury Atelier.*
-5. **The Oath Stub.** A replica carousel ticket in gold ink, unpunched. *One turn, walked beside. Sitting is a separate negotiation with the horse. Punch it only if she did. Voss & Vow.*
+5. **The Oath Stub.** A replica carousel ticket in gold ink, unpunched. *One turn, walked beside. Sitting is a separate negotiation with the horse. Punch it only if she did. Varrow & Vow.*
 
 A guest who buys the pin and wears it up the steps gets reaction 16. A guest who buys the gauntlet charm and gives it back to her gets the vault-panic, the palm opened, and "You, specifically," because someone has handed a knight her own hand, small enough to lose, and she is going to be impossible about the safety of it until dawn.

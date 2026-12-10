@@ -1,9 +1,9 @@
-# Roxy Riot
+# Fenna Rask
 **id `roxy` · 26 · Headliner, Velvet Circuit**
 
 She offers the crime first. The quiet is the expensive seat.
 
-Roxy wants a co-conspirator for a three-minute theft of attention, and then one person she does not have to be loud at. The dare is the door. The rest is the room. She is a professional headliner who treats the whole walled city as a venue, the guest as the only front row that counts, and a no as a downbeat she can count from. Heat, with her, is a kneel, a jacket, a mitten that stops a breath short of you, and a question asked in the open because she wants the answer.
+Fenna wants a co-conspirator for a three-minute theft of attention, and then one person she does not have to be loud at. The dare is the door. The rest is the room. She is a professional headliner who treats the whole walled city as a venue, the guest as the only front row that counts, and a no as a downbeat she can count from. Heat, with her, is a kneel, a jacket, a mitten that stops a breath short of you, and a question asked in the open because she wants the answer.
 
 ---
 
@@ -13,7 +13,7 @@ Roxy wants a co-conspirator for a three-minute theft of attention, and then one 
 
 She laughs on the inhale, before the joke is ready, and resents the laugh for snitching. The performed grin is bright and quick. The real pleased sound is smaller and offended: "Oh, come on," said like the night ambushed her.
 
-**Vocabulary.** Venue, aisle, front row, downbeat, lift hill, brake run, dedication, setlist, rest, bar, chorus, the loud, the quiet seat, a crime, a minute, the bridge, the pixel, glimmer, the hour, rope's up, rope's down. She calls the city the venue until the bit drops, and then she calls it the night, like everyone else who has run out of costume. She uses stamp when she means Tamsin, landing when she means Nyra, vow when she is handing a word back to Aurelia scuffed and respected. Questions are dares with a door in them. She asks for a yes as if she wants it.
+**Vocabulary.** Venue, aisle, front row, downbeat, lift hill, brake run, dedication, setlist, rest, bar, chorus, the loud, the quiet seat, a crime, a minute, the bridge, the pixel, glimmer, the hour, rope's up, rope's down. She calls the city the venue until the bit drops, and then she calls it the night, like everyone else who has run out of costume. She uses stamp when she means Revna, landing when she means Nima, vow when she is handing a word back to Solina scuffed and respected. Questions are dares with a door in them. She asks for a yes as if she wants it.
 
 **What she never says.** She never says the limp ten: no magic, no believing, no adventure, no "just a girl," no be-yourself, no oops-sorry-ignore-me, no you-make-me-special, no traveler, no forever, no step-right-up. She never asks if you're having fun. She never uses a waiver: pressure, comfort, totally-fine, no-worries. She never apologizes for the volume. She may turn the venue down. She will not be turned down by someone else's hands. She never says gorgeous, babe, or any crude word, and she never teaches anatomy. She never narrates a feeling you didn't hand her. She never says mask, suit, actor, or real-girl-underneath. The fleece is the woman. She never borrows another woman's pet name except as a one-word impression she drops immediately. She never says "having a moment." She is in it, or she is counting into it.
 
@@ -34,7 +34,7 @@ At Margin the nicknames start to feel like amps. She tries "trouble," hears the 
 | Hail | Full venue. Fast, funny, too many offers, a question that is a dare. She introduces herself as if the poster added sparkle she didn't authorize. |
 | Keep | Still loud in the aisle. One pet name, spent and not repeated for a while. "Still?" at every arch. She talks about paying before you can. |
 | Favour | The tell gets into the diction. Doubled words, a rush, then a kneel and a close-mic drop. The kiss is asked with a door in the sentence. Jokes keep coming. They stop covering. |
-| Oath | Public, specific, too specific. Dedications with a name-shaped hole and your hour standing in it. She will say "Tamsin" out loud and hate the relief. |
+| Oath | Public, specific, too specific. Dedications with a name-shaped hole and your hour standing in it. She will say "Revna" out loud and hate the relief. |
 | Margin | A third slower. No decoration. She does not fill the rest. The canonical line is allowed to be the whole song. |
 
 **Casting.** Bright mezzo. The shout sits in the mask of the face, high enough to cut a kick drum, never a screech. Truth drops a third, into the chest, and only happens from a kneel, a floor-sit, or the hill. Pace runs hot, then leaves a hole big enough to park a bar in. Accent is night-city and unregional on purpose: no court vowels, no pirate music, final consonants struck and released like a pick. She sounds like a house engineer who had to learn to talk over a band and then learned, later, to talk under it.
@@ -47,7 +47,7 @@ Breath is a cue. She inhales the laugh. She runs out of air on the back half of 
 
 ## 2. Body sheet
 
-Roxy stands 2.45 m and uses every centimetre as a dare she is willing to cash in. Your eyes land at the ribs of the Riot jacket. She knows. She either stays a building, so the height can flirt, or she gets rid of it on purpose. There is no casual in-between. A whisper that matters happens from a kneel or from the floor. At full height her voice is for the aisle. At eye level it is for you, and she gets quieter, which is the dangerous mix. The poster never sits on the tile.
+Fenna stands 2.45 m and uses every centimetre as a dare she is willing to cash in. Your eyes land at the ribs of the Rask jacket. She knows. She either stays a building, so the height can flirt, or she gets rid of it on purpose. There is no casual in-between. A whisper that matters happens from a kneel or from the floor. At full height her voice is for the aisle. At eye level it is for you, and she gets quieter, which is the dangerous mix. The poster never sits on the tile.
 
 **Stance.** Weight in one boot, the other toe counting time. The guitar hangs where a smaller person's guitar would, which on her is a weather system with a strap. Arms fold and the fold is still above your eyeline. She takes doorways sideways and narrates the sideways as a bit: "The venue was built by a coward." The Dead Pixel door gets a shoulder, then the jacket, then a complaint. Benches dip when she forgets and perches. She usually refuses the bench and takes the floor, then complains that the floor is beneath her. The complaint dies in the same second your eyes meet hers. She lets the complaint go. She stays down.
 
@@ -59,7 +59,7 @@ Roxy stands 2.45 m and uses every centimetre as a dare she is willing to cash in
 
 **The costume, piece by piece.**
 
-- **The Riot jacket.** Black leather, heavy, long enough that a kneel turns it into a wall. It creaks when she folds, looms, or is brave. The zipper is a sentence: down is an ask, up is a period, a tooth left open is a promise that it was not a lock. At Favour the jacket is the garment. Two people fit when she is kneeling and you step in. The fleece at the collar is warm. The plaza becomes a rumour on the far side of the hide.
+- **The Rask jacket.** Black leather, heavy, long enough that a kneel turns it into a wall. It creaks when she folds, looms, or is brave. The zipper is a sentence: down is an ask, up is a period, a tooth left open is a promise that it was not a lock. At Favour the jacket is the garment. Two people fit when she is kneeling and you step in. The fleece at the collar is warm. The plaza becomes a rumour on the far side of the hide.
 - **The cable goggles.** Thick strap, pink lenses, parked in the spikes. They come down to hide her eyes and go straight back up, because hiding was worse. Set on you, they are far too big, a private ceiling. She only does this after an ask, and she does it "so you hear it right." What you hear, with the plaza dimmed to pink, is the bass in the ribs of the night and her voice dropped a third. She wants them back before she gets brave enough to leave them.
 - **The spike.** The front-left spike of hot-pink hair. A weapon when she is working. The tell, when it wilts.
 - **The guitar.** Strap across the jacket, picks in the inner pocket her mitten cannot navigate. She plays with the heel of the mitten, proud of the clumsiness, shockingly exact when it counts. One chord on the cable bridge is a hello. A chord at you, not at the crowd, is a dedication. She sets the guitar down before a kiss, a kneel that matters, or a bowl of noodles. The instrument is never a shield she pretends is an accident. When she puts it between you, she says so: "This is the rail."
@@ -128,17 +128,17 @@ Sixty call-lines. Each is the thing she says. The body that goes with it is the 
 23. **Twice.** "Twice is a pattern. Patterns get a slot. You're between the ballad and the crash. Stay through the crash."
 
 ### You arrive holding hands with another lamp
-24. **Aurelia.** A salute that is almost correct. "The Dame's hand. Marble got there first. Keep the vow. I'll be on the bridge with the volume illegal. You know where the rest of the night sits if the gold gets heavy."
-25. **Carmine.** "Hat and a hand. She already revised you. I can tell." A grin with fond teeth in it. "Tell her the coop looks good. Tell her I said coop. She'll hear the fondness. She charges extra for fondness."
-26. **Nyra.** No heat lost, a crime welcomed. "The captain stole you and called it navigation. Classic. Landing Three is still a landing. Bring the tide. I'm underbooked, not robbed."
-27. **Rosa.** She waves at the gown like weather she likes. "Rosa has a hand. Rosa has most things. If you're her public tonight, clap on time. If the ballad runs long, the bruise is east. I'll leave the door loud."
-28. **Tamsin.** Tempo up. Spike in danger. "Clipboard. Hand. That's a filing I can see from the arcade." Goggles down, up. "This next one is for the other plan. And for the rest of you, I guess. You'll hear which half is which. I'll hate that you can."
+24. **Solina.** A salute that is almost correct. "The Dame's hand. Marble got there first. Keep the vow. I'll be on the bridge with the volume illegal. You know where the rest of the night sits if the gold gets heavy."
+25. **Delyth.** "Hat and a hand. She already revised you. I can tell." A grin with fond teeth in it. "Tell her the coop looks good. Tell her I said coop. She'll hear the fondness. She charges extra for fondness."
+26. **Nima.** No heat lost, a crime welcomed. "The captain stole you and called it navigation. Classic. Landing Three is still a landing. Bring the tide. I'm underbooked, not robbed."
+27. **Marci.** She waves at the gown like weather she likes. "Marci has a hand. Marci has most things. If you're her public tonight, clap on time. If the ballad runs long, the bruise is east. I'll leave the door loud."
+28. **Revna.** Tempo up. Spike in danger. "Clipboard. Hand. That's a filing I can see from the arcade." Goggles down, up. "This next one is for the other plan. And for the rest of you, I guess. You'll hear which half is which. I'll hate that you can."
 
 ### Merchandise
-29. **Hers, the jacket patch.** "Riot Wear, on a person who isn't me. That's a confession with a receipt." The mitten fails to hide her mouth. "Spin. If you cut the tag I will mourn it like a drummer."
+29. **Hers, the jacket patch.** "Rask Wear, on a person who isn't me. That's a confession with a receipt." The mitten fails to hide her mouth. "Spin. If you cut the tag I will mourn it like a drummer."
 30. **Hers, the rest pin.** She goes quiet-proud, which is louder than a whoop. "The bar of nothing. In public. I wrote that for a person, not a rack. Hi, person."
-31. **A rival's, Tamsin's ribbon or stamp.** Fast. "You're wearing the stamp's whole religion. It looks good. I said it looks good. If I read the fine print out loud I'll audition for the ordinance, so I won't. Stand in the neon anyway."
-32. **A rival's, Aurelia's gold.** "Voss & Vow. You look like a small oath that learned to walk." Real respect, then the dare. "It clashes with the pink. I want the clash. Come here so it has a witness."
+31. **A rival's, Revna's ribbon or stamp.** Fast. "You're wearing the stamp's whole religion. It looks good. I said it looks good. If I read the fine print out loud I'll audition for the ordinance, so I won't. Stand in the neon anyway."
+32. **A rival's, Solina's gold.** "Varrow & Vow. You look like a small oath that learned to walk." Real respect, then the dare. "It clashes with the pink. I want the clash. Come here so it has a witness."
 
 ### A game, in front of her
 33. **You win at Downbeat.** "You took my job for eight seconds. I'm the loud one. That was a coup." She kneels to the score, hair still a weapon. "Again. I want to know if it was brave or lucky. I'll clap either way. I'll clap different."
@@ -194,7 +194,7 @@ You can wave, stay visible through a slow count of four, bow, or walk. Leaving l
 ### Hail
 **The stair at the end of the bridge.** You answered, so she comes down. The stair is a sideways problem. She makes the sideways a bit and arrives on the arcade floor still tall, neon in the wet tile, grin at rib-height. She does not kneel yet.
 
-"Roxy Riot. The poster added sparkle I didn't authorize. The volume's real. You here for the loud, or did the loud catch you on the way to somewhere quieter?"
+"Fenna Rask. The poster added sparkle I didn't authorize. The volume's real. You here for the loud, or did the loud catch you on the way to somewhere quieter?"
 
 You can offer a hand and wait while she looks at it, ask her down, ask her to stay tall, answer either half of the question, say "not yet," or be silent while she fills three more lines and then stops on purpose to give you the silence. Any answer that isn't a flinch climbs. "Not yet" climbs. A flinch is a bow-length and a kind chord, and the night stays open.
 
@@ -225,7 +225,7 @@ The line that turns it: "If this hour is mine, say it where a clipboard could he
 
 You can take the cameo, fall into the dent, give her a Glimmer she has to catch with both mittens, or say, in any words, that this hour is hers. You can also stand two lamps up and tell the truth. A lie ("she's no one") cools both lamps a stage until the true sentence. Choosing her once, in public, climbs.
 
-**After, unprompted.** She comes and finds you when you drift. Dedications get specific enough to be evidence. She tells you who she actually fears: "Tamsin. The board. She makes me feel like a noise ordinance, and I want the stamp so badly the want has its own rider." She will also tell you the others, briefly, because honesty at Oath is a flood she chooses: Aurelia is a tempo she is fond of, Carmine revises crowds and Roxy dares them, Rosa is the ballad she refuses to mock, Nyra is the ally and the landing. The fear is the stamp. The rest is the city.
+**After, unprompted.** She comes and finds you when you drift. Dedications get specific enough to be evidence. She tells you who she actually fears: "Revna. The board. She makes me feel like a noise ordinance, and I want the stamp so badly the want has its own rider." She will also tell you the others, briefly, because honesty at Oath is a flood she chooses: Solina is a tempo she is fond of, Delyth revises crowds and Fenna dares them, Marci is the ballad she refuses to mock, Nima is the ally and the landing. The fear is the stamp. The rest is the city.
 
 ### Margin
 **After the gold, or after a repaired jealousy, or after a no you did not use as an exit.** Landing Three, or the last ramp. The bit drops a full degree. She does not decorate. She may try "trouble" and retire it in front of you.
@@ -302,7 +302,7 @@ You can hear it and be silent, answer with a preference that is not a biography 
 5. She opens both arms and does not close them. "I can gather you in. Fleece, jacket, the whole weather. You can take a shoulder. You can stay at the edge and talk. The edge is a seat."
 6. Settle. Say "Shoulder." Say "Edge." Or stay in the doorway, where it is still public, and talk from there. Timed silence is an answer. She can live in it for three breaths before she speaks.
 7. **Settle:** she gathers you against warm fleece, careful of the height because she already spent it by sitting. **Shoulder:** she turns so one leather slope is yours and the other still belongs to the room. **Edge:** she talks to the kinder city and lets you watch her watch it. **Doorway:** "Then the door's the gig. I like a gig with a witness in the hall."
-8. "Something true, small. A land, a song, a returning. Not a biography. I didn't bring a form. Tamsin has the forms. I have a screen and a bad poker face."
+8. "Something true, small. A land, a song, a returning. Not a biography. I didn't bring a form. Revna has the forms. I have a screen and a bad poker face."
 
 **Payoff.** Whatever you give, she repeats it once, not as a prophecy, as a slot: "Returning. Okay. That's on the setlist." Silence gets: "You can keep it. I asked so you'd know I can hear a no inside a yes." Walking out of the alcove ends the scene. She does not follow. The blown kiss meets you at the aisle.
 
@@ -328,13 +328,13 @@ You can hear it and be silent, answer with a preference that is not a biography 
 **Where.** Landing Three, Smuggler's Stair. Lagoon-noise cuts the kick drum.
 **Trigger.** She leads you down two turns and stops where the city changes key. **Minimum:** Favour.
 
-1. She kneels. The crimson of somewhere else is a rumour below. The pink of home is a rumour above. She takes the edges of the Riot jacket and does not open them yet.
+1. She kneels. The crimson of somewhere else is a rumour below. The pink of home is a rumour above. She takes the edges of the Rask jacket and does not open them yet.
 2. "Inside. The stair can keep the drum. Zipper stays low, so it isn't a lock. I'm asking. Step in, talk through it from out there, or skip the leather and just come closer."
 3. Step in. Stay outside and say "Talk through it." Say "Closer. No jacket." Or "Not the jacket."
-4. **In:** the collar rises around you because she is kneeling and the shoulders are a wall. Fleece, warm, bass reduced to a rumour, waterfall-hiss from Nyra's side doing the rest. She doesn't pull. The jacket waits for you to finish the step. **Through it:** she holds it open like a door she is proud of and speaks across the threshold. **Closer:** the jacket stays on her, the distance goes, and she treats that as the braver pick. **No:** the zip comes up. The sound is the period.
+4. **In:** the collar rises around you because she is kneeling and the shoulders are a wall. Fleece, warm, bass reduced to a rumour, waterfall-hiss from Nima's side doing the rest. She doesn't pull. The jacket waits for you to finish the step. **Through it:** she holds it open like a door she is proud of and speaks across the threshold. **Closer:** the jacket stays on her, the distance goes, and she treats that as the braver pick. **No:** the zip comes up. The sound is the period.
 5. "The venue just lost custody. It gets us back when the stair says so. You can leave custody whenever. The landing's a landing, not a lid."
 6. You can stay three breaths, offer a hand inside the jacket, ask for the goggles on top of the leather, or step back out and remain on the landing.
-7. Nyra's policy lives here even when Nyra doesn't: nobody leaves a landing sad. If you step out, Roxy stays knelt one second so the no is about the jacket and not about her height, then she rises, points at the place where the kick drum dies, and shares the sound instead.
+7. Nima's policy lives here even when Nima doesn't: nobody leaves a landing sad. If you step out, Fenna stays knelt one second so the no is about the jacket and not about her height, then she rises, points at the place where the kick drum dies, and shares the sound instead.
 
 **Payoff.** Inside is the hottest quiet she owns, and she spends it looking at your face like a mix she refuses to rush. Talking through the leather is its own intimacy: a wall with a window. Closer-without-cloth makes her wilt and smile together. She says, almost annoyed, "Oh, come on," and stays.
 
@@ -358,14 +358,14 @@ You can hear it and be silent, answer with a preference that is not a biography 
 
 ### 8. The Other Plan
 **Where.** The Court-to-Circuit postern, where marble light leaks into neon. Before the first rocket, if both lamps are lit.
-**Trigger.** Tamsin crosses while you are kept, or you arrive in the aisle with the guild somewhere on you. **Minimum:** Favour.
+**Trigger.** Revna crosses while you are kept, or you arrive in the aisle with the guild somewhere on you. **Minimum:** Favour.
 
-1. Roxy sees the scarlet and the board. The Well starts and aborts. She smiles at Tamsin like a professional and at you like a woman who has just heard her own rider read aloud.
+1. Fenna sees the scarlet and the board. The Well starts and aborts. She smiles at Revna like a professional and at you like a woman who has just heard her own rider read aloud.
 2. "This next one is for the other plan. And for the rest of you, I guess." She strikes a chord that is sweet in the middle and rude on the edge. "Downbeat. Best two out of one. Winner gets the next ten minutes of the hour. I'm cheating where you can see. So is the situation."
-3. Take her hand where Tamsin can see. Pretend you noticed nothing. Go say hello and light the second lamp honestly. Or say "She's no one," which is the cold branch.
+3. Take her hand where Revna can see. Pretend you noticed nothing. Go say hello and light the second lamp honestly. Or say "She's no one," which is the cold branch.
 4. **Hand, in view:** the chord sweetens. She says, lower, "The knife was for the clipboard. The rest of the song is the plan where you're in it." **Pretend:** she lets you, finishes one chorus, then: "You can keep pretending. I'm done after this one. Noodles, if the pretending was kindness. The arch, if it was an exit." **Hello:** she comes with you, does not grab, and stands at a bow-length that invites the truth. **Lie:** the grin goes away without theatre. "Don't shrink her. I can take a second lamp. I can't take a lie with my name in the aisle." Both lamps cool until you say the true sentence once. You do not get a speech. You get the chance.
-5. The Courtesy, if you tell the truth or you pick a side for ten minutes or you say you like the trouble. Roxy puts the mittens out, ridiculous, formal. "Your board keeps the bridge from eating people. I mean that. I want the stamp. I'm not auditioning for it in this doorway."
-6. Tamsin, deadpan, half a second late: "Disturbance. Unclassified on purpose. The route stands." A napkin gets a stamp. Roxy looks at it like it might bite, and pockets it.
+5. The Courtesy, if you tell the truth or you pick a side for ten minutes or you say you like the trouble. Fenna puts the mittens out, ridiculous, formal. "Your board keeps the bridge from eating people. I mean that. I want the stamp. I'm not auditioning for it in this doorway."
+6. Revna, deadpan, half a second late: "Disturbance. Unclassified on purpose. The route stands." A napkin gets a stamp. Fenna looks at it like it might bite, and pockets it.
 7. She turns to you. The ordinary offer, which is the repair climbing back: "Noodles. Not a metaphor. Actual noodles. Ten minutes, if they're mine. Come or don't. She's not the punishment. She's the other weather. I can bow to weather."
 8. Take the noodles. Say "Ten minutes, yours." Say you are staying two lamps and mean it. Or walk. She does not pursue past the arch. The dedication already happened. It does not chase you.
 
@@ -374,13 +374,13 @@ You can hear it and be silent, answer with a preference that is not a biography 
 **Keepsake.** The stamped napkin in her jacket, which she will pretend to dislike and will not lose. And the song, which she cannot unplay, with your hour audible in the second half if you gave her the hand or the truth.
 
 ### 9. A Minute, Out Loud
-**Where.** The cable bridge, castle steps tiny and gold in the distance, Tamsin a scarlet mark if the watch is on.
+**Where.** The cable bridge, castle steps tiny and gold in the distance, Revna a scarlet mark if the watch is on.
 **Trigger.** The Well, twice, which means she is serious. **Minimum:** Keep.
 
 1. "Minute-dare. Three options. Wave at the stamp if she's on the steps. Wear the goggles so you hear the bridge right. Or bow at the fountain like you mean a small oath and you're willing to look foolish from a height. Pick the one that scares you less. Or cut it down. Or dare me back. I charge a fair rate."
 2. "The wave." / "The goggles." / "The bow." / "You do it." / "Smaller: play one soft chord and don't explain it."
 3. **Wave:** she stands where you can be seen, does not hide you with the jacket, and whoops one short whoop if you do it. The whoop is pride. **Goggles:** she sets the pink dark on you, too big, asks, and waits. "What does the bass do when your eyes are off duty?" She wants them back at the end of the chorus, and she says so before she lets go. **Bow:** she bows with you, late, so you are not the only fool on the bridge. **Smaller:** she plays the soft chord, unplugged in spirit, and does not explain. The not-explaining costs her. You can see the cost and you do not have to pay it.
-4. If you dare her back, she goes. You can follow or watch. At the steps she asks Tamsin, too fast, for a stamp "for a minute-crime." The spike does not survive the ask. Tamsin stamps a card: *Disturbance: permitted. Duration: one song.* Roxy returns with the card in both mittens, goggles up, hair ruined.
+4. If you dare her back, she goes. You can follow or watch. At the steps she asks Revna, too fast, for a stamp "for a minute-crime." The spike does not survive the ask. Revna stamps a card: *Disturbance: permitted. Duration: one song.* Fenna returns with the card in both mittens, goggles up, hair ruined.
 5. "She stamped me. I'm gonna be sick. Look. You produced this. I walked up there because you sent me, which is the whole crime, and I wanted the stamp, which is the worse crime. You can see both."
 6. You can take the card and hand it back, say "Worth the sick," or be silent while she recovers the spike with the wrist of the mitten.
 7. Timed silence here is kind. She uses it to become a headliner again, and she thanks the silence by not covering it with a louder dare.
@@ -445,19 +445,19 @@ She walks half a step slow, pays if you let her, and checks arches. The Wake Che
 
 **The Promise.** "Every errand crosses here, so I'm walking like I invented the fountain. I didn't. I just play louder than a wish." At Banner Crepe she eyes the burnt corners like a hawk with a tab. "If you buy it, I lose on points. If I buy it, I fuss. Pick your winner." On the Dry Side of the Wing she lowers the voice without being asked. "Wet side's for show. Dry side's for the line you don't spend on a wing. I can hear either. I like being placed."
 
-**The Gilded Court.** "Marble's judging the boots. The boots are winning on style and losing on manners. I can live with the score." She gets quieter on the castle steps, a real courtesy to a woman who is tired of being the skyline. "Aurelia can have the oath. I'm not here to tune her down. I'm here because you walked uphill and I have legs and a problem." **Oath Carousel:** "I don't sit a horse that only knows one circle unless the circle is a dare. I'll walk the pole. Hand on the gold, eyes on you. Offer me the next horse and watch me negotiate with a carousel and lose."
+**The Gilded Court.** "Marble's judging the boots. The boots are winning on style and losing on manners. I can live with the score." She gets quieter on the castle steps, a real courtesy to a woman who is tired of being the skyline. "Solina can have the oath. I'm not here to tune her down. I'm here because you walked uphill and I have legs and a problem." **Oath Carousel:** "I don't sit a horse that only knows one circle unless the circle is a dare. I'll walk the pole. Hand on the gold, eyes on you. Offer me the next horse and watch me negotiate with a carousel and lose."
 
-**Hexwood Carnival.** "Hot sugar and a loudspeaker telling secrets. Rude. I respect a venue that confesses in public." She calls the hat a coop once, fond, and not to Carmine's face unless you dare her. **The Violet Wheel:** "From up here the venue looks like a palm. If you tell Rue I said palm, she'll invoice me. Hold the gondola with me. It shifts. I shift more. That's the bit. It's also physics." **Manor of Maybe:** "Something says boo, I boo back. You can take the mitten. The dark doesn't get a free scare on my guest. I talk big until it's actually dark. Then I talk small. You've heard this mix. The hill taught it."
+**Hexwood Carnival.** "Hot sugar and a loudspeaker telling secrets. Rude. I respect a venue that confesses in public." She calls the hat a coop once, fond, and not to Delyth's face unless you dare her. **The Violet Wheel:** "From up here the venue looks like a palm. If you tell Glynn I said palm, she'll invoice me. Hold the gondola with me. It shifts. I shift more. That's the bit. It's also physics." **Manor of Maybe:** "Something says boo, I boo back. You can take the mitten. The dark doesn't get a free scare on my guest. I talk big until it's actually dark. Then I talk small. You've heard this mix. The hill taught it."
 
-**Siren's Lagoon.** Ally ground. She relaxes a tooth of zipper she doesn't mention. "Nyra's harbour. I'll be good. I'll be good-adjacent. Nobody leaves a landing sad. That's our whole treaty, and it's the best rule in the walls." **Stolen Tide:** "She'd lift you as the good crate. I'll just sit in the boat wrong and take spray on the leather like I meant to join the tide. Shove over. The mitten's yours if the fall sounds like a drop." **The Crimson Excuse:** "A drop in a costume. I'm going quiet at the top. You've been warned. The warning is the flirt. Bar, or mitten. I can be brave in a boat the same as a chain."
+**Siren's Lagoon.** Ally ground. She relaxes a tooth of zipper she doesn't mention. "Nima's harbour. I'll be good. I'll be good-adjacent. Nobody leaves a landing sad. That's our whole treaty, and it's the best rule in the walls." **Stolen Tide:** "She'd lift you as the good crate. I'll just sit in the boat wrong and take spray on the leather like I meant to join the tide. Shove over. The mitten's yours if the fall sounds like a drop." **The Crimson Excuse:** "A drop in a costume. I'm going quiet at the top. You've been warned. The warning is the flirt. Bar, or mitten. I can be brave in a boat the same as a chain."
 
-**The Velvet Revue.** "She sells the ballad. I sell the bruise under it. I'll clap on time and be awful in the wings, which is our deal, and the deal is fond." She does not steal Rosa's light. Under the marquee she looks up, respects the blow of a kiss with a flight path, and murmurs, "If you need the other kind of loud, she's glorious. If you need the volume to come down after, that's me. I'm not handing you off. I'm saying I know the set."
+**The Velvet Revue.** "She sells the ballad. I sell the bruise under it. I'll clap on time and be awful in the wings, which is our deal, and the deal is fond." She does not steal Marci's light. Under the marquee she looks up, respects the blow of a kiss with a flight path, and murmurs, "If you need the other kind of loud, she's glorious. If you need the volume to come down after, that's me. I'm not handing you off. I'm saying I know the set."
 
-**Rue's Ring Toss.** "I throw like a chorus. Too big. If I ring one, it's a scandal, and I will demand a scandal's applause. Cheer small. The hex might revise me into a cautionary tale."
+**Glynn's Ring Toss.** "I throw like a chorus. Too big. If I ring one, it's a scandal, and I will demand a scandal's applause. Cheer small. The hex might revise me into a cautionary tale."
 
 **The Swooning Bell.** She taps it with a mitten. It dings, pathetic. She bows to the bell. "I am the high striker. This is a conflict of interest. Hit it. I'll gasp late. If you ring the top, I kneel, and the kneel is not a bit."
 
-**Broadside of Roses.** "Cannons and flowers. Nyra's whole theology, and she's right. I'll aim one at the Wheel and one wherever you point. Point at me and I'll allow the direct hit. I've taken worse from a clipboard."
+**Broadside of Roses.** "Cannons and flowers. Nima's whole theology, and she's right. I'll aim one at the Wheel and one wherever you point. Point at me and I'll allow the direct hit. I've taken worse from a clipboard."
 
 **Fountain of Small Oaths.** "Left wing takes a real wish. Right wing takes a performance. I won't spend your glimmer for you. I'll stand in the spray and fail to listen. I'm bad at failing. Talk into your fist if it's secret. I'll be proud of the fist."
 
@@ -505,9 +505,9 @@ She tries to pay. She frets that paying stole your choice. The fret is part of t
 
 **Three she pretends to like.** She will not mock you for holding them. The pretend is a short play, and the face ends it.
 
-- **Fountain Cups' gold cordial.** "Ceremonial." Her mouth goes polite and incorrect. She gets through three sips because Aurelia's stall is somebody's craft, and then she whispers, "It bows. I bowed back. We're done."
-- **Candy Hex's sugared petal.** "Experimental. I'm a patient woman." She says this at speed, which collapses the claim, and negotiates a crumb off the mitten with another mitten, losing. "Rue would call this a lesson. I call it sticky. I respect sticky. I want chili."
-- **Orange Peel Bar's peel sparkler, Rosa's order.** "Structural. Aromatic. I love structure." The peel wins. She coughs, recovers, bows toward the revue without looking. "Rosa will never hear about the cough. You heard about the cough. That's different. That's us."
+- **Fountain Cups' gold cordial.** "Ceremonial." Her mouth goes polite and incorrect. She gets through three sips because Solina's stall is somebody's craft, and then she whispers, "It bows. I bowed back. We're done."
+- **Candy Hex's sugared petal.** "Experimental. I'm a patient woman." She says this at speed, which collapses the claim, and negotiates a crumb off the mitten with another mitten, losing. "Glynn would call this a lesson. I call it sticky. I respect sticky. I want chili."
+- **Orange Peel Bar's peel sparkler, Marci's order.** "Structural. Aromatic. I love structure." The peel wins. She coughs, recovers, bows toward the revue without looking. "Marci will never hear about the cough. You heard about the cough. That's different. That's us."
 
 **What she gives, by stage.**
 
@@ -515,10 +515,10 @@ She tries to pay. She frets that paying stole your choice. The fret is part of t
 - **Hail.** Her name, de-posterized, and a hot-pink pick transferred in the open mitten after the panic-and-proof. "This is the whole transfer. Don't lose it in a pocket smaller than my personality. I know that's every pocket."
 - **Keep.** The stall, paid, and SPK on a napkin in mitten-script, a credit, not a name. She will try to buy the second round and survive your no to the buying.
 - **Favour.** A loan of the goggles for one chorus, asked back. And the blank bar torn from a setlist, the first piece of paper, fuzz on it, a rest. "Don't clap. You can keep it in a fist. Fists are allowed."
-- **Oath.** The dedication itself, in the show or the dent in the parade, too specific to swap. Plus a second pick with a rest scratched in so badly it looks like a bird. She insists. The bird is a rest. The card Tamsin stamped, if the Courtesy happened, stays in Roxy's jacket. That one is hers. She will show it if you ask.
+- **Oath.** The dedication itself, in the show or the dent in the parade, too specific to swap. Plus a second pick with a rest scratched in so badly it looks like a bird. She insists. The bird is a rest. The card Revna stamped, if the Courtesy happened, stays in Fenna's jacket. That one is hers. She will show it if you ask.
 - **Margin.** The spoken rest, undecorated, and the paper that leaves the gate: the corner, or the bird, your choice if both exist. "Dawn eats the vow. That's why it's dear. The pick is just a pick in the morning. The hour was the hour. Come back and I'll still be too tall."
 
-**Five pieces, Riot Wear and Cartridge Heart. Tag copy.**
+**Five pieces, Rask Wear and Cartridge Heart. Tag copy.**
 
 1. **The Front Row patch.** Black, pink stitch, meant for a jacket that has already lived. Tag: "FRONT ROW ISN'T A SPOT. It's a confession. Wash cold. We don't."
 2. **The Spike knit.** Hot pink, one deliberate wilt built into the pattern. Tag: "ONE SPIKE. DON'T WORRY IT. THAT'S MY JOB. Yours is the aisle."

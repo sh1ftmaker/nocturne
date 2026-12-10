@@ -4,42 +4,42 @@ import { webURL } from './util.js';
 // spot = Blender (x, y, yaw) from the contract, used only if the MASCOT mark is missing.
 export const CAST = {
   knight: {
-    name: 'Dame Aurelia Voss', short: 'Aurelia', title: 'Knight-Consort', age: 29, color: '#e6b455',
+    name: 'Dame Solina Varrow', short: 'Solina', title: 'Knight-Consort', age: 29, color: '#e6b455',
     spot: [0, 72, 0], favourite: /cocoa|almond|pear|toast/i, courtAnim: 'curtsy', showAnim: ['changing', 'bow'],
     farewell: 'Still yours, only farther off. Go well, Ser. I keep the grin on duty.',
     court: 'Ser. One knee, glove open, all the time you wish. Will you stay, or shall I rise?',
     gift: 'A tribute. Rise, Keeper of This Treat. My oaths hold, and so does my delight.',
   },
   roxy: {
-    name: 'Roxy Riot', short: 'Roxy', title: 'Headliner', age: 26, color: '#ff4fb4',
+    name: 'Fenna Rask', short: 'Fenna', title: 'Headliner', age: 26, color: '#ff4fb4',
     spot: [82, 24, -1.3], favourite: /sour|popping|strap|citrus/i, courtAnim: 'blowkiss', showAnim: ['soundcheck', 'dance'],
     farewell: "All received, hotshot. The bit ends, the night does not. Go cause trouble.",
     court: "Empty bridge, nobody in it. Be the somebody, or heckle me.",
     gift: "Green room, and you came bearing snacks. That is a louder compliment than roses.",
   },
   witch: {
-    name: 'Carmine Rue', short: 'Carmine', title: 'High Hex', age: 32, color: '#a35cff',
+    name: 'Delyth Glynn', short: 'Delyth', title: 'High Hex', age: 32, color: '#a35cff',
     spot: [-82, 22, 1.35], favourite: /caramel|violet|toffee|apple/i, courtAnim: 'bow', showAnim: ['paperstar', 'pose'],
     farewell: 'Off you wander. I leave a wicked light on for your sort.',
     court: 'A hat-tip spills paper stars. Keep a fortune, or give it back.',
     gift: 'For me? I prepared a rhyme. It fainted on arrival. I accept.',
   },
   pirate: {
-    name: 'Captain Nyra Keel', short: 'Nyra', title: 'Mistress of the Lagoon', age: 30, color: '#29c6c9',
+    name: 'Captain Nima Corsen', short: 'Nima', title: 'Mistress of the Lagoon', age: 30, color: '#29c6c9',
     spot: [60, -52, -0.85], favourite: /chocolate|peach|yuzu|citrus|shortbread/i, courtAnim: 'bow', showAnim: ['watch', 'bow'],
     farewell: 'Fair winds, then. The dock keeps its honest view without us.',
     court: 'Board, or stay on the planks. I am greedy for the company either way.',
     gift: 'A shared dessert outranks every charted treasure. Your half waits.',
   },
   princess: {
-    name: 'Princess Rosalind Bellefleur', short: 'Rosalind', title: 'Prima', age: 27, color: '#ff8fc4',
+    name: 'Princess Marcella Rosemere', short: 'Marcella', title: 'Prima', age: 27, color: '#ff8fc4',
     spot: [-66, -56, 0.85], favourite: /rose|puff|champagne|macaron|pistachio/i, courtAnim: 'curtsy', showAnim: ['cabaret', 'dance'],
-    farewell: 'A clean cue, kept beautifully. Rosa saves the rest for another evening.',
-    court: 'The next dance belongs to Rosa. May Rosa lead? Waiting looks gorgeous too.',
-    gift: 'Rosa accepts, curtsy and all. Care in the choosing was the real compliment.',
+    farewell: 'A clean cue, kept beautifully. Marci saves the rest for another evening.',
+    court: 'The next dance belongs to Marci. May Marci lead? Waiting looks gorgeous too.',
+    gift: 'Marci accepts, curtsy and all. Care in the choosing was the real compliment.',
   },
   valkyrie: {
-    name: 'Tamsin Ardent', short: 'Tamsin', title: 'Guildblade of the Lantern Guild', age: 28, color: '#d2452f',
+    name: 'Revna Harth', short: 'Revna', title: 'Guildblade of the Lantern Guild', age: 28, color: '#d2452f',
     spot: [-18.5, 103, 0.6], favourite: /almond|honey|violet/i, courtAnim: 'bow', showAnim: ['changing', 'cheer'],
     farewell: 'Dismissed, warmly. Come spoil my paperwork again sometime.',
     court: 'Spare line on the quest board. Sign if the terms suit your nerve.',
@@ -53,7 +53,7 @@ export const MASCOT_IDS = Object.keys(CAST);
 // courtship tree, no dates. Her name and lines live in data/wanderer.json; these are the fall-backs.
 export const WANDERER = {
   id: 'darkness',
-  name: 'Willa Dane', short: 'Willa', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
+  name: 'Orla Calder', short: 'Orla', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
   model: 'assets/vrm/darkness.vrm',
   // the 13 baked clips are borrowed from a plush mascot and retargeted onto her humanoid at load
   motion: 'assets/glb/mascot_knight.glb',

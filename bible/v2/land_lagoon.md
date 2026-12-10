@@ -3,11 +3,11 @@ id: `lagoon`
 
 ## 1. The Feeling
 
-Siren's Lagoon is a descent into a theft you are invited to co-sign. The city climbs away toward gold and noise; down here the floor is wet, the air is brine and orange peel, and Captain Nyra Keel, two and a half metres of crimson coat, holds a rail as if the harbour were a lining she might open. The dock is short on purpose. Every ten steps there is a knot, a cup, a cannon, a bench that will dip, or a place where two people must decide who stands inside the coil. Paperwork makes the kidnapping funny. Heat is the mist, the boat sitting lower on one side, the warm chain under the swinging hull, a kneel on boards that darken under wool. A wave from the compass can be returned from a height that makes the gesture travel. A follow can be logged as mutiny. A leaving at the stair is a full answer. She does not come past the arch.
+Siren's Lagoon is a descent into a theft you are invited to co-sign. The city climbs away toward gold and noise; down here the floor is wet, the air is brine and orange peel, and Captain Nima Corsen, two and a half metres of crimson coat, holds a rail as if the harbour were a lining she might open. The dock is short on purpose. Every ten steps there is a knot, a cup, a cannon, a bench that will dip, or a place where two people must decide who stands inside the coil. Paperwork makes the kidnapping funny. Heat is the mist, the boat sitting lower on one side, the warm chain under the swinging hull, a kneel on boards that darken under wool. A wave from the compass can be returned from a height that makes the gesture travel. A follow can be logged as mutiny. A leaving at the stair is a full answer. She does not come past the arch.
 
 **Palette.** Turquoise, lit from under the water. Crimson and old gold. Teal glass. Violet sky, the park's only sky. Amber of scorched orange peel. Salt-faded rose on the swinging hull. Wet black rope. Brass. White mist. No daylight blue, no hard white lamp.
 
-**Materials.** Tarred oak, brass, sailcloth, teal glass, painted timber, iron chain, cave stone dark with damp, pearls lying in bowls of the lagoon. Rails meet Nyra at the ribs; that height is correct. Doors are tall and narrow, taken sideways, coat last. Benches are built to dip under her. Her coat, tricorn, and fleece are her body. Do not paint a seam that implies someone inside.
+**Materials.** Tarred oak, brass, sailcloth, teal glass, painted timber, iron chain, cave stone dark with damp, pearls lying in bowls of the lagoon. Rails meet Nima at the ribs; that height is correct. Doors are tall and narrow, taken sideways, coat last. Benches are built to dip under her. Her coat, tricorn, and fleece are her body. Do not paint a seam that implies someone inside.
 
 **Light.** Underwater turquoise. Brazier amber. Lanterns hung at two heights, guest eye and the place her ribs arrive. The waterfall as a moving scrim. A porthole full of the Wheel's violet. In the last act, gold arrives as a reflection in the basin. The pennant takes a thread of it along the hem.
 
@@ -57,13 +57,13 @@ A two-minute boat circuit. The queue runs the water edge under the two-height la
 
 1. Load. The boat kisses the fender. Horn: "Sit before you decide. Deciding is the circuit."
 2. Cast-off, lanterns lighting in a wave. "One circuit. Blink once if the theft was your idea. The log can take the truth."
-3. Under the fall, the mist takes the park away. This is the thrill: the sound is only water, the boat is too small, a shoulder is a fact. Empty seat, the horn says: "Answer the water, or the person beside you." If Nyra is in the seat the horn stays dead. She spends one plain sentence. She buttons the captain back on before the dark breaks.
+3. Under the fall, the mist takes the park away. This is the thrill: the sound is only water, the boat is too small, a shoulder is a fact. Empty seat, the horn says: "Answer the water, or the person beside you." If Nima is in the seat the horn stays dead. She spends one plain sentence. She buttons the captain back on before the dark breaks.
 4. The cave mouth. Your voice returns late. "Say one thing. Do not let the rock keep it."
 5. The fender again. "Circuit closed. Keep what you stole. A refusal counts as cargo."
 
 **Photo.** A lantern cluster at the fall's left edge flashes once as the mist frames the boat. That lantern dips, one beat early: the ask. No nod, no flash. A mitten over the lens ends it.
 
-**The next seat.** The hull is weighted for 2.45 metres of coat. It dips on the guest's side and makes a lean that wants an answer. The plain sentence exists only in her mouth and only in that mist. Any other mascot still changes the waterline. If Nyra is on the rail instead, she salutes the boat as a foreign flag and lets the horn be rude on her behalf. You can take the mitten, hold the gunwale, or let her narrate the whole soft fear.
+**The next seat.** The hull is weighted for 2.45 metres of coat. It dips on the guest's side and makes a lean that wants an answer. The plain sentence exists only in her mouth and only in that mist. Any other mascot still changes the waterline. If Nima is on the rail instead, she salutes the boat as a foreign flag and lets the horn be rude on her behalf. You can take the mitten, hold the gunwale, or let her narrate the whole soft fear.
 
 ### The Crimson Excuse
 Ninety seconds. A swinging hull painted with salt-faded roses, bow to the mast. The queue is a chalk wall of excuses, boards at guest height and one board shamefully high, already smudged by wool. Write a short excuse, cross one out, or board with none. The loader reads the newest line as the bar comes down.
@@ -105,33 +105,33 @@ Three minutes. Twice in the show block. The queue is the dock itself: brass boot
 
 **Photo.** From the dock, during the kneel: her on the wet step, guest-heads in the foreground, pennant above. A second frame at the rose burst. A lantern on the rail dips once for "the lens is up." You can turn away. She will put a mitten over any camera that did not wait for the dip.
 
-**Beside her.** The rail is the seat. Up there you are inside the job, and the job has bent. A second mascot in the boot-dots turns the last salute into the city's argument: Roxy may whistle from the stair landing, and Nyra allows it; Aurelia on the north stair means the salute to the gate is a choice not to salute the castle. Nobody pursues. You can throw the kiss from the rail, match her bow, or step back down and leave her the height.
+**Beside her.** The rail is the seat. Up there you are inside the job, and the job has bent. A second mascot in the boot-dots turns the last salute into the city's argument: Fenna may whistle from the stair landing, and Nima allows it; Solina on the north stair means the salute to the gate is a choice not to salute the castle. Nobody pursues. You can throw the kiss from the rail, match her bow, or step back down and leave her the height.
 
 ## 4. The Nooks
 
 ### The Excuse's Shadow
-Under the resting hull of The Crimson Excuse. Painted roses cover the belly of the ship as well as the flanks. The chain stays warm after a cycle. A crate-bench for two sits against a piling, and the dock's boots pass at eye level beyond a rose trellis. You get in through a gap a guest walks upright and Nyra takes sideways, coat last, muttering at the epaulette. One guest. The room knows.
+Under the resting hull of The Crimson Excuse. Painted roses cover the belly of the ship as well as the flanks. The chain stays warm after a cycle. A crate-bench for two sits against a piling, and the dock's boots pass at eye level beyond a rose trellis. You get in through a gap a guest walks upright and Nima takes sideways, coat last, muttering at the epaulette. One guest. The room knows.
 
-From inside you see the swing's shadow slice the roses, then, at each apex, a strange quiet and the rush coming back. You hear chalk, chain, and the loader reading excuses. You do not see the castle. The hull eats the gold, which is why she uses it. She brings a keep here to drop the captain voice and blame the chain, to ask for a cheek-kiss with the ride as the alibi, or to hide a plain sentence from the north stair. A guest can stay in the gap, where it is still the dock. Roxy, if the stair has gone badly, will sit the crate and obey their old rule: nobody leaves a landing sad. Aurelia treats the threshold as a border and will talk from outside it, cape shut, which Nyra respects and enjoys too much.
+From inside you see the swing's shadow slice the roses, then, at each apex, a strange quiet and the rush coming back. You hear chalk, chain, and the loader reading excuses. You do not see the castle. The hull eats the gold, which is why she uses it. She brings a keep here to drop the captain voice and blame the chain, to ask for a cheek-kiss with the ride as the alibi, or to hide a plain sentence from the north stair. A guest can stay in the gap, where it is still the dock. Fenna, if the stair has gone badly, will sit the crate and obey their old rule: nobody leaves a landing sad. Solina treats the threshold as a border and will talk from outside it, cape shut, which Nima respects and enjoys too much.
 
-### Keel's Locker
+### Corsen's Locker
 Three wet steps down from the rail, a tall narrow door, a rope knot for a knocker. Inside: two hooks at her height, one hook set spitefully lower, a bench, a map table slightly too big for the room, one lantern, and a porthole framed so the Violet Wheel sits in it like a held breath. Build the angle until that is true. One guest. The room knows.
 
-You see Hexwood's violet turning, slow, none of its secrets readable. You hear the fall muffled, rope against the hull, and sometimes a kindness from Carmine's speakers arriving a whole sentence late. Nyra uses it to take the tricorn off, to rebutton the coat wrong where only one person can see, and, if the night has earned it, to say she does not want treasure, she wants the watch where you never check the time. You can enter, ask who else is allowed to know you were here, or remain in the doorway with the rail still public at your back. Roxy treats the locker as the quiet bar after Smuggler's Stair. Anyone else is a guest of the captain, announced, or they are not in the room.
+You see Hexwood's violet turning, slow, none of its secrets readable. You hear the fall muffled, rope against the hull, and sometimes a kindness from Delyth's speakers arriving a whole sentence late. Nima uses it to take the tricorn off, to rebutton the coat wrong where only one person can see, and, if the night has earned it, to say she does not want treasure, she wants the watch where you never check the time. You can enter, ask who else is allowed to know you were here, or remain in the doorway with the rail still public at your back. Fenna treats the locker as the quiet bar after Smuggler's Stair. Anyone else is a guest of the captain, announced, or they are not in the room.
 
 ## 5. Shops
 
-### Keel & Compass
+### Corsen & Compass
 At the foot of the gangway. A chart room that spilled: tilted drawers, rope samples, crimson thread, teal lamp, and a window compass aimed at the mast like the one in the planks. Bosun Marr haggles only in complete sentences, calls every guest cargo, and looks personally betrayed if you buy the cheapest knot.
 
 1. **Tide Sash** — 16 Glimmers — Wear. "Crimson, tied in front. You are still not inside the coat."
 2. **Not-North Pin** — 8 Glimmers — Wear. "Points at the mast. North may file a complaint at dawn."
-3. **The Guest's Knot** — 12 Glimmers — Gift: Nyra. "Brass, and smug. Mittens lose to it. That is the present."
-4. **Crimson Button** — 6 Glimmers — Gift: Nyra. "For a coat buttoned in a hurry. Notice, or have mercy."
-5. **Marque Card** — 10 Glimmers — Wear, or gift: Nyra. "Blank permission. Wear it at the cuff, or sign it back without a speech."
-6. **Empty Frame** — 22 Glimmers — Gift: Aurelia. "Small gold, nothing in it. For the Dame, if a promise should stay off the poster."
-7. **East Wind Pick** — 14 Glimmers — Gift: Roxy. "Teal, hot-pink grip. For the stair's other thief. She will play it once."
-8. **Returned Smiling** — 9 Glimmers — Gift: Tamsin. "A cargo tag. She will call it a form, then stamp it where you can see."
+3. **The Guest's Knot** — 12 Glimmers — Gift: Nima. "Brass, and smug. Mittens lose to it. That is the present."
+4. **Crimson Button** — 6 Glimmers — Gift: Nima. "For a coat buttoned in a hurry. Notice, or have mercy."
+5. **Marque Card** — 10 Glimmers — Wear, or gift: Nima. "Blank permission. Wear it at the cuff, or sign it back without a speech."
+6. **Empty Frame** — 22 Glimmers — Gift: Solina. "Small gold, nothing in it. For the Dame, if a promise should stay off the poster."
+7. **East Wind Pick** — 14 Glimmers — Gift: Fenna. "Teal, hot-pink grip. For the stair's other thief. She will play it once."
+8. **Returned Smiling** — 9 Glimmers — Gift: Revna. "A cargo tag. She will call it a form, then stamp it where you can see."
 
 ### Pearl Counter
 Against the wet stone by the cave gap. A low glass counter, pearls in bowls of lagoon water, lamps beneath so they read as small moons. Locket Vesper counts the pearls, then your pause, and wraps the choice as if paper could keep a secret.
@@ -139,10 +139,10 @@ Against the wet stone by the cave gap. A low glass counter, pearls in bowls of l
 1. **Lantern Pearl** — 18 Glimmers — Wear. "One pearl on tide-ribbon, where a lantern would sit. It does not light. You stand closer."
 2. **Cave Glass** — 11 Glimmers — Wear. "A pretty echo, corked. Quiet, until you are not."
 3. **Peel Bead** — 7 Glimmers — Wear. "Warm the bracelet and the brazier arrives in a cuff."
-4. **Rope Bow** — 20 Glimmers — Wear, if you dare the Revue; gift: Rosa. "Tuned like rope. For the Prima. She will call the theft a duet."
-5. **Corked Reading** — 15 Glimmers — Gift: Carmine. "One line, in pencil. She will edit it, and she will keep the cork."
-6. **Hour with a Lid** — 28 Glimmers — Gift: Nyra. "Shut until dawn. Hand it over without explaining, or keep it and be haunted politely."
-7. **Violet Marble** — 8 Glimmers — Gift: Carmine. "The Wheel, pocket-sized. She will call it obvious and put it in the hat."
+4. **Rope Bow** — 20 Glimmers — Wear, if you dare the Revue; gift: Marci. "Tuned like rope. For the Prima. She will call the theft a duet."
+5. **Corked Reading** — 15 Glimmers — Gift: Delyth. "One line, in pencil. She will edit it, and she will keep the cork."
+6. **Hour with a Lid** — 28 Glimmers — Gift: Nima. "Shut until dawn. Hand it over without explaining, or keep it and be haunted politely."
+7. **Violet Marble** — 8 Glimmers — Gift: Delyth. "The Wheel, pocket-sized. She will call it obvious and put it in the hat."
 8. **Two-Lamp Chain** — 24 Glimmers — Wear. "Two pearls, one chain. Legal. The clasp gives up at dawn."
 
 ## 6. Food and Drink
@@ -241,9 +241,9 @@ In the cool under *Mutiny*, where the Excuse's shadow can reach the glasses. Thi
 
 ## 9. After Dark Turns Darker
 
-**Act I — Rope's Up.** Lanterns wake from the wet stair downward, teal first, crimson after. The basin goes from black glass to underlit turquoise. The pennant climbs last, and anyone on the dock can watch the halyard or miss it and still be loved by rule seven. Nyra is on the rail. She salutes the far gate once. She does not come down. Stolen Tide takes a quiet circuit. The Excuse sways and does not spend itself. Roses are loaded and unfired. Both nooks are open and unannounced. A wave from the compass gets the tricorn tipped. A walk up the stair gets nothing but the salute, which is not a sulk.
+**Act I — Rope's Up.** Lanterns wake from the wet stair downward, teal first, crimson after. The basin goes from black glass to underlit turquoise. The pennant climbs last, and anyone on the dock can watch the halyard or miss it and still be loved by rule seven. Nima is on the rail. She salutes the far gate once. She does not come down. Stolen Tide takes a quiet circuit. The Excuse sways and does not spend itself. Roses are loaded and unfired. Both nooks are open and unannounced. A wave from the compass gets the tricorn tipped. A walk up the stair gets nothing but the salute, which is not a sulk.
 
-**Act II — Small Oaths.** The wish-bell from the Promise arrives one bar late, softened by the fall. Braziers reach full amber. Nyra comes down the gangway sideways and starts walking the loop. If you follow, she logs the mutiny as yours and smiles like a clerk who has won. Tokens and chalk queues open. She will name the turning she would confiscate, the stair or the north steps, and then not take it. The fountain is still your right. The log's page fills with stamps too big for the lines.
+**Act II — Small Oaths.** The wish-bell from the Promise arrives one bar late, softened by the fall. Braziers reach full amber. Nima comes down the gangway sideways and starts walking the loop. If you follow, she logs the mutiny as yours and smiles like a clerk who has won. Tokens and chalk queues open. She will name the turning she would confiscate, the stair or the north steps, and then not take it. The fountain is still your right. The log's page fills with stamps too big for the lines.
 
 **Act III — Company.** Show block. The bell, twice. Underlight burns brighter. After the high cannon, petals move on the fall and the basin wears crimson for a minute. If she has a keep and a gap between bells, she takes Stolen Tide, the horn stays dead, and the one plain sentence happens in the mist. The Excuse reaches its full arc. At a keep the roses were already aimed high, in the number. At a favour the rail is offered. Cave lanterns go warmer. You can stay for the watch, ride through it, or take the stair while she is employed, provided you waved. She will call that a stylish absence and she will mean the stylish part.
 

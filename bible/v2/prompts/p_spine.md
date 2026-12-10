@@ -10,23 +10,23 @@ Content line: glamorous, teasing, heated, suggestive and romantic, like a burles
 
 The park is small, dense and vertical: a walled square about 200 m a side that climbs northward. You enter at the low south gate, climb a lantern street to the central plaza called The Promise (fountain with a golden winged statue), and five lands hang off it:
 - The Gilded Court (north, highest, castle on the hill, white marble and gold). Rides: Oath Carousel. Show: Changing of the Charm; the finale Fireworks in the Key of Gold fires from the castle.
-- Hexwood Carnival (west, gothic carnival in a lantern wood). Rides: The Violet Wheel (ferris wheel), Manor of Maybe (haunted dark ride). Games: Rue's Ring Toss, The Swooning Bell (high striker). Show: Paper Star Reading.
+- Hexwood Carnival (west, gothic carnival in a lantern wood). Rides: The Violet Wheel (ferris wheel), Manor of Maybe (haunted dark ride). Games: Glynn's Ring Toss, The Swooning Bell (high striker). Show: Paper Star Reading.
 - Velvet Circuit (east, neon arcade district). Ride: Heartbreaker Express (coaster). Games: Heart Claw (claw machine), Downbeat (rhythm game). Show: Soundcheck for One City.
 - Siren's Lagoon (south-east, low, turquoise water, pirate ship, waterfall). Rides: Stolen Tide (boat ride), The Crimson Excuse (swinging ship). Game: Broadside of Roses (cannon game). Show: Watch, If You Please.
 - The Velvet Revue (south-west, marquee cabaret theatre and backstage alleys). Show: One More Bow.
 - The Promise (hub): Fountain of Small Oaths (wishing game), The Lantern Parade passes through.
 Side passages: the Witch Walk (Hexwood to Revue), the Smuggler's Stair (Circuit to Lagoon), two castle posterns (Court to Hexwood, Court to Circuit).
 Currency: Glimmers. House rules: the Velvet Rope Code.
-Existing shops: First Glance, The Exchange of Glances (hub); Armoury Atelier, Voss & Vow (court); Filigree & Brim, The Charm Cabinet (hexwood); Riot Wear, Cartridge Heart (circuit); Keel & Compass, Pearl Counter (lagoon); Wig & Crown, Encore Perfume (revue).
+Existing shops: First Glance, The Exchange of Glances (hub); Armoury Atelier, Varrow & Vow (court); Filigree & Brim, The Charm Cabinet (hexwood); Rask Wear, Cartridge Heart (circuit); Corsen & Compass, Pearl Counter (lagoon); Wig & Crown, Encore Perfume (revue).
 Existing food and drink: Gate Cup, Banner Crepe, The Last Sun (hub); Marble Kiosk, Swan Step, Fountain Cups (court); Candy Hex, Madam's Pour, Ring & Rind (hexwood); Love Byte Cafe, Amp Sugar, Afterparty Noodles (circuit); The Siren's Kiss, Dock Salt, Tideglass (lagoon); Stage Door Supper, Powder Sweet, Orange Peel Bar (revue).
 
 The six mascots (looks and names are fixed, they have 3D models):
-1. knight: Dame Aurelia Voss, 29, Knight-Consort of The Gilded Court. Huge golden side ponytail, red ribbons, white-and-gold armour, red cape. The face of the park.
-2. roxy: Roxy Riot, 26, headliner of Velvet Circuit. Spiked hot-pink hair, goggles, black leather, fishnets, guitar energy.
-3. witch: Carmine Rue, 32, High Hex of Hexwood Carnival. Crimson hair, wide purple witch hat with gold filigree, purple gown, cape.
-4. pirate: Captain Nyra Keel, 30, Mistress of Siren's Lagoon. Teal hair, tricorn, crimson long coat, gold epaulettes.
-5. princess: Princess Rosalind Bellefleur, 27, Prima of The Velvet Revue. Pink ringlets, jewelled crown, enormous pink-and-cream ball gown. Calls herself "Rosa" in the third person.
-6. valkyrie: Tamsin Ardent, 28, Guildblade of the Lantern Guild, posted at the castle steps in the Court. Long scarlet hair, plate armour, deadpan, runs the park's quest board.
+1. knight: Dame Solina Varrow, 29, Knight-Consort of The Gilded Court. Huge golden side ponytail, red ribbons, white-and-gold armour, red cape. The face of the park.
+2. roxy: Fenna Rask, 26, headliner of Velvet Circuit. Spiked hot-pink hair, goggles, black leather, fishnets, guitar energy.
+3. witch: Delyth Glynn, 32, High Hex of Hexwood Carnival. Crimson hair, wide purple witch hat with gold filigree, purple gown, cape.
+4. pirate: Captain Nima Corsen, 30, Mistress of Siren's Lagoon. Teal hair, tricorn, crimson long coat, gold epaulettes.
+5. princess: Princess Marcella Rosemere, 27, Prima of The Velvet Revue. Pink ringlets, jewelled crown, enormous pink-and-cream ball gown. Calls herself "Marci" in the third person.
+6. valkyrie: Revna Harth, 28, Guildblade of the Lantern Guild, posted at the castle steps in the Court. Long scarlet hair, plate armour, deadpan, runs the park's quest board.
 Supporting cast (posters, PA voices, cameos only): Luna Vex (succubus hostess), Captain Indigo March, Dr. Violette Ohm, Madame Argent Pell, Queen Astraea Lux.
 
 What the guest can physically do in the demo (write for these verbs): walk, look, wave, bow, offer a hand, hold hands and be led, sit beside someone on a bench, give a gift, share food or a drink, pose for a photo, dance, ride every ride seated next to a mascot, play every game with a mascot watching or competing, pick dialogue choices, stay silent, walk away. Mascots can: approach, loom, kneel, curtsy, bow, blow a kiss, beckon, giggle, go shy, cheer, dance, strike a pose, take your hand, lead you somewhere private, sit with you, lean on you, pat your head, hug, lift their hat or cape around you, follow you as a companion.

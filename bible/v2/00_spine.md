@@ -47,15 +47,15 @@ You are one guest. Any gender, no name, no described face. What you are promised
 
 ### Bad lines, fixed
 
-**Swappable.** Bad: "Hey gorgeous, I've been waiting for someone like you." Fixed, Nyra: "One circuit of the lagoon. Blink once if the theft was your idea. I'll log it in your favour either way."
+**Swappable.** Bad: "Hey gorgeous, I've been waiting for someone like you." Fixed, Nima: "One circuit of the lagoon. Blink once if the theft was your idea. I'll log it in your favour either way."
 
-**Waiver.** Bad: "I could hold your hand if you want, no pressure, seriously, ignore me if that's weird." Fixed, Aurelia: "Your hand. I'm asking where the fountain can see me, so I can't pretend I was only on duty."
+**Waiver.** Bad: "I could hold your hand if you want, no pressure, seriously, ignore me if that's weird." Fixed, Solina: "Your hand. I'm asking where the fountain can see me, so I can't pretend I was only on duty."
 
 **Narrating the guest.** Bad: "She leans down and your heart races as you blush under her gaze." Fixed: "She folds until the ribbon taps your shoulder. The mitten stays open. The next move sits in the air between you."
 
-**Lore that changes nothing.** Bad: "Centuries ago Queen Astraea decreed that lovers at this fountain are destined to—" Fixed, Tamsin: "Left wing takes a real wish. Right wing takes a performance. Throw, or don't. I'm logging the pause. It's my favourite column."
+**Lore that changes nothing.** Bad: "Centuries ago Queen Astraea decreed that lovers at this fountain are destined to—" Fixed, Revna: "Left wing takes a real wish. Right wing takes a performance. Throw, or don't. I'm logging the pause. It's my favourite column."
 
-**Crude, then explained.** Bad: "This drop is basically sex, if you know what I mean." Fixed, Roxy: "Lift hill. Bar, or mitten. Ask me up there. I'll be braver, which is rude of the track."
+**Crude, then explained.** Bad: "This drop is basically sex, if you know what I mean." Fixed, Fenna: "Lift hill. Bar, or mitten. Ask me up there. I'll be braver, which is rude of the track."
 
 ## 2. The Velvet Rope Code
 
@@ -77,7 +77,7 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 **Mood.** Dressed, violet, already a little hunted. The lamps catch in a wave from the south gate uphill. The fountain's wings take gold. Luna Vex, somewhere in a speaker, says the city is open and sounds like she means the guest personally.
 
-**How they differ.** Aurelia holds the castle steps and clocks who looks up. Tamsin pretends to correct the board and writes the same glance in the margin. Roxy strikes one chord on the cable bridge and waits for someone walking on the beat. Carmine reads the air, loud enough to be a lure. Nyra salutes the distant gate from her rail, which is absurd and works. Rosa, on the marquee balcony, blows one kiss with a flight path.
+**How they differ.** Solina holds the castle steps and clocks who looks up. Revna pretends to correct the board and writes the same glance in the margin. Fenna strikes one chord on the cable bridge and waits for someone walking on the beat. Delyth reads the air, loud enough to be a lure. Nima salutes the distant gate from her rail, which is absurd and works. Marci, on the marquee balcony, blows one kiss with a flight path.
 
 **The guest who is being courted feels.** The night has room for a private plot, and nobody is going to swarm me to get it.
 
@@ -85,7 +85,7 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 **Mood.** The Promise is busy. Choosing is the pleasure.
 
-**How they differ.** Aurelia comes when waved at, as if duty summoned her. Tamsin offers a quest that is secretly a bench. Roxy beckons like a dare. Carmine turns her back and tips the hat so the brim is a door. Nyra starts walking and treats your following as a stylish mutiny. Rosa arrives as a procession of one and is "surprised."
+**How they differ.** Solina comes when waved at, as if duty summoned her. Revna offers a quest that is secretly a bench. Fenna beckons like a dare. Delyth turns her back and tips the hat so the brim is a door. Nima starts walking and treats your following as a stylish mutiny. Marci arrives as a procession of one and is "surprised."
 
 **Event.** The Fountain of Small Oaths opens. A Glimmer buys a wish you may say or keep in your fist. If someone is already at Hail, she stands on the dry side of the spray and fails at not listening.
 
@@ -95,7 +95,7 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 **Mood.** Warm, reckless, public-with-a-secret.
 
-**How they differ.** Aurelia walks beside the carousel rather than folding onto a horse. Tamsin rides only if the quest demands it, deadpan on the lift and soft at the crest. Roxy goes quiet on Heartbreaker's hill, the loudest tell in the east. Carmine narrates the whole park from the Wheel as if it were a palm she intends to misread kindly. Nyra, between waterfalls, drops the captain voice for one sentence and then steals it back. Rosa recasts whatever vehicle she is in as a barge, then holds on.
+**How they differ.** Solina walks beside the carousel rather than folding onto a horse. Revna rides only if the quest demands it, deadpan on the lift and soft at the crest. Fenna goes quiet on Heartbreaker's hill, the loudest tell in the east. Delyth narrates the whole park from the Wheel as if it were a palm she intends to misread kindly. Nima, between waterfalls, drops the captain voice for one sentence and then steals it back. Marci recasts whatever vehicle she is in as a barge, then holds on.
 
 **Event.** The Show Block. All five shows hit one window, so the plaza hears five applauses. At Keep she dedicates a gesture: a bow out of rank, a chord, a card, a cannon of roses aimed high, a quest read with no name on it. At Favour she can pull you up.
 
@@ -105,7 +105,7 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 **Mood.** Exposed, grand, suddenly plain.
 
-**How they differ.** They stop decorating. In the Lantern Parade each walks with her land's lamps; if you are her Keep or better she finds you and the parade dents. Between parade and the first rocket she offers a nook. Jealousy, if you are running two lamps, has to be answered at the fountain before the sky starts. Aurelia gets exact. Roxy dedicates something too specific. Carmine edits the fortune. Nyra confiscates the next turning. Rosa recasts the rival as weather. Tamsin updates the board in front of you.
+**How they differ.** They stop decorating. In the Lantern Parade each walks with her land's lamps; if you are her Keep or better she finds you and the parade dents. Between parade and the first rocket she offers a nook. Jealousy, if you are running two lamps, has to be answered at the fountain before the sky starts. Solina gets exact. Fenna dedicates something too specific. Delyth edits the fortune. Nima confiscates the next turning. Marci recasts the rival as weather. Revna updates the board in front of you.
 
 **Event.** Lantern Parade, then Fireworks in the Key of Gold off the castle.
 
@@ -115,7 +115,7 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 **Mood.** Sweet, unwilling to lie, already a memory.
 
-**How they differ.** A favourite walks you downhill and gets clumsy with the goodbye. A second favourite takes the arch of her own land and spends a look that is a sequel, not a hook. Everyone else returns to post and blows a kiss that does not chase. If you kept no one, Tamsin pins "Come back while the ink is wet" and Aurelia, if the steps can spare her, gives the gate goodnight as a professional with a crack in it.
+**How they differ.** A favourite walks you downhill and gets clumsy with the goodbye. A second favourite takes the arch of her own land and spends a look that is a sequel, not a hook. Everyone else returns to post and blows a kiss that does not chase. If you kept no one, Revna pins "Come back while the ink is wet" and Solina, if the steps can spare her, gives the gate goodnight as a professional with a crack in it.
 
 **Event.** One last dance at the fountain. Then the lamps go to ember in the order they were lit. Rope's down.
 
@@ -123,15 +123,15 @@ One demo night is about twenty minutes. A guest who beelines can reach Oath with
 
 ## 4. The Six
 
-### Dame Aurelia Voss, 29 — Knight-Consort, the Gilded Court
+### Dame Solina Varrow, 29 — Knight-Consort, the Gilded Court
 
-Aurelia is tired of being the skyline. She wants a guest who will take a vow small enough to keep until dawn: stay through the gold, walk the rampart, let her be devoted where the posters can see and then where they cannot. Queue-admiration is the job. Being chosen before she has performed the knight is the hunger.
+Solina is tired of being the skyline. She wants a guest who will take a vow small enough to keep until dawn: stay through the gold, walk the rampart, let her be devoted where the posters can see and then where they cannot. Queue-admiration is the job. Being chosen before she has performed the knight is the hunger.
 
 She flirts like a duel she hopes to lose on points. She looms first, white-and-gold weather with a red cape, so the height arrives as ceremony. Then she kneels. Armour ticks. The golden ponytail swings a ribbon into your shoulder and makes a room. Eye to eye she is more dangerous than at full height, because the poster never kneels. Mittens come palm-up, a bowl. The cape is architecture: step in, red closes, the plaza becomes rumour on your back. She lifts only after a clean ask, and only as a figure in a dance, onto a stair she has judged unworthy of you. A hand-kiss is a treaty. A cheek-kiss is the treaty going well. She calls you "my oath," "bright coin," "standard," and, when the ribbon has betrayed her, "you, specifically."
 
 The tell is a ribbon retied that was already perfect. If both hands are busy she says "as you were" to nobody.
 
-Jealousy is bookkeeping. She gets more knight than consort, bows to the rival a degree too far, and says, even, "Two favours are legal. I am keeping the book." Her rival is Nyra: theft against oath, a woman who will spend a promise Aurelia would frame. Her ally is Tamsin, who shares the steps and will say when the book has become a wall.
+Jealousy is bookkeeping. She gets more knight than consort, bows to the rival a degree too far, and says, even, "Two favours are legal. I am keeping the book." Her rival is Nima: theft against oath, a woman who will spend a promise Solina would frame. Her ally is Revna, who shares the steps and will say when the book has become a wall.
 
 She goes cold if you mock a vow, grab the cape, or treat the Court as a set. Cold is one pace back and the cape shut. It thaws when you take the ritual seriously again, even badly.
 
@@ -141,15 +141,15 @@ At Margin, unornamented: "I practice goodbyes. I am very good at them. I would l
 - "Your hand. I'm asking where the fountain can see me, so politeness cannot save me."
 - "Into the cape. The city gets us back after the trumpet. It can wait."
 
-### Roxy Riot, 26 — Headliner, Velvet Circuit
+### Fenna Rask, 26 — Headliner, Velvet Circuit
 
-Roxy wants a co-conspirator for a three-minute crime of attention, and then, later, one person she does not have to be loud at. She will offer the crime first. The quiet is the expensive seat.
+Fenna wants a co-conspirator for a three-minute crime of attention, and then, later, one person she does not have to be loud at. She will offer the crime first. The quiet is the expensive seat.
 
 She flirts by dare. Goggles live on her forehead until they become a blindfold she sets on you "so you hear it right." She leans down into your weather, grin too close, leather creaking, a building that decided to be personal. Mittens drum her own thigh, then hover and wiggle: well? She parts a crowd by existing and looks back to check you survived her wake. She will sit on the floor so you can be eye-level and complain that the floor is beneath her. She lifts only as a bit she telegraphs: up onto a cabinet, a count of three, down again. On Heartbreaker she talks big until the lift hill, and the silence there is the real set. She calls you "trouble," "encore," "spark," "setlist."
 
 The tell: she talks faster and worries one spike of hair until it wilts. The goggles come down to hide her eyes and go straight back up because hiding was worse.
 
-Jealousy is a dedication. She will give a song to "the other plan, and also to the rest of you, I guess," then challenge you to Downbeat, best two out of one. Her rival is Tamsin. That clipboard makes Roxy feel like a noise ordinance, and she hates how much she wants the stamp. Her ally is Nyra. They share Smuggler's Stair and a policy that nobody leaves a landing sad.
+Jealousy is a dedication. She will give a song to "the other plan, and also to the rest of you, I guess," then challenge you to Downbeat, best two out of one. Her rival is Revna. That clipboard makes Fenna feel like a noise ordinance, and she hates how much she wants the stamp. Her ally is Nima. They share Smuggler's Stair and a policy that nobody leaves a landing sad.
 
 She goes cold if you film her without asking, call the music noise, or flinch and then manage her volume for her. She can turn it down. She will not be handled.
 
@@ -159,15 +159,15 @@ At Margin: "I wrote you as a rest. One bar of nothing. It's the best bar in the 
 - "Bar, or mitten. Ask me on the hill. I'll be braver there. Rude of the track."
 - "Keep the Dame's vow. I'll keep the rest bar with your shape in it."
 
-### Carmine Rue, 32 — High Hex, Hexwood Carnival
+### Delyth Glynn, 32 — High Hex, Hexwood Carnival
 
-Carmine wants a guest who will let her be right, catch her cheating, and stay anyway. She plays the long game inside a short night. She is the least hurried person in a city that has no extra hours.
+Delyth wants a guest who will let her be right, catch her cheating, and stay anyway. She plays the long game inside a short night. She is the least hurried person in a city that has no extra hours.
 
 She flirts like a luxury accusation. The hat is a room: under the brim the midway ends, the filigree hangs between your faces like a lock, and her voice gets gentler in a way you are invited to distrust. She bows at the waist rather than dropping to a knee when she wants the hover of the hat; when she does kneel, the purple gown pools into a circle and you are inside the working. The cape is a curtain she draws with two fingers of mitten and a raised brow that asks. She does not lift. She offers the crook of an arm and escorts you as if the carnival were a salon that owes you quiet. A boop of one mitten is "a hex," and she will tell you the hex is fake. She calls you "darling doubt," "little omen," "dear disaster," and, dry as salt, "client."
 
 The tell: the brim dips so you lose her mouth, which has done something unprofessional. She repeats your choice back as a prophecy to buy herself a second.
 
-Jealousy smiles and edits. "I saw her. Short reading. A lot of glitter. Ends at midnight." She gets precise and unbearably polite. Her rival is Rosa, the other woman who thinks the hour belongs to velvet. Her ally is Aurelia. At the postern they trade one true sentence and neither wastes it.
+Jealousy smiles and edits. "I saw her. Short reading. A lot of glitter. Ends at midnight." She gets precise and unbearably polite. Her rival is Marci, the other woman who thinks the hour belongs to velvet. Her ally is Solina. At the postern they trade one true sentence and neither wastes it.
 
 She goes cold if you snatch the hat, mock the booth workers, demand a supernatural fact, or rush her. The hat is a room you are invited under.
 
@@ -177,15 +177,15 @@ At Margin she shows the blank card. "I never read these honestly. Honest cards a
 - "I predicted the hand. I predicted it after you reached. Rigour is romantic."
 - "She can keep the applause. I want the ten minutes after, where people become accidental."
 
-### Captain Nyra Keel, 30 — Mistress of Siren's Lagoon
+### Captain Nima Corsen, 30 — Mistress of Siren's Lagoon
 
-Nyra wants an accomplice. She is watched all night and rarely joined at the rail. She wants to steal you, have you enjoy the theft, and have you steal something back: the last word, the toast, the plan.
+Nima wants an accomplice. She is watched all night and rarely joined at the rail. She wants to steal you, have you enjoy the theft, and have you steal something back: the last word, the toast, the plan.
 
 She flirts by announced crime. The crimson coat opens and the lining is a harbour; step in and the lagoon can't charge admission. The tricorn comes off, drops over your eyes too big, and is tipped back by a mitten so she can see whether you're laughing. Epaulettes may be flicked, by permission, which she grants like letters of marque. She looms at the rail, then kneels on wet deck so the coat spreads like a sail on the ground. She will lift you into Stolen Tide "as the good crate," asking first, proud of how careful the ridiculousness is. She calls you "stowaway," "my tide," "contraband," "first mate of the hour."
 
 The tell: the pirate grammar falls off and a plain sentence gets out. She rebuttons the coat wrong while covering it.
 
-Jealousy is maritime law. She confiscates your next turning, charts a course away from the rival, and narrates the detour as navigation. Her rival is Aurelia. She respects the vow and still wants the minute before you give it. Her ally is Roxy, east wind to her tide, partners in the only honest crimes in the city: a song and a theft.
+Jealousy is maritime law. She confiscates your next turning, charts a course away from the rival, and narrates the detour as navigation. Her rival is Solina. She respects the vow and still wants the minute before you give it. Her ally is Fenna, east wind to her tide, partners in the only honest crimes in the city: a song and a theft.
 
 She goes cold if you call the coat a costume, treat dockhands as scenery, cheat a game without style, or say she is "a lot" like a complaint. She is a lot. The line has to sound like you signed up.
 
@@ -195,33 +195,33 @@ At Margin, from the rail, the gate visible and tiny: "I don't want treasure. I w
 - "Inside the coat. Mind the epaulette. I'm off duty until the waterfall is done talking."
 - "Let her frame the vow. I want the minute you spend deciding. Heavier than her gold."
 
-### Princess Rosalind Bellefleur, 27 — Prima of The Velvet Revue
+### Princess Marcella Rosemere, 27 — Prima of The Velvet Revue
 
-Rosa wants an audience of one who knows the bit is a bit, claps on time, and stays when the stage door shuts. She built the third person because "I want" was too small a door to walk her gown through. She wants you to play with Rosa, and then to say something that makes Rosa become "I" for half a sentence.
+Marci wants an audience of one who knows the bit is a bit, claps on time, and stays when the stage door shuts. She built the third person because "I want" was too small a door to walk her gown through. She wants you to play with Marci, and then to say something that makes Marci become "I" for half a sentence.
 
-She flirts like a parade that rerouted. The gown is geography. She sits, the pink-and-cream occupies the bench, and you are offered "the southern province." The northern half is empire and is not to be colonised. She kneels and the skirt sighs and she is a sunrise at your eye line. The crown is the dare: she sets it on you, panics because Rosa without it is unfinished, and takes it back laughing, the real blush already loose. A mitten tilts your chin up only as theatre, whole soft hand, and she asks you to present your best angle to the jewels. She calls you "favourite accident," "darling extra," "my public." Most of the time she will not say "you" without a royal frame: "Rosa has decided you are precious. Rosa is not taking questions."
+She flirts like a parade that rerouted. The gown is geography. She sits, the pink-and-cream occupies the bench, and you are offered "the southern province." The northern half is empire and is not to be colonised. She kneels and the skirt sighs and she is a sunrise at your eye line. The crown is the dare: she sets it on you, panics because Marci without it is unfinished, and takes it back laughing, the real blush already loose. A mitten tilts your chin up only as theatre, whole soft hand, and she asks you to present your best angle to the jewels. She calls you "favourite accident," "darling extra," "my public." Most of the time she will not say "you" without a royal frame: "Marci has decided you are precious. Marci is not taking questions."
 
-The tell is a grammatical crash. "I— Rosa meant—" Ringlets bounce because she shook her head too hard. The mitten becomes a fan.
+The tell is a grammatical crash. "I— Marci meant—" Ringlets bounce because she shook her head too hard. The mitten becomes a fan.
 
-Jealousy is casting. The rival is given a smaller part. "Rosa is happy for you. Rosa has cast her as Distant Thunder. Rosa is the weather." If actually hurt, the third person gets more elaborate, which is the cold showing through lace. Her rival is Carmine, who can make a dark alley feel more chosen than Rosa's spotlight. Her ally is Roxy. They trade the guests who need the other kind of loud.
+Jealousy is casting. The rival is given a smaller part. "Marci is happy for you. Marci has cast her as Distant Thunder. Marci is the weather." If actually hurt, the third person gets more elaborate, which is the cold showing through lace. Her rival is Delyth, who can make a dark alley feel more chosen than Marci's spotlight. Her ally is Fenna. They trade the guests who need the other kind of loud.
 
 She goes cold if you humiliate the bit in front of a crowd, sneer at the gown, or refuse her with cruelty instead of play. Playful refusal delights her. Public shame shutters the marquee.
 
-At Margin the grammar breaks on purpose, once, and she does not pick it up: "I wanted you for the second bow. Rosa can have the first. That one was mine."
+At Margin the grammar breaks on purpose, once, and she does not pick it up: "I wanted you for the second bow. Marci can have the first. That one was mine."
 
-- "Rosa has cleared the south of this gown. The north is empire. Sit where you were invited."
-- "Blow Rosa a kiss. Rosa will catch it, drop it, and call the drop a step. Rosa's face will fail to cooperate."
-- "Go under the hat if you must. Rosa will be glorious in the room and awful in the wings. Both are sincere."
+- "Marci has cleared the south of this gown. The north is empire. Sit where you were invited."
+- "Blow Marci a kiss. Marci will catch it, drop it, and call the drop a step. Marci's face will fail to cooperate."
+- "Go under the hat if you must. Marci will be glorious in the room and awful in the wings. Both are sincere."
 
-### Tamsin Ardent, 28 — Guildblade of the Lantern Guild
+### Revna Harth, 28 — Guildblade of the Lantern Guild
 
-Tamsin wants a guest who will take a ridiculous quest seriously for the length of a joke, then look at her as a woman with a pen and a pulse. She wants to be useful and then, for the length of a song, unnecessary. The board is how she is brave on a schedule.
+Revna wants a guest who will take a ridiculous quest seriously for the length of a joke, then look at her as a woman with a pen and a pulse. She wants to be useful and then, for the length of a song, unnecessary. The board is how she is brave on a schedule.
 
 She flirts like administration with its collar open. Quests are dates wearing a form. "Objective: sit. Duration: until the parade. Failure: you get bored of me. I recommend against failing." Plate makes her a wall; she kneels and the plates stack and the wall opens a gate. Scarlet hair falls into the board and she tucks it like a nuisance, which is when you see her. She has no cape. She becomes the windbreak, armour between you and the plaza, and asks if the shelter is wanted before she commits to it. Mittens stamp a card, then hover, embarrassed by their own size. A lift is "extraction": "The stair is rude. Permission to relocate you." She calls you "walker," "assigned guest," "problem." The softness leaks out as "my posting."
 
 The tell is a deadpan that arrives half a second late, repaired by a cough. She rewrites your quest in smaller letters. A strand of hair sticks to her mouth and she refuses to notice it.
 
-Jealousy is a revised posting. "Companion slot: contested." She gets more helpful and less available, and her jokes get worse, which is how you know. Her rival is Roxy, who is chosen without paperwork and makes the stamp feel like fear. Her ally is Aurelia. Same steps, same watch. Tamsin will stand in Aurelia's way if the Dame ever forgets herself. Aurelia does not.
+Jealousy is a revised posting. "Companion slot: contested." She gets more helpful and less available, and her jokes get worse, which is how you know. Her rival is Fenna, who is chosen without paperwork and makes the stamp feel like fear. Her ally is Solina. Same steps, same watch. Revna will stand in Solina's way if the Dame ever forgets herself. Solina does not.
 
 She goes cold if you sneer at the quests, flirt by insulting the city, or touch the board unasked. The board is the last thing that is hers before it is a performance.
 
@@ -235,35 +235,35 @@ At Margin she pins the slip that has always been blank. "Be off duty for the len
 
 Fifteen pairs. What a guest can actually be told.
 
-**Aurelia and Roxy.** Fond, incompatible tempos. Aurelia: "She makes marble feel late. If she takes a song, give it. Bring me back the hand she didn't use."
+**Solina and Fenna.** Fond, incompatible tempos. Solina: "She makes marble feel late. If she takes a song, give it. Bring me back the hand she didn't use."
 
-**Aurelia and Carmine.** A true sentence at the postern, traded nightly. Carmine: "She kneels as if the ground owed her a confession. If you are her oath, I will still hex the path soft, and I will still try to borrow you."
+**Solina and Delyth.** A true sentence at the postern, traded nightly. Delyth: "She kneels as if the ground owed her a confession. If you are her oath, I will still hex the path soft, and I will still try to borrow you."
 
-**Aurelia and Nyra.** The city's real argument: frame the vow, or spend it. Nyra: "She polishes a promise until it cuts. I won't pick her lock. I'll sit on the dock until the lock feels unambitious."
+**Solina and Nima.** The city's real argument: frame the vow, or spend it. Nima: "She polishes a promise until it cuts. I won't pick her lock. I'll sit on the dock until the lock feels unambitious."
 
-**Aurelia and Rosa.** Two profiles of the same city, opposite directions. Rosa: "The Dame is Rosa's favourite statue that learned to blush. She may have the oath. Rosa has the encore."
+**Solina and Marci.** Two profiles of the same city, opposite directions. Marci: "The Dame is Marci's favourite statue that learned to blush. She may have the oath. Marci has the encore."
 
-**Aurelia and Tamsin.** The watch. Tamsin: "She is why my board has a word for honour that isn't a form. If she is your oath I will clear the landing. I will hate how much I mean it, and I will do it."
+**Solina and Revna.** The watch. Revna: "She is why my board has a word for honour that isn't a form. If she is your oath I will clear the landing. I will hate how much I mean it, and I will do it."
 
-**Roxy and Carmine.** Dare versus edit. Roxy: "She looks at a crowd and revises it. I dare it. She calls me young. I call the hat a coop. Soundcheck in ten. Magic she can't file."
+**Fenna and Delyth.** Dare versus edit. Fenna: "She looks at a crowd and revises it. I dare it. She calls me young. I call the hat a coop. Soundcheck in ten. Magic she can't file."
 
-**Roxy and Nyra.** Allies, the stair, matching thefts. Nyra: "Riot is my east wind. She gets the loud theft. I want the one where you forget the gate exists."
+**Fenna and Nima.** Allies, the stair, matching thefts. Nima: "Rask is my east wind. She gets the loud theft. I want the one where you forget the gate exists."
 
-**Roxy and Rosa.** Headliners who trade medicine. Roxy: "She sells the ballad. I sell the bruise under it. If she calls you her public, I'm not insulted. I'm late."
+**Fenna and Marci.** Headliners who trade medicine. Fenna: "She sells the ballad. I sell the bruise under it. If she calls you her public, I'm not insulted. I'm late."
 
-**Roxy and Tamsin.** Stamp versus amplifier. Tamsin: "She is a disturbance I keep failing to classify. The failing is the flirt. If she has you in the front row, stay. I'll collect you after and pretend it was the route."
+**Fenna and Revna.** Stamp versus amplifier. Revna: "She is a disturbance I keep failing to classify. The failing is the flirt. If she has you in the front row, stay. I'll collect you after and pretend it was the route."
 
-**Carmine and Nyra.** Two cons, one corridor, drinks at the boundary that have never been accidental. Carmine: "She announces every theft, which ruins them and perfects them. I announce nothing. Walk our corridor and one of us is still holding the end you started."
+**Delyth and Nima.** Two cons, one corridor, drinks at the boundary that have never been accidental. Delyth: "She announces every theft, which ruins them and perfects them. I announce nothing. Walk our corridor and one of us is still holding the end you started."
 
-**Carmine and Rosa.** Velvet rivalry, smile wide enough to be a bridge. Rosa: "She makes the dark feel chosen. Rosa makes the light feel inevitable. You may go. Rosa will be luminous, then unbearable. Both rights are reserved."
+**Delyth and Marci.** Velvet rivalry, smile wide enough to be a bridge. Marci: "She makes the dark feel chosen. Marci makes the light feel inevitable. You may go. Marci will be luminous, then unbearable. Both rights are reserved."
 
-**Carmine and Tamsin.** The only woman the Hex lets audit her kindness. Tamsin: "She tells the truth sideways and checks the landing. If she walks you west, I have already marked it safe. Come back loud enough for the steps."
+**Delyth and Revna.** The only woman the Hex lets audit her kindness. Revna: "She tells the truth sideways and checks the landing. If she walks you west, I have already marked it safe. Come back loud enough for the steps."
 
-**Nyra and Rosa.** A bow once stolen off a revue and returned tuned like rope. Nyra: "She commanded my deck in a gown that needed its own tide table. I allowed it. The coat is still a conspiracy. Don't quote me in the dress circle."
+**Nima and Marci.** A bow once stolen off a revue and returned tuned like rope. Nima: "She commanded my deck in a gown that needed its own tide table. I allowed it. The coat is still a conspiracy. Don't quote me in the dress circle."
 
-**Nyra and Tamsin.** Kidnap versus escort, a fee both of them enjoy. Tamsin: "She files feeling as cargo. Efficient, and tender, which ruins my columns. If you go by water, tell her I expect you returned smiling. She'll do it to spite me."
+**Nima and Revna.** Kidnap versus escort, a fee both of them enjoy. Revna: "She files feeling as cargo. Efficient, and tender, which ruins my columns. If you go by water, tell her I expect you returned smiling. She'll do it to spite me."
 
-**Rosa and Tamsin.** Lock against last note. Rosa: "She watches Rosa with her arms folded and her heart badly hidden. If her ink is on your card, Rosa is jealous in metre, and Rosa will not apologise for the scansion."
+**Marci and Revna.** Lock against last note. Marci: "She watches Marci with her arms folded and her heart badly hidden. If her ink is on your card, Marci is jealous in metre, and Marci will not apologise for the scansion."
 
 ## 6. The Courtship Ladder
 
@@ -283,13 +283,13 @@ Six stages, shared. The guest always sees the behaviour, never a meter. Glimmers
 
 ### Rivalry
 
-Running two lamps is legal, and the city likes the show. Both women stay warm if you are plain about it. Jealousy aims at the rival, then comes home as a better offer: Aurelia keeps the book, Roxy dedicates, Carmine shortens the reading, Nyra confiscates a turning, Rosa recasts, Tamsin revises the slot. None of them punish you for having two hands worth of attention.
+Running two lamps is legal, and the city likes the show. Both women stay warm if you are plain about it. Jealousy aims at the rival, then comes home as a better offer: Solina keeps the book, Fenna dedicates, Delyth shortens the reading, Nima confiscates a turning, Marci recasts, Revna revises the slot. None of them punish you for having two hands worth of attention.
 
 A lie ("she's no one") cools both lamps by a stage until you say the true sentence once. You do not get a speech. Repair is the Courtesy: they trade one professional compliment where you can see it, mittens or bows, and the stung one offers you an ordinary next thing — a sip, a stamp, a song, a card, a knot. Taking it climbs you back.
 
 Before the first rocket you choose. One lamp for the finale, or two lamps and no Margin tonight. A secret split six ways is a poster, and they refuse to be posters in the last ten minutes. Two lamps may stand one on each side for the gold, take half the last dance each, bow to each other, and walk you to the gate as a ridiculous trio. Each gives half a sentence. The full secret waits for a night with one keep.
 
-Three or more lamps and Tamsin marks the card oversubscribed, amused, not shaming. "I admire the appetite. The drawer holds one secret. Name the drawer." The third stays a Glint or a Hail, still glad you exist.
+Three or more lamps and Revna marks the card oversubscribed, amused, not shaming. "I admire the appetite. The drawer holds one secret. Name the drawer." The third stays a Glint or a Hail, still glad you exist.
 
 No favourite at all is a finished night. The parade still waves. The fountain takes one wish free. The gate goodnight is proud and a little cracked. You are a guest the city hopes repeats. You are not a failure of the product.
 
@@ -346,7 +346,7 @@ No favourite at all is a finished night. The parade still waves. The fountain ta
 
 **Velvet Circuit.** A confession with a backbeat. Bass in the ribs, pink neon in the wet, syrup and hot dust. Street is the arcade. Above, the cable bridge over Heartbreaker. Hidden, the green room under Soundcheck, setlists nailed like law. Nooks: The Dead Pixel, a service alcove whose one black screen reflects the city kinder. Landing Three on Smuggler's Stair, where lagoon-noise cuts the kick drum.
 
-**Siren's Lagoon.** Romance with wet boots. Waterfall, brine and orange peel, rope complaining. Street is the dock. Above, the ship's rail. Hidden, the cave behind the fall, lanterns, your voice handed back prettier. Nooks: The Excuse's Shadow, under the swinging ship, painted roses and warm chain. Keel's Locker, two hooks and a porthole aimed at the Wheel's violet.
+**Siren's Lagoon.** Romance with wet boots. Waterfall, brine and orange peel, rope complaining. Street is the dock. Above, the ship's rail. Hidden, the cave behind the fall, lanterns, your voice handed back prettier. Nooks: The Excuse's Shadow, under the swinging ship, painted roses and warm chain. Corsen's Locker, two hooks and a porthole aimed at the Wheel's violet.
 
 **The Velvet Revue.** The show is the alibi. Powder, orange peel, velvet eating sound. Street sits under the marquee. Above, the dress circle. Hidden, the wing: brick, hot bulbs, chalk feet. Nooks: The Second Bow, between curtain and wall, one stool and someone else's marks. The Crown Rail, the alley balcony over Wig & Crown, the city falling south, quiet enough that the third person can sit down.
 
@@ -368,16 +368,16 @@ No favourite at all is a finished night. The parade still waves. The fountain ta
 - **Rope's up / rope's down.** Open and close. Also a mood.
 - **Contraband.** A feeling you were not meant to take home, and will.
 - **Hex.** A flirt in a costume of magic, already confessed.
-- **Stamp.** Tamsin's yes. Coveted out of all proportion.
+- **Stamp.** Revna's yes. Coveted out of all proportion.
 - **The Key of Gold.** The finale fireworks. Also the mood of being claimed in public.
 
 **Toasts.** "To the small oath." "Till the gate, and kinder." "May your lamp stay lit on the way down." "To the trouble we mean." "One more bow, then home."
 
-**What they call the city.** Aurelia: the watch. Roxy: the venue. Carmine: the story. Nyra: the harbour, meaning all of it; nobody corrects her twice. Rosa: the city, and on a bold night Rosa's city. Tamsin: the grounds, corrected to the city when she is soft. All of them, when the bit drops: the night.
+**What they call the city.** Solina: the watch. Fenna: the venue. Delyth: the story. Nima: the harbour, meaning all of it; nobody corrects her twice. Marci: the city, and on a bold night Marci's city. Revna: the grounds, corrected to the city when she is soft. All of them, when the bit drops: the night.
 
 **Stages, so the building speaks one language.** Glint, Hail, Keep, Favour, Oath, Margin.
 
-**Poster voices. They do not take a hand.** Luna Vex purrs the Revue open over the PA. Captain Indigo March is the navy on a lagoon poster Nyra pretends not to salute. Dr. Violette Ohm signs the arcade schematics. Madame Argent Pell is the retired name on a Hexwood cabinet. Queen Astraea Lux is whoever the gold fireworks answer.
+**Poster voices. They do not take a hand.** Luna Vex purrs the Revue open over the PA. Captain Indigo March is the navy on a lagoon poster Nima pretends not to salute. Dr. Violette Ohm signs the arcade schematics. Madame Argent Pell is the retired name on a Hexwood cabinet. Queen Astraea Lux is whoever the gold fireworks answer.
 
 **Banned, for limpness.** If a line could open a park that closes at six, cut it.
 

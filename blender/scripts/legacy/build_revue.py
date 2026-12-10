@@ -146,7 +146,7 @@ def stage():
                             0.28 * math.sin(PI * u) * math.cos(PI * v / 2)), 8, 3, "gold", Mf)
         ico(W(x, y + 0.04, ST + 0.09), 0.1, "bulb")
     lamps([(x, y - 0.12, 0.98) for x, y in front], 0.42, 0.055)
-    # floor inlay: Rosa's mark
+    # floor inlay: Marci's mark
     nk.torus(2.3, 0.04, W(0, 0, ST + 0.005), "gold", seg=40, sides=4)
     nk.torus(2.6, 0.03, W(0, 0, ST + 0.005), "neon_pink", seg=40, sides=4)
     bc.star(0, 0, 1.5, "gold", LF(0, 0, ST + 0.012) @ Matrix.Rotation(PI / 2, 4, "X"), th=0.008)
@@ -647,7 +647,7 @@ def arrival_arch():
     bc.garland(W(0, y, 7.1), W(4.7, y, 5.2), 0.5, mats=("wisteria", "blossom_pink", "leaf"), per_m=11)
     box((4.6, 0.16, 1.0), 0, y, 5.0, "velvet_red")
     tube([(a, y - 0.1, b) for a, b in ((-2.3, 5.0), (2.3, 5.0), (2.3, 6.0), (-2.3, 6.0))], 0.05, "gold", closed=True)
-    sign("The Velvet Revue", 0, y - 0.12, 5.5, 0, 4.4, 0.9, sub="Rosa's house · for actual adults")
+    sign("The Velvet Revue", 0, y - 0.12, 5.5, 0, 4.4, 0.9, sub="Marci's house · for actual adults")
     sign("Later encore, better entrance.", 0, y + 0.12, 5.5, PI, 4.4, 0.9, sub="mind the ring road. it leads.")
     bc.crown(0, 7.2, 0.9, M, gem="neon_pink")
 

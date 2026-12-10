@@ -1111,13 +1111,13 @@ def ring_toss():
     heart(f, (0, 0, 7.95), 0.45, "neon_pink", depth=0.12)
     f.box((4.9, 0.12, 1.15), (0, -D / 2 - 0.18, 4.55), "velvet_purple")
     f.box((5.1, 0.2, 0.09), (0, -D / 2 - 0.18, 5.7), "gold")
-    f.sign("Rue's Ring Toss", (0, -D / 2 - 0.28, 5.13), 4.7, 1.05, style="gothic", sub="Three rings, 4 gl. Aim pretty.")
+    f.sign("Glynn's Ring Toss", (0, -D / 2 - 0.28, 5.13), 4.7, 1.05, style="gothic", sub="Three rings, 4 gl. Aim pretty.")
     f.bulbs([(-2.55, -D / 2 - 0.3, 4.55), (-2.55, -D / 2 - 0.3, 5.75), (2.55, -D / 2 - 0.3, 5.75),
              (2.55, -D / 2 - 0.3, 4.55)], spacing=0.28, r=0.06)
     f.sign("RINGS COME BACK. SMIRKS PAY NO DEPOSIT.", (W / 2 + 0.12, D / 2 - 1.25, 2.4), 2.2, 0.9,
            style="wood", yaw=EAST)
     f.collider(0, 0.05, W + 0.35, D + 0.35)
-    nk.mark("GAME", "ringtoss", f.p(0, -D / 2 - 1.0, 0), yaw, name="Rue's Ring Toss")
+    nk.mark("GAME", "ringtoss", f.p(0, -D / 2 - 1.0, 0), yaw, name="Glynn's Ring Toss")
     nk.light(f.p(0, -3.0, 3.6), "#ffb45a", 2.0, 13)
     # Luna Vex poster stand beside the booth
     stand = f.p(W / 2 + 1.5, -0.6, 0)

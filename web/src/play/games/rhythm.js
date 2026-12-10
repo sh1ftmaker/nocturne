@@ -96,9 +96,9 @@ export default {
   title: 'Downbeat',
   howto: 'Hit D F J K (or arrow keys, or tap the lanes) as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute. The gold line is a flirt.',
   prizes: [
-    { id: 'prize_rhythm_pick', name: "Roxy's Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
+    { id: 'prize_rhythm_pick', name: "Fenna's Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
     { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'It shimmers when the beat hits.' },
-    { id: 'prize_plush_roxy', name: 'Mini Roxy Plush', icon: '🧸', desc: 'Spiky and far too sweet.', color: '#ff4fb4' },
+    { id: 'prize_plush_roxy', name: 'Mini Fenna Plush', icon: '🧸', desc: 'Spiky and far too sweet.', color: '#ff4fb4' },
   ],
   create(api) {
     const { fx, ctx } = api;

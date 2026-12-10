@@ -8,12 +8,12 @@ const items = (list) => list.map(([name, price, icon, desc]) => ({ id: slug(name
 const place = (name, zone, blurb, list) => ({ name, zone, blurb, items: items(list) });
 
 export const MASCOTS = {
-  knight: { name: 'Dame Aurelia Voss', short: 'Aurelia', zone: 'court', color: '#e8c35a' },
-  roxy: { name: 'Roxy Riot', short: 'Roxy', zone: 'circuit', color: '#ff4fb4' },
-  witch: { name: 'Carmine Rue', short: 'Carmine', zone: 'hexwood', color: '#a566e0' },
-  pirate: { name: 'Captain Nyra Keel', short: 'Nyra', zone: 'lagoon', color: '#2fc4c9' },
-  princess: { name: 'Princess Rosalind Bellefleur', short: 'Rosa', zone: 'revue', color: '#f6a5c0' },
-  valkyrie: { name: 'Tamsin Ardent', short: 'Tamsin', zone: 'court', color: '#d2452f' },
+  knight: { name: 'Dame Solina Varrow', short: 'Solina', zone: 'court', color: '#e8c35a' },
+  roxy: { name: 'Fenna Rask', short: 'Fenna', zone: 'circuit', color: '#ff4fb4' },
+  witch: { name: 'Delyth Glynn', short: 'Delyth', zone: 'hexwood', color: '#a566e0' },
+  pirate: { name: 'Captain Nima Corsen', short: 'Nima', zone: 'lagoon', color: '#2fc4c9' },
+  princess: { name: 'Princess Marcella Rosemere', short: 'Marci', zone: 'revue', color: '#f6a5c0' },
+  valkyrie: { name: 'Revna Harth', short: 'Revna', zone: 'court', color: '#d2452f' },
 };
 
 export const FALLBACK = {
@@ -35,10 +35,10 @@ export const FALLBACK = {
       ['Spare Wrist Ribbon', 4, '🎀', 'Gold-clasped violet. For the moment your wrist runs out of plan.'],
       ['Velvet Earplugs', 3, '🌙', 'Fireworks, soundchecks, compliments with a horn section. Velvet wins.']]),
     armoury: place('Armoury Atelier', 'court', 'Ribbon clips, half-capes, silk-and-foam gauntlets: armour that knows the dance.', [
-      ['Red Ribbon Clip', 6, '🎀', "Aurelia's red."],
+      ['Red Ribbon Clip', 6, '🎀', "Solina's red."],
       ['Silk-and-Foam Gauntlet', 14, '🧤', 'For open-palm offers.'],
       ['Gauntlet Pin', 8, '📌', 'Gold, very small, very brave.']]),
-    voss_vow: place('Voss & Vow', 'court', 'Voss & Vow stocks oath cards, sealing wax and pens for promises with a spine.', [
+    voss_vow: place('Varrow & Vow', 'court', 'Varrow & Vow stocks oath cards, sealing wax and pens for promises with a spine.', [
       ['Oath Card', 4, '💌', 'Blank, for a vow of one song.'],
       ['Red Sealing Wax', 6, '🕯️', 'Red wax, stamped with a tiny lance. Even a grocery list leaves in triumph.'],
       ['Encore Fountain Pen', 16, '🖋️', 'Gold nib, violet ink. Love letters prefer their second draft in this.']]),
@@ -50,20 +50,20 @@ export const FALLBACK = {
       ['Defendant Perfume', 18, '🧪', 'Smells like a plea of delight.'],
       ['Candied Violets', 5, '🌸', 'Sugared petals, tucked in a paper drawer like a secret with a sweet tooth.'],
       ['Fortune Slips', 3, '📜', 'All of them kind.']]),
-    riot_wear: place('Riot Wear', 'circuit', 'Jackets, goggle replicas, setlists that left the green room at a run.', [
+    riot_wear: place('Rask Wear', 'circuit', 'Jackets, goggle replicas, setlists that left the green room at a run.', [
       ['FRONT ROW Stub', 4, '🎫', 'Proof you were there.'],
       ['Setlist Card', 5, '🎼', 'Signed with a lipstick R.']]),
     cartridge_heart: place('Cartridge Heart', 'circuit', 'Pins, rhythm tokens, poster tubes. Hardware for a crush still in mint condition.', [
       ['Goggle Pin', 6, '📌', 'Goggles up.'],
       ['Poster Tube', 8, '📦', 'Luna Vex, rolled with care.']]),
-    keel_compass: place('Keel & Compass', 'lagoon', 'Charts, toy telescopes, and buttons that deserted a very good coat.', [
+    keel_compass: place('Corsen & Compass', 'lagoon', 'Charts, toy telescopes, and buttons that deserted a very good coat.', [
       ['Lagoon Chart', 6, '🗺️', 'The waterfall, the ship, the long way home. Ink that admits you might linger.'],
       ['Toy Telescope', 12, '🔭', 'Aim at captains, desserts, or shooting stars. Staring is the whole instrument.'],
       ['Coat-Button Studs', 9, '🔘', 'Small gold anchors, bright enough to close a coat and pry a conversation open.']]),
     pearl_counter: place('Pearl Counter', 'lagoon', 'Resin pearls, tide-glass, passes for the night watch. Pocket the water\'s gossip.', [
       ['Resin Pearl', 8, '🦪', 'Catches turquoise light.'],
       ['Tide-Glass', 11, '🔷', 'Sea-worn and cool.'],
-      ['Watch Pass', 5, '🎫', "Join Nyra's watch."]]),
+      ['Watch Pass', 5, '🎫', "Join Nima's watch."]]),
     wig_crown: place('Wig & Crown', 'revue', 'Combs, programme covers, candy tins dressed up as lash cases. Backstage in a bag.', [
       ['Crown Comb', 12, '👑', 'Jewelled, for ringlets.'],
       ['Programme Cover', 6, '📔', 'Rose leather-look. For evenings worth keeping flat, uncreased, and quoted.'],
@@ -80,7 +80,7 @@ export const FALLBACK = {
     marble_kiosk: place('Marble Kiosk', 'court', 'Courtly refreshments from a white marble counter cool enough to judge your composure.', [['Gilded Pear Tart', 7, '🥧', 'Pear in a fan, gold leaf, buttery pastry. Modesty was never on the ticket.'], ["Knight's Cocoa", 5, '☕', 'Cocoa with a sugar shield on top. Sip. Heraldry is delicious and temporary.'], ['Honeyed Almonds', 4, '🥜', 'Sticky golden almonds. Share them. Solitude makes the honey look like a scheme.']]),
     swan_step: place('Swan Step', 'court', 'Macarons and toasts beside the stair. Ascend sugared, or not at all.', [['Rose Macaron Trio', 8, '🍬', 'Three pink rounds. Yours, theirs, and the one you will negotiate like diplomats.'], ['The Toast', 9, '🥂', 'Sparkling cider, zero-proof, made for raising. The words can wobble. The glass will not.'], ['White Lance Biscuit', 6, '🍪', 'A long iced biscuit. Offer the joust. Winner takes crumbs and glory.']]),
     fountain_cups: place('Fountain Cups', 'court', 'Cool cups beside gold-dust shortbread. The shimmer is edible. Try not to gasp.', [['Violet Lemonade', 5, '🥤', 'Violet until squeezed, then pink as a blush that arrived ahead of schedule.'], ['Gold-Dust Shortbread', 4, '🍪', 'Crumbly, shimmering shortbread. One bite and your evening is visibly gilded.'], ['Bergamot Cup', 4, '🍵', 'Bergamot tea, fragrant enough to talk your pulse into a steadier tempo.']]),
-    candy_hex: place('Candy Hex', 'hexwood', 'Sweets under a harmless curse. The flavour lingers. So does the grin.', [['Sour Ribbon Apple', 6, '🍎', 'Sharp apple in a candy ribbon. Sweet at a distance. Honest up close.'], ['Salted Caramel Hex', 5, '🍮', 'Carmine recommends this against bad poetry: salt, caramel, end of verse.'], ['Violet Toffee', 4, '🍬', 'Chewy violet toffee. A defendant may start a speech. They will not finish it.']]),
+    candy_hex: place('Candy Hex', 'hexwood', 'Sweets under a harmless curse. The flavour lingers. So does the grin.', [['Sour Ribbon Apple', 6, '🍎', 'Sharp apple in a candy ribbon. Sweet at a distance. Honest up close.'], ['Salted Caramel Hex', 5, '🍮', 'Delyth recommends this against bad poetry: salt, caramel, end of verse.'], ['Violet Toffee', 4, '🍬', 'Chewy violet toffee. A defendant may start a speech. They will not finish it.']]),
     madams_pour: place("Madam's Pour", 'hexwood', 'Warm pours, dark cups, every one of them zero-proof. The mood still shows up.', [['Spiced Pear', 5, '🍵', 'Hot pear cider with clove, zero-proof. Clove stays after the sip, like a well-timed aside.'], ['Midnight Oil', 5, '🥤', 'Slow cold brew, black as the manor windows at the hour worth being awake.'], ['Hot Blackcurrant', 4, '☕', 'Deep purple, hot, and comfortable as a coat you did not have to request.']]),
     ring_rind: place('Ring & Rind', 'hexwood', 'Orange things, posted by the ring toss. Near-misses dine better than champions here.', [['Orange Cake Bite', 5, '🍰', 'Zesty orange cake, tender in the middle. It consoles a near-miss without lying.'], ['Candied Peel', 3, '🍊', 'Sugared strips of orange peel. Bright, stubborn, and louder than the toss.'], ['Cream Soda Float', 6, '🍨', 'One scoop, afloat in cream-soda fizz, in no hurry to be rescued or finished.']]),
     love_byte: place('Love Byte Cafe', 'circuit', 'Neon drinks and shortcake with a pulse. Subtlety saw the menu and left.', [['Neon Latte', 6, '☕', 'Pink foam heart, glowing cup. The latte picked a side. It picked you.'], ['Heartbeat Shortcake', 7, '🍰', 'Strawberries stacked at one hundred beats a minute. The shortcake kept the count.'], ['Electric Citrus', 6, '🥤', 'Sparkling citrus with the volume up. It does not do a quiet sip.']]),
@@ -90,7 +90,7 @@ export const FALLBACK = {
     dock_salt: place('Dock Salt', 'lagoon', 'Honest food, honest dock. No legend on the menu that the plate cannot cash.', [['Fries in a Paper Boat', 5, '🍟', 'Fries in a paper boat. Seaworthy for about four minutes. Then the tide wins.'], ['Lemon Aioli', 2, '🥣', 'First mate to any fry: lemon aioli, which the fries obey without a meeting.'], ['Cucumber Cooler', 4, '🥤', 'Cucumber cooler. Calm seas, poured. The glass means it even if you do not.']]),
     tideglass: place('Tideglass', 'lagoon', 'Sparkle, warmth, lantern light. Three conspirators. You are the fourth.', [['Sparkling Yuzu', 6, '🥂', 'Bright yuzu bubbles in blue glass. Stare through it. The lanterns stare back.'], ['Story Toddy', 7, '🍵', 'Warm citrus, zero-proof. The tall tale is on the house. The cup is the cover.'], ['Shortbread Compass', 4, '🍪', 'A shortbread compass. It points north faithfully, until you eat the heading.']]),
     stage_door: place('Stage Door Supper', 'revue', 'Little suppers sized for the pause between songs. Do not let the next number start without you.', [['Smoked Salmon Blin', 9, '🥞', 'A tiny pancake, smoked salmon, dill performing a curtsy. You may answer it.'], ['Cucumber Ribbon', 5, '🥒', 'Cucumber in ribbons. Crisp, cool, poised. The front row could take notes.'], ['Matinee Cider', 8, '🥂', 'Sparkling, golden, zero-proof. A matinee that kept the lights and lost the afternoon.']]),
-    powder_sweet: place('Powder Sweet', 'revue', 'Pink confections, dusted the way a dressing table dusts a whole reputation.', [['Rose Cream Puff', 6, '🧁', 'Rosa calls it a very small ballgown. The cream agrees. So should you.'], ['Pistachio Chocolate', 4, '🍫', 'Pistachio, a green jewel set in dark chocolate. Velvet with a snap.'], ['Champagne Sorbet', 5, '🍧', 'All the sparkle, none of the headache. The night stays yours, and clear.']]),
+    powder_sweet: place('Powder Sweet', 'revue', 'Pink confections, dusted the way a dressing table dusts a whole reputation.', [['Rose Cream Puff', 6, '🧁', 'Marci calls it a very small ballgown. The cream agrees. So should you.'], ['Pistachio Chocolate', 4, '🍫', 'Pistachio, a green jewel set in dark chocolate. Velvet with a snap.'], ['Champagne Sorbet', 5, '🍧', 'All the sparkle, none of the headache. The night stays yours, and clear.']]),
     orange_peel: place('Orange Peel Bar', 'revue', 'Zest and cold tea by the marquee. Bitter on purpose. Bright because it can be.', [['Peel Spritz', 6, '🥤', 'Bitter-orange fizz, zero-proof. Sharp at the first sip, charming by the third.'], ['Cold Tea "Notes"', 4, '🍵', 'Quiet.'], ['Dark Chocolate Coin', 3, '🪙', 'Dark chocolate coin, currency of the heart. It melts in a pocket. Spend warmly.']]),
   },
   rides: {
@@ -103,18 +103,18 @@ export const FALLBACK = {
   },
   games: {
     wish: { name: 'Fountain of Small Oaths', zone: 'hub', price: 1, blurb: 'Toss a glimmer and speak your wish. The Promise hears whispers and pretends to be discreet.' },
-    ringtoss: { name: "Rue's Ring Toss", zone: 'hexwood', price: 4, blurb: 'Three rings and a hat with loyalties. Near-misses delight Carmine. Walking away delights her more.' },
+    ringtoss: { name: "Glynn's Ring Toss", zone: 'hexwood', price: 4, blurb: 'Three rings and a hat with loyalties. Near-misses delight Delyth. Walking away delights her more.' },
     highstriker: { name: 'The Swooning Bell', zone: 'hexwood', price: 5, blurb: 'Swing the mallet and make the bell sigh. Timing beats muscle. The bell has a favourite.' },
     claw: { name: 'Heart Claw', zone: 'circuit', price: 6, blurb: 'A neon claw over a pile of plush hearts. Bring your steadiest hand and your worst poker face.' },
-    rhythm: { name: 'Downbeat', zone: 'circuit', price: 6, blurb: 'Hit the lights in time. Roxy approves of an honest off-beat and tells the whole band.' },
+    rhythm: { name: 'Downbeat', zone: 'circuit', price: 6, blurb: 'Hit the lights in time. Fenna approves of an honest off-beat and tells the whole band.' },
     cannon: { name: 'Broadside of Roses', zone: 'lagoon', price: 6, blurb: 'Fire soft rose cannons at floating targets. Nobody gets hurt. Several swoon, which is half the design.' },
   },
   shows: {
-    soundcheck: { name: 'Soundcheck for One City', zone: 'circuit', blurb: 'Roxy Riot warms up the Circuit stage, and a guest may call the key. She treats that like fame.', duration: 60 },
-    changing: { name: 'Changing of the Charm', zone: 'court', blurb: 'Dame Aurelia hands paper orders to three volunteers on the castle steps. The ribbons pick favourites.', duration: 55 },
-    paperstar: { name: 'Paper Star Reading', zone: 'hexwood', blurb: 'Carmine Rue reads three fortunes on the manor lawn. Revoke any from your seat. She will call the exit a classic.', duration: 50 },
-    watch: { name: 'Watch, If You Please', zone: 'lagoon', blurb: 'Captain Nyra names the falls, the ship, and any guest who asked to be bowed to. Attendance is shameless.', duration: 55 },
-    cabaret: { name: 'One More Bow', zone: 'revue', blurb: 'Princess Rosalind\'s cabaret: three songs, one willing partner, and a curtsy to all. Chandeliers take notes.', duration: 80 },
+    soundcheck: { name: 'Soundcheck for One City', zone: 'circuit', blurb: 'Fenna Rask warms up the Circuit stage, and a guest may call the key. She treats that like fame.', duration: 60 },
+    changing: { name: 'Changing of the Charm', zone: 'court', blurb: 'Dame Solina hands paper orders to three volunteers on the castle steps. The ribbons pick favourites.', duration: 55 },
+    paperstar: { name: 'Paper Star Reading', zone: 'hexwood', blurb: 'Delyth Glynn reads three fortunes on the manor lawn. Revoke any from your seat. She will call the exit a classic.', duration: 50 },
+    watch: { name: 'Watch, If You Please', zone: 'lagoon', blurb: 'Captain Nima names the falls, the ship, and any guest who asked to be bowed to. Attendance is shameless.', duration: 55 },
+    cabaret: { name: 'One More Bow', zone: 'revue', blurb: 'Princess Marcella\'s cabaret: three songs, one willing partner, and a curtsy to all. Chandeliers take notes.', duration: 80 },
     parade: { name: 'Lantern Parade', zone: 'hub', blurb: 'The company walks the ring road behind a river of lanterns. Wave, or let them work for the applause.', duration: 110 },
     fireworks: { name: 'Fireworks in the Key of Gold', zone: 'court', blurb: 'Gold and magenta over Castle Encore. Look up. The sky rehearsed this for you.', duration: 55 },
   },

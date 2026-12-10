@@ -16,7 +16,7 @@ Plot 320 x 340 m, entrance south, castle north. Ground height is `nk.terrain.hei
 | **Gilded Court** (knight) | (0, 80) | marble forecourt 60 x 50 |
 | Castle | (0, 135), base z 10 | 45 m tall; fireworks launchers (0, 175) |
 | **Hexwood Carnival** (witch) | (-105, 25) | ferris wheel (-135, 55) dia 40; manor (-130, -10); ring toss (-85, 15); 3 more booths along (-95, 30..45) |
-| **Velvet Circuit** (Roxy) | (105, 25) | Heartbreaker Express footprint 90 x 60 at (135, 55), station (100, 45); Love Byte Cafe (85, 5); arcade (115, -5) |
+| **Velvet Circuit** (Fenna) | (105, 25) | Heartbreaker Express footprint 90 x 60 at (135, 55), station (100, 45); Love Byte Cafe (85, 5); arcade (115, -5) |
 | **Siren's Lagoon** (pirate) | (95, -85) | water ellipse 90 x 60; ship (112, -88); waterfall (145, -100); The Siren's Kiss (68, -62); boat dock (80, -75) |
 | **Velvet Revue** (princess) | (-95, -85) | open-fronted proscenium theatre at (-112, -95), stage faces NE, 120-seat amphitheatre; marquee. No interior scene. |
 | Shops | hub rim at angles 45/135/225/315 deg, r 30 | plus one per zone |

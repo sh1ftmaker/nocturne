@@ -27,7 +27,7 @@ JOBS = [
     ("shop_patisserie", "shop_luggage", "wide_three_storey", {"sign_text": "Patisserie", "goods": "cakes", "paint": ROSE, "trunks": 0, "awning": True}),
     # ---------------------------------------------------------------- larger houses
     ("tower_house_slate", "tower_house", "octagon_slate", {"trim": PLUM}),
-    ("hotel_splendide", "hotel", "grand_four", {"canopy_text": "BELLEFLEUR", "tint": "#c58f9c"}),
+    ("hotel_splendide", "hotel", "grand_four", {"canopy_text": "ROSEMERE", "tint": "#c58f9c"}),
     ("hotel_inn", "hotel", "narrow_steep", {"sign_text": "INN", "neon": "#ff4fb4"}),
     ("cafe_gallery_default", "cafe_gallery", None, {"paint": PLUM, "neon_color": "#ff4fb4"}),
     ("arcade_passage_default", "arcade_passage", None, {"passage_sign": "ARCADE", "banner_color": PLUM, "paint": TEAL}),

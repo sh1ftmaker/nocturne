@@ -14,7 +14,7 @@ function hash(s) {
 // order matters: first match wins
 const KINDS = [
   ['balloon', /balloon/], ['glowstick', /glow|wand/], ['lantern', /lantern/],
-  ['plush', /plush|doll|mini (aurelia|roxy|carmine|nyra|rosa)|duck|bear/],
+  ['plush', /plush|doll|mini (solina|fenna|delyth|nima|marci)|(solina|fenna|delyth|nima|marci) mini|duck|bear/],
   ['crown', /crown|tiara/], ['hat', /hat|tricorn/], ['goggles', /goggle|glasses/],
   ['noodles', /noodle|aioli|ramen/], ['fries', /fries/], ['crepe', /cr[eê]pe|blin/],
   ['macaron', /macaron/], ['cupcake', /puff|cupcake/], ['sorbet', /sorbet|float|cloud|ice/],

@@ -13,8 +13,8 @@ Root: the `nocturne` project folder. Read this, then `00_brief.md`.
 
 ## IDs (use exactly these)
 Zones: `hub court hexwood circuit lagoon revue`
-Mascots: `knight` (court, Dame Aurelia Voss), `roxy` (circuit, Roxy Riot), `witch` (hexwood,
-Carmine Rue), `pirate` (lagoon, Captain Nyra Keel), `princess` (revue, Princess Rosalind Bellefleur)
+Mascots: `knight` (court, Dame Solina Varrow), `roxy` (circuit, Fenna Rask), `witch` (hexwood,
+Delyth Glynn), `pirate` (lagoon, Captain Nima Corsen), `princess` (revue, Princess Marcella Rosemere)
 Shops: hub `first_glance exchange`; court `armoury voss_vow`; hexwood `filigree_brim charm_cabinet`;
 circuit `riot_wear cartridge_heart`; lagoon `keel_compass pearl_counter`; revue `wig_crown encore_perfume`
 Food stalls: hub `gate_cup banner_crepe last_sun`; court `marble_kiosk swan_step fountain_cups`;

@@ -9,7 +9,7 @@ Write about 4000 words in these sections:
 3. **The Lantern Parade**: running order float by float, what each mascot does on hers, and how a mascot who favours you breaks formation for you.
 4. **Fireworks in the Key of Gold**: the finale beat by beat, where the best viewing spots are, and the three endings (one favourite, two favourites, none), each written as a short scene.
 5. **The last dance and the goodnight at the gate**: what each of the six says at each of the top three ladder stages (eighteen short lines).
-6. **The quest board** (Tamsin's): twenty quests that push a guest into moments with mascots, each with a name, a one-line brief in her deadpan, and a reward.
+6. **The quest board** (Revna's): twenty quests that push a guest into moments with mascots, each with a name, a one-line brief in her deadpan, and a reward.
 7. **The passport**: thirty stamps with names and the one-line citation printed under each.
 8. **Supporting cast**: a paragraph each for the five, where their posters hang, and three cameo lines.
 9. **Interface voice**: the wording for prompts, buttons, the map, the journal, shop tills, the photo frame captions (twenty), money messages, and the things the interface says when you do nothing for a while.

@@ -34,7 +34,7 @@ every interaction is consensual (park rule: the Velvet Rope Code).
 ## The five headline mascots (these get full 3D models)
 1. Blonde lady knight: huge golden side ponytail, red ribbons, white-and-gold armour, red cape.
    Home: The Gilded Court. Appears in the references more than anyone: the park's face.
-2. Pink punk rockstar "Roxy Riot": spiked hot-pink hair, goggles, black leather, fishnets.
+2. Pink punk rockstar "Fenna Rask": spiked hot-pink hair, goggles, black leather, fishnets.
    Home: Velvet Circuit.
 3. Crimson-haired witch: wide purple witch hat with gold filigree, purple gown.
    Home: Hexwood Carnival.

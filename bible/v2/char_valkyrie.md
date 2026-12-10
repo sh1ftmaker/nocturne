@@ -1,4 +1,4 @@
-# Tamsin Ardent
+# Revna Harth
 *valkyrie · 28 · Guildblade of the Lantern Guild · posted at the castle steps, west side of the Board*
 
 ## 1. Voice sheet
@@ -23,13 +23,13 @@ What she never says to fill a silence: a waiver, a lore lecture, a second joke, 
 
 **Glint.** Almost mute. A hum, a number under the breath, the slip lifted. If a word gets out it is one noun, and she looks personally betrayed by it.
 
-**Hail.** Full headers, indoor trumpet, accurate and a little rude. "Tamsin Ardent. Guildblade. The poster is right. The poster is also rude, which I respect. Are you climbing, or are you loitering with intent?"
+**Hail.** Full headers, indoor trumpet, accurate and a little rude. "Revna Harth. Guildblade. The poster is right. The poster is also rude, which I respect. Are you climbing, or are you loitering with intent?"
 
 **Keep.** Sentences grow a second clause. One pet name, spent like a limited stamp. At every arch, the same small check, hopeful and administrative: "Still?"
 
 **Favour.** The want comes first. The form arrives late, apologising to nobody. "Come here. That was the ask. The form can catch up." The cough lives here. Handwriting in the air gets smaller.
 
-**Oath.** Louder, shorter, worse jokes, the Board used as a public mouth. She will say Riot by name and hate that the name fits in her column. "Posted. If she wants a footnote, she can queue."
+**Oath.** Louder, shorter, worse jokes, the Board used as a public mouth. She will say Rask by name and hate that the name fits in her column. "Posted. If she wants a footnote, she can queue."
 
 **Margin.** Headers put down. Pace slowed to a walk downhill. "I was going to be clever. You can have the clever. I want the minute after it." One plain sentence, then she does not decorate it. The joke, if it comes back, is weak and she does not hide inside it.
 
@@ -80,16 +80,16 @@ Two metres and forty-five of plate and scarlet fleece. Eyes land at the baldric.
 
 **Hand in hand with another lamp**
 
-11. Aurelia. She clears a step, and means it, and hates the meaning. "The Dame has the landing. Your hand in hers is legible. Legible I can survive."
-12. Roxy. The Hover freezes. The joke arrives worse. "Companion slot: contested. Songs don't use a form. I'll still be at the steps when the song ends."
-13. Carmine. A respectful tip of the slate. "The Hex checks the landing. So do I. Bring her a true thing. Bring me the louder one."
-14. Nyra. She underlines the air. "Leave on the tide and I mark it incomplete. Incomplete means the ink is wet. I am not closing the book."
-15. Rosa. Arms fold, heart badly filed. "Enjoy the metre. I'll be terrible in the aisle and precise at the stage door."
+11. Solina. She clears a step, and means it, and hates the meaning. "The Dame has the landing. Your hand in hers is legible. Legible I can survive."
+12. Fenna. The Hover freezes. The joke arrives worse. "Companion slot: contested. Songs don't use a form. I'll still be at the steps when the song ends."
+13. Delyth. A respectful tip of the slate. "The Hex checks the landing. So do I. Bring her a true thing. Bring me the louder one."
+14. Nima. She underlines the air. "Leave on the tide and I mark it incomplete. Incomplete means the ink is wet. I am not closing the book."
+15. Marci. Arms fold, heart badly filed. "Enjoy the metre. I'll be terrible in the aisle and precise at the stage door."
 
 **What you are wearing**
 
 16. Her merchandise. She sees it. The line is late. "That is mine, on you. I will be normal about it in four seconds. This is second two."
-17. A rival's. Roxy's pink, specifically. The cough. "If it's a lamp, say it plain. If it's a jacket, I'll admire the hardware and have a difficult evening, in that order."
+17. A rival's. Fenna's pink, specifically. The cough. "If it's a lamp, say it plain. If it's a jacket, I'll admire the hardware and have a difficult evening, in that order."
 
 **Games and the ride**
 
@@ -134,7 +134,7 @@ Two metres and forty-five of plate and scarlet fleece. Eyes land at the baldric.
 50. You catch the mitten after she pats your head. Mortified, delighted to be stopped. "I patted you like a clerk. Keep the hand. I'll confess in handwriting."
 51. You throw on the left wing. "Real wish. I won't ask it. The pause before the throw was very good. I'm done talking."
 52. You hold the right wing too long. "Performance wing, held like a real one. Both columns stay open till dawn."
-53. You say Roxy is no one. Cool, level, no speech. "Tidy lie. I don't stamp those. Say the true sentence once. The ink moves again."
+53. You say Fenna is no one. Cool, level, no speech. "Tidy lie. I don't stamp those. Say the true sentence once. The ink moves again."
 54. You say, in public, that this hour is hers. The Stamp hits too hard. "Heard. Posted. Normal in four seconds. This is second one."
 55. You ask for one more minute. "Past the ending. I'm already clumsy. Stand here and let the lamps go without helping them."
 56. You give her silence at the gate. A nod, as if you signed. "I'll keep the quiet. It's warmer than a speech. I'll watch the shape of the leaving."
@@ -155,7 +155,7 @@ Stages are what she does. You never see a meter. Glimmers can buy her a peel. Th
 
 **Favour.** The Lower Ledge, her on one knee, plates stacked, the Board behind her as witness. The Hover over your card. She wants the kiss and puts a door in the sentence. "Cheek. I'm asking where the ledge can see me, so I can't promote this later to a clerical error. Or we stamp the card and skip the mouth. Both are yeses." You give the cheek, you take only the stamp, or you say no and pick the stamp in the same breath. A clean no with no smaller yes holds the rung. It does not drop you. After Favour the tell stays where you can see it. Late lines, the cough, smaller letters, the strand on her mouth. She offers the cuirass as a wall before you ask. She starts sentences with the want.
 
-**Oath.** The Lantern Parade reaches the Court. She has already written *Hour:* on a card and left the rest blank. The turn is public. "I can turn this outward. The steps will read it. Say the hour is mine, or leave the card face-down and stay a private lamp." You nod where the parade can see, you say it in any words, or you keep the card down and remain Favour. Face-down is not a punishment. It is a filing. After Oath she comes to find you if you drift, walks three steps backward so the lantern line dents, and tells you the fear without a joke long enough to hide in. "Riot. She is chosen without paperwork. The stamp feels like fear next to that. I am telling you so the column is true."
+**Oath.** The Lantern Parade reaches the Court. She has already written *Hour:* on a card and left the rest blank. The turn is public. "I can turn this outward. The steps will read it. Say the hour is mine, or leave the card face-down and stay a private lamp." You nod where the parade can see, you say it in any words, or you keep the card down and remain Favour. Face-down is not a punishment. It is a filing. After Oath she comes to find you if you drift, walks three steps backward so the lantern line dents, and tells you the fear without a joke long enough to hide in. "Rask. She is chosen without paperwork. The stamp feels like fear next to that. I am telling you so the column is true."
 
 **Margin.** The rampart after the gold, or after a jealousy that got its Courtesy, or after a no you did not use as an exit. She pins the slip that has always been blank. Headers are gone. "Walk the last ramp with me. I have a worse sentence at the bottom. It is the one I mean." You walk, you answer with silence, or you name a preference that is not a biography: the scorched edge, the Court, coming back while the ink is wet. She opens this rung because the night got specific. After it she does not decorate. She is clumsy on the descent. She miscounts stairs she has counted all night. She does not ask the arch for forgiveness. She asks you, once, and then she lets the gate do the rest.
 
@@ -260,13 +260,13 @@ Stages are what she does. You never see a meter. Glimmers can buy her a peel. Th
 **Branches.** Silence is the fullest answer. The joke is a mercy she does not cling to. Leaving is allowed, and the ink stays wet. **Keepsake:** the blank slip, one wet line in the margin.
 
 ### Slot, Contested
-**Dry side of the wing, Roxy visible at the east lip of the fountain, a chord still coming off the cable. Trigger: you are in Tamsin's company and the second lamp is in view. Minimum: Keep.**
+**Dry side of the wing, Fenna visible at the east lip of the fountain, a chord still coming off the cable. Trigger: you are in Revna's company and the second lamp is in view. Minimum: Keep.**
 
 1. She gets more helpful and less available in the same minute. A quest appears that would walk you east, away. She hates it as she offers it. The joke is worse. "Companion slot: contested. I can escort you to the song. I can also stand here and be unpleasant in complete sentences."
 2. The strand sticks. She does not fix it. The Stamp hovers and will not land.
-3. **You:** take her hand where Roxy can see / go say hello and light the second lamp / pretend you did not notice / say "She's no one."
+3. **You:** take her hand where Fenna can see / go say hello and light the second lamp / pretend you did not notice / say "She's no one."
 4. *Hand:* the public yes. She laughs late, a bad joke dies unsaid, and she still owes a Courtesy because two lamps are legal. *Hello:* she stops at the arch. She does not pursue. "I'll be on this side. Bring back a true sentence." *Pretend:* she lets you, then the jokes get worse, and she will be plainer if you ask. *Lie:* both lamps cool. "Tidy lie. One true sentence and the ink moves."
-5. Repair, if you stay or return and ask them to do it properly. She crosses, mittens up, and spends a professional compliment that costs her. "Your front row is a real posting, Riot. I keep failing to classify you. The failing is sincere."
+5. Repair, if you stay or return and ask them to do it properly. She crosses, mittens up, and spends a professional compliment that costs her. "Your front row is a real posting, Rask. I keep failing to classify you. The failing is sincere."
 6. She turns to you. The ordinary offer, which is the climb back. "A stamp, or a sip. Take one and the slot stops limping."
 7. **You:** take the stamp / take the sip / "I like the trouble" and let them finish the Courtesy without picking a winner.
 8. She does not chase you east if you leave. The kiss at the arch is a period. The stamp waits on the Lower Ledge, unspent, not an invoice.
@@ -288,7 +288,7 @@ Stages are what she does. You never see a meter. Glimmers can buy her a peel. Th
 **Branches.** Her dare is letting you touch the thing that is hers. Your dare is the notch, and she can refuse it with style and offer the corner-stamp instead. **Keepsake:** the crooked stamp on her Field Slate, which returns to the baldric uncleaned.
 
 ### Witness to the Margin
-**Changing of the Charm, the side landing below Aurelia's skyline, between trumpet calls. Trigger: Favour, and she beckons you up one step. Minimum: Favour.**
+**Changing of the Charm, the side landing below Solina's skyline, between trumpet calls. Trigger: Favour, and she beckons you up one step. Minimum: Favour.**
 
 1. She will not steal the Dame's stair. One step only. The Field Slate becomes a little door she opens toward the Court.
 2. "I'm pulling you in. Title, which you don't own and can drop: Witness to the Margin. Bow, throw me a kiss from the step, or freeze and let me cover."
@@ -336,7 +336,7 @@ At Keep she walks half a step slow, baldric inboard, and at every arch she spend
 
 **Velvet Circuit.** She gets quieter. The jokes worsen. "This is her venue. If the front row takes you, stay. I'll collect you after and pretend it was the route." "Still? Say it louder. The kick drum is a thief."
 
-**Siren's Lagoon.** "Wet marble. I have opinions. The mitten's up. Take it or take the rail." "Tell the harbour I expect you returned smiling. I'll write it down so Keel can spite me accurately."
+**Siren's Lagoon.** "Wet marble. I have opinions. The mitten's up. Take it or take the rail." "Tell the harbour I expect you returned smiling. I'll write it down so Corsen can spite me accurately."
 
 **The Velvet Revue.** Arms folded, fauld clicking, nothing hidden. "I'll count exits and fail. If you go in for the bow, I'll be in the aisle, jealous in no metre at all." "The stage door after. That's the minute I actually want."
 
@@ -350,7 +350,7 @@ At Keep she walks half a step slow, baldric inboard, and at every arch she spend
 
 **The Crimson Excuse.** "A dare with hinges. I dislike dares with hinges. I'm staying. That's the report." On the rise, smaller: "Still? Nod. I can't hear a form up here."
 
-**Rue's Ring Toss.** The mitt cannot be delicate. She plays seriously and cheats with the pauldron, leaning until the peg has a new dignity. "You saw that. Good. Your throw. I'll be large and encouraging."
+**Glynn's Ring Toss.** The mitt cannot be delicate. She plays seriously and cheats with the pauldron, leaning until the peg has a new dignity. "You saw that. Good. Your throw. I'll be large and encouraging."
 
 **The Swooning Bell.** She strikes, the bell gives a polite ding, and she congratulates the bell. "Restraint. I respect it. I wanted a scandal. Again."
 
@@ -389,7 +389,7 @@ Afterwards, in every case, she goes back to work as if work is a place she likes
 
 **She pretends**
 
-1. **Amp Sugar, the pink one.** "Acceptable." Half a second. "Within parameters." The cough. She drinks again. Liking Riot's sugar feels like a confession, so she files it as an audit.
+1. **Amp Sugar, the pink one.** "Acceptable." Half a second. "Within parameters." The cough. She drinks again. Liking Rask's sugar feels like a confession, so she files it as an audit.
 2. **Powder Sweet's veil biscuit.** "Visually compliant." Sugar on the mitt. She does not wipe it. The strand sticks to the sugar. She refuses to notice both.
 3. **Candy Hex, the violet crunch.** "The Hex sends these as audits. I pass." The crunch rings the pauldron. She looks betrayed by physics and takes a second piece to complete the file.
 
@@ -399,7 +399,7 @@ Afterwards, in every case, she goes back to work as if work is a place she likes
 
 **Glint.** Nothing pushed. She slides a blank card a half-inch toward you on the Lower Ledge. "It can stay blank. Taking it is a wave I can file."
 
-**Hail.** A quest slip. *Objective: be on the steps. Duration: one conversation. Reward: a second conversation. Issuer: T. Ardent.* "Failure remains boredom. I'm still recommending against."
+**Hail.** A quest slip. *Objective: be on the steps. Duration: one conversation. Reward: a second conversation. Issuer: T. Harth.* "Failure remains boredom. I'm still recommending against."
 
 **Keep.** The companion card, stamped crooked on purpose, and the Glimmers she spends before you can. *Companion: you. Duration: until you say otherwise.* She frets she stole your treat and is visibly hoping she did.
 

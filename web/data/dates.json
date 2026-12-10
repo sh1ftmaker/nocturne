@@ -405,7 +405,7 @@
      "keepsake": {
       "name": "Album Cover Strip",
       "icon": "📸",
-      "desc": "A glossy photo strip where Roxy posed like the album finally dropped."
+      "desc": "A glossy photo strip where Fenna posed like the album finally dropped."
      }
     },
     "nook": {
@@ -523,7 +523,7 @@
      "keepsake": {
       "name": "Slow Song Stub",
       "icon": "🎶",
-      "desc": "A pink paper wristband from a slow song Roxy swore she hated."
+      "desc": "A pink paper wristband from a slow song Fenna swore she hated."
      }
     },
     "treat": {
@@ -551,7 +551,7 @@
      "keepsake": {
       "name": "Sour Strap Knot",
       "icon": "🍬",
-      "desc": "A knotted sour strap saved from a bouquet Roxy refused to finish alone."
+      "desc": "A knotted sour strap saved from a bouquet Fenna refused to finish alone."
      }
     }
    }
@@ -942,7 +942,7 @@
     "photo"
    ],
    "favourite": "dance",
-   "nook": "Rosa's Private Box",
+   "nook": "Marci's Private Box",
    "photo": "revue_marquee",
    "scenes": {
     "dance": {
@@ -1025,11 +1025,11 @@
        "line": "princess_date_wheel_b0",
        "choices": [
         {
-         "text": "Rosa is impressive. The height is just extra.",
+         "text": "Marci is impressive. The height is just extra.",
          "line": "princess_date_wheel_b0c0"
         },
         {
-         "text": "Rosa is impressive, and somehow still kind.",
+         "text": "Marci is impressive, and somehow still kind.",
          "line": "princess_date_wheel_b0c1"
         },
         {
@@ -1491,47 +1491,47 @@
   "pirate_date_dance_b0c1": "Meaning it is the sea state I trust. I will dance as if I heard you the first time.",
   "pirate_date_dance_b0c2": "Kind and apart still counts. I honor the gap and enjoy every step you allow.",
   "pirate_date_dance_b0": "I lead until you want the helm. How close is kind from here, and how close is trouble?",
-  "princess_date_offer": "Permission was never requested, which is why it is being granted. Take the offered hand, and Rosa will steal a private moment from the crowd.",
-  "princess_date_yes": "Bold. That grip will be remembered. Name a destination: the box, the wheel, the boat, a photograph, or Rosa's favourite, a dance with nobody watching.",
+  "princess_date_offer": "Permission was never requested, which is why it is being granted. Take the offered hand, and Marci will steal a private moment from the crowd.",
+  "princess_date_yes": "Bold. That grip will be remembered. Name a destination: the box, the wheel, the boat, a photograph, or Marci's favourite, a dance with nobody watching.",
   "princess_date_no": "Grace answers that, once and completely. The choice was lovely, the night remains lovely, and the spotlight moves without a grudge.",
   "princess_date_letgo": "Released, and rightly so. The glitter stays, the chase does not, and the moment closes like a proper curtain.",
   "princess_date_walk1": "Stay close. The park bends for a prima, and tonight it may bend for two.",
   "princess_date_walk2": "That clasp is noted, filed, and already a little famous. Do not waste the fame on looking down.",
-  "princess_date_walk3": "Almost there. If courage wobbles, tighten the clasp once. Rosa will pretend the tightening was a decree.",
-  "princess_date_dance_arrive": "No orchestra and no crowd, only a vain little lamp. This is Rosa's favourite crime: a slow dance nobody else is allowed to see.",
-  "princess_date_dance_close": "Secrecy outlasts the song, which is the best review a private dance can earn. Deny it gorgeously to everyone but Rosa.",
+  "princess_date_walk3": "Almost there. If courage wobbles, tighten the clasp once. Marci will pretend the tightening was a decree.",
+  "princess_date_dance_arrive": "No orchestra and no crowd, only a vain little lamp. This is Marci's favourite crime: a slow dance nobody else is allowed to see.",
+  "princess_date_dance_close": "Secrecy outlasts the song, which is the best review a private dance can earn. Deny it gorgeously to everyone but Marci.",
   "princess_date_dance_b0c0": "Sincere is the correct tempo. A prima follows, just this once, and the reputation can survive the scandal.",
-  "princess_date_dance_b0c1": "Beautiful will be believed, which is rare and irritatingly moving. Keep that step. Rosa will match it and pretend the plan was royal.",
+  "princess_date_dance_b0c1": "Beautiful will be believed, which is rare and irritatingly moving. Keep that step. Marci will match it and pretend the plan was royal.",
   "princess_date_dance_b0c2": "Gently, then. Small steps, and no audience, not even the one made of nerves. The favourite still counts at this volume.",
   "princess_date_dance_b0": "Step nearer, if the daring holds. Why was the favourite chosen: for vanity, for courage, or for something dangerously sincere?",
   "princess_date_nook_arrive": "Pink silk, one vain lamp, and a love seat with opinions. The Revue may shout outside. In here the quiet has rank.",
-  "princess_date_nook_close": "Curiosity is the correct souvenir. When the drapes part, leave still interested. Rosa plans to be inconveniently remembered.",
-  "princess_date_nook_b0c0": "Honest and expensive, which Rosa respects. The crown is costume, the favor is not, so sit nearer and look pleased about it.",
-  "princess_date_nook_b0c1": "Both is a diplomat's answer, and Rosa adores a good diplomat. The lamp already took a side. Sit in its good opinion.",
+  "princess_date_nook_close": "Curiosity is the correct souvenir. When the drapes part, leave still interested. Marci plans to be inconveniently remembered.",
+  "princess_date_nook_b0c0": "Honest and expensive, which Marci respects. The crown is costume, the favor is not, so sit nearer and look pleased about it.",
+  "princess_date_nook_b0c1": "Both is a diplomat's answer, and Marci adores a good diplomat. The lamp already took a side. Sit in its good opinion.",
   "princess_date_nook_b0c2": "Slower is a complete sentence, and a gracious one. The seat stays wide, the lamp stays kind, and nothing here is owed.",
-  "princess_date_nook_b0": "Tell Rosa the truth. Was the approach for the crown, or for the woman wearing it?",
+  "princess_date_nook_b0": "Tell Marci the truth. Was the approach for the crown, or for the woman wearing it?",
   "princess_date_nook_b1c0": "One minute of real, granted. Do not look away when the sparkle thins. That thinning is the actual show.",
   "princess_date_nook_b1c1": "Known is heavier than any crown in the building. It will be worn here anyway, with only the lamp for witness.",
-  "princess_date_nook_b1c2": "Gentle, then, and no nearer than welcome. The secret can rest between us, untouched. Rosa is glad the trust arrived.",
+  "princess_date_nook_b1c2": "Gentle, then, and no nearer than welcome. The secret can rest between us, untouched. Marci is glad the trust arrived.",
   "princess_date_nook_b1": "Attend. Since the drapes keep secrets, the truth gets one airing: the diva is real, and so is the quiet underneath. Does that frighten, or invite?",
-  "princess_date_wheel_arrive": "One gondola, one lantern, and the whole park glittering below. Sit close. Heights improve honesty, and Rosa collects the surplus.",
+  "princess_date_wheel_arrive": "One gondola, one lantern, and the whole park glittering below. Sit close. Heights improve honesty, and Marci collects the surplus.",
   "princess_date_wheel_close": "Hexwood looks small from a gondola, which is secretly delightful. Leave famous, or leave quiet. Either exit flatters the night.",
   "princess_date_wheel_b0c0": "Extra suits the Wheel perfectly. The impressive part is seated right here and thoroughly aware. Try not to applaud too soon.",
-  "princess_date_wheel_b0c1": "Kind is absent from the poster, which means it was noticed for real. Rosa will sit with that compliment a while.",
+  "princess_date_wheel_b0c1": "Kind is absent from the poster, which means it was noticed for real. Marci will sit with that compliment a while.",
   "princess_date_wheel_b0c2": "Plenty is an honest measure. Let the lantern carry the drama while two people simply ride. No performance is required up here.",
-  "princess_date_wheel_b0": "From this height the park looks easy to impress. Is Rosa impressive, or merely high up and well lit?",
+  "princess_date_wheel_b0": "From this height the park looks easy to impress. Is Marci impressive, or merely high up and well lit?",
   "princess_date_wheel_b1c0": "After ordinary is braver than roses. Accepted, with ridiculous pleasure. When the Wheel stops, the company does not have to.",
   "princess_date_wheel_b1c1": "Lovely is permitted to be accurate tonight. Let the park have the spectacle back. This smaller thing can stay.",
-  "princess_date_wheel_b1c2": "Another night is a kind door, left open and unforced. The wish was spoken once. Once is how Rosa handles true things.",
-  "princess_date_wheel_b1": "Admirers usually leave when the view does. Rosa would like one person who stays after the lights turn ordinary. Could that be tonight?",
-  "princess_date_boat_arrive": "Lanterns on the lagoon, and a boat small enough to be a scandal. Row gently. Rosa supervises beauty and does not row.",
-  "princess_date_boat_close": "Dock before the lagoon grows ambitious. Fair theft, perfectly executed. Rosa expects to be missed before morning.",
+  "princess_date_wheel_b1c2": "Another night is a kind door, left open and unforced. The wish was spoken once. Once is how Marci handles true things.",
+  "princess_date_wheel_b1": "Admirers usually leave when the view does. Marci would like one person who stays after the lights turn ordinary. Could that be tonight?",
+  "princess_date_boat_arrive": "Lanterns on the lagoon, and a boat small enough to be a scandal. Row gently. Marci supervises beauty and does not row.",
+  "princess_date_boat_close": "Dock before the lagoon grows ambitious. Fair theft, perfectly executed. Marci expects to be missed before morning.",
   "princess_date_boat_b0c0": "Impossible to forget is already booked on the marquee. Tonight the booking is personal. Row on, and let the lagoon be jealous.",
   "princess_date_boat_b0c1": "Chosen is the compliment worth keeping. These lanterns are merely talented extras. The company was the entire plot.",
-  "princess_date_boat_b0c2": "Softly, then. The truth is this: Rosa likes being chosen more than being watched. Low kindness is still an ovation.",
+  "princess_date_boat_b0c2": "Softly, then. The truth is this: Marci likes being chosen more than being watched. Low kindness is still an ovation.",
   "princess_date_boat_b0": "A stolen tide demands tribute. What should the water overhear: a dare, a compliment, or one very quiet truth?",
   "princess_date_photo_arrive": "Under the marquee, where the lights are professionally indiscreet. Stand near enough to spoil a caption. One perfect picture will be allowed.",
-  "princess_date_photo_close": "Evidence outlives the flash, as good evidence should. For the crowd, call the pose art. For Rosa, call it a dangerous delight.",
+  "princess_date_photo_close": "Evidence outlives the flash, as good evidence should. For the crowd, call the pose art. For Marci, call it a dangerous delight.",
   "princess_date_photo_b0c0": "Winning looks superb on both parties. Hold still, like a secret the posters were too timid to print. Let the marquee gossip.",
   "princess_date_photo_b0c1": "Meaning it has a price, and the price is gladly paid. Fairy tales survive when a smile refuses to perform.",
   "princess_date_photo_b0c2": "A little space still makes a fine portrait. Let honesty be the gap, not a performance. The picture will know the difference.",

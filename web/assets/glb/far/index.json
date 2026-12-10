@@ -39,20 +39,20 @@
   },
   "hexwood": {
    "file": "hexwood.glb",
-   "tris": 33155,
-   "bytes": 835132,
-   "chunks": 14,
+   "tris": 75309,
+   "bytes": 1561140,
+   "chunks": 17,
    "source": {
     "glb": [
-     13636228,
-     171574860
+     15672760,
+     2676383699
     ],
     "manifest": [
-     101,
-     2381292693
+     162,
+     2067835216
     ]
    },
-   "built": 1796890759
+   "built": 1796891313
   },
   "circuit": {
    "file": "circuit.glb",

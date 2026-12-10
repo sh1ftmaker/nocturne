@@ -1149,7 +1149,7 @@ nk.collider_circle(sx, sy, 0.45)
 nk.sign("Lagoon Passport", (sx + 0.37 * 0.5, sy - 0.4 * 0 + 0.46, 0.55), yaw_to(-0.4, 1), 0.7, 0.22, style="gold")
 nk.mark("STAMP", "lagoon", (sx - 0.45, sy + 1.1, 0), yaw_to(0.4, -1))
 nk.mark("MASCOT", "pirate", (60, -52, 0), -0.85, zone="lagoon")
-# Nyra's bollard, just outside her clear circle
+# Nima's bollard, just outside her clear circle
 nk.cyl(0.28, 0.75, (64.4, -50.2, 0), "iron", seg=10)
 nk.cyl(0.36, 0.14, (64.4, -50.2, 0.7), "gold", seg=10)
 nk.collider_circle(64.4, -50.2, 0.36)
@@ -1180,7 +1180,7 @@ def shop(sid, name, x, model, sub, goods):
     nk.mark("SHOP", sid, (x, front - 1.4, 0), 0.0, name=name)
 
 
-shop("keel_compass", "Keel & Compass", 85.0, "house_timber_eaves_inn", "Charts & the brass to use them", "brass")
+shop("keel_compass", "Corsen & Compass", 85.0, "house_timber_eaves_inn", "Charts & the brass to use them", "brass")
 shop("pearl_counter", "Pearl Counter", 101.5, "shop_corner_charms", "Pearls With A Tide-Glass Alibi", "pearl")
 
 
@@ -1391,7 +1391,7 @@ for s_ in (-1, 1):  # two stage masts with furled drapes
     lantern(V((mx, -76.5, 0.58)), 1.0)
     trident_banner(mx, -80.4, 4.1, PI, 0.8, 2.4)
 string_lights((PXm - 3.4, -80.6, 6.6), (PXm + 3.4, -80.6, 6.6), 0.5, 0.45)
-nk.cyl(0.24, 0.5, (PXm + 1.6, -77.4, 0.58), "iron", seg=10)  # Nyra's boot bollard
+nk.cyl(0.24, 0.5, (PXm + 1.6, -77.4, 0.58), "iron", seg=10)  # Nima's boot bollard
 nk.cyl(0.31, 0.1, (PXm + 1.6, -77.4, 1.04), "gold", seg=10)
 sign_board("Watch, If You Please", PXm, -80.45, 5.0, PI, 4.2, 0.8, sub="Gangway, nightly. Eyes invited.")
 nk.mark("STAGE", "watch", (PXm, -78.2, 0.58), PI)

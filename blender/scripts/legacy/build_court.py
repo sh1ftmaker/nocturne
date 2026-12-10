@@ -1338,7 +1338,7 @@ def build():
     # --- shops and stalls
     for kind, name, x, yaw, g, accent, sub in (
             ("armoury", "Armoury Atelier", -30.05, PI / 2, "armour", "velvet_red", "arm the outfit. start a rumor."),
-            ("voss_vow", "Voss & Vow", 30.05, -PI / 2, "quills", "velvet_purple", "oaths in ink. wax with a grudge.")):
+            ("voss_vow", "Varrow & Vow", 30.05, -PI / 2, "quills", "velvet_purple", "oaths in ink. wax with a grudge.")):
         lt_house("house_stone_grand", x, 76.5, yaw, 0.9)
         dress_shop(kind, name, x, 76.5, yaw, g, accent=accent, sub=sub, counters=((-3.3, 2.4), (3.3, 2.4)),
                    sign_z=3.4, sign_w=3.7, sign_out=0.85)

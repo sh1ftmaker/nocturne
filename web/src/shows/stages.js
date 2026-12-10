@@ -79,7 +79,7 @@ export function createCabaret(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'cabaret',
     place,
-    speaker: 'Princess Rosalind',
+    speaker: 'Princess Marcella',
     mascot: 'princess',
     music: 'cabaret',
     anim: 'dance',
@@ -176,7 +176,7 @@ export function createCabaret(ctx, { borrow, sparks }) {
       use() {
         confetti?.burst(frame.at(0, 4, 2));
         ctx.audio.sfx('heart');
-        ctx.ui.subtitle('Princess Rosalind', 'Caught. Rosa keeps that one in the glove. Private ovation.', 4);
+        ctx.ui.subtitle('Princess Marcella', 'Caught. Marci keeps that one in the glove. Private ovation.', 4);
         safe('affection', () => ctx.affection.add('princess', 1));
       },
     },
@@ -197,7 +197,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'soundcheck',
     place,
-    speaker: 'Roxy Riot',
+    speaker: 'Fenna Rask',
     mascot: 'roxy',
     music: 'ride',
     anim: 'dance',
@@ -304,14 +304,14 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
     action: {
       label: 'Call out a key',
       use() {
-        const take = (text) => { ctx.audio.sfx('cheer'); ctx.ui.subtitle('Roxy Riot', text, 4.5); };
+        const take = (text) => { ctx.audio.sfx('cheer'); ctx.ui.subtitle('Fenna Rask', text, 4.5); };
         const call = (n, name) => () => {
           if (Math.random() < 0.7) { key = n; take(`${name}! Called it, claimed it. Count me in and look alive.`); }
           else take(`${name}, huh? Gorgeous idea. I blow it a kiss and play mine.`);
         };
         ctx.ui.modal({
           title: 'Call out a key',
-          body: 'Roxy takes it in front of everyone, or blows a kiss to the suggestion and plays her own. She commits. Loud.',
+          body: 'Fenna takes it in front of everyone, or blows a kiss to the suggestion and plays her own. She commits. Loud.',
           actions: [
             { label: 'E minor, magenta', primary: true, onClick: call(0, 'E minor') },
             { label: 'A major, electric', onClick: call(1, 'A major') },
@@ -335,7 +335,7 @@ export function createChanging(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'changing',
     place,
-    speaker: 'Dame Aurelia Voss',
+    speaker: 'Dame Solina Varrow',
     mascot: 'knight',
     music: 'parade',
     anim: 'pose',
@@ -408,16 +408,16 @@ export function createChanging(ctx, { borrow, sparks }) {
       use() {
         ctx.ui.modal({
           title: 'Paper orders tonight',
-          body: 'Aurelia offers a sealed order, one glove open a heartbeat too long. <em>You may accept it, or salute from where you stand.</em>',
+          body: 'Solina offers a sealed order, one glove open a heartbeat too long. <em>You may accept it, or salute from where you stand.</em>',
           actions: [
             {
               label: 'Accept the sealed order', primary: true, onClick: () => {
-                ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold the door, pay a true compliment, and bow to a no. By my hand, Aurelia."' });
+                ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold the door, pay a true compliment, and bow to a no. By my hand, Solina."' });
                 ctx.audio.sfx('win');
-                ctx.ui.subtitle('Dame Aurelia Voss', 'Then rise, Keeper of This Order. I chose you in front of everyone.', 4);
+                ctx.ui.subtitle('Dame Solina Varrow', 'Then rise, Keeper of This Order. I chose you in front of everyone.', 4);
               },
             },
-            { label: 'Salute, and stay put', onClick: () => ctx.ui.subtitle('Dame Aurelia Voss', 'A fine salute. Yours, still, from a respectful distance. Go shining.', 4) },
+            { label: 'Salute, and stay put', onClick: () => ctx.ui.subtitle('Dame Solina Varrow', 'A fine salute. Yours, still, from a respectful distance. Go shining.', 4) },
           ],
         });
       },
@@ -445,7 +445,7 @@ export function createPaperStar(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'paperstar',
     place,
-    speaker: 'Carmine Rue',
+    speaker: 'Delyth Glynn',
     mascot: 'witch',
     music: 'hexwood',
     anim: 'beckon',
@@ -540,10 +540,10 @@ export function createPaperStar(ctx, { borrow, sparks }) {
             {
               label: 'Keep the star. Mine.', primary: true, onClick: () => {
                 ctx.inventory.add({ id: 'paper_star', name: 'Paper Star', icon: '\u{2B50}', kind: 'keepsake', desc: fortune });
-                ctx.ui.subtitle('Carmine Rue', 'Yours, until you stop finding it charming. Then it excuses itself.', 4);
+                ctx.ui.subtitle('Delyth Glynn', 'Yours, until you stop finding it charming. Then it excuses itself.', 4);
               },
             },
-            { label: 'Hand the star back', onClick: () => ctx.ui.subtitle('Carmine Rue', 'Return it. A handed-back hex usually comes home sharper.', 4) },
+            { label: 'Hand the star back', onClick: () => ctx.ui.subtitle('Delyth Glynn', 'Return it. A handed-back hex usually comes home sharper.', 4) },
           ],
         });
       },
@@ -563,7 +563,7 @@ export function createWatch(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'watch',
     place,
-    speaker: 'Captain Nyra Keel',
+    speaker: 'Captain Nima Corsen',
     mascot: 'pirate',
     music: 'lagoon',
     anim: 'pose',
@@ -629,7 +629,7 @@ export function createWatch(ctx, { borrow, sparks }) {
         setTimeout(() => { bowRequested = false; }, 6000);
         this.show?.performer?.play('bow', { seconds: 4 });
         ctx.audio.sfx('bell');
-        ctx.ui.subtitle('Captain Nyra Keel', 'And a bow for you on my watch. Boot braced, hat low, coat clear. There.', 5);
+        ctx.ui.subtitle('Captain Nima Corsen', 'And a bow for you on my watch. Boot braced, hat low, coat clear. There.', 5);
         safe('affection', () => ctx.affection.add('pirate', 1));
       },
     },

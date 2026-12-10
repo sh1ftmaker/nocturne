@@ -11,7 +11,7 @@ Velvet Circuit is a confession with a backbeat: a slot of district cut east off 
 
 **Light.** Permanent violet sky. Pink neon in sequences. CRT spill at the cabinets. The Broken Heart at the crest. Brake-run LEDs, pretty and fake. The green-room bulb. No day, no white flood. If a face needs to read, the neon is close enough to do it.
 
-**Sound.** Kick drum in the ribs from pads under the gutter grates. Coaster chain and a short launch hiss. Claw "almost." Cable hum on the bridge. Noodle steam. Dr. Violette Ohm on the PA, dry as a schematic, and Roxy hijacking that same PA whenever she likes. Waterfall and rope only on Landing Three, where they cut the kick in half.
+**Sound.** Kick drum in the ribs from pads under the gutter grates. Coaster chain and a short launch hiss. Claw "almost." Cable hum on the bridge. Noodle steam. Dr. Violette Ohm on the PA, dry as a schematic, and Fenna hijacking that same PA whenever she likes. Waterfall and rope only on Landing Three, where they cut the kick in half.
 
 **Smell.** Syrup, hot cabinet dust, ozone, chili oil, leather, sugar just scorching. Puddles smell like clean rain that never fell.
 
@@ -73,39 +73,39 @@ Build every doorway so she turns sideways. Build every bench to dip under her an
 
 The queue is the slot under the outbound track: setlist pages under the acrylic you walk on, Ohm's handwriting in the margins, no history lesson that does not tell you what the hill will ask. The train was built to measure a grip. The measurement blushed and was hired as a headliner. You dispatch in a car that already knows someone in it may be 2.45 m.
 
-1. **Station.** The bar comes down. Ohm, PA: "Two seats. One bar. The bar is physics." Roxy, over her: "The mitten is a separate department."
-2. **Chain.** The lift starts and the district drops into a map. Ohm: "Ascent is not a metaphor." Roxy: "It is tonight. Ask me up here."
+1. **Station.** The bar comes down. Ohm, PA: "Two seats. One bar. The bar is physics." Fenna, over her: "The mitten is a separate department."
+2. **Chain.** The lift starts and the district drops into a map. Ohm: "Ascent is not a metaphor." Fenna: "It is tonight. Ask me up here."
 3. **The bridge, slow.** Speakers thin. If she is beside you she goes quiet, goggles up, leather creaking as she folds into a car that dips. Ohm, almost gentle: "The hill is the legal height for a question."
-4. **Crest.** The Broken Heart fills the sky behind the car. Flash. Ohm: "Hold what you mean." Roxy, small: "Bar, or mitten."
-5. **The Break.** The track yaws and pretends the seat beside you has been cancelled, then the lock slams home. Ohm: "Separation was a study. It failed." Roxy: "Good."
-6. **Drop.** Through the canyon, under the duck girder, past the green-room slit where a tungsten eye blinks. Ohm: "You may shout." Roxy: "Or don't. I can hear a mitten decide."
-7. **Brake.** She is loud again, too fast, one spike of hair worried flat. Roxy: "Say encore before the bar comes up, or don't. I'm already pretending I didn't ask."
+4. **Crest.** The Broken Heart fills the sky behind the car. Flash. Ohm: "Hold what you mean." Fenna, small: "Bar, or mitten."
+5. **The Break.** The track yaws and pretends the seat beside you has been cancelled, then the lock slams home. Ohm: "Separation was a study. It failed." Fenna: "Good."
+6. **Drop.** Through the canyon, under the duck girder, past the green-room slit where a tungsten eye blinks. Ohm: "You may shout." Fenna: "Or don't. I can hear a mitten decide."
+7. **Brake.** She is loud again, too fast, one spike of hair worried flat. Fenna: "Say encore before the bar comes up, or don't. I'm already pretending I didn't ask."
 
 The thrill is the Break: a second of being unchosen, then the lock, with the question still unanswered in your hand. The photo is the crest, heart framing the car, bar and mitten either sharing a grip or conspicuously not. She can cover the lens. That counts.
 
-It is better with a mascot because the car has to admit her size, and the quiet on the hill is only loud if the woman beside you was a venue a minute ago. A guest the same height just screams. Roxy's knee crowds the panel, her goggles tick the headrest, and the silence is the product. Aurelia would hold the bar like a vow. Nyra would call the drop a theft you co-signed. The seat is built for that folding either way. Roxy is who the track is rude for.
+It is better with a mascot because the car has to admit her size, and the quiet on the hill is only loud if the woman beside you was a venue a minute ago. A guest the same height just screams. Fenna's knee crowds the panel, her goggles tick the headrest, and the silence is the product. Solina would hold the bar like a vow. Nima would call the drop a theft you co-signed. The seat is built for that folding either way. Fenna is who the track is rude for.
 
 ### Heart Claw
 
-There is no queue story told on a plaque. The alley is the queue, three cabinets deep, a speaker in the prize chute. Ohm: "This unit lies about mercy and tells the truth about cheating." Roxy, if she is looming: "Watch me be terrible. Then be less terrible. That's the date."
+There is no queue story told on a plaque. The alley is the queue, three cabinets deep, a speaker in the prize chute. Ohm: "This unit lies about mercy and tells the truth about cheating." Fenna, if she is looming: "Watch me be terrible. Then be less terrible. That's the date."
 
 1. You take the stick. The claw is shaped like a mitten and is still better at this than she is.
 2. It hovers. Cabinet: "Almost is a kind of honesty."
 3. She asks, hip already against the machine, whether she may cheat where you can see. Yes tilts a prize to the chute. No, and she plays it clean and oversteers with her whole hand.
 4. The prize hits the tray, small enough to vanish. She panics, sweetly, and opens the mitten to show it safe. Cabinet: "Palm check. Required. Adorable. Don't quote the cabinet."
 
-The thrill is the hover, then the plain cheat, then the tiny thing in a huge hand. The photo is that open mitten at the tray, her knelt or bent so her face makes the frame, your hands in it only if you stay. Better with her beside you, or any of them watching: mittens cannot do fingertip work, so the cabinet gets a gasp on a delay and a win that has to be displayed. Tamsin would stamp the honest game and frown at the tilt. You can demand the rematch. You can also walk.
+The thrill is the hover, then the plain cheat, then the tiny thing in a huge hand. The photo is that open mitten at the tray, her knelt or bent so her face makes the frame, your hands in it only if you stay. Better with her beside you, or any of them watching: mittens cannot do fingertip work, so the cabinet gets a gasp on a delay and a win that has to be displayed. Revna would stamp the honest game and frown at the tilt. You can demand the rematch. You can also walk.
 
 ### Downbeat
 
-The pads in the asphalt are the line. You are already playing by waiting. The chart is one of Roxy's songs, unfair on the chorus by design.
+The pads in the asphalt are the line. You are already playing by waiting. The chart is one of Fenna's songs, unfair on the chorus by design.
 
-1. Select. Recorded Roxy: "Best two out of one. I make the rules when I lose."
+1. Select. Recorded Fenna: "Best two out of one. I make the rules when I lose."
 2. Verse. She shows off if she is on the neighbouring pad, mittens drumming her own thigh, then hovering: well?
 3. Chorus. The pads sprint. She misses, because mittens are weather, not fingertips. Fail-chime, Ohm: "That was a rest. Take it or brag."
 4. Button. The board can read WIN, LOSE, or TIE, WHICH IS A CONFESSION. She talks faster if it was close. One spike wilts.
 
-The thrill is being seen missing, or catching her missing and not managing her volume for her. She can turn it down. She will not be handled. The photo is the chorus hit: both pads occupied, her bent so the goggles nearly tap your shoulder, the board in the same frame. Better with a mascot on the second pad because the loss becomes a dare instead of a score. Rosa curtsies on an up-arrow and ruins a perfect chart with joy. Carmine calls the next note before it falls and is unbearable about being right. The cabinet has room behind it for someone to loom and be a terrible audience. Give her the play, or ask her to look away. Both are answers.
+The thrill is being seen missing, or catching her missing and not managing her volume for her. She can turn it down. She will not be handled. The photo is the chorus hit: both pads occupied, her bent so the goggles nearly tap your shoulder, the board in the same frame. Better with a mascot on the second pad because the loss becomes a dare instead of a score. Marci curtsies on an up-arrow and ruins a perfect chart with joy. Delyth calls the next note before it falls and is unbearable about being right. The cabinet has room behind it for someone to loom and be a terrible audience. Give her the play, or ask her to look away. Both are answers.
 
 ### Soundcheck for One City
 
@@ -118,7 +118,7 @@ The house is the street. The queue forms backward from the Coil Arch when the br
 5. She turns the venue down between songs. The kick ducks. A bar of nothing. She looks for the person who is not clapping.
 6. Button. The street applauds. The Promise hears five houses at once. She is loud again, relieved, a little wrecked in the hair.
 
-The thrill is the rest bar: the loudest woman in the east needing you where she can see you not perform. The photo is the count of three, you set on the cabinet, her still taller, Broken Heart behind, puddle camera down in the alley catching both. Anyone may refuse the lens. If another mascot is in the house she does not get this mic. Nyra may take one harmony from the stair and then leave it. The seat that matters is the road case beside the bent stand after the number, when the job has bent and not broken. You can sit it. You can blow a kiss over your shoulder and send her back to the chord.
+The thrill is the rest bar: the loudest woman in the east needing you where she can see you not perform. The photo is the count of three, you set on the cabinet, her still taller, Broken Heart behind, puddle camera down in the alley catching both. Anyone may refuse the lens. If another mascot is in the house she does not get this mic. Nima may take one harmony from the stair and then leave it. The seat that matters is the road case beside the bent stand after the number, when the job has bent and not broken. You can sit it. You can blow a kiss over your shoulder and send her back to the chord.
 
 ## 4. Two private nooks
 
@@ -132,36 +132,36 @@ She uses it to stop being a venue. Goggles come off her forehead and onto you, "
 
 Smuggler's Stair drops south off the noodle window toward Siren's Lagoon. Landing One is all kick. Landing Two is the argument between kick and waterfall. Landing Three is where the lagoon wins by a nose: rope, brine, orange peel, the drum cut in half. A cable spool is the seat. Up-slot shows the pink undercarriage. Down-slot shows teal water and a rail small enough to salute badly.
 
-Roxy comes here when the district has worked, and when she wants Nyra without scheduling Nyra. She sits the step so you can be eye-level, then complains that the step is beneath her. She will split a Stair Landing tray and lose the negotiation over the big piece. She will not bring you onto Three if Nyra is already holding a guest in the turn. Allies pass. They do not double-book a nook. If both are free, Nyra may confiscate your next turning from the top of the stair and Roxy may allow it, loudly, which is their Courtesy. You can stay on Three, go down to the tide, or climb back into the kick. The landing does not chase.
+Fenna comes here when the district has worked, and when she wants Nima without scheduling Nima. She sits the step so you can be eye-level, then complains that the step is beneath her. She will split a Stair Landing tray and lose the negotiation over the big piece. She will not bring you onto Three if Nima is already holding a guest in the turn. Allies pass. They do not double-book a nook. If both are free, Nima may confiscate your next turning from the top of the stair and Fenna may allow it, loudly, which is their Courtesy. You can stay on Three, go down to the tide, or climb back into the kick. The landing does not chase.
 
 ## 5. Shops
 
-### Riot Wear
+### Rask Wear
 
 A road case cracked open into a shop, giant garment form at 2.45 m and a guest form at human height, sleeves you can walk into. Pink neon in black leather, a mirror leaned so it cuts her off at the ribs unless she kneels. The shopkeeper prices courage by the sleeve, talks less than the kick drum, and will not laugh at the leather with you. If you mock the cut, the case door gets a degree more shut. That is cold, retail edition.
 
 1. **Encore Jacket.** 18 Glimmers. **Wear.** "Looks like the night already kept it. Survives a lift hill."
-2. **Rest-Bar Pin.** 4 Glimmers. **Wear. Gift: Roxy.** "One bar of nothing. She needs to see you not clapping."
-3. **Spike Comb.** 6 Glimmers. **Gift: Roxy.** "For the spike she worries until it wilts. She will refuse, then use it."
-4. **Late Ribbon.** 5 Glimmers. **Wear. Gift: Aurelia.** "Red, and not hers. She will retie a perfect bow anyway."
-5. **East-Wind Patch.** 5 Glimmers. **Wear. Gift: Nyra.** "For a coat that already has weather. Sew it where the lining is a harbour."
-6. **Unclassified Pin.** 4 Glimmers. **Wear. Gift: Tamsin.** "Disturbance, no stamp. She will log the joke and hate that she likes it."
-7. **Second-Bow Cuff.** 9 Glimmers. **Wear. Gift: Rosa.** "Soft, not a mitten. A part she can be offered without sharing the gown."
-8. **Brim Clip.** 7 Glimmers. **Gift: Carmine.** "Keeps a hat from eating the doorway. She will call it a coop and keep it."
+2. **Rest-Bar Pin.** 4 Glimmers. **Wear. Gift: Fenna.** "One bar of nothing. She needs to see you not clapping."
+3. **Spike Comb.** 6 Glimmers. **Gift: Fenna.** "For the spike she worries until it wilts. She will refuse, then use it."
+4. **Late Ribbon.** 5 Glimmers. **Wear. Gift: Solina.** "Red, and not hers. She will retie a perfect bow anyway."
+5. **East-Wind Patch.** 5 Glimmers. **Wear. Gift: Nima.** "For a coat that already has weather. Sew it where the lining is a harbour."
+6. **Unclassified Pin.** 4 Glimmers. **Wear. Gift: Revna.** "Disturbance, no stamp. She will log the joke and hate that she likes it."
+7. **Second-Bow Cuff.** 9 Glimmers. **Wear. Gift: Marci.** "Soft, not a mitten. A part she can be offered without sharing the gown."
+8. **Brim Clip.** 7 Glimmers. **Gift: Delyth.** "Keeps a hat from eating the doorway. She will call it a coop and keep it."
 
-A gift vanishes in Roxy's palm. Leave her a second to panic and show it safe. Jackets on the high hook are hers to kneel for.
+A gift vanishes in Fenna's palm. Leave her a second to panic and show it safe. Jackets on the high hook are hers to kneel for.
 
 ### Cartridge Heart
 
 Narrow as a headphone box, walls of cartridges in heart-sleeves, a listening post with one huge cup and one guest cup on a shared yoke. The shopkeeper speaks in track lengths, wraps a gift like evidence, and will not sell you a rewind. "You finish it, or you hand it to someone who will."
 
-1. **Tonight's Folio.** 12 Glimmers. **Gift: Roxy.** "The setlist, one nail-hole already punched. Hang it or don't."
-2. **Pencil Cartridge.** 8 Glimmers. **Gift: Carmine.** "Empty. She writes the evening in pencil so she can erase it. She doesn't want to."
-3. **False Stamp.** 3 Glimmers. **Wear, on the lanyard. Gift: Tamsin.** "Not a real yes. She will be insulted, then precise, then soft."
-4. **Harbour Lead.** 6 Glimmers. **Wear. Gift: Nyra.** "A cord in coat-crimson. Musically useless. Correct gift."
-5. **Oath B-Side.** 10 Glimmers. **Gift: Aurelia.** "Instrumental. Nothing to kneel under. She will stand through it and feel late."
-6. **Encore Single.** 9 Glimmers. **Gift: Rosa.** "One song, labelled for the second bow. The first bow can fight her for it."
-7. **Tiny Goggles.** 5 Glimmers. **Wear, on a strap. Gift: Roxy.** "Too small for her hand. Watch the palm. Leave time for the show-and-tell."
+1. **Tonight's Folio.** 12 Glimmers. **Gift: Fenna.** "The setlist, one nail-hole already punched. Hang it or don't."
+2. **Pencil Cartridge.** 8 Glimmers. **Gift: Delyth.** "Empty. She writes the evening in pencil so she can erase it. She doesn't want to."
+3. **False Stamp.** 3 Glimmers. **Wear, on the lanyard. Gift: Revna.** "Not a real yes. She will be insulted, then precise, then soft."
+4. **Harbour Lead.** 6 Glimmers. **Wear. Gift: Nima.** "A cord in coat-crimson. Musically useless. Correct gift."
+5. **Oath B-Side.** 10 Glimmers. **Gift: Solina.** "Instrumental. Nothing to kneel under. She will stand through it and feel late."
+6. **Encore Single.** 9 Glimmers. **Gift: Marci.** "One song, labelled for the second bow. The first bow can fight her for it."
+7. **Tiny Goggles.** 5 Glimmers. **Wear, on a strap. Gift: Fenna.** "Too small for her hand. Watch the palm. Leave time for the show-and-tell."
 8. **Black Locket.** 14 Glimmers. **Wear.** "Opens on a dead screen. Reflects a face kinder. Still one guest."
 
 ## 6. Food and drink
@@ -226,7 +226,7 @@ Each line is the copy. Type is for the builder.
 24. Painted, cabinet stack: **Lift on three. Down on purpose.**
 25. Code card, stair: **Jealousy may sing. It may not chase.**
 26. Notice, black screen: **Kinder mirror. Still one at a time.**
-27. Schematic caption: **Ohm did the math. Roxy did volume.**
+27. Schematic caption: **Ohm did the math. Fenna did volume.**
 28. Arch, small: **Still? The arch wants an answer.**
 29. Couch tag: **Sit the dent. It remembers.**
 30. Last lamp, noodle window: **Till the gate, and kinder.**
@@ -245,9 +245,9 @@ Guests:
 8. "Best two out of one means she wants the fight, not the score."
 9. "I kept the bigger half. She looked wrecked and pleased, in that order."
 10. "The Pixel is one guest. Two of us is a poster. Posters can wait."
-11. "Ohm said hold on. Roxy said ask. I did the one that isn't physics."
+11. "Ohm said hold on. Fenna said ask. I did the one that isn't physics."
 12. "She sat on the step to meet my eyes, then insulted the step. I'm staying."
-13. "Bring the false stamp to the steps. I want to watch Ardent suffer politely."
+13. "Bring the false stamp to the steps. I want to watch Harth suffer politely."
 14. "Stand where the parade can dent. She walks backward when she means it."
 15. "The sign says fishnet is structural. I was not going to argue with a wall."
 16. "Snap the sugar heart. Loser gets the big shard and the company."
@@ -267,7 +267,7 @@ Staff:
 
 ## 9. After dark turns darker
 
-**Act I — Rope's Up.** Neon wakes west to east: Coil Arch, gutter, claw, pads, sugar, noodles, bridge, Broken Heart last. The kick is medium, a door just opened. Roxy is on the cable bridge and strikes one chord, then waits for a guest walking on the beat. Puddle One becomes a second heart. Ohm runs the safety line once, bored, precise. The land feels dressed and a little hunted. A wave from the arch is enough to break her loop. A walk-past leaves it warm.
+**Act I — Rope's Up.** Neon wakes west to east: Coil Arch, gutter, claw, pads, sugar, noodles, bridge, Broken Heart last. The kick is medium, a door just opened. Fenna is on the cable bridge and strikes one chord, then waits for a guest walking on the beat. Puddle One becomes a second heart. Ohm runs the safety line once, bored, precise. The land feels dressed and a little hunted. A wave from the arch is enough to break her loop. A walk-past leaves it warm.
 
 **Act II — Small Oaths.** Every cabinet is awake. Claw lights chase. Downbeat demos itself under your shoes. She is often at the fountain; the district does not go hollow, it runs on her recorded dare and on staff who know the difference. If she is home, she beckons from the swinging cabinet like the dare is a doorway. Choosing a machine, a stool, a cup is the pleasure. The heart flickers in time with the kick, impatient and fine.
 

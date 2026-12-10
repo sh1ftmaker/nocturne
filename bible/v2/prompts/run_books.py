@@ -8,8 +8,8 @@ while not (os.path.exists(spine_path) and os.path.getsize(spine_path) > 8000):
 time.sleep(3)
 facts = open(os.path.join(here, 'facts.md')).read(); spine = open(spine_path).read()
 jobs = []
-for i, n in [('knight', 'Dame Aurelia Voss'), ('roxy', 'Roxy Riot'), ('witch', 'Carmine Rue'), ('pirate', 'Captain Nyra Keel'),
-             ('princess', 'Princess Rosalind Bellefleur'), ('valkyrie', 'Tamsin Ardent')]:
+for i, n in [('knight', 'Dame Solina Varrow'), ('roxy', 'Fenna Rask'), ('witch', 'Delyth Glynn'), ('pirate', 'Captain Nima Corsen'),
+             ('princess', 'Princess Marcella Rosemere'), ('valkyrie', 'Revna Harth')]:
     jobs.append(('char_' + i, 't_char.md', i, n, 9000))
 for i, n in [('hub', 'The Promise (arrival gate, lantern street and central plaza)'), ('court', 'The Gilded Court'),
              ('hexwood', 'Hexwood Carnival'), ('circuit', 'Velvet Circuit'), ('lagoon', "Siren's Lagoon"), ('revue', 'The Velvet Revue')]:

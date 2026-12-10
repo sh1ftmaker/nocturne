@@ -1,4 +1,4 @@
-// Stolen Tide: a slow boat with Captain Nyra narrating.
+// Stolen Tide: a slow boat with Captain Nima narrating.
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, rand, v3, UP, mesh, box, cyl, ball, stdMat, glowSprite, glowPool, glowPoints, goldMat,
@@ -120,7 +120,7 @@ export function createBoat(ctx) {
       const v = clamp(L / 85, 1.5, 4);
       ride = { s: s0, d: 0, t: 0, v, line: 0, next: 1.5, quiet: session.choice === 'quiet', near: new Set(), splash: 0 };
       flies.visible = true;
-      session.say('Captain Nyra Keel', ride.quiet ? 'Quiet, then. I will row the way a secret crosses a room.' : 'Cast off. Try to look as if you meant to be lucky.', 3);
+      session.say('Captain Nima Corsen', ride.quiet ? 'Quiet, then. I will row the way a secret crosses a room.' : 'Cast off. Try to look as if you meant to be lucky.', 3);
       session.sfx('splash');
     },
 
@@ -141,7 +141,7 @@ export function createBoat(ctx) {
       flies.rotation.y = Math.sin(r.t * 0.13) * 0.5 + Math.atan2(fwd.x, fwd.z);
       flies.material.opacity = 0.55 + 0.45 * Math.sin(r.t * 2.2);
 
-      const say = (text, sec = 5.5) => { if (!r.quiet) session.say('Captain Nyra Keel', text, sec); };
+      const say = (text, sec = 5.5) => { if (!r.quiet) session.say('Captain Nima Corsen', text, sec); };
       const near = (key, target, radius, text) => {
         if (!r.near.has(key) && Math.hypot(eye.x - target.x, eye.z - target.z) < radius) {
           r.near.add(key);
@@ -175,7 +175,7 @@ export function createBoat(ctx) {
       use(session) {
         if (!ride) return;
         ride.quiet = !ride.quiet;
-        session.say('Captain Nyra Keel', ride.quiet ? 'Understood. Not a word from me until you want the weather again.' : 'Gladly. Where was I? Somewhere charming, and aimed at you.', 3);
+        session.say('Captain Nima Corsen', ride.quiet ? 'Understood. Not a word from me until you want the weather again.' : 'Gladly. Where was I? Somewhere charming, and aimed at you.', 3);
       },
     },
 

@@ -393,9 +393,9 @@ function placeholder(id, w, h) {
   g.fillStyle = '#ffe2a8';
   for (let i = 0; i < 36; i++) star(g, rnd() * W, rnd() * H * 0.62, u * (0.006 + rnd() * 0.014));
   const NAMES = {
-    key_art: 'Nocturne', menu_board: 'A Menu with Nerve', poster_knight: 'Dame Aurelia', poster_roxy: 'Roxy Riot',
-    poster_witch: 'Carmine Rue', poster_pirate: 'Captain Nyra', poster_princess: 'Princess Rosalind',
-    poster_valkyrie: 'Tamsin Ardent',
+    key_art: 'Nocturne', menu_board: 'A Menu with Nerve', poster_knight: 'Dame Solina', poster_roxy: 'Fenna Rask',
+    poster_witch: 'Delyth Glynn', poster_pirate: 'Captain Nima', poster_princess: 'Princess Marcella',
+    poster_valkyrie: 'Revna Harth',
     zone_court: 'The Gilded Court', zone_hexwood: 'Hexwood Carnival', zone_circuit: 'Velvet Circuit',
     zone_lagoon: 'Siren’s Lagoon', zone_revue: 'The Velvet Revue',
   };
@@ -410,6 +410,64 @@ function placeholder(id, w, h) {
     padY: 0.3,
   });
   g.restore();
+  return toTexture(c);
+}
+
+// The six cast posters have the cast's former names painted into the artwork. Until the art is redrawn, a
+// title cartouche with the current name is composited over that band when the poster loads.
+// [small line, name, top, bottom] with top and bottom as fractions of the poster's height.
+const RETITLE = {
+  poster_knight: ['Dame', 'Solina Varrow', 0.066, 0.252],
+  poster_roxy: ['', 'Fenna Rask', 0.074, 0.232],
+  poster_witch: ['', 'Delyth Glynn', 0.082, 0.218],
+  poster_pirate: ['Captain', 'Nima Corsen', 0.082, 0.222],
+  poster_princess: ['Princess', 'Marcella Rosemere', 0.062, 0.212],
+  poster_valkyrie: ['', 'Revna Harth', 0.1, 0.232],
+};
+function retitled(img, id) {
+  const r = RETITLE[id];
+  if (!r) return null;
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const W = c.width, H = c.height, x0 = W * 0.088, x1 = W * 0.912, y0 = H * r[2], y1 = H * r[3], rad = W * 0.02;
+  const plate = (inset) => {
+    g.beginPath();
+    g.roundRect(x0 + inset, y0 + inset, x1 - x0 - inset * 2, y1 - y0 - inset * 2, Math.max(1, rad - inset));
+  };
+  const back = g.createLinearGradient(0, y0, 0, y1);
+  back.addColorStop(0, '#24103c');
+  back.addColorStop(1, '#3b1b5a');
+  plate(0);
+  g.fillStyle = back;
+  g.fill();
+  g.strokeStyle = '#e9c070';
+  g.lineWidth = W * 0.006;
+  plate(W * 0.004);
+  g.stroke();
+  g.lineWidth = W * 0.002;
+  plate(W * 0.014);
+  g.stroke();
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const room = (x1 - x0) * 0.86, tall = y1 - y0;
+  const small = r[0] ? tall * 0.2 : 0;
+  let px = tall * (r[0] ? 0.5 : 0.62);
+  const name = r[1].toUpperCase();
+  g.font = `${px}px ${DISPLAY}`;
+  const wide = g.measureText(name).width;
+  if (wide > room) px *= room / wide;
+  const cy = y0 + tall * (r[0] ? 0.62 : 0.52);
+  if (r[0]) {
+    g.font = `${small}px ${DISPLAY}`;
+    g.fillStyle = '#f6e6d2';
+    g.fillText(r[0].toUpperCase().split('').join(' '), W / 2, y0 + tall * 0.24);
+  }
+  g.font = `${px}px ${DISPLAY}`;
+  g.fillStyle = goldFill(g, cy, px);
+  g.fillText(name, W / 2, cy);
   return toTexture(c);
 }
 
@@ -439,7 +497,8 @@ function buildBillboards(ctx, holder) {
     art.updateMatrix();
     art.name = `billboard_${m.id}`;
     holder.add(art);
-    loader.load(`assets/art/${m.id}.jpg`, (tex) => {
+    loader.load(`assets/art/${m.id}.jpg`, (loaded) => {
+      const tex = retitled(loaded.image, m.id) || loaded;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       cover(tex, w, h);
