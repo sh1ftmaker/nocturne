@@ -22,20 +22,20 @@
   },
   "court": {
    "file": "court.glb",
-   "tris": 32911,
-   "bytes": 750352,
+   "tris": 46965,
+   "bytes": 1050028,
    "chunks": 12,
    "source": {
     "glb": [
-     13434876,
-     589563758
+     9286492,
+     3891953215
     ],
     "manifest": [
-     59,
-     3995376597
+     277,
+     1839355393
     ]
    },
-   "built": 1796890757
+   "built": 1796891154
   },
   "hexwood": {
    "file": "hexwood.glb",
@@ -73,20 +73,20 @@
   },
   "lagoon": {
    "file": "lagoon.glb",
-   "tris": 23135,
-   "bytes": 593680,
-   "chunks": 9,
+   "tris": 41205,
+   "bytes": 898412,
+   "chunks": 13,
    "source": {
     "glb": [
-     5774916,
-     692048095
+     6201760,
+     1811111378
     ],
     "manifest": [
-     49,
-     1378747647
+     176,
+     2385286034
     ]
    },
-   "built": 1796890765
+   "built": 1796891182
   },
   "revue": {
    "file": "revue.glb",
