@@ -95,13 +95,13 @@ export class Sparks {
 
     // sky glow around the whole park
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: this.flash } },
+      uniforms: { uColor: { value: this.flash }, uOver: { value: new THREE.Vector3(0, 0.33, -0.94) } },
       vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 uColor; varying vec3 vDir;
+      fragmentShader: `uniform vec3 uColor; uniform vec3 uOver; varying vec3 vDir;
         void main() {
-          float north = pow(max(0.0, dot(vDir, normalize(vec3(0.0, 0.35, -1.0)))), 3.0);
+          float there = pow(max(0.0, dot(vDir, uOver)), 3.0);
           float low = 1.0 - clamp(vDir.y, 0.0, 1.0);
-          gl_FragColor = vec4(uColor * (0.06 + 0.5 * north + 0.1 * low * low), 1.0);
+          gl_FragColor = vec4(uColor * (0.06 + 0.5 * there + 0.1 * low * low), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -110,6 +110,7 @@ export class Sparks {
     this.sky.frustumCulled = false;
     this.sky.visible = false;
     ctx.scene.add(this.sky);
+    this.over = null; // the sky lights up brightest over this place (skyOver)
     // added once so materials compile with it from the start
     this.light = new THREE.HemisphereLight(0xffffff, 0x442255, 0);
     ctx.scene.add(this.light);
@@ -141,6 +142,9 @@ export class Sparks {
   }
 
   at(time, fn) { this.queue.push({ time, fn }); }
+
+  /** Where the sky glow of the bursts is centred (the fireworks' stage); seen from wherever the camera is. */
+  skyOver(pos) { this.over = pos ? pos.clone() : null; }
 
   sfx(name, pos, volume = 1) { safe('sfx', () => this.ctx.audio.sfx(name, { pos, volume })); }
 
@@ -286,6 +290,12 @@ export class Sparks {
     if (peak > 0.6) this.flash.multiplyScalar(0.6 / peak);
     this.sky.visible = peak > 0.004;
     this.sky.position.copy(camera.position);
+    if (this.over && this.sky.visible) {
+      const d = this.sky.material.uniforms.uOver.value.copy(this.over).sub(camera.position);
+      d.y = 0;
+      if (d.lengthSq() > 1) d.normalize().setY(0.35).normalize();
+      else d.set(0, 1, 0);
+    }
     this.light.intensity = Math.min(1.4, peak * 3);
     if (peak > 0.001) this.light.color.setRGB(this.flash.r / peak, this.flash.g / peak, this.flash.b / peak);
   }

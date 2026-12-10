@@ -2,14 +2,10 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, smooth, rand, pick, v3, mesh, box, cyl, ball, stdMat, glowMat, goldMat, glowPool, glowPoints,
-  textTexture, heartPoint, markPos, pathOr, sampleCurve, safe,
+  textTexture, heartPoint, markOf, pathOf, sampleCurve, safe, groundAt,
 } from '../rides/kit.js';
 import { Crowd, bake } from './company.js';
 
-const RING = Array.from({ length: 48 }, (_, i) => {
-  const a = Math.PI * 1.5 - (i / 48) * TAU;
-  return [Math.sin(a) * 60, 0, Math.cos(a) * 60];
-});
 const DECK = 1.15;
 const FLOATS = [
   { id: 'knight', name: 'Dame Solina Varrow', skirt: 0x8d1530, accent: 0xffcf5a, anim: 'wave' },
@@ -143,11 +139,15 @@ function buildFloat(spec) {
 }
 
 export function createParade(ctx, { borrow, sparks }) {
-  const path = pathOr(ctx, 'parade', RING, true);
+  // the route is the hub's PATH "parade" (it follows the slopes); the parade forms up at its first point
+  const path = pathOf(ctx, 'parade');
+  if (!path) {
+    console.warn('[shows] no PATH "parade" in the hub data: the Lantern Parade stays in the wings');
+    return null;
+  }
   const road = sampleCurve(path.curve, true, 1);
-  // a PATH with props.lateral is a sloped street route (remodel): start at its first point, bearers that far out
-  const KERB = path.props?.lateral ?? 3.05;
-  const muster = path.props?.lateral !== undefined ? 0 : road.nearest(v3(-60, 0, 0));
+  const KERB = path.props.lateral ?? 3.05; // how far out the bearers walk
+  const muster = 0;
   let root = null;
   let floats = [], bearers = null, performers = [], sky = [];
   let timer = {};
@@ -186,7 +186,7 @@ export function createParade(ctx, { borrow, sparks }) {
     speaker: 'The Night Bell',
     mascot: null,
     music: 'parade',
-    center: markPos(ctx, 'SHOW', 'parade', [9, 0, 52]),
+    center: markOf(ctx, 'SHOW', 'parade')?.pos.clone() || road.point(0),
     hear: 400,
     watch: 22, // measured to the nearest float
     /** where the show currently is, for hearing and stamping */
@@ -216,10 +216,14 @@ export function createParade(ctx, { borrow, sparks }) {
         const s = lead - 8 - i * FLOAT_GAP;
         const yaw = roadside(s, 0, _p);
         g.position.copy(_p);
+        // nose up or down with the road, so a float lies on a ramp instead of cutting into it
+        const rise = Math.max(-0.35, Math.min(0.35, _t.y / (_t.length() || 1)));
+        g.rotation.order = 'YXZ';
         g.rotation.y = yaw;
+        g.rotation.x = -Math.asin(rise);
         g.scale.setScalar(Math.max(0.001, grow));
         g.userData.lights.material.opacity = 0.6 + 0.4 * Math.sin(t * 6 + i * 2);
-        const seat = _s.set(_p.x + Math.sin(yaw) * 1.1, _p.y + DECK, _p.z + Math.cos(yaw) * 1.1);
+        const seat = _s.set(_p.x + Math.sin(yaw) * 1.1, _p.y + DECK + rise * 1.1, _p.z + Math.cos(yaw) * 1.1);
         // she turns to greet each side of the road
         const facing = yaw + Math.sin(t * 0.7 + i * 1.9) * 1.2;
         if (!performers[i] && timer.retry <= 0 && grow > 0.9) performers[i] = safe('borrow', () => borrow(spec.id, seat, facing, spec.anim), null);
@@ -235,7 +239,8 @@ export function createParade(ctx, { borrow, sparks }) {
         const lateral = (i % 2 ? 1 : -1) * (KERB + Math.sin(s * 0.35 + t) * 0.2);
         const yaw = roadside(s, lateral, _p);
         if (grow < 0.5) { bearers.hide(i); continue; }
-        _p.y += Math.abs(Math.sin(t * 5 + row)) * 0.05;
+        // on the street itself beside the route (kerbs, steps), with a little bounce
+        _p.y = groundAt(ctx, _p.x, _p.z, _p.y) + Math.abs(Math.sin(t * 5 + row)) * 0.05;
         bearers.set(i, _p, yaw, { swing: Math.sin(t * 5 + row * Math.PI) * 0.45, wave: Math.sin(t * 2.5 + row) });
       }
 
@@ -278,7 +283,7 @@ export function createParade(ctx, { borrow, sparks }) {
       label: 'Give the lantern a wish',
       use() {
         const p = ctx.player.position;
-        sparks.fountain(v3(p.x, 1.4, p.z), 0xffc24a, { count: 80, power: 7, spread: 0.7, gravity: 3, life: 2.4 });
+        sparks.fountain(v3(p.x, p.y + 1.4, p.z), 0xffc24a, { count: 80, power: 7, spread: 0.7, gravity: 3, life: 2.4 });
         ctx.audio.sfx('magic');
         ctx.ui.subtitle('The Night Bell', 'Noted. Tell a person, then tell the sky. Manners.', 4);
       },

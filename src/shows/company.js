@@ -2,7 +2,7 @@
 // extras (faceless, like the park's guests), and a few staging helpers.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TAU, rand, v3, glowPoints, safe } from '../rides/kit.js';
+import { TAU, rand, v3, glowPoints, safe, groundAt } from '../rides/kit.js';
 
 const OWNER = 'shows';
 
@@ -42,7 +42,7 @@ export function createCompany(ctx) {
           if (m.state === 'held') {
             m.pos.copy(p);
             m.holdYaw = y;
-          } else if (m.state === 'talk') m.pos.y = 0; // step down to talk
+          } else if (m.state === 'talk') m.pos.y = groundAt(ctx, m.pos.x, m.pos.z, m.pos.y); // step down to talk
         },
         play(a, opts) { if (m.state === 'held') api.play(id, a, opts); },
         update() {},

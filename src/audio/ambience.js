@@ -1,5 +1,5 @@
 // Positional ambience. Beds are seamless loops rendered on first use; an emitter only runs
-// while the listener is in range. Positions are three.js space: (bx, bz, -by).
+// while the listener is in range. Positions are three.js space, taken from the world data (see placement).
 
 import { INSTRUMENTS } from './instruments.js';
 import { tone, sweep } from './sfx.js';
@@ -132,41 +132,131 @@ function renderLoop(ctx, type) {
 }
 
 // ---------------------------------------------------------------- placement
+// Nothing here holds a park coordinate. Once the world is loaded, every bed and one-shot is placed from the
+// lands' own data: marks (EMITTER, WATER, SIGN, STALL, SHOP, GAME, SHOW, RIDE, DYN, STAGE), PATHs, the zone
+// rectangles of data/layout.json, and the falling water in the lands' models. A source whose data is missing
+// is simply not there. Levels and ranges are sound design, not places; the ranges were tuned for a park
+// TUNED_FOR metres across and shrink with a smaller one.
 
-//        type        x     y    z     level ref  max
-const PLACES = [
-  ['fountain', 0, 2, 0, 0.55, 8, 46],
-  ['waterfall', 150, 3, 122, 0.8, 10, 85],
-  ['lapping', 112, 0, 100, 0.5, 34, 75],
-  ['lapping', 74, 0, 92, 0.35, 5, 30],
-  ['neon', 86, 3, 12, 0.1, 4, 28],
-  ['neon', 112, 3, 16, 0.12, 4, 30],
-  ['neon', 118, 3, -2, 0.08, 4, 26],
-  ['neon', -78, 4, 70, 0.08, 4, 24],
-  ['crowd', 0, 1.5, 115, 0.32, 14, 55],     // entrance plaza
-  ['crowd', 0, 1.5, 0, 0.3, 16, 60],        // hub
-  ['crowd', 0, 1.5, -76, 0.22, 14, 50],     // court
-  ['crowd', -94, 1.5, -14, 0.32, 14, 55],   // hexwood booths
-  ['crowd', 105, 1.5, -4, 0.36, 14, 58],    // circuit
-  ['crowd', 68, 1.5, 68, 0.3, 8, 40],       // Siren's Kiss terrace
-  ['crowd', -106, 1.5, 102, 0.3, 12, 48],   // revue seats
-  ['crickets', -26, 1, -88, 0.16, 8, 38],
-  ['crickets', 30, 1, -100, 0.14, 8, 36],
-  ['crickets', 14, 1, 56, 0.12, 6, 28],
-  ['crickets', -112, 1, -62, 0.18, 14, 55],
-  ['wind', -136, 8, 8, 0.4, 20, 70],        // manor
-  ['wind', -135, 21, -50, 0.3, 14, 55],     // ferris wheel
-  ['wind', 0, 30, -140, 0.22, 40, 90],      // castle heights
-];
+const TUNED_FOR = 336;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// Occasional one-shots that give each district a voice.
-const SPOTS = [
-  { x: -128, y: 8, z: 2, max: 80, every: [9, 22], play: owl },
-  { x: 112, y: 3, z: 96, max: 90, every: [11, 26], play: buoy },
-  { x: 150, y: 12, z: -50, max: 85, every: [14, 30], play: coasterPass },
-  { x: 0, y: 14, z: -118, max: 80, every: [16, 34], play: chimes },
-  { x: 112, y: 3, z: 16, max: 45, every: [4, 11], play: arcadeBlips },
-];
+let world = null;
+/** Hand over the world (core/world.js) to place the ambience from. modules/shows.js does. */
+export function placeAmbience(w) { world = w; }
+
+/** Greedy clusters of marks: a mark joins the first cluster whose middle is within `reach` metres. */
+function clusters(marks, reach) {
+  const out = [];
+  for (const m of marks) {
+    let c = out.find((q) => Math.hypot(q.x - m.pos.x, q.z - m.pos.z) < reach);
+    if (!c) out.push((c = { x: 0, y: 0, z: 0, n: 0 }));
+    c.x = (c.x * c.n + m.pos.x) / (c.n + 1);
+    c.y = (c.y * c.n + m.pos.y) / (c.n + 1);
+    c.z = (c.z * c.n + m.pos.z) / (c.n + 1);
+    c.n += 1;
+  }
+  return out;
+}
+
+/** Footprints of the falling water in the lands' models (meshes called static_waterfall*): [{ x0, x1, z0, z1, y0, y1 }]. */
+function fallingWater(w) {
+  const out = [];
+  for (const root of Object.values(w.zoneRoots || {})) {
+    root.updateWorldMatrix?.(true, true);
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !/^static_waterfall/.test(o.name)) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      out.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, y0: b.min.y, y1: b.max.y });
+    });
+  }
+  return out;
+}
+
+/** Every bed and one-shot the world's data gives: { beds, spots }. (Exported to be looked at from the console.) */
+export function layOut(w) {
+  const beds = [];
+  const spots = [];
+  const all = (kind, id) => { try { return w.marks(kind, id) || []; } catch (e) { return []; } };
+  const k = clamp((w.bounds.x1 - w.bounds.x0) / TUNED_FOR, 0.5, 1);
+  /** rect: the bed follows the listener inside it (y null = at the listener's own height) */
+  const bed = (type, pos, level, ref, max, rect = null) => beds.push({ type, pos: { x: pos.x, y: pos.y, z: pos.z }, rect, level, ref, max, live: null });
+  const spot = (pos, lift, max, every, play) => { if (pos) spots.push({ x: pos.x, y: pos.y + lift, z: pos.z, max: max * k, every, play }); };
+
+  // fountains: each EMITTER "fountain" (the top of its jet), heard from the basin under it
+  const fountains = all('EMITTER', 'fountain');
+  for (const m of fountains) {
+    const big = (m.props.radius || 0) >= 2;
+    bed('fountain', { x: m.pos.x, y: w.ground(m.pos.x, m.pos.z, m.pos.y) + 2, z: m.pos.z }, big ? 0.55 : 0.3, big ? 8 : 3, (big ? 46 : 22) * k + 6);
+  }
+
+  // waterfalls: water falling in a land's model that is not one of those fountains; louder the higher it falls
+  for (const f of fallingWater(w)) {
+    const h = f.y1 - f.y0;
+    if (h < 2 || fountains.some((m) => m.pos.x > f.x0 - 3 && m.pos.x < f.x1 + 3 && m.pos.z > f.z0 - 3 && m.pos.z < f.z1 + 3)) continue;
+    const y = (f.y0 + f.y1) / 2;
+    bed('waterfall', { x: (f.x0 + f.x1) / 2, y, z: (f.z0 + f.z1) / 2 }, clamp(0.3 + h * 0.04, 0.3, 0.8), clamp(h * 0.7, 3, 10), clamp(h * 4, 20, 70), { ...f, y });
+  }
+
+  // lapping water: along every WATER sheet, and at the boat dock
+  for (const m of all('WATER')) {
+    const poly = m.props.poly || [];
+    if (poly.length < 3) continue;
+    const xs = poly.map((q) => q[0]), zs = poly.map((q) => q[1]);
+    const r = { x0: Math.min(...xs) + 1, x1: Math.max(...xs) - 1, z0: Math.min(...zs) + 1, z1: Math.max(...zs) - 1, y: m.pos.y };
+    if (r.x1 <= r.x0 || r.z1 <= r.z0) continue;
+    const wide = (r.x1 - r.x0) * (r.z1 - r.z0) > 400;
+    bed('lapping', { x: (r.x0 + r.x1) / 2, y: r.y, z: (r.z0 + r.z1) / 2 }, wide ? 0.5 : 0.3, 4, wide ? 40 : 26, r);
+  }
+  for (const m of all('RIDE', 'boat')) bed('lapping', m.pos, 0.35, 5, 30);
+
+  // crowd: a murmur all through each land (its rectangles), a real crowd where stalls, shops, games and
+  // show seats cluster
+  for (const z of Object.values(w.layout?.zones || {})) {
+    for (const [x0, x1, z0, z1] of z.rects || []) {
+      if (x1 - x0 < 14 || z1 - z0 < 14) continue;
+      bed('crowd', { x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 }, 0.12, 6, 30, { x0: x0 + 6, x1: x1 - 6, z0: z0 + 6, z1: z1 - 6, y: null });
+    }
+  }
+  const busy = ['STALL', 'SHOP', 'GAME', 'SHOW'].flatMap((kind) => all(kind));
+  for (const c of clusters(busy, 30)) {
+    if (c.n >= 2) bed('crowd', { x: c.x, y: c.y + 1.5, z: c.z }, Math.min(0.36, 0.2 + 0.04 * c.n), 14 * k + 4, 55 * k + 8);
+  }
+
+  // neon: the big neon and marquee signs hum
+  for (const c of clusters(all('SIGN').filter((m) => /neon|marquee/.test(m.props.style || '') && (m.props.w || 0) >= 4), 14)) {
+    bed('neon', c, Math.min(0.14, 0.07 + 0.02 * c.n), 4, 28);
+  }
+
+  // crickets: wherever a land has fireflies
+  for (const m of all('EMITTER', 'fireflies')) {
+    const r = Math.max(5, m.props.radius || m.props.r || 6);
+    bed('crickets', { x: m.pos.x, y: w.ground(m.pos.x, m.pos.z, m.pos.y) + 1, z: m.pos.z }, 0.15, r, r + 28);
+  }
+
+  // wind: at the pivots of rides that stand high above the ground, over the fireworks stage (the castle),
+  // and round the manor
+  for (const m of all('DYN')) {
+    if (m.pos.y - w.ground(m.pos.x, m.pos.z) > 12) bed('wind', m.pos, 0.3, 14, 55 * k + 12);
+  }
+  for (const m of all('STAGE', 'fireworks')) bed('wind', m.pos, 0.22, 40 * k, 90 * k + 10);
+  const manor = all('RIDE', 'manor')[0];
+  if (manor) bed('wind', { x: manor.pos.x, y: manor.pos.y + 8, z: manor.pos.z }, 0.4, 20 * k, 70 * k);
+
+  // one-shots that give each district a voice
+  spot(manor?.pos, 8, 80, [9, 22], owl);
+  const dock = all('RIDE', 'boat')[0];
+  spot(dock?.pos, 5, 90, [11, 26], buoy);
+  let crest = null; // the top of the coaster's track
+  try { for (const p of w.path('coaster')?.curve.points || []) if (!crest || p.y > crest.y) crest = p; } catch (e) { /* no track */ }
+  spot(crest, 0, 85, [14, 30], coasterPass);
+  spot(all('STAGE', 'changing')[0]?.pos, 5, 80, [16, 34], chimes);
+  const arcade = clusters([...all('GAME', 'claw'), ...all('GAME', 'rhythm')], 1e9)[0];
+  spot(arcade, 1, 45, [4, 11], arcadeBlips);
+
+  return { beds, spots };
+}
 
 function owl(k, out, t) {
   for (const [at, dur] of [[0, 0.28], [0.45, 0.14], [0.66, 0.5]]) tone(k, out, t + at, 'sine', 395, 350, dur, 0.14, 0.05);
@@ -196,8 +286,9 @@ export class Ambience {
     this.dest = dest;
     this.reverb = reverb;
     this.buffers = new Map();
-    this.emitters = PLACES.map(([type, x, y, z, level, ref, max]) => ({ type, pos: { x, y, z }, level, ref, max, live: null }));
-    this.spots = SPOTS.map((s) => ({ ...s, wait: rand(2, s.every[1]) }));
+    this.emitters = [];
+    this.spots = [];
+    this.placed = false;
     this.accum = 1;
   }
 
@@ -233,13 +324,33 @@ export class Ambience {
     e.live = null;
   }
 
+  /** Place the beds and one-shots, as soon as there is a world to place them from. */
+  place() {
+    const w = world || globalThis.__nk?.world;
+    if (!w?.marks || !w.bounds) return;
+    this.placed = true;
+    try {
+      const laid = layOut(w);
+      this.emitters = laid.beds;
+      this.spots = laid.spots.map((s) => ({ ...s, wait: rand(2, s.every[1]) }));
+    } catch (e) {
+      console.warn('[ambience] could not be placed from the world data', e);
+    }
+  }
+
   update(listener, dt) {
     const ctx = this.kit.ctx;
+    if (!this.placed) this.place();
     this.accum += dt;
     if (this.accum >= 0.08) {
       this.accum = 0;
       let started = false;
       for (const e of this.emitters) {
+        if (e.rect) { // a bed that lies along something: it is heard from the nearest point of it
+          e.pos.x = clamp(listener.x, e.rect.x0, e.rect.x1);
+          e.pos.z = clamp(listener.z, e.rect.z0, e.rect.z1);
+          e.pos.y = e.rect.y ?? listener.y;
+        }
         const s = spatialise(listener, e.pos, e.ref, e.max);
         if (s.distance < e.max) {
           if (!e.live) {

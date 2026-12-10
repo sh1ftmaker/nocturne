@@ -19,7 +19,7 @@ export const MASCOTS = {
 export const FALLBACK = {
   currency: 'Glimmers',
   zones: {
-    hub: { name: 'Entrance Plaza', tagline: 'Six banners up. Each one waits on your yes.' },
+    hub: { name: 'The Promise', tagline: 'Six banners up. Each one waits on your yes.' },
     court: { name: 'The Gilded Court', tagline: 'Bow if it amuses you. A clean no outranks it.' },
     hexwood: { name: 'Hexwood Carnival', tagline: 'This manor haunts you with better options.' },
     circuit: { name: 'Velvet Circuit', tagline: 'Hold on. Mean it. The neon files a report.' },

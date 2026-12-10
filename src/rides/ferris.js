@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, v3, UP, mesh, box, cyl, stdMat, glowMat, glowSprite, glowPoints, goldMat,
-  markPos, markOf, nodeOf, cloneDyn, localBox, thaw,
+  markOf, nodeOf, cloneDyn, localBox, thaw, stow, groundAt, onGround,
 } from './kit.js';
 
 const COUNT = 12;
@@ -10,16 +10,24 @@ const BOTTOM = -Math.PI / 2;
 const RISE = 28, HOLD = 13, FALL = 26;
 
 export function createFerris(ctx) {
+  // the land raises the wheel: the DYN group's origin (or its mark) is the axle
+  const wheelNode = nodeOf(ctx, 'DYN__ferris_wheel');
+  const dyn = markOf(ctx, 'DYN', 'ferris_wheel');
+  const boarding = markOf(ctx, 'RIDE', 'ferris');
+  if (!wheelNode && !dyn) {
+    console.warn('[ferris] no DYN "ferris_wheel" in the hexwood data: The Violet Wheel is not raised');
+    return null;
+  }
   const root = new THREE.Group();
   root.name = 'rides_ferris';
   ctx.scene.add(root);
 
-  const wheelNode = nodeOf(ctx, 'DYN__ferris_wheel');
-  const dyn = markOf(ctx, 'DYN', 'ferris_wheel');
   const R = Number(dyn?.props?.radius) || 18;
-  const axle = v3(-135, 21, -50);
+  const axle = v3();
   if (wheelNode) { thaw(wheelNode); wheelNode.getWorldPosition(axle); }
-  else if (dyn?.pos) axle.copy(dyn.pos);
+  else axle.copy(dyn.pos);
+  // the cobbles the wheel stands on: where one boards, else the ground under the lowest cabin
+  const cobbles = boarding ? boarding.pos.y : groundAt(ctx, axle.x, axle.z, axle.y - R);
 
   const gold = goldMat();
   let wheel = wheelNode;
@@ -37,10 +45,14 @@ export function createFerris(ctx) {
       }
     }
     root.add(wheel);
+    const top = v3(), foot = v3(), up = v3(0, 1, 0);
     for (const x of [-2.4, 2.4]) {
       for (const z of [-8, 8]) {
-        const len = Math.hypot(axle.y, z);
-        cyl(0.35, 0.5, len, iron, axle.x + x, axle.y / 2, axle.z + z / 2, root, 8).rotation.x = -Math.atan2(z, axle.y);
+        top.set(axle.x + x, axle.y, axle.z);
+        onGround(ctx, foot.set(axle.x + x, 0, axle.z + z), 0, cobbles);
+        const leg = cyl(0.35, 0.5, top.distanceTo(foot), iron, 0, 0, 0, root, 8);
+        leg.position.copy(top).add(foot).multiplyScalar(0.5);
+        leg.quaternion.setFromUnitVectors(up, top.clone().sub(foot).normalize());
       }
     }
   }
@@ -74,7 +86,7 @@ export function createFerris(ctx) {
       floorY = clamp(b.min.y + 0.18, -3.6, -1.8);
       width = clamp(Math.min(b.max.x - b.min.x, b.max.z - b.min.z), 1.6, 3.4);
     }
-    source.visible = false;
+    stow(source);
   }
   const standIn = (i) => {
     const g = new THREE.Group();
@@ -149,7 +161,7 @@ export function createFerris(ctx) {
 
   return {
     id: 'ferris',
-    pos: markPos(ctx, 'RIDE', 'ferris', [axle.x + 6, 0, axle.z]),
+    pos: boarding ? v3().copy(boarding.pos) : v3(axle.x + 6, cobbles, axle.z),
     ask: 'Slow lantern cabins over the whole city. The curtain closes from the inside, and opens whenever you fancy. Hat envies the view.',
     choices: [{ label: 'Step into the lantern', value: 'go' }],
 
@@ -202,7 +214,7 @@ export function createFerris(ctx) {
       const pan = atTop * Math.sin((r.t - RISE) * 0.25) * 0.65;
       const fwd = v3(Math.cos(pan), lerp(-0.08, -0.26, atTop), Math.sin(pan)).normalize();
       session.view(eye, fwd, UP, atTop * 9);
-      session.hud(`${Math.max(0, Math.round(eye.y))} m above the cobbles`, r.t / (RISE + HOLD + FALL));
+      session.hud(`${Math.max(0, Math.round(eye.y - cobbles))} m above the cobbles`, r.t / (RISE + HOLD + FALL));
       return r.t >= RISE + HOLD + FALL + 0.5;
     },
 

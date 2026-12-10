@@ -2,18 +2,43 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, rand, pick, v3, mesh, box, cyl, ball, stdMat, glowMat, goldMat, glowPool, glowPoints,
-  glowSprite, canvasTex, textTexture, starShape, markOf, markPos, safe,
+  glowSprite, canvasTex, textTexture, starShape, markOf, safe, groundAt, onGround, waters, waterAt, afloat, pathOf, sampleCurve,
 } from '../rides/kit.js';
 import { Crowd, Confetti, beam, bake, stageFrame } from './company.js';
 
-/** STAGE/SHOW marks with fallbacks. */
-function places(ctx, id, fallbackPos, fallbackYaw) {
+// A stand-in stage (a land that lost its STAGE mark) is this high.
+const RISE = 1.2;
+
+/**
+ * Where a show plays, from the land's marks: the STAGE (pos = centre of its floor, yaw = towards the audience)
+ * and the SHOW mark the audience stands at. A land that lost its STAGE mark gets a stand-in stage ten metres
+ * in front of the seats, or failing those where the headliner's MASCOT mark is. With none of the three the
+ * show is not staged at all (null, one warning).
+ */
+function places(ctx, id, mascot) {
   const stage = markOf(ctx, 'STAGE', id);
-  const pos = stage ? v3().copy(stage.pos) : v3(...fallbackPos);
-  const yaw = stage ? stage.yaw : fallbackYaw;
+  const seat = markOf(ctx, 'SHOW', id);
+  let pos = null, yaw = 0;
+  if (stage) {
+    pos = stage.pos.clone();
+    yaw = stage.yaw;
+  } else if (seat) {
+    yaw = seat.yaw + Math.PI;
+    pos = onGround(ctx, v3(seat.pos.x + Math.sin(seat.yaw) * 10, seat.pos.y, seat.pos.z + Math.cos(seat.yaw) * 10), RISE);
+  } else {
+    const home = mascot ? markOf(ctx, 'MASCOT', mascot) : null;
+    if (home) { yaw = home.yaw; pos = onGround(ctx, home.pos.clone(), RISE); }
+  }
+  if (!pos) {
+    console.warn(`[shows] no STAGE, SHOW or MASCOT mark to stage "${id}" by: it is left off tonight's bill`);
+    return null;
+  }
+  if (!stage) console.warn(`[shows] no STAGE mark "${id}": a stand-in stage is put up`);
   const frame = stageFrame(pos, yaw);
-  const view = markPos(ctx, 'SHOW', id, [pos.x + Math.sin(yaw) * 10, 0, pos.z + Math.cos(yaw) * 10]);
-  return { frame, view, marked: !!stage };
+  const view = seat ? seat.pos.clone() : onGround(ctx, frame.at(0, 0, 10));
+  /** the ground the audience and the extras stand on, at frame-local (x, z), plus `lift` */
+  const floor = (x, z, lift = 0) => onGround(ctx, frame.at(x, 0, z), lift);
+  return { frame, view, floor, marked: !!stage, zone: (stage || seat)?.zone || ctx.world.zoneAt(pos) };
 }
 
 /** Shared life cycle: lazy build, a borrowed headliner, timed cues. */
@@ -72,7 +97,8 @@ function staged(ctx, borrow, spec) {
 // ================================================================ cabaret
 
 export function createCabaret(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'cabaret', [-114, 1.2, 110], 2.356);
+  const place = places(ctx, 'cabaret', 'princess');
+  if (!place) return null;
   const { frame, marked } = place;
   let panels, spots, dancers, confetti, footlights, pool;
 
@@ -90,7 +116,7 @@ export function createCabaret(ctx, { borrow, sparks }) {
       const g = frame.group(root);
       const gold = goldMat();
       if (!marked) {
-        const h = frame.pos.y;
+        const h = RISE;
         box(12, h, 6.5, stdMat(0x35221c), 0, -h / 2, -0.2, g);
         box(12.2, 0.08, 6.7, gold, 0, -0.05, -0.2, g);
       }
@@ -186,7 +212,8 @@ export function createCabaret(ctx, { borrow, sparks }) {
 // ================================================================ soundcheck
 
 export function createSoundcheck(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'soundcheck', [120.2, 1.2, -2], -Math.PI / 2);
+  const place = places(ctx, 'soundcheck', 'roxy');
+  if (!place) return null;
   const { frame, marked } = place;
   const KEYS = [0xff2e9e, 0x22e0ff, 0x9d5cff, 0xffb020];
   let bars, lasers, crowd, cones, spots, key = 0;
@@ -285,8 +312,9 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
       for (let i = 0; i < 14; i++) {
         const side = i % 2 ? 1 : -1;
         const col = Math.floor(i / 2);
-        const p = frame.at(side * (2.2 + (col % 4) * 1.05 + (col > 3 ? 0.5 : 0)), 0, 5 + Math.floor(col / 4) * 1.6 + (i % 3) * 0.2);
-        p.y = Math.abs(Math.sin(beat * Math.PI + i * 0.15)) * 0.14;
+        // the front rows stand on whatever floor is in front of the stage, and bounce on it
+        const p = place.floor(side * (2.2 + (col % 4) * 1.05 + (col > 3 ? 0.5 : 0)), 5 + Math.floor(col / 4) * 1.6 + (i % 3) * 0.2);
+        p.y += Math.abs(Math.sin(beat * Math.PI + i * 0.15)) * 0.14;
         crowd.set(i, p, frame.yaw + Math.PI, { arms: 0.75, wave: Math.sin(beat * Math.PI + i * 0.2) });
       }
 
@@ -327,9 +355,14 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
 // ================================================================ changing of the charm
 
 export function createChanging(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'changing', [0, 0.9, -106.8], 0);
+  const place = places(ctx, 'changing', 'knight');
+  if (!place) return null;
   const { frame } = place;
-  const ground = (x, z) => { const p = frame.at(x, 0, z); p.y = 0; return p; };
+  // the guard drills on the terrace in front of the stage, wherever the land has put it
+  const ground = place.floor;
+  // the front rank halts clear of the stage's own steps: the first line the land's colliders leave free
+  let front = 2.6;
+  while (front < 10 && [-3, 3].some((x) => ctx.world.blocked(ground(x, front), 0.45))) front += 0.25;
   let guards, scrolls, pools;
 
   return staged(ctx, borrow, {
@@ -352,7 +385,7 @@ export function createChanging(ctx, { borrow, sparks }) {
       });
       pools = [-3, 3].map((x) => {
         const p = glowPool(0xffcf6e, 5, 0.35);
-        p.position.copy(ground(x, 5)).setY(0.08);
+        p.position.copy(ground(x, front + 2.4, 0.08));
         root.add(p);
         return p;
       });
@@ -369,7 +402,7 @@ export function createChanging(ctx, { borrow, sparks }) {
         const side = i % 2 ? 1 : -1;
         const row = Math.floor(i / 2);
         const x = lerp(side * 3, -side * 3, cross);
-        const z = lerp(14, 2.6, march) + row * 1.5 + (cross > 0 && cross < 1 && side > 0 ? 0.7 * Math.sin(cross * Math.PI) : 0) + retire * 7;
+        const z = lerp(front + 11.4, front, march) + row * 1.5 + (cross > 0 && cross < 1 && side > 0 ? 0.7 * Math.sin(cross * Math.PI) : 0) + retire * 7;
         let yaw = march < 1 ? frame.yaw + Math.PI : retire > 0 ? frame.yaw : frame.yaw - side * Math.PI / 2;
         if (cross > 0 && cross < 1) yaw = frame.yaw - side * Math.PI / 2;
         else if (cross >= 1 && retire === 0) yaw = frame.yaw + side * Math.PI / 2;
@@ -398,7 +431,7 @@ export function createChanging(ctx, { borrow, sparks }) {
       cue('salute', duration * 0.7, () => {
         ctx.audio.sfx('horn', { pos: frame.pos });
         performer?.play('cheer', { seconds: 5 });
-        for (const x of [-4.5, 4.5]) sparks.fountain(ground(x, 2).setY(0.3), 0xffc24a, { count: 200, power: 9, spread: 0.7, spanSeconds: 2.5 });
+        for (const x of [-4.5, 4.5]) sparks.fountain(ground(x, front, 0.3), 0xffc24a, { count: 200, power: 9, spread: 0.7, spanSeconds: 2.5 });
       });
       cue('bow', duration - 8, () => { performer?.play('bow', { seconds: 5 }); ctx.audio.sfx('applause', { pos: frame.pos }); });
     },
@@ -436,7 +469,8 @@ const FORTUNES = [
 ];
 
 export function createPaperStar(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'paperstar', [-143.6, 0.8, -17], Math.PI / 2);
+  const place = places(ctx, 'paperstar', 'witch');
+  if (!place) return null;
   const { frame } = place;
   const N = 220;
   let ribbon, bigStars, rune, candles;
@@ -532,7 +566,7 @@ export function createPaperStar(ctx, { borrow, sparks }) {
       label: 'Take a paper star, then',
       use() {
         const fortune = pick(FORTUNES);
-        sparks.puff(v3(ctx.player.position.x, 1.8, ctx.player.position.z).addScaledVector(ctx.player.forward(v3()), 1.5), 0xc79aff, 40, 1.2, 0.08);
+        sparks.puff(v3(ctx.player.position.x, ctx.player.position.y + 1.8, ctx.player.position.z).addScaledVector(ctx.player.forward(v3()), 1.5), 0xc79aff, 40, 1.2, 0.08);
         ctx.ui.modal({
           title: 'Your paper star, warm.',
           body: `<p><em>${fortune}</em></p><p>Keep it, or hand it back. From your seat, any fortune unravels.</p>`,
@@ -554,11 +588,48 @@ export function createPaperStar(ctx, { borrow, sparks }) {
 // ================================================================ lagoon watch
 
 export function createWatch(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'watch', [113, 0.58, 78.2], Math.PI);
+  const place = places(ctx, 'watch', 'pirate');
+  if (!place) return null;
   const { frame } = place;
-  const SHIP = v3(126, 0, 102);
-  const jets = [[96, 90], [104, 112], [100, 100], [140, 96], [118, 118], [95, 104]].map(([x, z]) => v3(x, 0.1, z));
-  let beams, lanterns, timer = 0, bowRequested = false;
+  // The watch is kept wherever the land moors its stage (tonight the deck of the Mutiny). The water it plays
+  // to is the sheet nearest the stage; jets and lanterns go where that water is open.
+  const sheets = waters(ctx);
+  const sheet = waterAt(ctx, frame.pos.x, frame.pos.z, 40, sheets);
+  const muzzle = frame.at(-6, 1.3, 0.6); // the saluting gun, at the rail to her right
+  let jets = [], beams, lanterns, timer = 0, bowRequested = false;
+
+  /**
+   * Six jets: up to three in open water in front of the stage, to either side of her, the rest in the open
+   * water behind; none on the boats' course, no two closer than five metres.
+   */
+  function placeJets() {
+    const course = pathOf(ctx, 'boat');
+    const lane = course ? sampleCurve(course.curve, course.closed, 2).pts : [];
+    const front = [], behind = [];
+    for (let z = 12; z >= -24; z -= 1.5) {
+      for (let x = -16; x <= 16; x += 2) {
+        const p = frame.at(x, 0, z);
+        const wet = sheet ? sheet.has(p.x, p.z) && afloat(ctx, p.x, p.z, sheets)
+          : Math.abs(groundAt(ctx, p.x, p.z, frame.pos.y) - place.view.y) < 0.6; // no water: the floor the audience is on
+        if (!wet || Math.hypot(p.x - place.view.x, p.z - place.view.z) < 3) continue;
+        if (lane.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 3)) continue;
+        p.y = (sheet ? sheet.y : groundAt(ctx, p.x, p.z, frame.pos.y)) + 0.1;
+        if (z <= 0) behind.push({ p, d: Math.hypot(x, z) });
+        else if (Math.abs(x) >= 4) front.push({ p, d: Math.hypot(x, z) });
+      }
+    }
+    const take = (list, n, out) => {
+      list.sort((a, b) => a.d - b.d);
+      for (const { p } of list) {
+        if (out.length >= n) break;
+        if (!out.some((q) => q.distanceTo(p) < 5)) out.push(p);
+      }
+      return out;
+    };
+    const out = take(behind, 6, take(front, 3, []));
+    if (!out.length) console.warn('[shows] watch: no open water or floor by the stage for the jets');
+    return out;
+  }
 
   return staged(ctx, borrow, {
     id: 'watch',
@@ -571,18 +642,22 @@ export function createWatch(ctx, { borrow, sparks }) {
     watch: 40,
 
     build(root) {
+      jets = placeJets();
+      // searchlights from behind the stage
       beams = [0x22e0ff, 0xffd08a, 0xff6fc0].map((color, i) => {
         const b = beam(color, 42, 3.2, 0.07);
-        b.position.set(SHIP.x + (i - 1) * 4, 6, SHIP.z);
+        b.position.copy(frame.at((i - 1) * 4, 5.4, -2));
         root.add(b);
         return b;
       });
+      // paper lanterns adrift on the open water round about
       const pts = [];
-      for (let i = 0; i < 40; i++) {
-        const a = (i / 40) * TAU;
-        pts.push(v3(112 + Math.cos(a) * rand(26, 40), 0.3, 100 + Math.sin(a) * rand(18, 28)));
+      for (let tries = 0; sheet && pts.length < 40 && tries < 600; tries++) {
+        const x = rand(sheet.x0, sheet.x1), z = rand(sheet.z0, sheet.z1);
+        if (Math.hypot(x - frame.pos.x, z - frame.pos.z) < 45 && afloat(ctx, x, z, sheets)) pts.push(v3(x, sheet.y + 0.3, z));
       }
-      lanterns = glowPoints(pts, 0xffa45c, 1.1, 0.95);
+      lanterns = glowPoints(pts.length ? pts : [v3(0, -999, 0)], 0xffa45c, 1.1, 0.95);
+      lanterns.visible = pts.length > 0;
       root.add(lanterns);
     },
 
@@ -600,12 +675,11 @@ export function createWatch(ctx, { borrow, sparks }) {
       timer -= dt;
       if (timer <= 0) {
         timer = 1.4;
-        sparks.fountain(pick(jets), pick([0x22e0ff, 0xbfeaff, 0xff6fc0]), { count: 130, power: rand(10, 17), spread: 0.8, size: 0.35, spanSeconds: 1.1, gravity: 10, life: 2.2 });
-        if (Math.random() < 0.4) ctx.audio.sfx('splash', { pos: frame.pos, volume: 0.6 });
+        if (jets.length) sparks.fountain(pick(jets), pick([0x22e0ff, 0xbfeaff, 0xff6fc0]), { count: 130, power: rand(10, 17), spread: 0.8, size: 0.35, spanSeconds: 1.1, gravity: 10, life: 2.2 });
+        if (jets.length && Math.random() < 0.4) ctx.audio.sfx('splash', { pos: frame.pos, volume: 0.6 });
       }
       for (let k = 0; k < 3; k++) {
         cue(`salute${k}`, duration * (0.2 + k * 0.28), () => {
-          const muzzle = v3(SHIP.x - 5, 4, SHIP.z - 5);
           sparks.puff(muzzle, 0xfff0c8, 90, 6, 1.1);
           sparks.glow(0xffc24a, 0.06);
           ctx.audio.sfx('launch', { pos: muzzle });

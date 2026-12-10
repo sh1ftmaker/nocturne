@@ -149,15 +149,106 @@ export function nodeOf(ctx, name) {
   return safe('node', () => ctx.world.node(name), null) || null;
 }
 
-/** A named PATH from the manifest, or a stand-in made from fallback points. */
-export function pathOr(ctx, id, fallbackPoints, closed = true) {
+/** A named PATH from the manifest ({ curve, closed, props }), or null. */
+export function pathOf(ctx, id, closed = true) {
   const p = safe('path', () => ctx.world.path(id), null);
-  if (p && p.curve && p.curve.points && p.curve.points.length > 2) {
-    return { curve: p.curve, closed: p.closed ?? closed, fallback: false };
-  }
+  if (!(p && p.curve && p.curve.points && p.curve.points.length > 2)) return null;
+  return { curve: p.curve, closed: p.closed ?? closed, props: p.props || {}, fallback: false };
+}
+
+/**
+ * A named PATH from the manifest, or a stand-in through `standIn` (points worked out from other world data:
+ * [[x, y, z], ...] or Vector3s). Null when there is neither, and the caller then does without.
+ */
+export function pathOr(ctx, id, standIn, closed = true) {
+  const p = pathOf(ctx, id, closed);
+  if (p) return p;
+  if (!standIn || standIn.length < 3) return null;
   console.warn(`[nocturne] path "${id}" missing, using a stand-in`);
-  const curve = new THREE.CatmullRomCurve3(fallbackPoints.map((q) => v3(...q)), closed, 'centripetal');
-  return { curve, closed, fallback: true };
+  const curve = new THREE.CatmullRomCurve3(standIn.map((q) => (q.isVector3 ? q.clone() : v3(...q))), closed, 'centripetal');
+  return { curve, closed, props: {}, fallback: true };
+}
+
+// ---------------------------------------------------------------- where things are (from the world data)
+// Nothing in rides, shows or ambience holds a park coordinate: positions come from marks, PATHs and DYN
+// pivots, heights from world.ground and the WATER marks, landmarks without a mark from the land's own meshes.
+
+/** Walkable height at (x, z). `level` picks the surface where several overlap (a mark's own height). */
+export function groundAt(ctx, x, z, level) {
+  const g = safe('ground', () => ctx.world.ground(x, z, level), null);
+  return Number.isFinite(g) ? g : (level ?? 0);
+}
+
+/** Puts a point on the ground under (or, where surfaces overlap, nearest below) it, plus `lift`. */
+export function onGround(ctx, p, lift = 0, level = p.y) {
+  p.y = groundAt(ctx, p.x, p.z, level) + lift;
+  return p;
+}
+
+function inPoly(poly, x, z) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+/** The sheets of water (WATER marks): { y (surface), poly [[x, z]], zone, x0, x1, z0, z1, centre, has(x, z) }. */
+export function waters(ctx) {
+  const marks = safe('water', () => ctx.world.marks('WATER'), []) || [];
+  return marks.filter((m) => m.props?.poly?.length > 2).map((m) => {
+    const poly = m.props.poly;
+    const xs = poly.map((q) => q[0]), zs = poly.map((q) => q[1]);
+    const s = { y: m.pos.y, poly, zone: m.zone, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    s.centre = v3((s.x0 + s.x1) / 2, s.y, (s.z0 + s.z1) / 2);
+    s.has = (x, z) => x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && inPoly(poly, x, z);
+    return s;
+  });
+}
+
+/** The sheet of water at (x, z); with `reach`, failing that the nearest one within that many metres. */
+export function waterAt(ctx, x, z, reach = 0, sheets = waters(ctx)) {
+  let best = null, d = reach;
+  for (const s of sheets) {
+    if (s.has(x, z)) return s;
+    const e = Math.hypot(Math.max(s.x0 - x, 0, x - s.x1), Math.max(s.z0 - z, 0, z - s.z1));
+    if (e < d) { d = e; best = s; }
+  }
+  return best;
+}
+
+/** Open water at (x, z): inside a sheet and deep enough that nothing stands there (no hull, quay or bank). */
+export function afloat(ctx, x, z, sheets = waters(ctx)) {
+  if (!sheets.some((s) => s.has(x, z))) return false;
+  return !!safe('inWater', () => ctx.world.inWater(x, z, ctx.world.ground(x, z)), false);
+}
+
+/**
+ * A landmark that has no mark, found in a land's own model by name. The lands' still geometry is merged by
+ * material, so a mesh is called static_<material> (static_waterfall, static_lagoon_sail ...).
+ * Returns { box, centre, meshes } in world space, or null.
+ */
+export function landmark(ctx, zone, pattern) {
+  const root = safe('zone', () => ctx.world.zoneRoots[zone], null);
+  if (!root) return null;
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh && o.geometry && pattern.test(o.name)) meshes.push(o); });
+  if (!meshes.length) return null;
+  root.updateWorldMatrix(true, true);
+  const box = new THREE.Box3();
+  const one = new THREE.Box3();
+  for (const m of meshes) {
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    box.union(one.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+  }
+  return { box, centre: box.getCenter(v3()), meshes };
+}
+
+/** Hide the model a DYN group is copied from, whatever turns the group itself back on (world.vis does). */
+export function stow(node) {
+  node.visible = false;
+  node.traverse((o) => { if (o.isMesh) o.visible = false; });
 }
 
 /** Evenly spaced samples of a curve, with lookup by distance in metres. */

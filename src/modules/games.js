@@ -37,7 +37,7 @@ function markerTexture(T) {
 }
 
 // Gold sparks thrown up from the real fountain after a wish.
-function makeSplash(T, scene) {
+function makeSplash(T, scene, floor = 0) {
   const N = 220;
   const pos = new Float32Array(N * 3);
   const vel = new Float32Array(N * 3);
@@ -47,6 +47,7 @@ function makeSplash(T, scene) {
   const points = new T.Points(geo, mat);
   points.visible = false;
   points.frustumCulled = false;
+  points.position.y = floor;
   scene.add(points);
   let t = 0;
   return {
@@ -92,7 +93,8 @@ export default {
       if (!at) continue;
       const sprite = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
       sprite.scale.setScalar(0.85);
-      sprite.position.set(at.pos.x, 3.1, at.pos.z);
+      sprite.position.set(at.pos.x, at.pos.y + 3.1, at.pos.z);
+      sprite.userData.base = at.pos.y + 3.1;
       ctx.scene.add(sprite);
       markers.push(sprite);
       const name = park.games[def.id]?.name || def.title;
@@ -105,17 +107,20 @@ export default {
     }
     // the whole rim of the fountain takes wishes, not only the marked spot
     const price = park.games.wish?.price ?? 1;
+    // the fountain stands at the park's origin; its rim radius and floor height come from the GAME mark
+    const wishAt = spot(ctx, 'GAME', 'wish')?.pos;
+    const rim = wishAt ? Math.hypot(wishAt.x, wishAt.z) : 8, floor = wishAt ? wishAt.y : 0;
     ctx.interact.add({
       pos: () => {
         const p = ctx.player.position;
         const d = Math.hypot(p.x, p.z) || 1;
-        return { x: (p.x / d) * 8, y: 0, z: (p.z / d) * 8 };
+        return { x: (p.x / d) * rim, y: floor, z: (p.z / d) * rim };
       },
       radius: 1.4,
       label: `Wish, if you dare · ${price} gl.`,
       onUse: () => runGame(ctx, wish, park),
     });
-    splash = makeSplash(T, ctx.scene);
+    splash = makeSplash(T, ctx.scene, floor);
     ctx.bus.on('game:end', ({ id, tier }) => {
       if (id !== 'wish') return;
       splash.burst(tier || 0);
@@ -126,7 +131,7 @@ export default {
 
   update(dt, t) {
     markers.forEach((m, i) => {
-      m.position.y = 3.1 + Math.sin(t * 2 + i) * 0.14;
+      m.position.y = (m.userData.base ?? 3.1) + Math.sin(t * 2 + i) * 0.14;
       m.material.rotation = Math.sin(t * 0.8 + i) * 0.35;
       // fade out up close so the star never blocks the booth
       const d = Math.hypot(m.position.x - ctx.camera.position.x, m.position.z - ctx.camera.position.z);
