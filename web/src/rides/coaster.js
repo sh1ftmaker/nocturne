@@ -2,27 +2,28 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, rand, v3, UP, mesh, box, ball, cyl, stdMat, glowMat, glowSprite, glowPool, goldMat,
-  heartPoint, markPos, nodeOf, pathOr, sampleCurve, cloneDyn, localBox, modelQuat,
+  heartPoint, markOf, nodeOf, pathOf, sampleCurve, cloneDyn, localBox, modelQuat, stow, groundAt, onGround,
 } from './kit.js';
 
-// Stand-in track (three space), only used when the circuit manifest is missing.
-const FALLBACK = [
-  [94, 1.4, -44], [94, 1.4, -62], [96, 6, -76], [104, 16, -85], [116, 23, -87], [128, 22, -84],
-  [140, 4, -80], [152, 6, -74], [158, 16, -60], [154, 18, -46], [142, 7, -34], [128, 3, -26],
-  [116, 11, -22], [106, 9, -28], [114, 5, -44], [128, 13, -56], [120, 10, -68], [108, 4, -56],
-  [98, 1.4, -28], [94, 1.4, -30],
-];
 const CARS = 5;
 
 export function createCoaster(ctx) {
+  // the track is the land's PATH; without one there is nothing to ride
+  const path = pathOf(ctx, 'coaster');
+  if (!path) {
+    console.warn('[coaster] no PATH "coaster" in the circuit data: Heartbreaker Express stays in the shed');
+    return null;
+  }
   const root = new THREE.Group();
   root.name = 'rides_coaster';
   ctx.scene.add(root);
 
-  const path = pathOr(ctx, 'coaster', FALLBACK, true);
   const track = sampleCurve(path.curve, true, 0.75);
   const L = track.length;
   const { count: N, ds, pts, tans } = track;
+  // heights along the ride are told from the track's own lowest point, not from the park's zero
+  let low = Infinity;
+  for (const p of pts) low = Math.min(low, p.y);
 
   // Speed profile: one lap of energy simulation with a launch and a chain lift.
   const speed = new Float32Array(N);
@@ -64,8 +65,9 @@ export function createCoaster(ctx) {
     return out.copy(ups[a]).lerp(ups[b], k).normalize();
   };
 
-  // Rails of our own when the zone model is not there.
-  if (path.fallback) {
+  // Rails of our own when the land's model is not there (its car is modelled with the track).
+  const source = nodeOf(ctx, 'DYN__coaster_car');
+  if (!source) {
     const railMat = stdMat(0xe0448f, { metalness: 0.7, roughness: 0.3, emissive: 0x3a0a22 });
     for (const side of [-0.55, 0.55]) {
       const line = [];
@@ -80,18 +82,18 @@ export function createCoaster(ctx) {
     const iron = stdMat(0x1b1624, { metalness: 0.7 });
     for (let s = 0; s < L; s += 7) {
       const p = track.point(s);
-      if (p.y > 1.5) cyl(0.12, 0.18, p.y, iron, p.x, p.y / 2, p.z, root, 6);
+      const g = groundAt(ctx, p.x, p.z, p.y);
+      if (p.y - g > 1.5) cyl(0.12, 0.18, p.y - g, iron, p.x, (p.y + g) / 2, p.z, root, 6);
     }
   }
 
   // The train.
-  const source = nodeOf(ctx, 'DYN__coaster_car');
   let carLen = 2.4;
   const eyeH = source ? 1.48 : 1.45; // just above the front-row headrests
   if (source) {
     const b = localBox(source);
     if (!b.isEmpty()) carLen = clamp(b.max.z - b.min.z, 1.4, 4);
-    source.visible = false;
+    stow(source);
   }
   const standIn = () => {
     const g = new THREE.Group();
@@ -146,10 +148,11 @@ export function createCoaster(ctx) {
     hearts.push(m);
   });
 
-  // Station glow.
-  const boarding = markPos(ctx, 'RIDE', 'coaster', [pts[0].x - 3, 0, pts[0].z]);
+  // Station glow, on the platform one boards from.
+  const boarding = markOf(ctx, 'RIDE', 'coaster')?.pos.clone()
+    || onGround(ctx, track.point(0).addScaledVector(v3().crossVectors(tans[0], UP).normalize(), -3));
   const pool = glowPool(0xff4fb4, 7, 0.35);
-  pool.position.set(boarding.x, 0.08, boarding.z);
+  pool.position.set(boarding.x, boarding.y + 0.08, boarding.z);
   root.add(pool);
 
   // Speed streaks around the rider.
@@ -239,7 +242,7 @@ export function createCoaster(ctx) {
         session.sfx('whoosh', { volume: clamp(r.v / 27, 0.2, 1) });
       }
       const slopeAhead = track.tangent(r.s + 4).y;
-      if (!r.drop && r.launched && slopeAhead < -0.35 && track.point(r.s).y > 9) {
+      if (!r.drop && r.launched && slopeAhead < -0.35 && track.point(r.s).y - low > 8) {
         r.drop = true;
         r.flash = 1.2;
         session.sfx('cheer');

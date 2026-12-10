@@ -2,24 +2,30 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, v3, mesh, box, cyl, ball, stdMat, goldMat, glowSprite,
-  markPos, markOf, nodeOf, thaw, localBox,
+  markOf, nodeOf, thaw, localBox, onGround,
 } from './kit.js';
 
 const DURATION = 46;
 
 export function createSwingShip(ctx) {
+  // the land hangs the ship: the DYN group's origin is the axle, its mark says which way the axle runs
+  const dyn = markOf(ctx, 'DYN', 'swing_ship');
+  const boarding = markOf(ctx, 'RIDE', 'swingship');
+  let node = nodeOf(ctx, 'DYN__swing_ship');
+  if (!node && !dyn) {
+    console.warn('[swingship] no DYN "swing_ship" in the lagoon data: The Crimson Excuse is not hung');
+    return null;
+  }
   const root = new THREE.Group();
   root.name = 'rides_swingship';
   ctx.scene.add(root);
   const gold = goldMat();
 
-  const dyn = markOf(ctx, 'DYN', 'swing_ship');
-  const alongX = dyn?.props?.axis !== 'x'; // Blender "y" axis is three's Z
+  const alongX = dyn?.props?.axis !== 'x'; // the hull lies along X when the axle runs along Z (Blender "y")
   const axis = alongX ? v3(0, 0, 1) : v3(1, 0, 0);
   const longDir = alongX ? v3(1, 0, 0) : v3(0, 0, 1);
 
-  const pivot = v3(140, 11, 55);
-  let node = nodeOf(ctx, 'DYN__swing_ship');
+  const pivot = v3();
   let drop = -9, length = 10;
   if (node) {
     thaw(node);
@@ -30,26 +36,34 @@ export function createSwingShip(ctx) {
       length = alongX ? b.max.x - b.min.x : b.max.z - b.min.z;
     }
   } else {
-    if (dyn?.pos) pivot.copy(dyn.pos);
+    // a stand-in hull at the mark, on legs down to whatever ground is under each foot
+    pivot.copy(dyn.pos);
+    drop = -9.8; length = 11;
     node = new THREE.Group();
     node.position.copy(pivot);
     root.add(node);
+    const hullGroup = new THREE.Group();
+    if (!alongX) hullGroup.rotation.y = Math.PI / 2;
+    node.add(hullGroup);
     const wood = stdMat(0x6e1c2c, { emissive: 0x1a0408 });
-    const hull = mesh(new THREE.SphereGeometry(1, 24, 12, 0, TAU, Math.PI / 2, Math.PI / 2), wood, 0, -8, 0, node);
+    const hull = mesh(new THREE.SphereGeometry(1, 24, 12, 0, TAU, Math.PI / 2, Math.PI / 2), wood, 0, -8, 0, hullGroup);
     hull.scale.set(5.5, 1.8, 1.9);
-    box(10.6, 0.2, 3.6, gold, 0, -7.95, 0, node);
-    for (const x of [-4.6, 4.6]) box(1.4, 1.6, 3, wood, x, -7.2, 0, node);
+    box(10.6, 0.2, 3.6, gold, 0, -7.95, 0, hullGroup);
+    for (const x of [-4.6, 4.6]) box(1.4, 1.6, 3, wood, x, -7.2, 0, hullGroup);
     for (const z of [-1.7, 1.7]) {
-      const len = 8.2;
-      for (const x of [-1, 1]) cyl(0.12, 0.12, len, gold, x * 1.5, -4, z, node, 8).rotation.z = x * 0.37;
+      for (const x of [-1, 1]) cyl(0.12, 0.12, 8.2, gold, x * 1.5, -4, z, hullGroup, 8).rotation.z = x * 0.37;
     }
-    for (const z of [-2.6, 2.6]) {
-      for (const x of [-4, 4]) {
-        cyl(0.22, 0.3, Math.hypot(pivot.y, x), stdMat(0x35221c), pivot.x + x / 2, pivot.y / 2, pivot.z + z, root, 8)
-          .rotation.z = Math.atan2(x, pivot.y);
+    const iron = stdMat(0x35221c);
+    const top = v3(), foot = v3(), up = v3(0, 1, 0);
+    for (const side of [-2.6, 2.6]) {
+      for (const out of [-4, 4]) {
+        top.copy(pivot).addScaledVector(axis, side);
+        onGround(ctx, foot.copy(top).addScaledVector(longDir, out), 0, pivot.y + drop);
+        const leg = cyl(0.22, 0.3, top.distanceTo(foot), iron, 0, 0, 0, root, 8);
+        leg.position.copy(top).add(foot).multiplyScalar(0.5);
+        leg.quaternion.setFromUnitVectors(up, top.clone().sub(foot).normalize());
       }
     }
-    drop = -9.8; length = 11;
   }
 
   // Lanterns swinging with the hull.
@@ -79,7 +93,7 @@ export function createSwingShip(ctx) {
 
   return {
     id: 'swingship',
-    pos: markPos(ctx, 'RIDE', 'swingship', [pivot.x - 8, 0, pivot.z + 5]),
+    pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3().copy(pivot).addScaledVector(axis, 5).addScaledVector(longDir, -8), 0, pivot.y + drop),
     ask: 'The front row is the boast. The middle is called wise, and I mean every word.',
     choices: [
       { label: 'Front row (the big boast)', value: 0.32 },

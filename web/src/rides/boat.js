@@ -2,16 +2,12 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, rand, v3, UP, mesh, box, cyl, ball, stdMat, glowSprite, glowPool, glowPoints, goldMat,
-  markPos, nodeOf, pathOr, sampleCurve, cloneDyn, localBox, modelQuat,
+  markOf, nodeOf, pathOf, pathOr, sampleCurve, cloneDyn, localBox, modelQuat, stow, waters, waterAt, afloat, landmark,
 } from './kit.js';
 
-const FALLBACK = Array.from({ length: 16 }, (_, i) => {
-  const a = Math.PI + (i / 16) * TAU;
-  return [112 + Math.cos(a) * 36, 0.06, 100 + Math.sin(a) * 24];
-});
-const FALLS = v3(150, 0, 122);
-const SHIP = v3(126, 0, 102);
-const KISS = v3(66, 0, 66);
+// The boat rides this far above the water, lanterns float this far above it.
+const FREEBOARD = 0.06;
+const LANTERN = 0.22;
 
 const NARRATION = [
   'Step in. I have the oars, the gossip, and a shameless sense of timing.',
@@ -23,23 +19,96 @@ const NARRATION = [
   'Dock ahead. Step off, or wish you had lingered. Both count as fair weather.',
 ];
 
+/**
+ * Where the land's waterfall meets the water the boat is on: the vertices of the fall at the surface that lie
+ * closest to the course. Null when the land has no waterfall (the fountains use the same material, so a fall
+ * that does not come down to this water does not count).
+ */
+function fallFoot(ctx, zone, course, sea) {
+  const fall = landmark(ctx, zone, /^static_waterfall/);
+  if (!fall) return null;
+  const foot = [];
+  const p = v3();
+  for (const m of fall.meshes) {
+    const pos = m.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      if (Math.abs(p.y - sea) < 0.8) foot.push(p.clone());
+    }
+  }
+  if (!foot.length) return null;
+  const off = (q) => { let d = Infinity; for (const c of course.pts) d = Math.min(d, Math.hypot(c.x - q.x, c.z - q.z)); return d; };
+  let first = foot[0], best = Infinity;
+  for (const q of foot) { const d = off(q); if (d < best) { best = d; first = q; } }
+  const out = v3();
+  let n = 0;
+  for (const q of foot) if (q.distanceTo(first) < 4) { out.add(q); n++; }
+  return out.divideScalar(n).setY(sea);
+}
+
 export function createBoat(ctx) {
+  // everything hangs on the land's own data: the PATH is the course, the RIDE mark the dock, the WATER marks
+  // the level the boats and lanterns float at
+  const berth = markOf(ctx, 'RIDE', 'boat');
+  const pivot = markOf(ctx, 'DYN', 'boat');
+  const sheets = waters(ctx);
+  let path = pathOf(ctx, 'boat');
+  if (!path) {
+    // no course: circle the sheet of water the dock stands at
+    const at = berth?.pos || pivot?.pos;
+    const sheet = at ? waterAt(ctx, at.x, at.z, 30, sheets) : null;
+    const loop = sheet ? Array.from({ length: 16 }, (_, i) => {
+      const a = Math.PI + (i / 16) * TAU;
+      return [sheet.centre.x + Math.cos(a) * (sheet.x1 - sheet.x0) * 0.36, sheet.y + FREEBOARD, sheet.centre.z + Math.sin(a) * (sheet.z1 - sheet.z0) * 0.36];
+    }) : null;
+    path = pathOr(ctx, 'boat', loop, true);
+  }
+  if (!path) {
+    console.warn('[boat] no PATH "boat" and no WATER by a RIDE or DYN "boat" mark: Stolen Tide stays ashore');
+    return null;
+  }
+
   const root = new THREE.Group();
   root.name = 'rides_boat';
   ctx.scene.add(root);
 
-  const path = pathOr(ctx, 'boat', FALLBACK, true);
   const course = sampleCurve(path.curve, path.closed, 0.8);
+  // float on the water where the land says there is water, at the course's own height elsewhere (a tunnel)
+  const level = (p) => waterAt(ctx, p.x, p.z, 0, sheets)?.y ?? p.y - FREEBOARD;
+  for (const p of course.pts) p.y = level(p) + FREEBOARD;
   const L = course.length;
-  const dock = markPos(ctx, 'RIDE', 'boat', [74, 0, 92]);
+  const dock = v3().copy(berth?.pos || pivot?.pos || course.pts[0]);
   const s0 = course.nearest(dock);
+  const zone = berth?.zone || pivot?.zone || ctx.world.zoneAt(course.pts[0]);
+  const sea = level(course.point(s0));
+
+  // What the captain points out. The Kiss has a mark; the falls and the moored ship have none, so they are
+  // found in the land's model (the ship by her sails). A beat whose landmark is not there is left out.
+  const reach = clamp(L / 11, 6, 20);
+  const beats = [
+    ['falls', fallFoot(ctx, zone, course, sea), 'The falls applaud themselves. Their noise will cover any sentence you would rather keep.'],
+    ['ship', landmark(ctx, zone, /^static_\w*sail/)?.centre, 'The Crimson Excuse. She never sails. Her reasons are better than most alibis.'],
+    ['kiss', markOf(ctx, 'STALL', 'sirens_kiss')?.pos, 'The Siren\'s Kiss, off the bow. That grilled peach could start a loyal mutiny.'],
+  ].filter(([key, at]) => {
+    if (!at) console.warn(`[boat] nothing in the ${zone} data to find the "${key}" by: the captain skips that line`);
+    return !!at;
+  }).map(([key, at, text]) => {
+    let pass = Infinity; // how close the course comes
+    for (const c of course.pts) pass = Math.min(pass, Math.hypot(c.x - at.x, c.z - at.z));
+    // the line is due where the boat first comes within reach of it, counted from the dock
+    const radius = pass + reach;
+    let due = 0;
+    while (due < L && Math.hypot(course.point(s0 + due).x - at.x, course.point(s0 + due).z - at.z) >= radius) due += course.ds;
+    return { key, at, text, radius, due: Math.max(due, 8) };
+  });
+  const falls = beats.find((b) => b.key === 'falls') || null;
 
   const source = nodeOf(ctx, 'DYN__boat');
   let len = 3.6;
   if (source) {
     const b = localBox(source);
     if (!b.isEmpty()) len = clamp(b.max.z - b.min.z, 2, 7);
-    source.visible = false;
+    stow(source);
   }
   const gold = goldMat();
   const standIn = () => {
@@ -68,14 +137,20 @@ export function createBoat(ctx) {
     boats.push(b);
   }
 
-  // Floating blossom lanterns along the course.
+  // Floating blossom lanterns along the course, on open water only.
   const floats = [];
   for (let i = 0; i < 26; i++) {
     const s = (i / 26) * L;
     const t = course.tangent(s);
-    const side = v3(t.z, 0, -t.x).normalize().multiplyScalar((i % 2 ? 1 : -1) * rand(2.4, 4.2));
+    const out = v3(t.z, 0, -t.x).normalize();
+    const at = course.point(s);
+    const far = (i % 2 ? 1 : -1) * rand(2.4, 4.2);
+    // to one side of the boats if there is room, else the other, else closer in, else on the course itself
+    const offset = [far, -far, far / 2, -far / 2].find((d) => afloat(ctx, at.x + out.x * d, at.z + out.z * d, sheets)) ?? 0;
     const sp = glowSprite(i % 3 ? 0xffa45c : 0xff7ac8, rand(0.5, 0.9), 0.9);
-    sp.position.copy(course.point(s)).add(side).setY(0.22);
+    sp.position.copy(at).addScaledVector(out, offset);
+    sp.userData.y = level(sp.position) + LANTERN;
+    sp.position.y = sp.userData.y;
     root.add(sp);
     floats.push(sp);
   }
@@ -113,7 +188,7 @@ export function createBoat(ctx) {
         const s = ride ? ride.s + (i * L) / 4 : s0 + drift + (i * L) / 4;
         place(b, s, t, i * 2.1);
       });
-      floats.forEach((f, i) => { f.position.y = 0.22 + Math.sin(t * 1.3 + i) * 0.05; });
+      floats.forEach((f, i) => { f.position.y = f.userData.y + Math.sin(t * 1.3 + i) * 0.05; });
     },
 
     start(session) {
@@ -137,24 +212,20 @@ export function createBoat(ctx) {
       const eye = boats[0].position.clone().add(v3(0, 1.3, 0)).addScaledVector(course.tangent(r.s), -len * 0.18);
       const fwd = tan.setY(-0.04).normalize();
       session.view(eye, fwd, UP, 0);
-      flies.position.set(eye.x, 0, eye.z);
+      flies.position.set(eye.x, boats[0].position.y, eye.z);
       flies.rotation.y = Math.sin(r.t * 0.13) * 0.5 + Math.atan2(fwd.x, fwd.z);
       flies.material.opacity = 0.55 + 0.45 * Math.sin(r.t * 2.2);
 
       const say = (text, sec = 5.5) => { if (!r.quiet) session.say('Captain Nima Corsen', text, sec); };
-      const near = (key, target, radius, text) => {
-        if (!r.near.has(key) && Math.hypot(eye.x - target.x, eye.z - target.z) < radius) {
-          r.near.add(key);
-          r.next = r.t + 8;
-          say(text);
-          return true;
-        }
-        return false;
-      };
-      near('falls', FALLS, 22, 'The falls applaud themselves. Their noise will cover any sentence you would rather keep.');
-      near('ship', SHIP, 17, 'The Crimson Excuse. She never sails. Her reasons are better than most alibis.');
-      near('kiss', KISS, 17, 'The Siren\'s Kiss, off the bow. That grilled peach could start a loyal mutiny.');
-      if (r.t >= r.next && r.line < NARRATION.length) {
+      for (const b of beats) {
+        if (r.near.has(b.key) || r.d < b.due) continue;
+        r.near.add(b.key);
+        r.next = r.t + 8;
+        say(b.text);
+      }
+      // her small talk waits when a landmark is about to come up
+      const landmarkSoon = beats.some((b) => !r.near.has(b.key) && b.due - r.d < r.v * 6);
+      if (r.t >= r.next && r.line < NARRATION.length && !landmarkSoon) {
         const fraction = r.d / total;
         if (r.line < NARRATION.length - 1 || fraction > 0.86) {
           say(NARRATION[r.line]);
@@ -162,7 +233,7 @@ export function createBoat(ctx) {
           r.next = r.t + Math.max(9, (total / r.v - 8) / NARRATION.length);
         }
       }
-      if (Math.hypot(eye.x - FALLS.x, eye.z - FALLS.z) < 20) {
+      if (falls && Math.hypot(eye.x - falls.at.x, eye.z - falls.at.z) < falls.radius) {
         r.splash -= dt;
         if (r.splash <= 0) { r.splash = rand(1.2, 2.2); session.sfx('splash', { volume: 0.45 }); }
       }

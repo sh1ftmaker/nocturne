@@ -6,6 +6,7 @@ import { createCompany } from '../shows/company.js';
 import { createParade } from '../shows/parade.js';
 import { createCabaret, createSoundcheck, createChanging, createPaperStar, createWatch } from '../shows/stages.js';
 import { createFinale } from '../shows/finale.js';
+import { placeAmbience } from '../audio/ambience.js';
 
 const CYCLE = 600;
 const PROGRAMME = {
@@ -18,6 +19,7 @@ const PROGRAMME = {
   fireworks: { start: 540, duration: 55, name: 'Fireworks in the Key of Gold', where: 'the sky over Castle Encore' },
 };
 const ORDER = Object.keys(PROGRAMME);
+let bill = ORDER; // the shows that could be staged from the lands' marks (all of them, normally)
 const FACTORIES = {
   soundcheck: createSoundcheck, changing: createChanging, paperstar: createPaperStar, watch: createWatch,
   cabaret: createCabaret, parade: createParade, fireworks: createFinale,
@@ -193,7 +195,7 @@ function music() {
 }
 
 function countdowns() {
-  for (const id of ORDER) {
+  for (const id of bill) {
     const n = untilOf(id);
     const was = lastNext.get(id);
     lastNext.set(id, n);
@@ -212,10 +214,11 @@ function countdowns() {
 function drawHud() {
   if (!hud) return;
   hud.style.display = riding || !ctx.started ? 'none' : 'block';
+  if (!bill.length) { hud.style.display = 'none'; return; }
   const now = [...running.keys()][0];
-  let soon = ORDER[0];
-  for (const id of ORDER) if (id !== now && untilOf(id) < untilOf(soon)) soon = id;
-  if (soon === now) soon = ORDER[(ORDER.indexOf(now) + 1) % ORDER.length];
+  let soon = bill[0];
+  for (const id of bill) if (id !== now && untilOf(id) < untilOf(soon)) soon = id;
+  if (soon === now) soon = bill[(bill.indexOf(now) + 1) % bill.length];
   const top = now ? `● Now · ${PROGRAMME[now].name}` : '';
   const bottom = `Next · ${PROGRAMME[soon].name} · ${mmss(untilOf(soon))}`;
   const key = `${top}|${bottom}`;
@@ -310,6 +313,9 @@ export default {
       shows.set(id, show);
       addSeat(show);
     }
+    bill = ORDER.filter((id) => shows.has(id));
+    // the ambience beds and one-shots are placed from the same marks (audio/ambience.js)
+    safe('ambience', () => placeAmbience(ctx.world));
 
     if (ctx.ui.panel) {
       hud = ctx.ui.panel('showtimes');

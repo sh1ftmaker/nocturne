@@ -1,8 +1,9 @@
-// Manor of Maybe: a self-contained dark ride built far below the park.
+// Manor of Maybe: a self-contained dark ride built far below the park (BASE is that set's own origin, not a
+// place in the park).
 // Everything is unlit (fog off) so the park's twilight does not leak in.
 import * as THREE from 'three';
 import {
-  TAU, clamp, lerp, smooth, rand, v3, UP, mesh, box, cyl, ball, canvasTex, glowSprite, glowPool, textTexture, markPos,
+  TAU, clamp, lerp, smooth, rand, v3, UP, mesh, box, cyl, ball, canvasTex, glowSprite, glowPool, textTexture, markOf,
 } from './kit.js';
 
 const BASE = v3(0, -420, 0);
@@ -251,6 +252,12 @@ function buildManor() {
 }
 
 export function createManor(ctx) {
+  // the ride itself is a set of its own (BASE); only its door is in the park, at the land's RIDE mark
+  const door = markOf(ctx, 'RIDE', 'manor');
+  if (!door) {
+    console.warn('[manor] no RIDE "manor" in the hexwood data: the Manor of Maybe keeps its door shut');
+    return null;
+  }
   let m = null;
   let ride = null;
   const ray = new THREE.Raycaster();
@@ -348,7 +355,7 @@ export function createManor(ctx) {
 
   return {
     id: 'manor',
-    pos: markPos(ctx, 'RIDE', 'manor', [-129, 0, 8]),
+    pos: door.pos.clone(),
     ask: 'Three theatrical frights, each with a gold door marked <b>SKIP</b>. Click the door, or press E. The ghost curtseys if you use it. Truly.',
     choices: [{ label: 'Enter. We set the lights.', value: 'go' }],
 

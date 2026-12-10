@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, rand, v3, UP, mesh, box, cyl, ball, stdMat, goldMat, glowSprite, glowPoints,
-  markPos, markOf, nodeOf, thaw,
+  markOf, nodeOf, thaw, onGround,
 } from './kit.js';
 
 const AMP = 0.24;
@@ -138,25 +138,34 @@ function plushHorse(gold) {
 }
 
 export function createCarousel(ctx) {
+  // the land places the carousel: the DYN group's pivot (or its mark) is the centre of the deck it turns on
+  let node = nodeOf(ctx, 'DYN__carousel');
+  const dyn = markOf(ctx, 'DYN', 'carousel');
+  const boarding = markOf(ctx, 'RIDE', 'carousel');
+  if (!node && !dyn && !boarding) {
+    console.warn('[carousel] no DYN or RIDE "carousel" in the court data: the Oath Carousel is not built');
+    return null;
+  }
   const root = new THREE.Group();
   root.name = 'rides_carousel';
   ctx.scene.add(root);
   const gold = goldMat();
   const uniforms = { uBobTime: { value: 0 } };
 
-  const center = v3(24, 0, -92);
-  let node = nodeOf(ctx, 'DYN__carousel');
+  const spec = dyn?.props || {};
+  // the mark's radius is the ring of horses; the deck and its crown of bulbs reach a little further out
+  const radius = (Number(spec.radius) || 6.2) / 0.775;
+  const center = v3();
   let horses = [];
-  let radius = 8;
-  const spec = markOf(ctx, 'DYN', 'carousel')?.props || {};
   const standIns = [];
   if (node) {
     thaw(node);
     node.getWorldPosition(center);
     try { horses = riggedHorses(node, uniforms, Number(spec.horses) || 12); } catch (e) { console.warn('[carousel] horses stay still', e); }
   } else {
-    const d = markOf(ctx, 'DYN', 'carousel');
-    if (d?.pos) center.copy(d.pos);
+    // a stand-in at the mark, on the ground there (with only a boarding mark, just beyond it)
+    if (dyn) center.copy(dyn.pos);
+    else onGround(ctx, center.copy(boarding.pos).add(v3(Math.sin(boarding.yaw), 0, Math.cos(boarding.yaw)).multiplyScalar(radius + 2.5)));
     node = new THREE.Group();
     node.position.copy(center);
     root.add(node);
@@ -216,7 +225,7 @@ export function createCarousel(ctx) {
   const names = ['Valour', 'Devotion', 'the Swan'];
   return {
     id: 'carousel',
-    pos: markPos(ctx, 'RIDE', 'carousel', [center.x, 0, center.z + radius + 2.5]),
+    pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3(center.x, center.y, center.z + radius + 2.5)),
     ask: 'Twelve white horses in gold barding. One button, marked <b>MAY I</b>, chooses yours.',
     choices: names.map((n, i) => ({ label: `May I: ${n}`, value: i })),
 
