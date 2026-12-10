@@ -131,7 +131,8 @@ function remember(canvas, caption) {
 
 function captionFor(mascot) {
   const zone = park.zones[ctx.world.zoneAt(ctx.player.position)]?.name || 'Nocturne';
-  return mascot ? `Evening, on purpose, with ${MASCOTS[mascot]?.name || mascot} · ${zone}` : zone;
+  // hook: a mascot outside the MASCOTS table (the wanderer) is captioned with her live name, never her id
+  return mascot ? `Evening, on purpose, with ${MASCOTS[mascot]?.name || ctx.mascots?.get?.(mascot)?.name || mascot} · ${zone}` : zone;
 }
 
 // ---------------------------------------------------------------- photo mode

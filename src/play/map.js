@@ -74,6 +74,22 @@ function pins(ctx, park) {
     const at = new T.Vector3(home.x + Math.sin(yaw) * 3.4, home.y, home.z + Math.cos(yaw) * 3.4);
     add('mascot', id, MASCOTS[id].name, at, yaw + Math.PI);
   }
+  // ---- hook: a mascot who is not in the MASCOTS table (the wanderer, people/wanderer.js) gets a pin where
+  // she is at this moment; the arrival point is a spot on her own lanes a few steps from her
+  for (const live of ctx.mascots?.list?.() || []) {
+    if (MASCOTS[live.id] || !live.pos) continue;
+    let at = null;
+    let best = Infinity;
+    for (const n of live.roam?.nodes || []) {
+      if (!n.main || Math.abs(n.p.y - live.pos.y) > 1.5) continue;
+      const d = Math.abs(Math.hypot(n.p.x - live.pos.x, n.p.z - live.pos.z) - 3.6);
+      if (d < best) { best = d; at = n.p; }
+    }
+    if (!at || best > 6) at = new T.Vector3(live.pos.x + Math.sin(live.yaw) * 3.4, live.pos.y, live.pos.z + Math.cos(live.yaw) * 3.4);
+    const pin = { kind: 'mascot', id: live.id, name: live.name, x: live.pos.x, z: live.pos.z, pos: at.clone(), color: live.color,
+      yaw: Math.atan2(live.pos.x - at.x, live.pos.z - at.z) };
+    list.push(pin);
+  }
   const groups = [['ride', 'RIDE', park.rides], ['game', 'GAME', park.games], ['stall', 'STALL', park.stalls], ['shop', 'SHOP', park.shops]];
   for (const [kind, mk, table] of groups) {
     for (const [id, data] of Object.entries(table)) {
@@ -201,7 +217,7 @@ function drawBase(g, ctx, park) {
 function drawPin(g, p, hover, got) {
   const x = px(p.x);
   const y = pz(p.z);
-  const color = p.kind === 'mascot' ? MASCOTS[p.id].color : KINDS[p.kind].color;
+  const color = p.kind === 'mascot' ? (MASCOTS[p.id]?.color || p.color || '#f3d98a') : KINDS[p.kind].color; // hook: p.color for the wanderer
   const r = hover ? 11 : p.kind === 'mascot' ? 9 : 6.5;
   g.save();
   g.fillStyle = color;

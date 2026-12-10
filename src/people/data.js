@@ -49,6 +49,18 @@ export const CAST = {
 
 export const MASCOT_IDS = Object.keys(CAST);
 
+// ---- hook: the roaming VRM mascot (people/wanderer.js). She is not in CAST on purpose: no post, no
+// courtship tree, no dates. Her name and lines live in data/wanderer.json; these are the fall-backs.
+export const WANDERER = {
+  id: 'darkness',
+  name: 'Willa Dane', short: 'Willa', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
+  model: 'assets/vrm/darkness.vrm',
+  // the 13 baked clips are borrowed from a plush mascot and retargeted onto her humanoid at load
+  motion: 'assets/glb/mascot_knight.glb',
+  armDrop: 0,
+  data: 'data/wanderer.json',
+};
+
 function fallbackFor(id) {
   const c = CAST[id];
   const L = (k) => `${id}_${k}`;

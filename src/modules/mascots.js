@@ -493,6 +493,23 @@ export default {
     ctx.mascots = api;
     playerPrev.copy(ctx.player.position);
 
+    // ---- hook: the roaming VRM mascot (people/wanderer.js). She loads in the background and joins the
+    // list when she is ready; if her files are missing the park carries on without her.
+    import('../people/wanderer.js')
+      .then(({ createWanderer }) => createWanderer(ctx, {
+        walk, teleport, burst, busy, forward, labelSprite, blobShadow,
+        quiet: () => now > quietUntil,
+        hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
+        playerSpeed: () => playerSpeed,
+        lingering: () => lingering,
+        riding: () => riding,
+      }))
+      .then((m) => {
+        list.push(m);
+        byId.set(m.id, m);
+      })
+      .catch((e) => console.warn('[mascots] the wanderer could not join tonight:', e));
+
     ctx.bus.on('ride:start', () => {
       riding = true;
       if (follower) follower.root.visible = false;
@@ -540,7 +557,7 @@ export default {
     const talking = ctx.dialogue?.active || null;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
-      const dist = think(m, dt);
+      const dist = m.think ? m.think(dt) : think(m, dt); // hook: the wanderer brings her own brain
       m.root.rotation.y = m.yaw;
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && !(riding && follower === m && m.state !== 'date');
