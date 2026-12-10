@@ -1,10 +1,16 @@
 // LanternTown models (assets/glb/lt/, see catalog.json) placed by the zones with nk.building().
 // Each model is loaded once; every placement is an instance. Instances are grouped by model and area so that
-// whole blocks drop out of the frustum, and small things stop being drawn at a distance. Materials and
-// textures are shared across all files (a material name means the same material in every model).
-// Geometry is the full-detail build only: there are no lower levels.
+// whole blocks drop out of the frustum. Materials and textures are shared across all files (a material name
+// means the same material in every model).
+// Near the camera a building is always the full-detail build. From the first boundary of core/lod.js on it
+// is LanternTown's own reduced level (<name>.lod.glb, listed in lod.json, written by blender/scripts/
+// lt_lod.py), with the same materials; beyond the second it is part of its land's far mesh (modules/far.js).
+// The change is a per-pixel cross-fade in the shaders. A model without a reduced file stays full.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { BASE_FOV } from '../core/player.js';
+import { OUT1, IN1, OUT2, lodVariant, setLod } from '../core/lod.js';
+import { initFar } from './far.js';
 
 const BASE = 'assets/glb/lt/';
 const CELL = 20; // metres: a street block, so buildings behind the camera leave the frustum
@@ -14,6 +20,7 @@ const chunks = [];
 const materials = new Map();
 let ctxRef = null;
 let timer = 0;
+const seen = { preset: '', height: 0, fov: 0 };
 
 function sharedLoader() {
   const images = new Map(); // uri -> Promise<Texture>
@@ -56,6 +63,12 @@ const windowGlow = (shader) => {
     '#include <emissivemap_fragment>\n\t#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb * 1.2;\n\t#endif');
 };
 
+// reduced models: all their small lights are one material, COLOR_0 is each one's colour (lt_lod.py)
+const vertexGlow = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\n\t#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n\t#endif');
+};
+
 // leaf cards carry the normals of the crown as a volume: do not flip them on the back face
 const leafCard = (shader) => {
   shader.fragmentShader = shader.fragmentShader
@@ -75,6 +88,8 @@ function tune(m, anisotropy) {
   if (name.startsWith('lt:window:')) {
     key = 'lt-window'; edit = windowGlow;
     m.envMapIntensity = 0.7;
+  } else if (name === 'lt:lodglow') {
+    key = 'lt-lodglow'; edit = vertexGlow;
   } else if (name.startsWith('lt:leafcard')) {
     key = 'lt-leafcard'; edit = leafCard;
   } else if (name.startsWith('lt:leaf') || name.startsWith('lt:hedge')) {
@@ -113,7 +128,8 @@ function distanceLimit(entry) {
   return Infinity;
 }
 
-function place(holder, name, entry, parts, marks) {
+function place(holder, name, entry, parts, marks, lodParts) {
+  const vis = ctxRef.world.vis;
   const cells = new Map();
   for (const m of marks) {
     const key = `${m.zone}|${m.props.vis || ''}|${Math.floor(m.pos.x / CELL)}|${Math.floor(m.pos.z / CELL)}`;
@@ -123,11 +139,18 @@ function place(holder, name, entry, parts, marks) {
   const q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const base = new THREE.Matrix4(), tmp = new THREE.Matrix4();
   const limit = distanceLimit(entry);
-  for (const list of cells.values()) {
+  const instances = (list, partList, mode, label) => {
     const meshes = [];
     const box = new THREE.Box3();
-    for (const part of parts) {
-      const inst = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+    // where the shader measures a building's distance from: the origin of its instance matrix (core/lod.js)
+    const points = list.map((m) => {
+      q.setFromAxisAngle(Y, m.yaw);
+      s.setScalar(m.props.scale || 1);
+      base.compose(m.pos, q, s);
+      return new THREE.Vector3().setFromMatrixPosition(tmp.multiplyMatrices(base, partList[0].matrix));
+    });
+    for (const part of partList) {
+      const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode), list.length);
       list.forEach((m, i) => {
         q.setFromAxisAngle(Y, m.yaw);
         s.setScalar(m.props.scale || 1);
@@ -138,13 +161,31 @@ function place(holder, name, entry, parts, marks) {
       inst.computeBoundingBox();
       inst.computeBoundingSphere();
       box.union(inst.boundingBox);
-      inst.name = `lt_${name}`;
+      inst.name = `${label}_${name}`;
       inst.matrixAutoUpdate = false;
       holder.add(inst);
       meshes.push(inst);
     }
-    // which land it belongs to decides when it is drawn at all (core/world.js vis)
-    ctxRef.world.vis.register({ meshes, box, limit, zone: list[0].zone, sky: list[0].props.vis === 'sky' });
+    return { meshes, box, points };
+  };
+  for (const list of cells.values()) {
+    // which land it belongs to decides what stands in for it far away (core/world.js vis)
+    const zone = list[0].zone;
+    if (list[0].props.vis === 'sky') { // skyline pieces are never anything but themselves
+      vis.register({ ...instances(list, parts, 0, 'lt'), limit, zone, sky: true });
+      continue;
+    }
+    const far = vis.farZones.has(zone);
+    if (!lodParts) {
+      vis.register({ ...instances(list, parts, far ? OUT2 : 0, 'lt'), tier: 'full', hasMid: false, limit, zone });
+      continue;
+    }
+    const full = vis.register({ ...instances(list, parts, OUT1, 'lt'), tier: 'full', hasMid: true, limit, zone });
+    const mid = instances(list, lodParts, IN1 | (far ? OUT2 : 0), 'ltmid');
+    // the reduced model neither casts the moon's shadow nor masks the wet ground: the full one does both
+    for (const m of mid.meshes) { m.userData.nkCast = false; m.castShadow = false; }
+    mid.box.union(full.box);
+    vis.register({ ...mid, tier: 'mid', limit, zone });
   }
 }
 
@@ -161,7 +202,15 @@ export default {
     } catch (e) { console.warn('[buildings] catalog unreadable', e); }
     if (!catalog) { console.warn('[buildings] assets/glb/lt/catalog.json missing: no buildings'); return; }
     ctx.buildings = { catalog };
+    initFar(ctx); // the far lands load beside the buildings; nothing waits for them
     if (!marks.length) return;
+    // reduced models: optional. Without the list every building is full at every distance, as before.
+    let lodCatalog = {};
+    if (!ctx.world.vis.lodOff) try {
+      const r = await fetch(`${BASE}lod.json`, { cache: 'no-cache' });
+      if (r.ok) lodCatalog = await r.json();
+      else console.warn('[buildings] assets/glb/lt/lod.json missing: no reduced models (blender/scripts/lt_lod.py)');
+    } catch (e) { console.warn('[buildings] lod.json unreadable', e); }
 
     const byName = new Map();
     const missing = new Set();
@@ -187,14 +236,24 @@ export default {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const [name, list] = job;
         try {
-          const gltf = await loader.loadAsync(BASE + catalog[name].file);
-          gltf.scene.updateMatrixWorld(true);
-          const parts = [];
-          gltf.scene.traverse((o) => {
-            if (!o.isMesh) return;
-            parts.push({ geometry: o.geometry, material: share(o.material, anisotropy), matrix: o.matrixWorld.clone() });
-          });
-          place(holder, name, catalog[name], parts, list);
+          const read = async (file) => {
+            const gltf = await loader.loadAsync(BASE + file);
+            gltf.scene.updateMatrixWorld(true);
+            const parts = [];
+            gltf.scene.traverse((o) => {
+              if (!o.isMesh) return;
+              parts.push({ geometry: o.geometry, material: share(o.material, anisotropy), matrix: o.matrixWorld.clone() });
+            });
+            return parts;
+          };
+          const everySky = list.every((m) => m.props.vis === 'sky');
+          const [parts, lodParts] = await Promise.all([
+            read(catalog[name].file),
+            lodCatalog[name] && !everySky
+              ? read(lodCatalog[name].file).catch((e) => { console.warn(`[buildings] no reduced ${name}: ${e?.message || e}`); return null; })
+              : null,
+          ]);
+          place(holder, name, catalog[name], parts, list, lodParts);
         } catch (e) {
           console.warn(`[buildings] could not load ${name}: ${e?.message || e}`);
         }
@@ -205,6 +264,15 @@ export default {
   },
 
   update(dt) {
-    void dt; void timer; void chunks; // visibility is world.vis's job now
+    void dt; void timer; void chunks; // visibility is world.vis's job (core/world.js)
+    // the boundaries follow the quality preset (G), the size of the picture and the lens
+    if (!ctxRef) return;
+    const preset = ctxRef.post?.quality || 'medium';
+    const height = ctxRef.renderer.domElement.height; // the full picture, not the adaptive render scale
+    const fov = ctxRef.camera.fov;
+    if (preset !== seen.preset || height !== seen.height || fov !== seen.fov) {
+      Object.assign(seen, { preset, height, fov });
+      setLod(preset, { height, fov, baseFov: BASE_FOV });
+    }
   },
 };

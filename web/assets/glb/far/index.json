@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "chunk": 34.0,
+ "gain": 8.0,
+ "zones": {
+  "hub": {
+   "file": "hub.glb",
+   "tris": 77943,
+   "bytes": 1720384,
+   "chunks": 19,
+   "source": {
+    "glb": [
+     10390680,
+     3096757159
+    ],
+    "manifest": [
+     376,
+     2802584999
+    ]
+   },
+   "built": 1796890752
+  },
+  "court": {
+   "file": "court.glb",
+   "tris": 32911,
+   "bytes": 750352,
+   "chunks": 12,
+   "source": {
+    "glb": [
+     13434876,
+     589563758
+    ],
+    "manifest": [
+     59,
+     3995376597
+    ]
+   },
+   "built": 1796890757
+  },
+  "hexwood": {
+   "file": "hexwood.glb",
+   "tris": 33155,
+   "bytes": 835132,
+   "chunks": 14,
+   "source": {
+    "glb": [
+     13636228,
+     171574860
+    ],
+    "manifest": [
+     101,
+     2381292693
+    ]
+   },
+   "built": 1796890759
+  },
+  "circuit": {
+   "file": "circuit.glb",
+   "tris": 44022,
+   "bytes": 1164428,
+   "chunks": 18,
+   "source": {
+    "glb": [
+     10734788,
+     3645331873
+    ],
+    "manifest": [
+     88,
+     179779345
+    ]
+   },
+   "built": 1796890763
+  },
+  "lagoon": {
+   "file": "lagoon.glb",
+   "tris": 23135,
+   "bytes": 593680,
+   "chunks": 9,
+   "source": {
+    "glb": [
+     5774916,
+     692048095
+    ],
+    "manifest": [
+     49,
+     1378747647
+    ]
+   },
+   "built": 1796890765
+  },
+  "revue": {
+   "file": "revue.glb",
+   "tris": 31295,
+   "bytes": 718348,
+   "chunks": 9,
+   "source": {
+    "glb": [
+     11578712,
+     2520769434
+    ],
+    "manifest": [
+     82,
+     2226027288
+    ]
+   },
+   "built": 1796890767
+  }
+ }
+}

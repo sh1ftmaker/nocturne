@@ -1,0 +1,418 @@
+{
+ "townhouse_rose": {
+  "file": "townhouse_rose.lod.glb",
+  "tris": 4639,
+  "verts": 8215,
+  "draws": 7,
+  "bytes": 199840,
+  "source": "reduced"
+ },
+ "house_timber_default": {
+  "file": "house_timber_default.lod.glb",
+  "tris": 10673,
+  "verts": 16215,
+  "draws": 7,
+  "bytes": 393276,
+  "source": "decimated"
+ },
+ "house_timber_eaves_inn": {
+  "file": "house_timber_eaves_inn.lod.glb",
+  "tris": 13930,
+  "verts": 23376,
+  "draws": 7,
+  "bytes": 542028,
+  "source": "authored"
+ },
+ "house_timber_herringbone": {
+  "file": "house_timber_herringbone.lod.glb",
+  "tris": 10614,
+  "verts": 17476,
+  "draws": 7,
+  "bytes": 411540,
+  "source": "authored"
+ },
+ "house_stone_grand": {
+  "file": "house_stone_grand.lod.glb",
+  "tris": 14659,
+  "verts": 25582,
+  "draws": 7,
+  "bytes": 572176,
+  "source": "reduced"
+ },
+ "house_stone_rose": {
+  "file": "house_stone_rose.lod.glb",
+  "tris": 11559,
+  "verts": 18211,
+  "draws": 7,
+  "bytes": 415044,
+  "source": "reduced"
+ },
+ "house_stone_gable": {
+  "file": "house_stone_gable.lod.glb",
+  "tris": 11353,
+  "verts": 18929,
+  "draws": 7,
+  "bytes": 435648,
+  "source": "reduced"
+ },
+ "townhouse_blue": {
+  "file": "townhouse_blue.lod.glb",
+  "tris": 6088,
+  "verts": 10824,
+  "draws": 7,
+  "bytes": 260912,
+  "source": "reduced"
+ },
+ "townhouse_mint": {
+  "file": "townhouse_mint.lod.glb",
+  "tris": 4609,
+  "verts": 8316,
+  "draws": 7,
+  "bytes": 201452,
+  "source": "reduced"
+ },
+ "townhouse_cream": {
+  "file": "townhouse_cream.lod.glb",
+  "tris": 6716,
+  "verts": 12905,
+  "draws": 7,
+  "bytes": 306452,
+  "source": "reduced"
+ },
+ "shop_corner_charms": {
+  "file": "shop_corner_charms.lod.glb",
+  "tris": 23526,
+  "verts": 35796,
+  "draws": 9,
+  "bytes": 826920,
+  "source": "reduced"
+ },
+ "shop_corner_curios": {
+  "file": "shop_corner_curios.lod.glb",
+  "tris": 17564,
+  "verts": 25901,
+  "draws": 7,
+  "bytes": 571116,
+  "source": "reduced"
+ },
+ "shop_tailor_harlequin": {
+  "file": "shop_tailor_harlequin.lod.glb",
+  "tris": 16220,
+  "verts": 24633,
+  "draws": 5,
+  "bytes": 551644,
+  "source": "reduced"
+ },
+ "shop_keepsakes": {
+  "file": "shop_keepsakes.lod.glb",
+  "tris": 17216,
+  "verts": 26876,
+  "draws": 7,
+  "bytes": 626312,
+  "source": "reduced"
+ },
+ "shop_perfume": {
+  "file": "shop_perfume.lod.glb",
+  "tris": 22950,
+  "verts": 35208,
+  "draws": 8,
+  "bytes": 824832,
+  "source": "reduced"
+ },
+ "shop_patisserie": {
+  "file": "shop_patisserie.lod.glb",
+  "tris": 19398,
+  "verts": 30111,
+  "draws": 8,
+  "bytes": 703540,
+  "source": "reduced"
+ },
+ "tower_house_slate": {
+  "file": "tower_house_slate.lod.glb",
+  "tris": 13049,
+  "verts": 21656,
+  "draws": 8,
+  "bytes": 489624,
+  "source": "reduced"
+ },
+ "hotel_splendide": {
+  "file": "hotel_splendide.lod.glb",
+  "tris": 8436,
+  "verts": 15110,
+  "draws": 6,
+  "bytes": 351912,
+  "source": "decimated"
+ },
+ "hotel_inn": {
+  "file": "hotel_inn.lod.glb",
+  "tris": 7095,
+  "verts": 11734,
+  "draws": 5,
+  "bytes": 262312,
+  "source": "reduced"
+ },
+ "cafe_gallery_default": {
+  "file": "cafe_gallery_default.lod.glb",
+  "tris": 21588,
+  "verts": 31452,
+  "draws": 8,
+  "bytes": 694436,
+  "source": "reduced"
+ },
+ "arcade_passage_default": {
+  "file": "arcade_passage_default.lod.glb",
+  "tris": 22384,
+  "verts": 39701,
+  "draws": 9,
+  "bytes": 882236,
+  "source": "reduced"
+ },
+ "warehouse_wharf": {
+  "file": "warehouse_wharf.lod.glb",
+  "tris": 8784,
+  "verts": 13503,
+  "draws": 6,
+  "bytes": 307928,
+  "source": "decimated"
+ },
+ "gate_arch_grand": {
+  "file": "gate_arch_grand.lod.glb",
+  "tris": 15382,
+  "verts": 27450,
+  "draws": 6,
+  "bytes": 628724,
+  "source": "reduced"
+ },
+ "gate_arch_battlement": {
+  "file": "gate_arch_battlement.lod.glb",
+  "tris": 9844,
+  "verts": 16509,
+  "draws": 4,
+  "bytes": 376284,
+  "source": "reduced"
+ },
+ "balustrade_urns": {
+  "file": "balustrade_urns.lod.glb",
+  "tris": 1338,
+  "verts": 1797,
+  "draws": 3,
+  "bytes": 49084,
+  "source": "authored"
+ },
+ "balustrade_lanterns": {
+  "file": "balustrade_lanterns.lod.glb",
+  "tris": 1045,
+  "verts": 1756,
+  "draws": 5,
+  "bytes": 47508,
+  "source": "authored"
+ },
+ "lamp_gas_triple": {
+  "file": "lamp_gas_triple.lod.glb",
+  "tris": 1627,
+  "verts": 2293,
+  "draws": 4,
+  "bytes": 59316,
+  "source": "authored"
+ },
+ "lamp_gas_twin": {
+  "file": "lamp_gas_twin.lod.glb",
+  "tris": 1447,
+  "verts": 1946,
+  "draws": 4,
+  "bytes": 51772,
+  "source": "authored"
+ },
+ "banner_purple": {
+  "file": "banner_purple.lod.glb",
+  "tris": 512,
+  "verts": 652,
+  "draws": 2,
+  "bytes": 18212,
+  "source": "authored"
+ },
+ "banner_crimson": {
+  "file": "banner_crimson.lod.glb",
+  "tris": 450,
+  "verts": 639,
+  "draws": 2,
+  "bytes": 17660,
+  "source": "authored"
+ },
+ "wisteria_ancient": {
+  "file": "wisteria_ancient.lod.glb",
+  "tris": 6412,
+  "verts": 8816,
+  "draws": 5,
+  "bytes": 217856,
+  "source": "reduced"
+ },
+ "wisteria_pink": {
+  "file": "wisteria_pink.lod.glb",
+  "tris": 6195,
+  "verts": 9893,
+  "draws": 5,
+  "bytes": 236272,
+  "source": "decimated"
+ },
+ "civic_hall_ruby": {
+  "file": "civic_hall_ruby.lod.glb",
+  "tris": 18550,
+  "verts": 27006,
+  "draws": 5,
+  "bytes": 622924,
+  "source": "reduced"
+ },
+ "clock_tower_default": {
+  "file": "clock_tower_default.lod.glb",
+  "tris": 39526,
+  "verts": 63111,
+  "draws": 5,
+  "bytes": 1389740,
+  "source": "reduced"
+ },
+ "monument_star": {
+  "file": "monument_star.lod.glb",
+  "tris": 11693,
+  "verts": 15814,
+  "draws": 3,
+  "bytes": 365636,
+  "source": "reduced"
+ },
+ "fountain_grand": {
+  "file": "fountain_grand.lod.glb",
+  "tris": 16066,
+  "verts": 15909,
+  "draws": 6,
+  "bytes": 374460,
+  "source": "authored"
+ },
+ "bandstand_cupola": {
+  "file": "bandstand_cupola.lod.glb",
+  "tris": 22695,
+  "verts": 28831,
+  "draws": 7,
+  "bytes": 699528,
+  "source": "reduced"
+ },
+ "bridge_stone": {
+  "file": "bridge_stone.lod.glb",
+  "tris": 7583,
+  "verts": 13565,
+  "draws": 5,
+  "bytes": 317376,
+  "source": "reduced"
+ },
+ "gate_pier_lantern": {
+  "file": "gate_pier_lantern.lod.glb",
+  "tris": 6264,
+  "verts": 7587,
+  "draws": 4,
+  "bytes": 184072,
+  "source": "reduced"
+ },
+ "iron_gate_grand": {
+  "file": "iron_gate_grand.lod.glb",
+  "tris": 19915,
+  "verts": 26729,
+  "draws": 4,
+  "bytes": 645916,
+  "source": "decimated"
+ },
+ "pergola_trellis": {
+  "file": "pergola_trellis.lod.glb",
+  "tris": 3996,
+  "verts": 5939,
+  "draws": 5,
+  "bytes": 146648,
+  "source": "decimated"
+ },
+ "lamp_globe_five": {
+  "file": "lamp_globe_five.lod.glb",
+  "tris": 1374,
+  "verts": 1451,
+  "draws": 4,
+  "bytes": 41724,
+  "source": "authored"
+ },
+ "festoon_fairground": {
+  "file": "festoon_fairground.lod.glb",
+  "tris": 549,
+  "verts": 448,
+  "draws": 3,
+  "bytes": 17768,
+  "source": "decimated"
+ },
+ "marquee_grand": {
+  "file": "marquee_grand.lod.glb",
+  "tris": 2754,
+  "verts": 3498,
+  "draws": 5,
+  "bytes": 86776,
+  "source": "reduced"
+ },
+ "wall_lantern_grand": {
+  "file": "wall_lantern_grand.lod.glb",
+  "tris": 1070,
+  "verts": 1765,
+  "draws": 5,
+  "bytes": 44728,
+  "source": "authored"
+ },
+ "kiosk_bell": {
+  "file": "kiosk_bell.lod.glb",
+  "tris": 12182,
+  "verts": 19037,
+  "draws": 6,
+  "bytes": 461868,
+  "source": "reduced"
+ },
+ "market_stall_bakery": {
+  "file": "market_stall_bakery.lod.glb",
+  "tris": 4939,
+  "verts": 5548,
+  "draws": 6,
+  "bytes": 142352,
+  "source": "decimated"
+ },
+ "street_clock": {
+  "file": "street_clock.lod.glb",
+  "tris": 2874,
+  "verts": 3239,
+  "draws": 4,
+  "bytes": 83024,
+  "source": "reduced"
+ },
+ "signpost_gilt": {
+  "file": "signpost_gilt.lod.glb",
+  "tris": 3407,
+  "verts": 3668,
+  "draws": 3,
+  "bytes": 89856,
+  "source": "reduced"
+ },
+ "planter_urn": {
+  "file": "planter_urn.lod.glb",
+  "tris": 1311,
+  "verts": 1625,
+  "draws": 3,
+  "bytes": 42540,
+  "source": "decimated"
+ },
+ "tree_cypress": {
+  "file": "tree_cypress.lod.glb",
+  "tris": 2620,
+  "verts": 6737,
+  "draws": 2,
+  "bytes": 151192,
+  "source": "reduced"
+ },
+ "tower_keep_royal": {
+  "file": "tower_keep_royal.lod.glb",
+  "tris": 50003,
+  "verts": 59116,
+  "draws": 4,
+  "bytes": 1365460,
+  "source": "reduced"
+ }
+}

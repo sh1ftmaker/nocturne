@@ -12,3 +12,4 @@ bible/v2/prompts/books.log
 bible/grok.log
 remodel_preview/
 blender/scripts/legacy/glb/
+__pycache__/

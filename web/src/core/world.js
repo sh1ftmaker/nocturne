@@ -1,6 +1,7 @@
 // Manifest, zone geometry, marks, paths and 2D collision.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { lod, setLod } from './lod.js';
 
 export const ZONES = ['hub', 'court', 'hexwood', 'circuit', 'lagoon', 'revue'];
 
@@ -41,11 +42,36 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   const total = ZONES.length * 2;
   const step = (label) => onProgress(++done / total, label);
 
+  // Stamps of what a land's far version was made from, to tell whether that still is what the land is: of the
+  // GLB its length and a hash of a sample of its bytes, of the manifest the number and a hash of the marks the
+  // far version holds (props and buildings; a change to anything else in the manifest does not matter).
+  // KEEP IN STEP with file_stamp() and marks_stamp() in blender/scripts/build_far.py.
+  const stamps = {};
+  const stampOf = (buffer) => {
+    const b = new Uint8Array(buffer);
+    const every = Math.max(1, Math.floor(b.length / 65536));
+    let h = 0x811c9dc5;
+    for (let i = 0; i < b.length; i += every) h = Math.imul(h ^ b[i], 0x01000193);
+    return [b.length, h >>> 0];
+  };
+  const marksStamp = (list) => {
+    let h = 0x811c9dc5, n = 0;
+    for (const m of list) {
+      if (m.kind !== 'PROP' && m.kind !== 'BUILDING') continue;
+      const p = m.props || {};
+      const numbers = [...m.pos, m.yaw || 0, p.scale || 1].map((v) => Math.floor(Number(v) * 1000 + 0.5));
+      const text = [m.kind, m.id, p.vis || '', ...numbers].join('|');
+      for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+      n++;
+    }
+    return [n, h >>> 0];
+  };
   const lists = await Promise.all(ZONES.map(async (z) => {
     try {
       const r = await fetch(`data/manifest/${z}.json`, { cache: 'no-cache' });
       if (!r.ok) throw new Error(`${r.status}`);
       const j = await r.json();
+      stamps[z] = { manifest: marksStamp(j) };
       return j.map((m) => ({ ...m, zone: z }));
     } catch (e) {
       console.warn(`[world] manifest "${z}" missing (${e.message})`);
@@ -63,8 +89,29 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     });
   }
 
+  // A land's GLB is fetched here (not by the loader) so that its bytes can be stamped.
+  async function loadStamped(url) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${r.status}`);
+      const bytes = await r.arrayBuffer();
+      return [await loader.parseAsync(bytes, THREE.LoaderUtils.extractUrlBase(url)), stampOf(bytes)];
+    } catch (e) {
+      console.warn(`[world] could not load ${url}: ${e?.message || e}`);
+      return [null, null];
+    }
+  }
+
+  // The far versions of the lands (blender/scripts/build_far.py). One that is missing, or was made from other
+  // files than the land has now, is ignored: that land is then culled the old way (see `vis` below).
+  // ?lod=0 in the address: no levels of detail at all, everything culled by land as before (for comparison).
+  const farZones = new Map();
+  const lodOff = /[?&]lod=0\b/.test(globalThis.location?.search || '');
+  const farIndex = lodOff ? null
+    : fetch('assets/glb/far/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   await Promise.all(ZONES.map(async (z) => {
-    const gltf = await load(`assets/glb/${z}.glb`);
+    const [gltf, stamp] = await loadStamped(`assets/glb/${z}.glb`);
+    if (stamps[z]) stamps[z].glb = stamp;
     step('Raising the night scenery');
     if (!gltf) return;
     const root = gltf.scene;
@@ -85,6 +132,24 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     for (const c of lift) skyRoot.add(c);
     scene.add(skyRoot);
   }));
+  if (!lodOff) {
+    const index = await farIndex;
+    const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a[0] === b[0] && a[1] === b[1];
+    const stale = [];
+    await Promise.all(ZONES.map(async (z) => {
+      const e = index?.zones?.[z];
+      if (!zoneRoots[z]) return;
+      if (!(e && same(stamps[z]?.glb, e.source?.glb) && same(stamps[z]?.manifest, e.source?.manifest))) { stale.push(z); return; }
+      // loaded here, before anything is built on it: a land either has its far version or is left alone
+      const gltf = await loader.loadAsync(`assets/glb/far/${e.file}?v=${e.built || 0}`).catch(() => null);
+      if (gltf) farZones.set(z, { ...e, gltf });
+      else stale.push(z);
+    }));
+    if (stale.length) {
+      console.warn(`[world] no current far version of ${stale.sort().join(', ')}: culled by land as before `
+        + '(run blender/scripts/build_far.py after installing a land)');
+    }
+  }
 
   // ------------------------------------------------------------ marks
   const byKind = new Map();
@@ -356,13 +421,20 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     return { cells: cells.length, unreachable, cellsByZone, list: cells };
   }
 
-  // ------------------------------------------------------------ culling
-  // The park is dense and its buildings are full-detail, so only the land the camera is in (plus lands it is
-  // about to enter) draws its street-level scenery. Skyline pieces are always drawn. See docs/remodel_plan.md.
+  // ------------------------------------------------------------ culling and levels of detail
+  // Every land is drawn from everywhere, at the detail its distance deserves (core/lod.js): full LanternTown
+  // models up to D1, their reduced models up to D2, the land's far mesh beyond. The shaders cross-fade per
+  // pixel; `vis` keeps a chunk drawn while any of it is on its side of a boundary, plus a margin. On top of
+  // that: distance limits for small things and occlusion from OCCLUDER marks. Skyline pieces are always drawn.
+  // A land without a current far version falls back to the old rule: its street scenery is drawn only when
+  // the camera is in it, within its `reveal` metres, or it is listed under `sees`. See docs/remodel_plan.md.
   const zoneInfo = layout?.zones || {};
   const chunks = [];
   const zoneShown = {};
+  const farReady = new Set(); // lands whose far mesh is in the scene
   const camPos = new THREE.Vector3();
+  const dynBox = new THREE.Box3();
+  const MARGIN = 5; // metres a chunk stays drawn past its boundary: more than anyone moves between two updates
   let visTimer = 0, forced = null, allShown = false;
   function rectDistance(z, p) {
     let best = Infinity;
@@ -442,17 +514,42 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     return true;
   }
 
+  const nearest = (points, p) => { let m = Infinity; for (const q of points) m = Math.min(m, q.distanceTo(p)); return m; };
+  const furthest = (points, p) => { let m = 0; for (const q of points) m = Math.max(m, q.distanceTo(p)); return m; };
+  const farthest = (box, p) => Math.hypot(
+    Math.max(Math.abs(p.x - box.min.x), Math.abs(p.x - box.max.x)),
+    Math.max(Math.abs(p.y - box.min.y), Math.abs(p.y - box.max.y)),
+    Math.max(Math.abs(p.z - box.min.z), Math.abs(p.z - box.max.z)));
   const vis = {
-    chunks, zoneShown,
-    /** meshes: Object3D[]; zone; box (THREE.Box3) or centre (Vector3); limit in metres; sky = always drawn */
+    chunks, zoneShown, lod, lodOff,
+    /** lands that have a current far version: Map zone -> entry of assets/glb/far/index.json */
+    farZones,
+    /**
+     * meshes: Object3D[]; zone; box (THREE.Box3) or centre (Vector3); sky = always drawn.
+     * tier: 'full' | 'mid' | 'far' | 'zone' | 'prop' picks the distance rule (see update); without a tier,
+     * `limit` in metres is all there is. hasMid: a full chunk that has a reduced one, both then with
+     * points: Vector3[], the centres of their buildings. small: street furniture.
+     * tier 'dyn': { node, local (centre in the node's space), radius } for something that moves.
+     */
     register(c) { chunks.push(c); visTimer = 0; return c; },
     /** null = automatic; 'all' or a list of zone ids = draw exactly these (rides with a view use it) */
     force(v) { forced = v; visTimer = 0; },
     zoneVisible: (z) => zoneShown[z] !== false,
+    /** modules/far.js: the far meshes of these lands are in the scene, so everything else may give way to them */
+    enableFar(zones) {
+      for (const z of zones) farReady.add(z);
+      lod.far = farReady.size > 0;
+      setLod();
+      visTimer = 0;
+    },
     showAll() {
       allShown = true;
       for (const z of ZONES) { if (zoneRoots[z]) zoneRoots[z].visible = true; }
-      for (const c of chunks) for (const m of c.meshes) m.visible = true;
+      for (const c of chunks) {
+        if (c.tier === 'left' || (c.tier === 'dyn' && c.on !== undefined && c.node.visible !== c.on)) continue;
+        c.on = true;
+        for (const m of c.meshes) m.visible = true;
+      }
     },
     update(dt, camera, renderer) {
       if (!layout) return;
@@ -465,30 +562,82 @@ export async function createWorld({ scene, onProgress = () => {} }) {
       const here = zoneAt(p);
       const high = Math.max(0, p.y - ground(p.x, p.z) - 9) * 7; // from up high you see over the roofs
       for (const z of ZONES) {
-        let show;
-        if (forced === 'all') show = true;
-        else if (forced) show = forced.includes(z);
-        else show = z === here || (zoneInfo[here]?.sees || []).includes(z) || rectDistance(z, p) < (zoneInfo[z]?.reveal ?? 30) + high;
-        zoneShown[z] = show;
-        if (zoneRoots[z]) zoneRoots[z].visible = show;
+        // "near": the land is close enough for its small and living things (guests, actors, street furniture).
+        // That is what zoneVisible() answers, as it always did.
+        let near;
+        if (forced === 'all') near = true;
+        else if (forced) near = forced.includes(z);
+        else near = z === here || (zoneInfo[here]?.sees || []).includes(z) || rectDistance(z, p) < (zoneInfo[z]?.reveal ?? 30) + high;
+        zoneShown[z] = near;
+        // a land with a far version is always drawn, at some level of detail
+        if (zoneRoots[z]) zoneRoots[z].visible = near || farReady.has(z);
       }
       const useOcc = occOn && occluders.length > 0 && forced !== 'all';
       if (useOcc) buildHorizon(p);
       vis.hidden = 0;
+      const { d1, w1, d2, w2, small } = lod;
       for (const c of chunks) {
-        let show = c.sky || zoneShown[c.zone] !== false;
-        if (show && c.limit !== undefined && c.limit !== Infinity) {
-          const d = c.box ? c.box.distanceToPoint(p) : Math.hypot(c.centre.x - p.x, c.centre.z - p.z);
-          show = d < c.limit;
+        if (c.tier === 'left') continue;
+        const far = farReady.has(c.zone); // beyond D2 this land is its far mesh
+        let show = c.sky || far || zoneShown[c.zone] !== false;
+        let box = c.box;
+        if (show && !c.sky) {
+          if (c.tier === 'dyn') {
+            // a moving part of a ride: its sphere follows it. Drawn while it is more than a few pixels large.
+            const e = c.node.matrixWorld.elements;
+            const x = e[0] * c.local.x + e[4] * c.local.y + e[8] * c.local.z + e[12];
+            const y = e[1] * c.local.x + e[5] * c.local.y + e[9] * c.local.z + e[13];
+            const z = e[2] * c.local.x + e[6] * c.local.y + e[10] * c.local.z + e[14];
+            const r = c.radius;
+            box = dynBox;
+            box.min.set(x - r, y - r, z - r);
+            box.max.set(x + r, y + r, z + r);
+            show = box.distanceToPoint(p) < Math.max(50, r * 170) * lod.scale;
+          } else {
+            const d = box ? box.distanceToPoint(p) : Math.hypot(c.centre.x - p.x, c.centre.z - p.z);
+            const cap = far ? d2 + MARGIN : (c.limit ?? Infinity);
+            switch (c.tier) {
+              // buildings step from full to reduced by the distance of their centres (c.points)
+              case 'full': show = c.hasMid ? nearest(c.points, p) < d1 + MARGIN / 2 : d < cap; break;
+              case 'mid': show = d < cap && furthest(c.points, p) > d1 - w1 - 1 - MARGIN / 2; break;
+              case 'far': show = far && farthest(box, p) > d2 - w2 - MARGIN; break;
+              case 'prop': show = d < (c.small ? Math.min(small + MARGIN, cap) : cap); break;
+              case 'zone': show = d < cap; break;
+              default: show = c.limit === undefined || d < c.limit;
+            }
+          }
         }
-        if (show && useOcc && c.box && occluded(c.box, p)) { show = false; vis.hidden++; }
-        for (const m of c.meshes) m.visible = show;
+        if (show && useOcc && box && occluded(box, p)) { show = false; vis.hidden++; }
+        if (c.on !== show) {
+          // something else hid or showed this object since: it is theirs, leave it alone
+          if (c.tier === 'dyn' && c.on !== undefined && c.node.visible !== c.on) { c.tier = 'left'; continue; }
+          c.on = show;
+          for (const m of c.meshes) m.visible = show;
+        }
       }
     },
     hidden: 0,
     occ: { occluders, occD, occTop, occBot, occN, OB, OK, occluded },
-    /** debugging: vis.occlusion(false) draws everything the zone rules allow */
+    /** debugging: vis.occlusion(false) draws everything the distance rules allow */
     occlusion(on) { occOn = on; visTimer = 0; },
+    /** debugging: how many chunks of each tier are drawn right now, and their triangles */
+    count() {
+      const out = {};
+      for (const c of chunks) {
+        const k = c.tier || (c.sky ? 'sky' : 'plain');
+        const o = out[k] || (out[k] = { chunks: 0, drawn: 0, tris: 0 });
+        o.chunks++;
+        if (!c.on) continue;
+        o.drawn++;
+        for (const m of c.meshes) {
+          m.traverse((q) => {
+            const g = q.geometry;
+            if (g) o.tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (q.isInstancedMesh ? q.count : 1);
+          });
+        }
+      }
+      return out;
+    },
   };
 
   return {

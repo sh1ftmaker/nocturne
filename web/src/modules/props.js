@@ -2,9 +2,15 @@
 // plus the soft halo around every lantern head.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { OUT2, OUT_SMALL, lodVariant } from '../core/lod.js';
 
 const CHUNK = 24; // metres: small enough that whole blocks of props leave the view frustum
-const SMALL = new Set(['cafe_chair', 'cafe_table', 'bin', 'crate', 'rope_post', 'barrel', 'fence', 'bench', 'candelabra', 'flower_urn', 'planter']);
+// Street furniture: fades out (dithered, core/lod.js) at the "small" distance of the quality preset and is
+// not part of the far lands. Everything else (trees, lamps, stalls, banners) is drawn up to the far boundary
+// and is in the far mesh beyond it. KEEP IN STEP with SMALL in blender/scripts/build_far.py.
+const SMALL = new Set(['cafe_chair', 'cafe_table', 'bin', 'crate', 'rope_post', 'barrel', 'fence', 'bench', 'candelabra',
+  'flower_urn', 'planter', 'grass_tuft', 'fern', 'lily_pads', 'rock_small', 'reeds', 'flowerbed', 'bush_round',
+  'bush_flower', 'bush_rose', 'ivy_wall', 'vine_hang', 'topiary_ball', 'balloon_cluster']);
 const FOLIAGE = new Set(['leaf', 'blossom_pink', 'wisteria']);
 const chunks = [];
 let halo = null;
@@ -175,12 +181,16 @@ export default {
     holder.name = 'props';
     const q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const base = new THREE.Matrix4();
+    const vis = ctx.world.vis;
     for (const [key, list] of groups) {
       const name = key.split('|')[0];
-      const chunk = { meshes: [], centre: new THREE.Vector3(), small: SMALL.has(name) };
+      const chunk = { meshes: [], centre: new THREE.Vector3(), small: SMALL.has(name), box: new THREE.Box3() };
       for (const m of list) chunk.centre.addScaledVector(m.pos, 1 / list.length);
+      const sky = list[0].props.vis === 'sky';
+      // what a prop gives way to: street furniture to nothing, the rest to its land's far mesh (if it has one)
+      const mode = sky ? 0 : chunk.small ? OUT_SMALL : vis.farZones.has(list[0].zone) ? OUT2 : 0;
       for (const part of library.get(name)) {
-        const inst = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+        const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode), list.length);
         list.forEach((m, i) => {
           q.setFromAxisAngle(Y, m.yaw);
           s.setScalar(m.props.scale || 1);
@@ -188,16 +198,19 @@ export default {
           inst.setMatrixAt(i, base);
         });
         inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingBox();
         inst.computeBoundingSphere();
+        chunk.box.union(inst.boundingBox);
         inst.name = `prop_${name}`;
         inst.matrixAutoUpdate = false;
         holder.add(inst);
         chunk.meshes.push(inst);
       }
       chunks.push(chunk);
-      ctx.world.vis.register({
-        meshes: chunk.meshes, centre: chunk.centre, zone: list[0].zone, sky: list[0].props.vis === 'sky',
-        limit: chunk.small ? 70 : 150,
+      // the box also lets occlusion hide props behind walls and house rows
+      vis.register({
+        meshes: chunk.meshes, centre: chunk.centre, box: chunk.box.isEmpty() ? undefined : chunk.box,
+        zone: list[0].zone, sky, tier: 'prop', small: chunk.small, limit: chunk.small ? undefined : 150,
       });
     }
     ctx.scene.add(holder);
