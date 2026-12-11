@@ -1,7 +1,10 @@
-// The pause sheet: Esc while nothing else is open (☰ on a touch screen). Resume, picture quality, view, keys,
-// reset; on a touch screen also the map, the journal and photo mode, which have no keys there.
+// The pause sheet: Esc while nothing else is open (☰ on a touch screen). Everything that is not walking,
+// looking or the one action lives here: Step off (on a ride), Map, Journal, Photo, the finale once earned,
+// Tonight (the show times, live), the passport count and the wallet, Recent (ui.log), Quality, View,
+// the controls, and Reset.
 import { keyList } from './ui.js';
 import { isTouch } from './touch.js';
+import { GROUPS } from '../play/quests.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -9,15 +12,24 @@ const el = (tag, cls, text) => {
   if (text !== undefined) n.textContent = text;
   return n;
 };
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function ago(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return 'just now';
+  const m = Math.round(s / 60);
+  return m === 1 ? '1 min ago' : `${m} min ago`;
+}
 
 export function createPause(ctx) {
   const { ui, bus, state } = ctx;
   let sheet = null;
+  let tick = 0;
 
   // anything that already answers Esc, or holds the guest, keeps the sheet away
-  // (not a hold: Esc pauses in the middle of one, and it carries on when the sheet closes)
-  const busy = () => !ctx.started || ui.isModalOpen() || !!ctx.photo?.active || !!ctx.rides?.active
-    || (!ctx.holds?.active && (ctx.player.isLocked() || !!ctx.player.autopilot));
+  // (not a hold or a ride: Esc pauses in the middle of one, and it carries on when the sheet closes)
+  const busy = () => !ctx.started || ui.isModalOpen() || !!ctx.photo?.active
+    || (!ctx.holds?.active && !ctx.rides?.active && (ctx.player.isLocked() || !!ctx.player.autopilot));
 
   function choice(label, options, current, pick) {
     const row = el('div', 'nk-pause-row');
@@ -35,25 +47,84 @@ export function createPause(ctx) {
     return row;
   }
 
+  const section = (title) => {
+    const box = el('section', 'nk-pause-sec');
+    box.append(el('h3', null, title));
+    return box;
+  };
+
+  /** Tonight: every show, on now or how long until it starts, and where. */
+  function tonight() {
+    const box = section('Tonight');
+    const list = el('ul', 'nk-pause-list');
+    box.append(list);
+    const paint = () => {
+      const rows = ctx.shows?.tonight?.() || [];
+      list.replaceChildren(...rows.map((r) => {
+        const li = el('li');
+        li.append(el('b', null, r.on ? 'On now' : `in ${mmss(r.in)}`), el('span', null, `${r.name}, ${r.where}`));
+        if (r.on) li.classList.add('on');
+        return li;
+      }));
+      if (!rows.length) list.append(el('li', null, 'No shows tonight.'));
+    };
+    paint();
+    return { box, paint };
+  }
+
+  function progress() {
+    const box = section('Progress');
+    const ids = Object.values(GROUPS).flat();
+    const got = ids.filter((id) => ctx.passport.has(id)).length;
+    const list = el('ul', 'nk-pause-list');
+    const line = (k, v) => { const li = el('li'); li.append(el('b', null, k), el('span', null, v)); list.append(li); };
+    line('Stamps', `${got} of ${ids.length}`);
+    line('Glimmers', String(ctx.wallet.balance));
+    box.append(list);
+    return box;
+  }
+
+  function recent() {
+    const notes = ui.recent();
+    if (!notes.length) return null;
+    const box = section('Recent');
+    const list = el('ul', 'nk-pause-list');
+    const now = performance.now();
+    for (const n of notes.slice(0, 6)) {
+      const li = el('li');
+      li.append(el('b', null, ago(now - n.at)), el('span', null, n.text));
+      list.append(li);
+    }
+    box.append(list);
+    return box;
+  }
+
   function open() {
     if (sheet || busy()) return;
     const body = el('div', 'nk-pause');
 
-    if (isTouch()) {
-      // the sheet closes first, so whatever opens next is the only thing up
-      const go = (label, fn) => {
-        const b = el('button', 'nk-btn', label);
-        b.addEventListener('click', () => { ctx.audio.sfx('click', { volume: 0.6 }); sheet?.close(); setTimeout(fn, 0); });
-        return b;
-      };
-      const row = el('div', 'nk-pause-go');
+    // the sheet closes first, so whatever opens next is the only thing up
+    const go = (label, fn, primary) => {
+      const b = el('button', primary ? 'nk-btn primary' : 'nk-btn', label);
+      b.addEventListener('click', () => { ctx.audio.sfx('click', { volume: 0.6 }); sheet?.close(); setTimeout(fn, 0); });
+      return b;
+    };
+    const row = el('div', 'nk-pause-go');
+    if (ctx.rides?.active) row.append(go('Step off the ride', () => ctx.rides.stepOff(), true));
+    else {
       row.append(
         go('Map', () => ctx.journal?.open('map')),
         go('Journal', () => ctx.journal?.open('passport')),
         go('Photo', () => ctx.photo?.toggle()),
       );
-      body.append(row);
+      if (state.get('finale', false) && !ctx.holds?.active) row.append(go('Finale', () => ctx.journal?.finale()));
     }
+    body.append(row);
+
+    const show = tonight();
+    body.append(show.box, progress());
+    const log = recent();
+    if (log) body.append(log);
 
     const presets = ctx.post?.presets;
     if (presets) {
@@ -77,7 +148,7 @@ export function createPause(ctx) {
     reset.addEventListener('click', () => {
       if (!armed) {
         armed = true;
-        reset.textContent = `Erase every stamp, heart and glimmer? ${isTouch() ? 'Tap' : 'Click'} again to confirm.`;
+        reset.textContent = `Erase all stamps, items and Glimmers? ${isTouch() ? 'Tap' : 'Click'} again to confirm.`;
         reset.classList.add('armed');
         return;
       }
@@ -86,12 +157,13 @@ export function createPause(ctx) {
     });
     body.append(reset);
 
+    tick = setInterval(show.paint, 1000);
     sheet = ui.modal({
       title: 'Paused',
       body,
       className: 'nk-pause-sheet',
       actions: [{ label: 'Resume', primary: true, onClick: () => { setTimeout(() => ui.captureMouse(), 0); } }],
-      onClose() { sheet = null; },
+      onClose() { clearInterval(tick); sheet = null; },
     });
   }
 

@@ -172,10 +172,9 @@ export function createBoat(ctx) {
   return {
     id: 'boat',
     pos: dock,
-    ask: 'A slow rowing boat for two, past the waterfall and the ship. Captain Nima rows.',
     choices: [
-      { label: 'Get in. Nima gives the tour', value: 'talk' },
-      { label: 'Get in. A quiet ride', value: 'quiet' },
+      { label: 'With the tour', value: 'talk' },
+      { label: 'Quiet', value: 'quiet' },
     ],
 
     ambient(dt, t) {

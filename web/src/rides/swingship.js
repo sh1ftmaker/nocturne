@@ -117,10 +117,9 @@ export function createSwingShip(ctx) {
   return {
     id: 'swingship',
     pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3().copy(pivot).addScaledVector(axis, 5).addScaledVector(longDir, -8), 0, pivot.y + drop),
-    ask: 'The front row swings highest. The middle is gentler.',
     choices: [
-      { label: 'Front row (highest)', value: 0.32 },
-      { label: 'Middle (gentler)', value: 0.12 },
+      { label: 'Front row', value: 0.32 },
+      { label: 'Middle', value: 0.12 },
     ],
 
     ambient(dt) {

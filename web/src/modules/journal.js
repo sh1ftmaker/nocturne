@@ -1,16 +1,14 @@
-// Park map (M), journal (J): passport, quests, hearts, backpack, showtimes, album, settings. No standing HUD:
-// a quest row flashes when its count moves, and the journal's head carries the next show and the night bill;
-// passport podiums, stamp thud, and the grand finale. Publishes ctx.journal.open(tab).
-import { h, loadPark, openModal, injectStyle, typing, spot, toast, sfx, give, rand, MASCOTS } from '../play/common.js';
+// Park map and journal (both opened from the pause sheet): passport, quests, hearts, backpack, showtimes,
+// album, settings. Nothing shows during play: stamps and the finale go to ui.log() for the pause sheet.
+// Also the passport lecterns and the grand finale. Publishes ctx.journal.open(tab) and .finale().
+import { h, loadPark, openModal, injectStyle, spot, toast, sfx, give, rand, MASCOTS } from '../play/common.js';
 import { itemCanvas } from '../play/art.js';
 import { createMap, travel } from '../play/map.js';
 import { GROUPS, FINALE_AT, progress, questDone, checkQuests } from '../play/quests.js';
-import { isTouch } from '../core/touch.js';
+import { keyList } from '../core/ui.js';
 
 let ctx = null;
 let park = null;
-let hud = null; // where quest rows flash
-const questSeen = new Map(); // quest id -> last count shown
 let book = null; // open journal: { modal, tab, show(tab), tick, head, dispose }
 let timer = 0;
 let finaleParty = null;
@@ -26,7 +24,6 @@ const SEALS = {
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const companySize = () => Object.keys(MASCOTS).length;
 const countWord = () => COUNT_WORDS[companySize()] || String(companySize());
-const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join(''));
 
 const stampName = (id) => park.zones[id]?.name || park.rides[id]?.name || park.shows[id]?.name
   || MASCOTS[id]?.name || (id === 'finale' ? 'One More Song' : ctx.together?.evenings.stampName(id) || id);
@@ -39,15 +36,10 @@ const running = (id) => sinceStart(id) < (park.shows[id]?.duration || 55);
 
 // ---------------------------------------------------------------- stamps
 
-let thudQueue = Promise.resolve();
-function thud(id) {
-  thudQueue = thudQueue.then(() => new Promise((resolve) => {
-    const el = h('div', { class: 'nk-thud' },
-      h('small', {}, 'NOCTURNE'), h('span', {}, sealOf(id)), h('b', {}, stampName(id)), h('small', {}, 'GOLD SEAL'));
-    ctx.ui.root.append(el);
-    setTimeout(() => sfx(ctx, 'stamp'), 240);
-    setTimeout(() => { el.remove(); resolve(); }, 2200);
-  }));
+/** A new stamp: the sound, and a line for the pause sheet. */
+function stamped(id) {
+  sfx(ctx, 'stamp');
+  ctx.ui.log(`Stamp: ${stampName(id)}`);
 }
 
 // ---------------------------------------------------------------- pages
@@ -176,7 +168,7 @@ function showsPage() {
 
 function albumPage(rerender) {
   const album = ctx.state.get('album', []);
-  if (!album.length) return h('p', { class: 'nk-muted' }, 'No photos yet. Press P anywhere to take one.');
+  if (!album.length) return h('p', { class: 'nk-muted' }, 'No photos yet. Photo is on the pause sheet.');
   return h('div', { class: 'nk-album' }, album.map((shot, i) => h('figure', {},
     h('img', { src: shot.img, alt: shot.caption }),
     h('figcaption', {}, h('span', {}, shot.caption),
@@ -229,9 +221,7 @@ function settingsPage(rerender) {
       onclick() { setQuality(q); rerender(); },
     }, q[0].toUpperCase() + q.slice(1)))),
     h('div', { class: 'nk-section' }, 'Controls'),
-    h('p', {}, isTouch()
-      ? 'Left thumb walk (push far to run) · right thumb look · tap to touch · the button by the thumb to use things · ☰ map, journal, photo, view'
-      : 'WASD walk · Shift run · mouse look · E interact · V view · M map · J journal · P photo · Esc close'));
+    h('p', {}, keyList().map(([k, what]) => `${k}: ${what}`).join(' · ')));
 }
 
 // ---------------------------------------------------------------- journal window
@@ -349,17 +339,8 @@ function finale() {
   if (ctx.shops && !ctx.shops.isWorn('finale_crown')) ctx.shops.toggleWear('finale_crown');
   sfx(ctx, 'win');
   confetti(5);
-  const modal = openModal(ctx, {
-    title: 'The Grand Finale',
-    className: 'nk-wide',
-    body: h('div', { class: 'nk-shop', style: 'text-align:center' },
-      h('p', {}, `${listNames(Object.values(MASCOTS).map((m) => m.short))} all like you. They want you at the fountain for the finale, with fireworks.`),
-      itemCanvas({ id: 'finale_crown', name: 'crown', art: 'crown' }, 130),
-      h('p', { class: 'nk-gold' }, 'Crown of One More Song · +200 Glimmers · a gold passport stamp'),
-      h('div', { class: 'nk-row', style: 'justify-content:center' },
-        h('button', { class: 'nk-btn primary', onclick: () => { modal.close(); startParty(); } }, 'Go to the fountain'),
-        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Later'))),
-  });
+  // no sheet pops up: the pause sheet gains a Finale button (startParty), and the log says why
+  ctx.ui.log('Finale unlocked: crown, 200 Glimmers. Pause, then Finale.');
 }
 
 // ---------------------------------------------------------------- what used to be the HUD
@@ -376,26 +357,6 @@ function tonightLine() {
   return parts.join('   ·   ');
 }
 
-/** A quest row shows for a few seconds when its count moves (a finished one gets its toast instead). */
-function flashQuests() {
-  const done = questDone(ctx);
-  for (const q of park.quests) {
-    if (done.includes(q.id)) continue;
-    const p = progress(ctx, park, q);
-    const was = questSeen.get(q.id);
-    questSeen.set(q.id, p.value);
-    if (was === undefined || was === p.value || p.done) continue;
-    hud.querySelector(`[data-quest="${q.id}"]`)?.remove();
-    const row = h('div', { class: 'nkp-box nkp-quest', 'data-quest': q.id }, // how she feels about you is never a number on the screen: those quests show their bar only
-      `${q.title}${p.need > 1 && q.type !== 'affection' ? `  ${p.value}/${p.need}` : ''}`,
-      h('div', { class: 'nk-bar' }, h('i', { style: `width:${(p.value / p.need) * 100}%` })));
-    hud.append(row);
-    while (hud.children.length > 3) hud.firstChild.remove();
-    setTimeout(() => row.classList.add('out'), 3500);
-    setTimeout(() => row.remove(), 4000);
-  }
-}
-
 export default {
   id: 'journal',
 
@@ -403,18 +364,6 @@ export default {
     ctx = c;
     injectStyle();
     park = await loadPark();
-
-    hud = ctx.ui.panel('play-hud', 'nkp-hud');
-
-    window.addEventListener('keydown', (e) => {
-      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || typing(e) || ctx.started === false) return;
-      if (e.code !== 'KeyM' && e.code !== 'KeyJ') return;
-      const tab = e.code === 'KeyM' ? 'map' : 'passport';
-      if (book && !book.modal.closed) {
-        if ((book.tab === 'map') === (tab === 'map')) book.modal.close();
-        else book.show(tab);
-      } else if (!ctx.photo?.active) open(tab);
-    });
 
     for (const id of GROUPS.zone) {
       const at = spot(ctx, 'STAMP', id);
@@ -428,7 +377,7 @@ export default {
       });
     }
 
-    ctx.bus.on('stamp', ({ id }) => thud(id));
+    ctx.bus.on('stamp', ({ id }) => stamped(id));
     applyVolumes();
 
     ctx.journal = { open, finale: startParty };
@@ -447,8 +396,6 @@ export default {
     if (timer > 0) return;
     timer = 0.5;
     if (!ctx.started) return;
-    hud.classList.toggle('away', !!ctx.player.isLocked?.() || ctx.ui.isModalOpen());
-    flashQuests();
     checkQuests(ctx, park);
     if (!ctx.state.get('finale', false) && !ctx.ui.isModalOpen() && !ctx.player.isLocked?.() && !ctx.holds?.active && !ctx.talk?.active
       && Object.keys(MASCOTS).every((id) => ctx.heart.warmth(id) >= FINALE_AT)) finale();
