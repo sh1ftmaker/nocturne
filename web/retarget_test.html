@@ -431,6 +431,41 @@ window._bench = (n = 20000) => Object.fromEntries(slots.filter((s) => s.rig).map
   r.weight = r.target = weight;
   return [s.name, out];
 }));
+// head pitch (degrees, + up) of the posed head bone over a clip, with and without the posture corrections:
+// [mean, min, max] each
+window._head = (name) => {
+  const out = {};
+  const q = new THREE.Quaternion(), ci = new THREE.Quaternion(), f = new THREE.Vector3();
+  for (const s of slots) {
+    if (!s.rig) continue;
+    const r = s.rig;
+    const head = r.entries.find((e) => e.role === 'head');
+    ci.copy(head.C).invert();
+    const res = {};
+    for (const [label, fix] of [['before', 0], ['after', 1]]) {
+      let sum = 0, n = 0, lo = Infinity, hi = -Infinity;
+      const frames = refs[s.kind].clips[name].frames;
+      for (let fr = 60; fr < frames; fr += 2) {
+        sample(s.kind, name, fr / 60, s.data, s.off);
+        s.root.position.set(s.data[0], 0, s.data[2]);
+        s.root.rotation.y = heading(s.data, 0);
+        s.root.updateMatrixWorld(true);
+        r.weight = r.target = 1;
+        r.fix = fix;
+        r.apply(0);
+        head.bone.updateWorldMatrix(true, false);
+        head.bone.getWorldQuaternion(q).multiply(ci);
+        f.set(1, 0, 0).applyQuaternion(q);
+        const p = Math.atan2(f.y, Math.hypot(f.x, f.z)) * 180 / Math.PI;
+        sum += p; n++; lo = Math.min(lo, p); hi = Math.max(hi, p);
+      }
+      res[label] = [+(sum / n).toFixed(1), +lo.toFixed(1), +hi.toFixed(1)];
+    }
+    out[s.name] = res;
+  }
+  for (const s of slots) if (s.rig) s.rig.fix = 1;
+  return out;
+};
 window._ready = true;
 </script>
 </body>

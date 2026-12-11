@@ -108,6 +108,12 @@ function walk(m, target, speed, dt, stop = 0.15) {
   const dz = target.z - m.pos.z;
   const len = Math.hypot(dx, dz);
   if (len <= stop) return true;
+  // hook: a physical body (physics/bodies.js) is steered there instead of moved
+  if (m.phys?.steer(dx / len, dz / len, len, speed, dt)) {
+    m.yaw = dampAngle(m.yaw, Math.atan2(dx, dz), 9, dt);
+    m.moving = speed;
+    return len <= Math.max(stop, 0.4);
+  }
   const step = Math.min(len - stop + 0.02, speed * dt);
   const bx = m.pos.x;
   const bz = m.pos.z;

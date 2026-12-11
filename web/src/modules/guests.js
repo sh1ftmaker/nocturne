@@ -559,6 +559,7 @@ function draw() {
     sphere.center.set(x, g.y + 0.9, z);
     if (!frustum.intersectsSphere(sphere)) continue;
     if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
+    if (g.phys) continue; // drawn as a physical body (physics/bodies.js)
 
     const { mesh, anim } = meshes[g.type];
     const type = types[g.type];

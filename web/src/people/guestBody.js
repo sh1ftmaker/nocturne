@@ -127,10 +127,10 @@ function recolour(geometry, part, k) {
   }
 }
 
-function buildMesh(parts, bones) {
+function buildMesh(parts, bones, paint = true) {
   const geos = PARTS.map((part) => {
     const g = parts[part].geometry.clone();
-    recolour(g, part, bones.k);
+    if (paint) recolour(g, part, bones.k);
     const pos = g.getAttribute('position');
     const index = new Uint16Array(pos.count * 4);
     const weight = new Float32Array(pos.count * 4);
@@ -177,15 +177,33 @@ function localFrames(baked, joints) {
   return { quats, hips };
 }
 
-export async function createGuestBody(world, root = new THREE.Group()) {
-  const gltf = await world.load(webURL('assets/glb/guests.glb'));
-  const types = fromGLB(gltf.scene);
-  if (!types.length) throw new Error('guests.glb has no figure');
-  const parts = types[0];
-  const bonesInfo = skeleton(parts);
+// per figure type: the parts, skeleton and clip frames, worked out once (crowd figures share them)
+const figureCache = new Map();
+let figureTypes = null;
+function figure(world, type) {
+  if (!figureCache.has(type)) {
+    figureCache.set(type, (async () => {
+      if (!figureTypes) {
+        figureTypes = world.load(webURL('assets/glb/guests.glb')).then((gltf) => fromGLB(gltf.scene));
+      }
+      const types = await figureTypes;
+      if (!types.length) throw new Error('guests.glb has no figure');
+      const parts = types[type % types.length];
+      const bonesInfo = skeleton(parts);
+      const motion = await loadMotion();
+      return { parts, bonesInfo, motion, frames: localFrames(bakePoses(motion, bonesInfo, type % 3 === 1 ? 9 : 11), bonesInfo.joints) };
+    })());
+  }
+  return figureCache.get(type);
+}
+
+/**
+ * opts.type: which figure of guests.glb (0, the guest's own, by default); opts.paint = false keeps the crowd's
+ * own colours instead of the guest's pale coat.
+ */
+export async function createGuestBody(world, root = new THREE.Group(), { type = 0, paint = true } = {}) {
+  const { parts, bonesInfo, motion, frames } = await figure(world, type);
   const { joints } = bonesInfo;
-  const motion = await loadMotion();
-  const frames = localFrames(bakePoses(motion, bonesInfo, 11), joints);
   const clips = motion.meta.clips;
   const fps = motion.meta.fps;
 
@@ -199,7 +217,7 @@ export async function createGuestBody(world, root = new THREE.Group()) {
     return bone;
   });
   bones.forEach((bone, b) => { if (PARENT[b] >= 0) bones[PARENT[b]].add(bone); });
-  const mesh = buildMesh(parts, bonesInfo);
+  const mesh = buildMesh(parts, bonesInfo, paint);
   squash.add(bones[HIPS], mesh);
   root.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(bones));
