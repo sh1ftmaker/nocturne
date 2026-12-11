@@ -1,17 +1,16 @@
-// HUD (zone and quest tracker; the shows module draws the countdown above it), park map (M), journal (J): passport, quests, hearts, backpack, showtimes, album, settings;
+// Park map (M), journal (J): passport, quests, hearts, backpack, showtimes, album, settings. No standing HUD:
+// a quest row flashes when its count moves, and the journal's head carries the next show and the night bill;
 // passport podiums, stamp thud, and the grand finale. Publishes ctx.journal.open(tab).
-import { h, loadPark, loadDialogue, openModal, injectStyle, typing, spot, toast, sfx, give, rand, MASCOTS } from '../play/common.js';
+import { h, loadPark, openModal, injectStyle, typing, spot, toast, sfx, give, rand, MASCOTS } from '../play/common.js';
 import { itemCanvas } from '../play/art.js';
 import { createMap, travel } from '../play/map.js';
 import { GROUPS, FINALE_AT, progress, questDone, checkQuests } from '../play/quests.js';
 
 let ctx = null;
 let park = null;
-let dialogue = null;
-let hud = null;
-let hudZone = null;
-let hudQuests = null;
-let book = null; // open journal: { modal, tab, show(tab), tick, dispose }
+let hud = null; // where quest rows flash
+const questSeen = new Map(); // quest id -> last count shown
+let book = null; // open journal: { modal, tab, show(tab), tick, head, dispose }
 let timer = 0;
 let finaleParty = null;
 
@@ -26,12 +25,11 @@ const SEALS = {
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const companySize = () => Object.keys(MASCOTS).length;
 const countWord = () => COUNT_WORDS[companySize()] || String(companySize());
-const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join(''));
 
 const stampName = (id) => park.zones[id]?.name || park.rides[id]?.name || park.shows[id]?.name
-  || MASCOTS[id]?.name || (id === 'finale' ? 'One More Song' : ctx.dates?.stampName?.(id) || id);
-const sealOf = (id) => SEALS[id] || ctx.dates?.seal?.(id) || '✦';
+  || MASCOTS[id]?.name || (id === 'finale' ? 'One More Song' : ctx.together?.evenings.stampName(id) || id);
+const sealOf = (id) => SEALS[id] || ctx.together?.evenings.seal(id) || '✦';
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -66,10 +64,10 @@ function passportPage() {
     ];
   };
   return h('div', {},
-    h('p', { class: 'nk-muted' }, 'Passports stamp the night. Find the gold podium in each district. Ride, watch, meet the company.'),
+    h('p', { class: 'nk-muted' }, 'Every land has a gold lectern with a stamp. Rides, shows and the mascots stamp it too.'),
     section('Districts', GROUPS.zone), section('Rides', GROUPS.ride), section('Shows', GROUPS.show), section('The Company', GROUPS.mascot),
     ...(() => {
-      const evenings = ctx.dates?.passport?.();
+      const evenings = ctx.together?.evenings.passport();
       if (!evenings?.ids.length) return [];
       return [section(`${evenings.title} · ${evenings.total} to find`, evenings.ids)];
     })(),
@@ -90,42 +88,34 @@ function questPage() {
 }
 
 function heartsPage() {
-  const rows = Object.entries(MASCOTS).map(([id, m]) => {
-    const value = ctx.affection.get(id);
-    const levels = [...(dialogue?.[id]?.levels || [])].sort((a, b) => a.at - b.at);
-    const reached = levels.filter((l) => value >= l.at).pop();
-    const next = levels.find((l) => value < l.at);
-    return h('div', { class: 'nk-line' },
-      h('div', { class: 'nk-heartface', style: `background:${m.color}33;color:${m.color}` }, SEALS[id]),
-      h('div', { class: 'grow' },
-        h('b', {}, m.name), h('span', { class: 'nk-muted' }, `  ${reached?.title || 'New acquaintance'}`),
-        h('div', { class: 'nk-bar' }, h('i', { style: `width:${value}%` })),
-        h('div', { class: 'nk-muted' }, `♥ ${value} / 100${next ? ` · keepsake at ${next.at}` : ''}`)),
-      h('button', {
-        class: 'nk-btn',
-        onclick() {
-          const live = ctx.mascots?.get?.(id);
-          const s = spot(ctx, 'MASCOT', id);
-          const pos = live?.pos || s?.pos;
-          const yaw = live ? live.yaw : s?.yaw || 0;
-          if (!pos) return;
-          const at = new ctx.THREE.Vector3(pos.x + Math.sin(yaw) * 3.4, 0, pos.z + Math.cos(yaw) * 3.4);
-          if (travel(ctx, at, yaw + Math.PI)) book?.modal.close();
-        },
-      }, 'Visit'));
-  });
-  const ready = Object.keys(MASCOTS).filter((id) => ctx.affection.get(id) >= FINALE_AT).length;
+  // one plain sentence each: how it stands between you is shown by how she behaves, not by a meter
+  const rows = Object.entries(MASCOTS).map(([id, m]) => h('div', { class: 'nk-line' },
+    h('div', { class: 'nk-heartface', style: `background:${m.color}33;color:${m.color}` }, SEALS[id]),
+    h('div', { class: 'grow' }, h('b', {}, m.name), h('div', { class: 'nk-muted' }, ctx.heart.sentence(id))),
+    h('button', {
+      class: 'nk-btn',
+      onclick() {
+        const live = ctx.mascots?.get?.(id);
+        const s = spot(ctx, 'MASCOT', id);
+        const pos = live?.pos || s?.pos;
+        const yaw = live ? live.yaw : s?.yaw || 0;
+        if (!pos) return;
+        const at = new ctx.THREE.Vector3(pos.x + Math.sin(yaw) * 3.4, 0, pos.z + Math.cos(yaw) * 3.4);
+        if (travel(ctx, at, yaw + Math.PI)) book?.modal.close();
+      },
+    }, 'Visit')));
+  const ready = Object.keys(MASCOTS).filter((id) => ctx.heart.warmth(id) >= FINALE_AT).length;
   return h('div', { class: 'nk-list' },
     h('p', { class: 'nk-muted' }, ctx.state.get('finale', false)
-      ? 'The whole company has sung for you. The finale sits below, itching for an encore.'
-      : `When all ${countWord()} hearts reach ${FINALE_AT}, the company stages a grand finale. ${ready} of ${companySize()} already warmed up.`),
+      ? 'You have seen the finale. You can watch it again below.'
+      : `When all ${countWord()} of them really like you, they put on a finale. ${ready} of ${companySize()} so far.`),
     rows,
     ctx.state.get('finale', false) ? h('div', { class: 'nk-row' }, h('button', { class: 'nk-btn primary', onclick: () => { book?.modal.close(); startParty(); } }, 'Replay the finale')) : null);
 }
 
 function backpackPage(rerender) {
   const items = ctx.inventory.list();
-  if (!items.length) return h('p', { class: 'nk-muted' }, 'Empty on purpose. Booth prizes, treats and keepsakes land here.');
+  if (!items.length) return h('p', { class: 'nk-muted' }, 'Empty. Prizes, treats and souvenirs go here.');
   return h('div', { class: 'nk-grid' }, items.map((item) => {
     const actions = h('div', { class: 'nk-row' });
     if (item.kind === 'food') {
@@ -137,7 +127,7 @@ function backpackPage(rerender) {
           book?.modal.close();
           ctx.shops.eat(item);
         },
-      }, 'Savor it'));
+      }, 'Eat it'));
     } else if (ctx.shops?.isWearable(item.id)) {
       actions.append(h('button', {
         class: `nk-btn${ctx.shops.isWorn(item.id) ? ' on' : ' primary'}`,
@@ -164,7 +154,7 @@ function showsPage() {
       when,
       h('button', {
         class: 'nk-btn primary',
-        onclick() { ctx.clock.force(id); sfx(ctx, 'bell'); toast(ctx, `${info.name} is on. Look alive.`); update(); },
+        onclick() { ctx.clock.force(id); sfx(ctx, 'bell'); toast(ctx, `${info.name} is starting.`); update(); },
       }, 'Cue it now'),
       h('button', {
         class: 'nk-btn',
@@ -176,7 +166,7 @@ function showsPage() {
     return { id, node, when };
   });
   function update() {
-    for (const r of rows) r.when.textContent = running(r.id) ? 'CURTAIN UP' : `in ${mmss(ctx.clock.next(r.id))}`;
+    for (const r of rows) r.when.textContent = running(r.id) ? 'ON NOW' : `in ${mmss(ctx.clock.next(r.id))}`;
   }
   list.append(...[...rows].sort((a, b) => ctx.clock.next(a.id) - ctx.clock.next(b.id)).map((r) => r.node));
   update();
@@ -185,7 +175,7 @@ function showsPage() {
 
 function albumPage(rerender) {
   const album = ctx.state.get('album', []);
-  if (!album.length) return h('p', { class: 'nk-muted' }, 'The album is vain and empty. Press P anywhere to frame one.');
+  if (!album.length) return h('p', { class: 'nk-muted' }, 'No photos yet. Press P anywhere to take one.');
   return h('div', { class: 'nk-album' }, album.map((shot, i) => h('figure', {},
     h('img', { src: shot.img, alt: shot.caption }),
     h('figcaption', {}, h('span', {}, shot.caption),
@@ -197,7 +187,7 @@ function albumPage(rerender) {
         }, 'Remove'))))));
 }
 
-const VOLUMES = [['master', 'Everything'], ['music', 'Music'], ['sfx', 'Effects'], ['voice', 'Voices'], ['ambience', 'Ambience']];
+const VOLUMES = [['master', 'Everything'], ['music', 'Music'], ['sfx', 'Effects'], ['ambience', 'Ambience']];
 const QUALITIES = ['low', 'medium', 'high'];
 
 function applyVolumes() {
@@ -238,7 +228,7 @@ function settingsPage(rerender) {
       onclick() { setQuality(q); rerender(); },
     }, q[0].toUpperCase() + q.slice(1)))),
     h('div', { class: 'nk-section' }, 'Controls'),
-    h('p', {}, 'Tonight: WASD walk · Shift run · mouse look · E interact · V view · M map · J journal · P photo · Esc close'));
+    h('p', {}, 'WASD walk · Shift run · mouse look · E interact · V view · M map · J journal · P photo · Esc close'));
 }
 
 // ---------------------------------------------------------------- journal window
@@ -247,10 +237,11 @@ const TABS = [['map', 'Map'], ['passport', 'Passport'], ['quests', 'Quests'], ['
 
 function open(tab = 'passport') {
   if (book && !book.modal.closed) { book.show(tab); return; }
-  if (ctx.ui.isModalOpen() || ctx.dialogue?.active) return;
+  if (ctx.ui.isModalOpen() || ctx.holds?.active) return;
   const tabs = h('div', { class: 'nk-tabs' });
   const page = h('div', { class: 'nk-page' });
-  const state = { tab: null, tick: null, dispose: null, modal: null };
+  const tonight = h('div', { class: 'nk-tonight' });
+  const state = { tab: null, tick: null, dispose: null, modal: null, head: () => { const t = tonightLine(); if (tonight.textContent !== t) tonight.textContent = t; } };
 
   function show(name) {
     state.dispose?.();
@@ -281,11 +272,12 @@ function open(tab = 'passport') {
   state.show = show;
   state.modal = openModal(ctx, {
     title: 'Night Passport',
-    body: h('div', { class: 'nk-journal' }, tabs, page),
+    body: h('div', { class: 'nk-journal' }, tonight, tabs, page),
     className: 'nk-wide',
     onClose() { state.dispose?.(); if (book === state) book = null; },
   });
   book = state;
+  state.head();
   show(tab);
 }
 
@@ -327,7 +319,7 @@ function endParty() {
 // Gather the company at the fountain, with fireworks over the castle behind.
 function startParty() {
   endParty();
-  if (ctx.player.isLocked?.() || ctx.dialogue?.active) return;
+  if (ctx.player.isLocked?.() || ctx.holds?.active) return;
   const T = ctx.THREE;
   ctx.player.teleport(new T.Vector3(0, 0, 19), Math.PI);
   ctx.mascots?.unfollow?.();
@@ -350,39 +342,55 @@ function finale() {
   ctx.state.set('finale', true);
   ctx.passport.stamp('finale');
   ctx.wallet.earn(200);
-  give(ctx, { id: 'finale_crown', name: 'Crown of One More Song', icon: '👑', desc: `${capital(countWord())} hearts, one crown. It sheds gold like gossip.`, kind: 'wearable', art: 'crown' });
+  give(ctx, { id: 'finale_crown', name: 'Crown of One More Song', icon: '👑', desc: `A gold crown from all ${countWord()} of them.`, kind: 'wearable', art: 'crown' });
   if (ctx.shops && !ctx.shops.isWorn('finale_crown')) ctx.shops.toggleWear('finale_crown');
   sfx(ctx, 'win');
   confetti(5);
   const modal = openModal(ctx, {
-    title: 'Grand Finale, lit',
+    title: 'The Grand Finale',
     className: 'nk-wide',
     body: h('div', { class: 'nk-shop', style: 'text-align:center' },
-      h('p', {}, `${capital(countWord())} banners, ${countWord()} yeses. ${listNames(Object.values(MASCOTS).map((m) => m.short))} ask, together, whether you will stand with them at the fountain while the sky sings. Lanterns are pretending not to listen.`),
+      h('p', {}, `${listNames(Object.values(MASCOTS).map((m) => m.short))} all like you. They want you at the fountain for the finale, with fireworks.`),
       itemCanvas({ id: 'finale_crown', name: 'crown', art: 'crown' }, 130),
-      h('p', { class: 'nk-gold' }, 'Crown of One More Song · +200 glimmers · a golden passport seal with opinions'),
+      h('p', { class: 'nk-gold' }, 'Crown of One More Song · +200 Glimmers · a gold passport stamp'),
       h('div', { class: 'nk-row', style: 'justify-content:center' },
-        h('button', { class: 'nk-btn primary', onclick: () => { modal.close(); startParty(); } }, 'Yes. I\'ll take the fountain'),
-        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'The fountain can wait'))),
+        h('button', { class: 'nk-btn primary', onclick: () => { modal.close(); startParty(); } }, 'Go to the fountain'),
+        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Later'))),
   });
 }
 
-// ---------------------------------------------------------------- HUD
+// ---------------------------------------------------------------- what used to be the HUD
 
-function refreshHud() {
-  const zone = ctx.world.zoneAt(ctx.player.position);
-  hudZone.textContent = park.zones[zone]?.name || zone;
+/** One line for the journal's head: what is on, what is next, and how the night bill stands. */
+function tonightLine() {
+  const ids = Object.keys(SHOW_START).filter((id) => park.shows[id]);
+  const on = ids.find(running);
+  const next = ids.filter((id) => id !== on).sort((a, b) => ctx.clock.next(a) - ctx.clock.next(b))[0];
+  const parts = [];
+  if (on) parts.push(`● Now · ${park.shows[on].name}`);
+  if (next) parts.push(`Next show · ${park.shows[next].name} · ${mmss(ctx.clock.next(next))}`);
+  parts.push(`Quests · ${questDone(ctx).length} of ${park.quests.length} done`);
+  return parts.join('   ·   ');
+}
 
+/** A quest row shows for a few seconds when its count moves (a finished one gets its toast instead). */
+function flashQuests() {
   const done = questDone(ctx);
-  const open3 = park.quests.filter((q) => !done.includes(q.id))
-    .map((q) => ({ q, p: progress(ctx, park, q) }))
-    .sort((a, b) => b.p.value / b.p.need - a.p.value / a.p.need)
-    .slice(0, 3);
-  hudQuests.replaceChildren(
-    h('h4', {}, open3.length ? 'The night bill' : 'Every quest, cleared'),
-    ...open3.map(({ q, p }) => h('div', { class: 'q' }, `${q.title}${p.need > 1 ? `  ${p.value}/${p.need}` : ''}`,
-      h('div', { class: 'nk-bar' }, h('i', { style: `width:${(p.value / p.need) * 100}%` })))),
-  );
+  for (const q of park.quests) {
+    if (done.includes(q.id)) continue;
+    const p = progress(ctx, park, q);
+    const was = questSeen.get(q.id);
+    questSeen.set(q.id, p.value);
+    if (was === undefined || was === p.value || p.done) continue;
+    hud.querySelector(`[data-quest="${q.id}"]`)?.remove();
+    const row = h('div', { class: 'nkp-box nkp-quest', 'data-quest': q.id }, // how she feels about you is never a number on the screen: those quests show their bar only
+      `${q.title}${p.need > 1 && q.type !== 'affection' ? `  ${p.value}/${p.need}` : ''}`,
+      h('div', { class: 'nk-bar' }, h('i', { style: `width:${(p.value / p.need) * 100}%` })));
+    hud.append(row);
+    while (hud.children.length > 3) hud.firstChild.remove();
+    setTimeout(() => row.classList.add('out'), 3500);
+    setTimeout(() => row.remove(), 4000);
+  }
 }
 
 export default {
@@ -392,17 +400,8 @@ export default {
     ctx = c;
     injectStyle();
     park = await loadPark();
-    loadDialogue().then((d) => { dialogue = d; });
 
     hud = ctx.ui.panel('play-hud', 'nkp-hud');
-    hudZone = h('div', { class: 'nkp-box nkp-zone' });
-    hudQuests = h('div', { class: 'nkp-box nkp-tracker' });
-    hud.append(hudZone, hudQuests);
-
-    const tools = ctx.ui.tools || ctx.ui.panel('play-tools');
-    for (const [label, fn] of [['Map · M', () => open('map')], ['Journal · J', () => open('passport')], ['Photo · P', () => ctx.photo?.toggle()]]) {
-      tools.append(h('button', { class: 'nk-btn', onclick: (e) => { e.currentTarget.blur(); fn(); } }, label));
-    }
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || typing(e) || ctx.started === false) return;
@@ -434,6 +433,7 @@ export default {
 
   update(dt) {
     if (!ctx) return;
+    book?.head?.();
     book?.tick?.();
     if (finaleParty) {
       finaleParty.time -= dt;
@@ -444,10 +444,10 @@ export default {
     if (timer > 0) return;
     timer = 0.5;
     if (!ctx.started) return;
-    checkQuests(ctx, park);
     hud.classList.toggle('away', !!ctx.player.isLocked?.() || ctx.ui.isModalOpen());
-    refreshHud();
-    if (!ctx.state.get('finale', false) && !ctx.ui.isModalOpen() && !ctx.player.isLocked?.() && !ctx.dialogue?.active
-      && Object.keys(MASCOTS).every((id) => ctx.affection.get(id) >= FINALE_AT)) finale();
+    flashQuests();
+    checkQuests(ctx, park);
+    if (!ctx.state.get('finale', false) && !ctx.ui.isModalOpen() && !ctx.player.isLocked?.() && !ctx.holds?.active && !ctx.talk?.active
+      && Object.keys(MASCOTS).every((id) => ctx.heart.warmth(id) >= FINALE_AT)) finale();
   },
 };

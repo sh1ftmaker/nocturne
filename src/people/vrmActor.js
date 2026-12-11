@@ -1,6 +1,6 @@
 // A VRM avatar as a mascot body: same interface as people/actor.js (root, play, setBase, anim, shot,
 // headPosition, update) plus what a VRM adds: expressions, blinking, eye look-at, spring-bone hair and
-// cloth, and mouth shapes while a voice line plays.
+// cloth, and mouth shapes while a line is on screen.
 //
 // Scale. The model is scaled uniformly so the crown of her head stands at actor.js HEIGHT. three-vrm's
 // spring bones work in world space but keep hit radii, collider radii, stiffness and gravity in the
@@ -20,7 +20,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
 import { HEIGHT } from './actor.js';
 import { retargetClips } from './vrmRetarget.js';
-import { clamp, damp, wrapAngle, webURL } from './util.js';
+import { clamp, damp, wrapAngle } from './util.js';
 
 const CLIPS = ['idle', 'walk', 'wave', 'blowkiss', 'curtsy', 'beckon', 'giggle', 'dance', 'pose', 'shy', 'bow', 'cheer', 'sit'];
 const FULL_RANGE = 42;   // metres: springs, face and eyes run inside this
@@ -153,43 +153,6 @@ float nkFalloff( float d2, float r2 ) {
   material.userData.nkMToon = true;
   material.needsUpdate = true;
   return true;
-}
-
-// ------------------------------------------------------------------ voice envelopes for the mouth
-
-const envelopes = new Map();
-let decoder = null;
-/** Loudness of a voice file, 50 values a second, 0..1. Resolves to null if it cannot be read. */
-export function voiceEnvelope(lineId) {
-  if (envelopes.has(lineId)) return envelopes.get(lineId);
-  const job = (async () => {
-    try {
-      const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (!Ctx) return null;
-      const r = await fetch(webURL(`assets/audio/voice/${encodeURIComponent(lineId)}.m4a`));
-      if (!r.ok) return null;
-      const data = await r.arrayBuffer();
-      decoder = decoder || new Ctx(1, 1, 24000);
-      const buf = await new Promise((res, rej) => { const p = decoder.decodeAudioData(data, res, rej); p?.catch?.(() => {}); });
-      const x = buf.getChannelData(0);
-      const hop = Math.max(1, Math.round(buf.sampleRate / 50));
-      const env = new Float32Array(Math.ceil(x.length / hop));
-      let peak = 1e-4;
-      for (let i = 0; i < env.length; i++) {
-        let s = 0;
-        const end = Math.min(x.length, (i + 1) * hop);
-        for (let k = i * hop; k < end; k++) s += x[k] * x[k];
-        env[i] = Math.sqrt(s / hop);
-        peak = Math.max(peak, env[i]);
-      }
-      for (let i = 0; i < env.length; i++) env[i] = Math.min(1, (env[i] / peak) * 1.6);
-      return { env, duration: buf.duration };
-    } catch (e) {
-      return null;
-    }
-  })();
-  envelopes.set(lineId, job);
-  return job;
 }
 
 // ------------------------------------------------------------------ the actor
@@ -423,7 +386,7 @@ export class VrmActor {
     return out.set(this.root.position.x, y + (this.eyeHeight || 2.2), this.root.position.z);
   }
 
-  // ---------------------------------------------------------------- face and voice
+  // ---------------------------------------------------------------- face and mouth
 
   /** The standing mood (relaxed, smile, happy...). */
   setMood(name) {
@@ -435,16 +398,10 @@ export class VrmActor {
     if (MOODS[name]) this.beat = { mood: name, left: seconds };
   }
 
-  /** Mouth shapes for a voice line. Call when the line starts; hush() when it ends. */
-  speak(lineId, text) {
+  /** Mouth shapes for a line of text, for as long as it would take to say. hush() ends it early. */
+  speak(text, seconds) {
     const letters = String(text || '').toLowerCase().replace(/[^a-z .,!?;:-]/g, '');
-    const speech = { t: 0, duration: clamp(letters.length * 0.062, 1.2, 12), env: null, letters, done: false };
-    this.speech = speech;
-    if (lineId) {
-      voiceEnvelope(lineId).then((v) => {
-        if (v && this.speech === speech) { speech.env = v.env; speech.duration = v.duration; }
-      });
-    }
+    this.speech = { t: 0, duration: seconds ?? clamp(letters.length * 0.062, 1.2, 12), letters };
   }
 
   hush() {
@@ -637,23 +594,17 @@ export class VrmActor {
     }
     if (this.has.blink) em.setValue('blink', eyesShut > 0.7 ? 0 : lid * lid * (3 - 2 * lid));
 
-    // mouth: loudness of the recording opens it, the vowels of the line shape it
+    // mouth: a talking rhythm opens it, the vowels of the line shape it
     const s = this.speech;
     let open = 0;
     let vowel = null;
     if (s) {
       const k = clamp(s.t / s.duration, 0, 0.9999);
-      if (s.env) {
-        const f = s.t * 50;
-        const i = Math.floor(f);
-        open = i + 1 < s.env.length ? s.env[i] + (s.env[i + 1] - s.env[i]) * (f - i) : 0;
-      } else {
-        open = 0.55 + 0.45 * Math.sin(s.t * 21) * Math.sin(s.t * 6.3 + 1);
-      }
+      open = 0.55 + 0.45 * Math.sin(s.t * 21) * Math.sin(s.t * 6.3 + 1);
       // the letter being said about now; a consonant or a pause lets the mouth close
       const at = Math.floor(k * s.letters.length);
       for (let j = 0; j < 3 && !vowel; j++) vowel = VOWEL[s.letters[at + j]] || VOWEL[s.letters[at - j]] || null;
-      if (/[ .,!?;:-]/.test(s.letters[at] || ' ') && !s.env) open *= 0.3;
+      if (/[ .,!?;:-]/.test(s.letters[at] || ' ')) open *= 0.3;
       open = clamp(open * 1.15, 0, 1);
     }
     for (const v of VISEMES) {

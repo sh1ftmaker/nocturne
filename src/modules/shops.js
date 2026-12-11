@@ -22,16 +22,16 @@ function toggleWear(id) {
   const list = worn();
   if (list.includes(id)) {
     setWorn(list.filter((x) => x !== id));
-    toast(ctx, 'Tucked in your backpack. Scheming.');
+    toast(ctx, 'Back in your backpack.');
     return false;
   }
   setWorn([...list.filter((x) => EFFECTS[x]?.slot !== def.slot), id]);
   sfx(ctx, 'magic');
-  if (['head', 'back', 'body'].includes(def.slot) && ctx.player.view === 'first') toast(ctx, 'Unfair on you. Press V to see yourself.');
+  if (['head', 'back', 'body'].includes(def.slot) && ctx.player.view === 'first') toast(ctx, 'Press V to see yourself.');
   return true;
 }
 
-const REMARKS = ['Decadent.', 'That suits the trouble.', 'Every glimmer, justified.', 'Dangerously sweet.', 'That\'s the one.'];
+const REMARKS = ['Good choice.', 'Worth it.', 'Very sweet.', 'Lovely.', 'That\'s the one.'];
 
 function eat(item) {
   eating?.stop();
@@ -121,7 +121,7 @@ function open(kind, id) {
   function buy(item, then) {
     if (!ctx.wallet.spend(item.price)) {
       sfx(ctx, 'lose');
-      toast(ctx, 'Not enough glimmers. A booth game pays, or the Exchange of Glances might wink.');
+      toast(ctx, 'Not enough Glimmers. Win some at a booth game, or ask at the Exchange of Glances.');
       return;
     }
     sfx(ctx, 'coin');
@@ -137,8 +137,8 @@ function open(kind, id) {
     const btn = (text, onclick, primary, disabled) => buttons.append(h('button', { class: `nk-btn${primary ? ' primary' : ''}`, onclick, disabled }, text));
     const poor = ctx.wallet.balance < item.price;
     if (food) {
-      btn('Savor it here', () => buy(item, () => { modal.close(); eat(record); }), true, poor);
-      btn('Bag for later', () => buy(item, () => { give(ctx, record); toast(ctx, `${item.name} waits in your backpack. Someone is about to be lucky.`); }), false, poor);
+      btn('Eat it now', () => buy(item, () => { modal.close(); eat(record); }), true, poor);
+      btn('Save it for later', () => buy(item, () => { give(ctx, record); toast(ctx, `${item.name} is in your backpack. The mascots like being brought a treat.`); }), false, poor);
     } else if (EFFECTS[item.id] && owns(ctx, item.id)) {
       const on = worn().includes(item.id);
       btn(on ? 'Take off' : 'Wear', () => { toggleWear(item.id); render(); }, !on);
@@ -147,7 +147,7 @@ function open(kind, id) {
       btn(have ? 'Buy another' : 'Buy', () => buy(item, () => {
         give(ctx, record);
         if (EFFECTS[item.id]) toggleWear(item.id);
-        else toast(ctx, `${item.name} is yours. Behave.`);
+        else toast(ctx, `${item.name} is yours.`);
       }), !have, poor);
     }
     return h('div', { class: 'nk-item' },
@@ -170,22 +170,23 @@ function open(kind, id) {
       class: 'nk-btn',
       onclick() {
         const now = Date.now();
-        if (ctx.wallet.balance >= 25) return toast(ctx, '"Still heavy with glimmers. Come back when the purse goes quiet."');
-        if (now - ctx.state.get('shops.float', 0) < 180000) return toast(ctx, '"One courtesy float at a time. Give it a song or three."');
+        if (ctx.wallet.balance >= 25) return toast(ctx, '"You still have plenty. Come back when you are under 25."');
+        if (now - ctx.state.get('shops.float', 0) < 180000) return toast(ctx, '"One float at a time. Come back in a few minutes."');
         ctx.state.set('shops.float', now);
         ctx.wallet.earn(40);
         sfx(ctx, 'coin');
-        toast(ctx, 'The Exchange palms you 40 glimmers and pretends innocence.');
+        toast(ctx, 'The Exchange gives you 40 Glimmers.');
         render();
       },
-    }, 'Request the courtesy float'));
+    }, 'Ask for 40 free Glimmers'));
   }
 
   const body = h('div', { class: 'nk-shop' },
     h('div', { class: 'nk-shop-head' }, h('span', { class: 'nk-muted' }, data.blurb || ''), purse),
     grid, extra);
   render();
-  modal = openModal(ctx, { title: data.name, body, className: 'nk-wide' });
+  const putAway = ctx.ui.holdWallet?.();
+  modal = openModal(ctx, { title: data.name, body, className: 'nk-wide', onClose: () => putAway?.() });
 }
 
 export default {

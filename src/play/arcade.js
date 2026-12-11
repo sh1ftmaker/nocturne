@@ -168,7 +168,7 @@ export function runGame(ctx, def, park) {
   function start() {
     if (!ctx.wallet.spend(price)) {
       sfx(ctx, 'lose');
-      toast(ctx, `You need ${price} glimmers. The Exchange of Glances can help, and winks.`);
+      toast(ctx, `You need ${price} Glimmers. The Exchange of Glances can help.`);
       return;
     }
     sfx(ctx, 'coin');
@@ -187,9 +187,9 @@ export function runGame(ctx, def, park) {
       h('p', { class: 'nk-muted' }, info.blurb || ''),
       h('p', {}, def.howto),
       h('div', { class: 'nk-row' },
-        h('button', { class: 'nk-btn primary', onclick: start }, `Play bold · ${price} gl.`),
-        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Skip the booth')),
-      h('p', { class: 'nk-muted' }, `Your purse, singing: ${ctx.wallet.balance} glimmers`),
+        h('button', { class: 'nk-btn primary', onclick: start }, `Play · ${price} gl.`),
+        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Not now')),
+      h('p', { class: 'nk-muted' }, `You have ${ctx.wallet.balance} Glimmers`),
     );
   }
 
@@ -209,15 +209,15 @@ export function runGame(ctx, def, park) {
     else sfx(ctx, 'lose');
     ctx.bus.emit('game:end', { id: def.id, score: r.score, win: !!tier, tier });
     setCard(
-      h('h3', {}, r.title || (tier ? 'Brava, darling!' : 'Next time, darling')),
+      h('h3', {}, r.title || (tier ? 'Well done!' : 'Better luck next time')),
       h('p', {}, r.text || ''),
       prize ? itemCanvas(prize, 110) : null,
-      prize ? h('p', {}, h('b', { class: 'nk-gold' }, prize.name), 'waits in your backpack.') : null,
+      prize ? h('p', {}, h('b', { class: 'nk-gold' }, prize.name), ' is in your backpack.') : null,
       h('p', {}, `${r.scoreLabel || 'Score'}: ${r.score}${record ? '  ·  new best!' : `  ·  best ${best[def.id] || 0}`}`),
-      glim ? h('p', { class: 'nk-gold' }, `+${glim} glimmers, earned`) : null,
+      glim ? h('p', { class: 'nk-gold' }, `+${glim} Glimmers`) : null,
       h('div', { class: 'nk-row' },
-        h('button', { class: 'nk-btn primary', onclick: start }, `Run it back · ${price} gl.`),
-        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Take your bow')),
+        h('button', { class: 'nk-btn primary', onclick: start }, `Play again · ${price} gl.`),
+        h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Done')),
     );
   }
 
@@ -264,11 +264,13 @@ export function runGame(ctx, def, park) {
     fx.draw(g);
   }
 
+  const putAway = ctx.ui.holdWallet?.();
   const modal = openModal(ctx, {
     title: info.name || def.title,
     body: box,
     className: 'nk-wide',
     onClose() {
+      putAway?.();
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', keydown, true);
       window.removeEventListener('keyup', keyup, true);

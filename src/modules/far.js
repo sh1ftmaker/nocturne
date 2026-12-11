@@ -9,13 +9,18 @@
 // "far:light"). Lit, fogged and shadowed like everything else; the lights of the grid reach it too, which is
 // what makes a distant land read as a lit place.
 //
+// The file's node "shell_<zone>" is the land's SHELL: one mesh of some 12,000 triangles that is all that is
+// drawn of a land while the camera is in another one and away from its border (core/lod.js NB, core/world.js
+// `vis` tier 'shell'): the far cells then give way to it, and so do the ride parts it holds at rest (the
+// node's extras.dyn). A far file without that node (made before shells) works as it did.
+//
 // Also set up here, for every land that has a far version: its own meshes give way at the far boundary
 // (a variant of each material, core/lod.js) and are registered with world.vis one by one, so they are culled
 // by distance and by occlusion instead of being drawn whenever the land is.
 // A land without a current far file is left exactly as it was (core/world.js decides that while loading, and
 // warns once); the far GLBs themselves are loaded there too, so nothing here can fail half way.
 import * as THREE from 'three';
-import { IN2, OUT2, lodVariant, lodVariantOf } from '../core/lod.js';
+import { IN2, OUT2, OUT3, IN3, lodVariant, lodVariantOf } from '../core/lod.js';
 
 const baseName = (n) => String(n || '').replace(/[._]\d{3}$/, '');
 const luma = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
@@ -140,7 +145,7 @@ class Bucket {
 }
 
 // the land's own meshes: give way at the far boundary, and are culled one by one
-function claimZone(ctx, zone) {
+function claimZone(ctx, zone, shellDyn) {
   const root = ctx.world.zoneRoots[zone];
   if (!root) return;
   root.updateMatrixWorld(true);
@@ -154,7 +159,7 @@ function claimZone(ctx, zone) {
       if (b.isEmpty() || !child.visible) continue;
       b.getBoundingSphere(sphere);
       ctx.world.vis.register({
-        meshes: [child], node: child, zone, tier: 'dyn',
+        meshes: [child], node: child, zone, tier: 'dyn', inShell: shellDyn.has(child.name),
         local: child.worldToLocal(sphere.center.clone()), radius: sphere.radius * 1.15,
       });
       continue;
@@ -162,7 +167,7 @@ function claimZone(ctx, zone) {
     let any = false;
     child.traverse((o) => {
       if (!o.isMesh) return;
-      o.material = lodVariantOf(o.material, OUT2);
+      o.material = lodVariantOf(o.material, OUT2, zone);
       any = true;
     });
     if (!any) continue;
@@ -172,11 +177,15 @@ function claimZone(ctx, zone) {
   }
 }
 
-function buildZone(ctx, zone, gltf, materials, holder) {
+function buildZone(ctx, zone, gltf, waterBase, holder) {
   const cache = new Map();
   gltf.scene.updateMatrixWorld(true);
-  let tris = 0;
+  let tris = 0, shellTris = 0;
+  // one material pair per land: the same programs everywhere, the land's own boundaries (core/lod.js lodZone)
+  const farBase = farMaterial();
+  const materials = { solid: lodVariant(farBase, IN2 | OUT3, zone), water: lodVariant(waterBase, IN2 | OUT3, zone), shell: lodVariant(farBase, IN2 | IN3, zone) };
   for (const node of gltf.scene.children) {
+    const isShell = node.name.startsWith('shell_');
     const solid = new Bucket(), water = new Bucket();
     node.traverse((o) => {
       if (!o.isMesh) return;
@@ -187,6 +196,7 @@ function buildZone(ctx, zone, gltf, materials, holder) {
         const d = describe(ctx, o.material, cache);
         if (d.bucket === 'solid') solid.add(o, d.color, d.rme);
         else if (d.bucket === 'glow') solid.add(o, d.color, 'glow');
+        else if (d.bucket === 'water' && isShell) solid.add(o, SHELL_WATER, [0.12, 0, 0]);
         else if (d.bucket === 'water') water.add(o, new THREE.Color(1, 1, 1), [0, 0, 0]);
       }
     });
@@ -195,48 +205,55 @@ function buildZone(ctx, zone, gltf, materials, holder) {
     const put = (bucket, geometry, material, label) => {
       if (!bucket.count) return;
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.name = `far_${zone}_${label}`;
+      mesh.name = isShell ? `shell_${zone}` : `far_${zone}_${label}`;
       mesh.matrixAutoUpdate = false;
       mesh.userData.nkCast = false; // the moon's shadow map is drawn from the real scenery
       mesh.visible = false;
       box.union(geometry.boundingBox);
-      tris += geometry.index.count / 3;
+      if (isShell) shellTris += geometry.index.count / 3; else tris += geometry.index.count / 3;
       holder.add(mesh);
       meshes.push(mesh);
     };
-    put(solid, solid.count ? solid.geometry(true, true) : null, materials.solid, 'land');
+    put(solid, solid.count ? solid.geometry(true, true) : null, isShell ? materials.shell : materials.solid, 'land');
     put(water, water.count ? water.geometry(false, false) : null, materials.water, 'water');
-    if (meshes.length) ctx.world.vis.register({ meshes, box, zone, tier: 'far' });
+    if (meshes.length) ctx.world.vis.register({ meshes, box, zone, tier: isShell ? 'shell' : 'far' });
   }
-  return tris;
+  return [tris, shellTris];
 }
+
+// a shell's water is part of its one mesh: the colour of the sheets at night, smooth enough to catch the lights
+const SHELL_WATER = new THREE.Color(0.02, 0.09, 0.11);
+const shellDynOf = (gltf) => new Set(gltf?.scene.children.flatMap((n) => (n.name.startsWith('shell_') ? n.userData?.dyn || [] : [])));
 
 export async function initFar(ctx) {
   const vis = ctx.world?.vis;
   if (!vis?.farZones?.size) return;
   try {
     const zones = [...vis.farZones.keys()];
-    for (const z of zones) claimZone(ctx, z);
+    for (const z of zones) claimZone(ctx, z, shellDynOf(vis.farZones.get(z).gltf));
     const waterBase = ctx.surfaces?.material('water') || new THREE.MeshStandardMaterial({ name: 'water', color: 0x0f7f96, roughness: 0.05 });
-    const materials = { solid: lodVariant(farMaterial(), IN2), water: lodVariant(waterBase, IN2) };
     const holder = new THREE.Group();
     holder.name = 'far_lands';
     ctx.scene.add(holder);
-    const ready = [];
-    const stats = {};
+    const ready = [], shells = [];
+    const stats = {}, shellStats = {};
     for (const z of zones) {
       const e = vis.farZones.get(z);
       try {
-        stats[z] = buildZone(ctx, z, e.gltf, materials, holder);
+        [stats[z], shellStats[z]] = buildZone(ctx, z, e.gltf, waterBase, holder);
         ready.push(z);
+        if (shellStats[z]) shells.push(z);
       } catch (err) {
         console.warn(`[far] could not build the far ${z}: ${err?.message || err}`);
       }
       delete e.gltf; // its geometry has been merged into the chunks
     }
-    vis.enableFar(ready);
-    ctx.far = { zones: ready, tris: stats, holder };
-    console.info(`[far] ${ready.length} far lands, ${Object.values(stats).reduce((a, b) => a + b, 0)} triangles`);
+    vis.enableFar(ready, shells);
+    ctx.far = { zones: ready, tris: stats, shells: shellStats, holder };
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    console.info(`[far] ${ready.length} far lands, ${sum(stats)} triangles; ${shells.length} shells, ${sum(shellStats)} triangles`);
+    const none = ready.filter((z) => !shells.includes(z));
+    if (none.length) console.warn(`[far] no shell of ${none.join(', ')}: drawn as the far mesh from every other land (re-export the land, or run blender/scripts/build_far.py)`);
   } catch (e) {
     console.warn('[far] far lands unavailable', e);
   }

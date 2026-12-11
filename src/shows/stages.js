@@ -198,12 +198,12 @@ export function createCabaret(ctx, { borrow, sparks }) {
     },
 
     action: {
-      label: 'Blow a kiss back to the glove',
+      label: 'Blow her a kiss',
       use() {
         confetti?.burst(frame.at(0, 4, 2));
         ctx.audio.sfx('heart');
-        ctx.ui.subtitle('Princess Marcella', 'Caught. Marci keeps that one in the glove. Private ovation.', 4);
-        safe('affection', () => ctx.affection.add('princess', 1));
+        ctx.ui.subtitle('Princess Marcella', 'Caught it. Thank you, darling.', 4);
+        safe('heart', () => ctx.heart.warm('princess', 1));
       },
     },
   });
@@ -263,10 +263,36 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
       g.add(bars);
       for (let i = 0; i < BARS; i++) bars.setColorAt(i, color.set(0xff2e9e));
 
+      // laser fans: soft additive ribbons that face the camera, 0.15 m wide at the fixture and 0.4 m at the far
+      // end, fading along their length (they were one-pixel lines, which read as debug drawing)
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 6), 3));
-      lasers = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
-        color: 0x22e0ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false,
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 4 * 3), 3)); // the beam's start
+      geo.setAttribute('aEnd', new THREE.BufferAttribute(new Float32Array(24 * 4 * 3), 3));
+      const lq = new Float32Array(24 * 4 * 2), li = [];
+      for (let i = 0; i < 24; i++) {
+        lq.set([0, -1, 0, 1, 1, -1, 1, 1], i * 8); // along the beam, across it
+        li.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3);
+      }
+      geo.setAttribute('aQ', new THREE.BufferAttribute(lq, 2));
+      geo.setIndex(li);
+      lasers = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(0x22e0ff) } },
+        vertexShader: `attribute vec3 aEnd; attribute vec2 aQ; varying vec2 vQ;
+          void main() {
+            vec4 a = modelViewMatrix * vec4(position, 1.0), b = modelViewMatrix * vec4(aEnd, 1.0);
+            vec4 p = mix(a, b, aQ.x);
+            vec3 side = normalize(cross(b.xyz - a.xyz, p.xyz) + vec3(1e-5, 0.0, 0.0));
+            p.xyz += side * aQ.y * mix(0.075, 0.2, aQ.x);
+            vQ = aQ;
+            gl_Position = projectionMatrix * p;
+          }`,
+        fragmentShader: `uniform vec3 uColor; varying vec2 vQ;
+          void main() {
+            float across = exp(-vQ.y * vQ.y * 3.5) * (1.0 - vQ.y * vQ.y);
+            float along = pow(1.0 - vQ.x, 1.6) * smoothstep(0.0, 0.03, vQ.x);
+            gl_FragColor = vec4(uColor * across * along * 1.5, 1.0);
+          }`,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
       }));
       lasers.frustumCulled = false;
       g.add(lasers);
@@ -297,15 +323,19 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
       bars.instanceMatrix.needsUpdate = true;
       bars.instanceColor.needsUpdate = true;
 
-      const arr = lasers.geometry.attributes.position.array;
+      const arr = lasers.geometry.attributes.position.array, end = lasers.geometry.attributes.aEnd.array;
       for (let i = 0; i < 24; i++) {
         const side = i < 12 ? -1 : 1;
         const a = ((i % 12) / 11 - 0.5) * 2.2 + Math.sin(t * 1.3 + side) * 0.5;
         const lift = 0.1 + Math.sin(t * 0.9 + i * 0.2) * 0.35;
-        arr.set([side * 7, 7.6, 0.8, side * 7 + Math.sin(a) * 16, 7.6 + lift * 14, 0.8 + Math.cos(a) * 16], i * 6);
+        for (let k = 0; k < 4; k++) {
+          arr.set([side * 7, 7.6, 0.8], (i * 4 + k) * 3);
+          end.set([side * 7 + Math.sin(a) * 16, 7.6 + lift * 14, 0.8 + Math.cos(a) * 16], (i * 4 + k) * 3);
+        }
       }
       lasers.geometry.attributes.position.needsUpdate = true;
-      lasers.material.color.set(tint);
+      lasers.geometry.attributes.aEnd.needsUpdate = true;
+      lasers.material.uniforms.uColor.value.set(tint);
       lasers.visible = elapsed > 4;
       spots.forEach((s, i) => s.userData.aim(v3(Math.sin(t * 1.6 + i * Math.PI) * 2.4, 0, Math.cos(t * 1.1 + i) * 1.4)));
 
@@ -334,17 +364,17 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
       use() {
         const take = (text) => { ctx.audio.sfx('cheer'); ctx.ui.subtitle('Fenna Rask', text, 4.5); };
         const call = (n, name) => () => {
-          if (Math.random() < 0.7) { key = n; take(`${name}! Called it, claimed it. Count me in and look alive.`); }
-          else take(`${name}, huh? Gorgeous idea. I blow it a kiss and play mine.`);
+          if (Math.random() < 0.7) { key = n; take(`${name}! Good call. Here we go.`); }
+          else take(`${name}? Cute. I'm playing mine anyway.`);
         };
         ctx.ui.modal({
           title: 'Call out a key',
-          body: 'Fenna takes it in front of everyone, or blows a kiss to the suggestion and plays her own. She commits. Loud.',
+          body: 'Fenna might play your key, or she might play her own. Either way it will be loud.',
           actions: [
-            { label: 'E minor, magenta', primary: true, onClick: call(0, 'E minor') },
-            { label: 'A major, electric', onClick: call(1, 'A major') },
-            { label: 'D, violet', onClick: call(2, 'D') },
-            { label: 'Just let her play' },
+            { label: 'E minor', primary: true, onClick: call(0, 'E minor') },
+            { label: 'A major', onClick: call(1, 'A major') },
+            { label: 'D major', onClick: call(2, 'D major') },
+            { label: 'Let her pick' },
           ],
         });
       },
@@ -437,20 +467,20 @@ export function createChanging(ctx, { borrow, sparks }) {
     },
 
     action: {
-      label: 'Sign me up: paper orders',
+      label: 'Volunteer for a paper order',
       use() {
         ctx.ui.modal({
-          title: 'Paper orders tonight',
-          body: 'Solina offers a sealed order, one glove open a heartbeat too long. <em>You may accept it, or salute from where you stand.</em>',
+          title: 'Paper orders',
+          body: 'Solina holds out a sealed paper order. Take it, or just salute.',
           actions: [
             {
-              label: 'Accept the sealed order', primary: true, onClick: () => {
-                ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold the door, pay a true compliment, and bow to a no. By my hand, Solina."' });
+              label: 'Take the order', primary: true, onClick: () => {
+                ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Solina."' });
                 ctx.audio.sfx('win');
-                ctx.ui.subtitle('Dame Solina Varrow', 'Then rise, Keeper of This Order. I chose you in front of everyone.', 4);
+                ctx.ui.subtitle('Dame Solina Varrow', 'Thank you for volunteering. I\'m proud of you already.', 4);
               },
             },
-            { label: 'Salute, and stay put', onClick: () => ctx.ui.subtitle('Dame Solina Varrow', 'A fine salute. Yours, still, from a respectful distance. Go shining.', 4) },
+            { label: 'Salute', onClick: () => ctx.ui.subtitle('Dame Solina Varrow', 'A lovely salute. Thank you.', 4) },
           ],
         });
       },
@@ -461,11 +491,11 @@ export function createChanging(ctx, { borrow, sparks }) {
 // ================================================================ paper star reading
 
 const FORTUNES = [
-  'Your second joke gets the laugh. The first was a brave disaster.',
-  'That compliment is ripe. Spend it before midnight. It will not keep.',
-  'You\'ll decline something with beautiful aim. It will thank you.',
-  'A near miss, ring toss, then caramel. The stars call that even.',
-  'Ask it. The evening improves on a yes and on a no.',
+  'You\'ll be hugged tonight, for longer than you expect.',
+  'Somebody here has been looking at you. It\'s probably me.',
+  'You\'ll miss at the ring toss, then get a caramel. That counts as a win.',
+  'Your second joke will get the laugh.',
+  'You\'ll walk home happy. I don\'t write the sad ones.',
 ];
 
 export function createPaperStar(ctx, { borrow, sparks }) {
@@ -563,21 +593,21 @@ export function createPaperStar(ctx, { borrow, sparks }) {
     },
 
     action: {
-      label: 'Take a paper star, then',
+      label: 'Take a paper star',
       use() {
         const fortune = pick(FORTUNES);
         sparks.puff(v3(ctx.player.position.x, ctx.player.position.y + 1.8, ctx.player.position.z).addScaledVector(ctx.player.forward(v3()), 1.5), 0xc79aff, 40, 1.2, 0.08);
         ctx.ui.modal({
-          title: 'Your paper star, warm.',
-          body: `<p><em>${fortune}</em></p><p>Keep it, or hand it back. From your seat, any fortune unravels.</p>`,
+          title: 'Your paper star',
+          body: `<p><em>${fortune}</em></p><p>Keep it, or hand it back.</p>`,
           actions: [
             {
-              label: 'Keep the star. Mine.', primary: true, onClick: () => {
+              label: 'Keep it', primary: true, onClick: () => {
                 ctx.inventory.add({ id: 'paper_star', name: 'Paper Star', icon: '\u{2B50}', kind: 'keepsake', desc: fortune });
-                ctx.ui.subtitle('Delyth Glynn', 'Yours, until you stop finding it charming. Then it excuses itself.', 4);
+                ctx.ui.subtitle('Delyth Glynn', 'It\'s yours. Don\'t lose it.', 4);
               },
             },
-            { label: 'Hand the star back', onClick: () => ctx.ui.subtitle('Delyth Glynn', 'Return it. A handed-back hex usually comes home sharper.', 4) },
+            { label: 'Hand it back', onClick: () => ctx.ui.subtitle('Delyth Glynn', 'Fair. I\'ll write you a better one.', 4) },
           ],
         });
       },
@@ -697,14 +727,14 @@ export function createWatch(ctx, { borrow, sparks }) {
     end() { bowRequested = false; },
 
     action: {
-      label: 'Ask for one fine bow',
+      label: 'Ask her for a bow',
       use() {
         bowRequested = true;
         setTimeout(() => { bowRequested = false; }, 6000);
         this.show?.performer?.play('bow', { seconds: 4 });
         ctx.audio.sfx('bell');
-        ctx.ui.subtitle('Captain Nima Corsen', 'And a bow for you on my watch. Boot braced, hat low, coat clear. There.', 5);
-        safe('affection', () => ctx.affection.add('pirate', 1));
+        ctx.ui.subtitle('Captain Nima Corsen', 'A bow, just for you. There.', 5);
+        safe('heart', () => ctx.heart.warm('pirate', 1));
       },
     },
   });

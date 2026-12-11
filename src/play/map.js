@@ -100,7 +100,7 @@ function pins(ctx, park) {
   }
   for (const id of Object.keys(SPOTS.STAMP)) {
     const s = spot(ctx, 'STAMP', id);
-    if (s) add('stamp', id, `${park.zones[id]?.name || id} · the passport podium`, s.pos);
+    if (s) add('stamp', id, `${park.zones[id]?.name || id} · passport stamp`, s.pos);
   }
   return list;
 }
@@ -115,14 +115,17 @@ function drawBase(g, ctx, park) {
     g.fillRect((i * 211) % MW, (i * 53) % Math.max(40, pz(lay ? lay.bounds[2] : -104)), 1.5, 1.5);
   }
   if (!lay) return;
-  // the crag and the castle beyond the north wall
+  // the crag and the castle beyond the north wall, where the hub's STAGE "fireworks" mark says the castle is
   const north = lay.bounds[2];
+  const castle = marks('STAGE').find((m) => m.id === 'fireworks');
+  const cx = castle ? castle.pos.x : (lay.bounds[0] + lay.bounds[1]) / 2;
+  if (!castle) console.warn('[map] no STAGE "fireworks" mark: the castle is drawn mid-wall');
   g.fillStyle = '#2c2452';
-  g.beginPath(); g.ellipse(px(0), pz(north), 50 * S, 21 * S, 0, Math.PI, 0); g.fill();
+  g.beginPath(); g.ellipse(px(cx), pz(north), 50 * S, 21 * S, 0, Math.PI, 0); g.fill();
   g.save();
   g.shadowColor = '#ffd9a0'; g.shadowBlur = 24; g.fillStyle = '#d8c7d6';
   for (const [x, w, hh] of [[-24, 9, 30], [-12, 10, 42], [0, 16, 54], [12, 10, 42], [24, 9, 30]]) {
-    const bx = px(x);
+    const bx = px(cx + x);
     const by = pz(north - 8);
     g.fillRect(bx - w, by - hh, w * 2, hh);
     g.fillStyle = '#6a58b0';
@@ -156,11 +159,18 @@ function drawBase(g, ctx, park) {
   };
   for (const m of marks('PATH')) if (String(m.id).startsWith('lane_')) track(m.id, 'rgba(201,184,176,.8)', 4 * S, 120);
   track('parade', 'rgba(230,180,85,.55)', 1.5 * S);
-  // the fountain of The Promise
-  g.fillStyle = '#c9b8b0'; g.beginPath(); g.arc(px(0), pz(0), 17 * S, 0, 7); g.fill();
-  g.fillStyle = '#18b4c8'; g.beginPath(); g.arc(px(0), pz(0), 6.5 * S, 0, 7); g.fill();
-  g.strokeStyle = '#e6b455'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#ffcf5a'; starPath(g, px(0), pz(0), 9, 0.4, 6); g.fill();
+  // the fountain of The Promise: the hub's largest fountain EMITTER, its basin reaching to the wishing spot
+  const jet = marks('EMITTER').filter((m) => m.id === 'fountain' && m.zone === 'hub')
+    .sort((a, b) => (b.props.radius || 0) - (a.props.radius || 0))[0];
+  if (jet) {
+    const fx = jet.pos.x, fz = jet.pos.z;
+    const wish = marks('GAME').find((m) => m.id === 'wish');
+    const rim = wish ? Math.hypot(wish.pos.x - fx, wish.pos.z - fz) : (jet.props.radius || 3.5) * 3;
+    g.fillStyle = '#c9b8b0'; g.beginPath(); g.arc(px(fx), pz(fz), rim * 1.65 * S, 0, 7); g.fill();
+    g.fillStyle = '#18b4c8'; g.beginPath(); g.arc(px(fx), pz(fz), rim * 0.63 * S, 0, 7); g.fill();
+    g.strokeStyle = '#e6b455'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#ffcf5a'; starPath(g, px(fx), pz(fz), 9, 0.4, 6); g.fill();
+  }
   // rides
   track('coaster', '#ff4fb4', 4);
   track('boat', 'rgba(255,255,255,.5)', 1.5);
@@ -183,7 +193,7 @@ function drawBase(g, ctx, park) {
     g.stroke();
   }
   const ship = dyn('swing_ship');
-  if (ship) { g.fillStyle = '#6b4430'; g.beginPath(); g.ellipse(px(ship.pos.x), pz(ship.pos.z), 26, 11, -0.4, 0, 7); g.fill(); }
+  if (ship) { g.fillStyle = '#6b4430'; g.beginPath(); g.ellipse(px(ship.pos.x), pz(ship.pos.z), 26, 11, ship.props.axis === 'x' ? Math.PI / 2 : 0, 0, 7); g.fill(); }
   for (const m of marks('STAGE')) {
     if (m.id === 'parade' || m.id === 'fireworks') continue;
     g.fillStyle = '#ff2e9e'; g.strokeStyle = '#e6b455'; g.lineWidth = 1.5;
@@ -201,7 +211,8 @@ function drawBase(g, ctx, park) {
   // the park wall and the gate
   g.strokeStyle = '#e6b455'; g.lineWidth = 4;
   g.strokeRect(px(bx0), pz(bz0), (bx1 - bx0) * S, (bz1 - bz0) * S);
-  g.fillStyle = '#e6b455'; g.fillRect(px(-6), pz(bz1) - 5, 12 * S, 10);
+  const gateX = lay.spawn?.pos?.[0] ?? 0; // the gate is where one arrives
+  g.fillStyle = '#e6b455'; g.fillRect(px(gateX - 6), pz(bz1) - 5, 12 * S, 10);
   // lettering
   g.textAlign = 'center';
   g.shadowColor = '#000'; g.shadowBlur = 6;
@@ -209,8 +220,8 @@ function drawBase(g, ctx, park) {
   g.font = 'italic 20px Didot, Georgia, serif';
   for (const id of lay.order) { const [x, z] = labelAt(lay, id); g.fillText(park.zones[id]?.name || id, px(x), pz(z)); }
   g.font = '12px Cochin, Georgia, serif';
-  g.fillText('CASTLE ENCORE', px(0), pz(bz0 - 3));
-  g.fillText('THE GATE', px(0), pz(bz1) + 22);
+  g.fillText('CASTLE ENCORE', px(cx), pz(bz0 - 3));
+  g.fillText('THE GATE', px(gateX), pz(bz1) + 22);
   g.shadowBlur = 0;
 }
 
@@ -271,7 +282,7 @@ export function createMap(ctx, park, onTravel) {
     hover = nearest(e);
     if (!hover) { tip.style.display = 'none'; return; }
     const r = canvas.parentElement.getBoundingClientRect();
-    tip.textContent = `${hover.name} · a click, and you're there`;
+    tip.textContent = `${hover.name} · click to go there`;
     tip.style.display = 'block';
     tip.style.left = `${Math.min(r.width - 220, e.clientX - r.left + 14)}px`;
     tip.style.top = `${e.clientY - r.top + 10}px`;
@@ -281,7 +292,7 @@ export function createMap(ctx, park, onTravel) {
     const p = nearest(e);
     if (!p) return;
     if (travel(ctx, p.pos, p.yaw)) {
-      toast(ctx, `A lantern shortcut to ${p.name}, glowing.`);
+      toast(ctx, `Off to ${p.name}.`);
       onTravel?.();
     }
   });
@@ -331,8 +342,8 @@ export function createMap(ctx, park, onTravel) {
 }
 
 export function travel(ctx, pos, yaw) {
-  if (ctx.player.isLocked?.() || ctx.dialogue?.active) {
-    toast(ctx, 'Finish this moment first. Travel is patient.');
+  if (ctx.player.isLocked?.() || ctx.holds?.active) {
+    toast(ctx, 'Finish what you are doing first.');
     return false;
   }
   ctx.player.teleport(pos.clone ? pos.clone() : new ctx.THREE.Vector3(pos.x, pos.y || 0, pos.z), yaw ?? ctx.player.yaw);

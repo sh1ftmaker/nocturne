@@ -11,9 +11,25 @@
 // the rest. So there is no moment at which anything swaps, nothing to flicker at a threshold, and nothing
 // to tune per object. core/world.js `vis` only has to keep both sides drawn while an object straddles a
 // boundary (with a margin, which is the hysteresis).
+//
+// A land the camera is NOT in gives way sooner, and to less. Its far boundary D2 shrinks with the camera's
+// distance from its border (NB below: all of D2 up to `grace` metres from it, then `slope` metres less per
+// metre, so from about 25 m away none of its own scenery is drawn), and what stands beyond the boundary goes
+// from the far mesh to the land's SHELL (a silhouette of some 12,000 triangles, build_far.py): the shell from
+// `shell1` metres from the border outwards, the far mesh again from `shell0` inwards (the gap between the two
+// is the hysteresis), dissolved over `fade` seconds on the same screen pattern. The boundary is a function of
+// where the camera is, not of time: nothing swaps, walking back undoes it exactly. So every land has its own
+// D2 and shell share (lodZone), and a material variant made for a land reads those.
 import * as THREE from 'three';
 
-export const OUT1 = 1, IN1 = 2, OUT2 = 4, IN2 = 8, OUT_SMALL = 16;
+export const OUT1 = 1, IN1 = 2, OUT2 = 4, IN2 = 8, OUT_SMALL = 16, OUT3 = 32, IN3 = 64;
+// how a land that the camera is not in steps down, by the camera's distance from its border in metres
+// remote: a land further than remote1 metres from the camera (its border on the ground, the camera's height
+// counted) is its shell even from up high, until it is nearer than remote0 again; unless the camera looks down
+// at a point within `subject` metres of it (the land an aerial view is of, and its neighbours)
+// gate0, gate1: looking through a land's gate brings the land itself back within gate0 metres of the gate,
+// fading out to gate1 (core/world.js throughGate)
+export const NB = { grace: 4, slope: 3, shell0: 6, shell1: 10, fade: 0.7, remote0: 115, remote1: 130, subject: 45, gate0: 25, gate1: 40 };
 
 // metres at the reference view (a 900 px high picture, the walking field of view)
 const PRESETS = {
@@ -37,6 +53,29 @@ export const lod = {
   presets: PRESETS,
 };
 
+const zones = new Map();
+/**
+ * A land's own boundaries: uniforms.uNkLod as above but with ITS D2 in z, uniforms.uNkLodZ.x = the share of
+ * its far side that is the shell (0 = the far mesh, 1 = the shell). core/world.js `vis` sets d2 and shell
+ * every frame (set()); until then, and for a land without a far version, they are the park's.
+ */
+export function lodZone(zone) {
+  let z = zones.get(zone);
+  if (!z) {
+    z = {
+      d2: NEVER, shell: 0,
+      uniforms: { uNkLod: { value: lod.uniforms.uNkLod.value.clone() }, uNkLodZ: { value: new THREE.Vector4(0, 0, 0, 0) } },
+      set(d2, shell) {
+        z.d2 = d2; z.shell = shell;
+        z.uniforms.uNkLod.value.set(lod.d1, lod.w1, d2, lod.w2);
+        z.uniforms.uNkLodZ.value.x = shell;
+      },
+    };
+    zones.set(zone, z);
+  }
+  return z;
+}
+
 /**
  * Distances for a quality preset, scaled by how large things are on screen: a taller picture or a longer lens
  * (photo zoom) shows more, so the boundaries move out; a small window pulls them in.
@@ -59,21 +98,26 @@ export function setLod(preset = last[0], view = last[1]) {
   lod.wSmall = 10 * k;
   lod.uniforms.uNkLod.value.set(lod.d1, lod.w1, lod.d2, lod.w2);
   lod.uniforms.uNkLodS.value.set(lod.small, lod.wSmall, 0, 0);
+  for (const z of zones.values()) z.set(Math.min(z.d2, lod.d2), z.shell);
 }
 
+const NO_ZONE = { value: new THREE.Vector4(0, 0, 0, 0) };
 const PARS = /* glsl */`
 uniform vec4 uNkLod;
 uniform vec4 uNkLodS;
+uniform vec4 uNkLodZ;
 varying vec3 vNkLodV;
 // 0 up to W metres before the boundary D, 1 at it
 float nkLodF( float d, vec2 b ) { return clamp( ( d - b.x ) / b.y + 1.0, 0.0, 1.0 ); }
 `;
 
-function inject(shader, mode) {
+function inject(shader, mode, zone) {
   const vs = shader.vertexShader, fs = shader.fragmentShader;
   if (typeof vs !== 'string' || !vs.includes('#include <project_vertex>') || !fs.includes('void main() {') || fs.includes('uNkLod')) return;
-  shader.uniforms.uNkLod = lod.uniforms.uNkLod;
+  const own = zone ? lodZone(zone).uniforms : null;
+  shader.uniforms.uNkLod = own ? own.uNkLod : lod.uniforms.uNkLod;
   shader.uniforms.uNkLodS = lod.uniforms.uNkLodS;
+  shader.uniforms.uNkLodZ = own ? own.uNkLodZ : NO_ZONE;
   // Buildings change level as a whole, by the distance of their own centre (the instance's place): a house
   // is one thing, and a boundary creeping across its front would be seen. Everything else, and every change to
   // the far land, goes by the pixel's own distance.
@@ -94,6 +138,9 @@ function inject(shader, mode) {
   if (mode & OUT2) tests.push('if ( nkLn < nkLodF( nkLd, uNkLod.zw ) ) discard;');
   if (mode & IN2) tests.push('if ( nkLn >= nkLodF( nkLd + 1.2, uNkLod.zw ) ) discard;');
   if (mode & OUT_SMALL) tests.push('if ( nkLn < nkLodF( nkLd, uNkLodS.xy ) ) discard;');
+  // the far mesh and the shell share the far side of D2: the shell takes uNkLodZ.x of the pattern
+  if (mode & OUT3) tests.push('if ( nkLn < uNkLodZ.x ) discard;');
+  if (mode & IN3) tests.push('if ( nkLn >= uNkLodZ.x ) discard;');
   shader.fragmentShader = fs
     .replace('#include <common>', `#include <common>\n${PARS}${whole ? 'varying float vNkLodI;\n' : ''}`)
     .replace('void main() {', `void main() {
@@ -108,14 +155,18 @@ const freshId = () => new THREE.Material().id;
 const variants = new WeakMap();
 /**
  * The same material with a cross-fade added: mode is a sum of OUT1 (gives way at D1), IN1 (appears at D1),
- * OUT2, IN2 and OUT_SMALL. The variant is a view of `base`, not a copy: colours, maps and every later change
- * to the base show through. It only owns its shader edit, cache key and identity.
+ * OUT2, IN2, OUT_SMALL, OUT3 (a far mesh: gives way to the shell) and IN3 (a shell). The variant is a view of
+ * `base`, not a copy: colours, maps and every later change to the base show through. It only owns its shader
+ * edit, cache key and identity. zone: the land the thing belongs to, whose own D2 and shell share it then
+ * follows (lodZone); every mesh, prop and building of a land that has a far version should name it. The
+ * program is the same for every land, only the uniform values differ.
  */
-export function lodVariant(base, mode) {
+export function lodVariant(base, mode, zone) {
   if (!base || !mode || !base.isMaterial) return base;
   let byMode = variants.get(base);
   if (!byMode) variants.set(base, byMode = new Map());
-  let v = byMode.get(mode);
+  const slot = zone ? `${mode}|${zone}` : mode;
+  let v = byMode.get(slot);
   if (v) return v;
   // core/lighting.js keeps a material's own onBeforeCompile and its wrapper under two symbols; without that
   // hook installed the property is the plain function
@@ -132,15 +183,15 @@ export function lodVariant(base, mode) {
     const userSym = wrapSym && symbol('nkUserCompile');
     const user = wrapSym ? (userSym ? base[userSym] : null) : plain;
     if (typeof user === 'function') user.call(this, shader, renderer);
-    inject(shader, mode);
+    inject(shader, mode, zone);
   };
   v.customProgramCacheKey = function nkLodKey() { return `${base.customProgramCacheKey()}|lod${mode}`; };
   v.userData = { ...base.userData, nkLod: mode };
-  byMode.set(mode, v);
+  byMode.set(slot, v);
   return v;
 }
 
 /** Variant for a mesh material that may be an array. */
-export function lodVariantOf(material, mode) {
-  return Array.isArray(material) ? material.map((m) => lodVariant(m, mode)) : lodVariant(material, mode);
+export function lodVariantOf(material, mode, zone) {
+  return Array.isArray(material) ? material.map((m) => lodVariant(m, mode, zone)) : lodVariant(material, mode, zone);
 }

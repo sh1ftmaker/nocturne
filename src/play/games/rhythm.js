@@ -94,11 +94,11 @@ function makeSynth(volume) {
 export default {
   id: 'rhythm',
   title: 'Downbeat',
-  howto: 'Hit D F J K (or arrow keys, or tap the lanes) as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute. The gold line is a flirt.',
+  howto: 'Hit D F J K (or arrow keys, or tap the lanes) as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute.',
   prizes: [
     { id: 'prize_rhythm_pick', name: "Fenna's Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
-    { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'It shimmers when the beat hits.' },
-    { id: 'prize_plush_roxy', name: 'Mini Fenna Plush', icon: '🧸', desc: 'Spiky and far too sweet.', color: '#ff4fb4' },
+    { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'A shiny front-row pass from Fenna\'s show.' },
+    { id: 'prize_plush_roxy', name: 'Mini Fenna Plush', icon: '🧸', desc: 'A small plush Fenna, spiky hair and all.', color: '#ff4fb4' },
   ],
   create(api) {
     const { fx, ctx } = api;
@@ -157,7 +157,7 @@ export default {
       judgeT = 0.6;
       synth?.pluck(LANES[lane].freq);
       fx.burst(LANES[lane].x, HIT_Y, LANES[lane].color, d < 0.055 ? 18 : 9, { shape: d < 0.055 ? 'star' : 'dot', speed: 190 });
-      if (combo && combo % 10 === 0) { fx.float(`${combo} COMBO. Gold!`, 400, 180, '#ffcf5a', 38); fx.shake(6); api.sfx('cheer', { volume: 0.4 }); }
+      if (combo && combo % 10 === 0) { fx.float(`${combo} COMBO!`, 400, 180, '#ffcf5a', 38); fx.shake(6); api.sfx('cheer', { volume: 0.4 }); }
     }
 
     return {

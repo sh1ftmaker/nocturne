@@ -1,4 +1,4 @@
-// The HDR pipeline and the quality presets (button bottom right, or G).
+// The HDR pipeline and the quality presets (G cycles them; the pause sheet picks one).
 //
 //   scene (linear half float, MSAA, depth texture)
 //     -> resolve: reflections on wet ground and water (screen-space march, only where the baked wet mask
@@ -11,6 +11,7 @@
 // timer query, and frame time otherwise.
 import * as THREE from 'three';
 import { GRID } from '../core/lighting.js';
+import { shared as water, WAVES } from '../water/shared.js';
 
 const QUALITY = {
   high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, label: 'High' },
@@ -25,12 +26,15 @@ const VERT = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_
 
 const RESOLVE = /* glsl */`
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tWet; uniform sampler2D tAmb; uniform sampler2D tNoise;
+// light/atmosphere.js: tLand = each land's fog colour (as a multiple of uFogColor) and density; the mist sea
+// outside the walls: uSea = density, top height, billow, glow; uBounds = the park's x0, x1, z0, z1
+uniform sampler2D tLand; uniform vec4 uSea; uniform vec3 uSeaColor; uniform vec4 uBounds;
 uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform mat4 uViewProj;
 uniform vec3 uCamPos; uniform vec2 uNearFar; uniform vec4 uPark; uniform vec4 uFog; uniform vec3 uFogColor;
 uniform vec3 uSsr; // steps, growth, strength
 uniform float uTime;
 varying vec2 vUv;
-
+${WAVES}
 float linearZ(float d) {
   float z = d * 2.0 - 1.0;
   return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
@@ -47,10 +51,30 @@ vec3 fog(vec3 col, vec3 P) {
   float b = uFog.y, py = max(P.y, -12.0);
   float dy = py - uCamPos.y;
   float k = abs(dy) > 0.05 ? (exp(-b * uCamPos.y) - exp(-b * py)) / (b * dy) : exp(-b * uCamPos.y);
-  float a = 1.0 - exp(-uFog.x * L * k);
+  vec4 land = texture2D(tLand, parkUv(uCamPos.xz + d.xz * 0.75));
+  float a = 1.0 - exp(-uFog.x * land.a * L * k);
   // the air glows where there are lamps: sample the bounce map along the way
   vec3 glow = texture2D(tAmb, parkUv(P.xz)).rgb * 0.5 + texture2D(tAmb, parkUv(uCamPos.xz + d.xz * 0.5)).rgb * 0.5;
-  return mix(col, uFogColor + glow * uFog.z, a * uFog.w);
+  return mix(col, uFogColor * land.rgb + glow * uFog.z, a * uFog.w);
+}
+
+// A sea of mist lying outside the park wall and below it: everything under its top fades into it by the depth
+// of mist the eye looks through, so cliffs stand in it with a soft shoreline and the flat country is gone.
+vec3 mistSea(vec3 col, vec3 P) {
+  float outside = max(max(uBounds.x - P.x, P.x - uBounds.y), max(uBounds.z - P.z, P.z - uBounds.w));
+  float m = smoothstep(-3.0, 9.0, outside);
+  if (m <= 0.0 || uSea.x <= 0.0) return col;
+  vec3 V = normalize(P - uCamPos);
+  float n = texture2D(tNoise, P.xz / 61.0 + vec2(uTime * 0.004, uTime * 0.0023)).r * 0.6 + texture2D(tNoise, P.xz / 17.0 - vec2(uTime * 0.007, 0.0)).r * 0.4;
+  float top = uSea.y + (n - 0.5) * uSea.z;
+  float depth = top - P.y;
+  // what stands outside the wall stands in haze for its first 16 m (the crag's foot, the tree cards)
+  if (depth <= 0.0) return mix(col, uSeaColor * 1.5 + texture2D(tAmb, parkUv(P.xz)).rgb * uSea.w, m * 0.6 * (1.0 - smoothstep(0.0, 16.0, -depth)));
+  float path = depth / max(0.1, abs(V.y));
+  float a = (1.0 - exp(-uSea.x * path)) * m;
+  vec3 glow = texture2D(tAmb, parkUv(P.xz)).rgb;
+  vec3 sea = uSeaColor * (0.72 + 0.7 * n) + glow * uSea.w;
+  return mix(col, sea, a);
 }
 
 vec3 reflection(vec3 P, vec2 uv) {
@@ -63,8 +87,8 @@ vec3 reflection(vec3 P, vec2 uv) {
   float pool = smoothstep(0.52, 0.64, na * 0.65 + nb * 0.35);
   vec2 bump;
   if (wet.g > 0.5) {
-    vec2 q = P.xz * 0.11 + vec2(uTime * 0.016, uTime * 0.011);
-    bump = (vec2(texture2D(tNoise, q).r, texture2D(tNoise, q.yx + 0.31).r) - 0.5) * 0.16;
+    // the same moving surface the water itself is drawn with (web/src/water)
+    bump = -(nkWaveSlope(P.xz, 0.3, length(P - uCamPos)) + nkRipple(P.xz).rg);
   } else {
     bump = (vec2(texture2D(tNoise, P.xz * 0.61).r, texture2D(tNoise, P.zx * 0.61 + 0.5).r) - 0.5) * 0.10 * (1.0 - pool * 0.85);
   }
@@ -126,14 +150,19 @@ void main() {
   float d = texture2D(tDepth, vUv).r;
   if (d < 1.0) {
     vec3 P = worldAt(vUv, d);
-    if (P.y > -0.4 && P.y < 0.3) col += reflection(P, vUv);
+    // the wet mask also holds the height of the glossy surface it saw (b, a): paving and water mirror at
+    // any level, and nothing above or below them does
+    vec2 wq = parkUv(P.xz);
+    vec4 wh = texelFetch(tWet, ivec2(vec2(wq.x, 1.0 - wq.y) * float(textureSize(tWet, 0).x)), 0);
+    if (abs(P.y - ((wh.b * 255.0 + wh.a) * (128.0 / 255.0) - 32.0)) < 0.35) col += reflection(P, vUv);
+    if (P.y < uSea.y + uSea.z + 18.0) col = mistSea(col, P);
     col = fog(col, P);
   }
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }`;
 
 const DOWN = /* glsl */`
-uniform sampler2D tMap; uniform vec2 uTexel; uniform float uFirst;
+uniform sampler2D tMap; uniform vec2 uTexel; uniform float uFirst; uniform vec2 uKnee;
 varying vec2 vUv;
 vec3 tap(vec2 o) { return min(texture2D(tMap, vUv + o * uTexel).rgb, vec3(48.0)); }
 float karis(vec3 c) { return 1.0 / (1.0 + max(c.r, max(c.g, c.b))); }
@@ -151,7 +180,7 @@ void main() {
     col = (g0 * w0 + g1 * w1 + g2 * w2 + g3 * w3 + g4 * w4) / (w0 + w1 + w2 + w3 + w4);
     // soft knee: dim surfaces add almost nothing, lamps and neon everything
     float br = max(col.r, max(col.g, col.b));
-    col *= smoothstep(0.25, 1.6, br);
+    col *= smoothstep(uKnee.x, uKnee.y, br);
   } else {
     col = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
   }
@@ -173,7 +202,23 @@ void main() {
 
 const FINAL = /* glsl */`
 uniform sampler2D tColor; uniform sampler2D tBloom; uniform vec3 uLook; // exposure, bloom, vignette
+// light/atmosphere.js, blended between lands as you walk: uLift tints the shadows, uGain the lights,
+// uGrade = saturation, contrast, tone curve (0 ACES, 1 AgX), unused
+uniform vec3 uLift; uniform vec3 uGain; uniform vec4 uGrade;
 varying vec2 vUv;
+// AgX (Troy Sobotka), the approximation three.js ships (MIT)
+vec3 agxContrast(vec3 x) { vec3 x2 = x * x; vec3 x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
+vec3 agx(vec3 color) {
+  const mat3 toRec2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+  const mat3 fromRec2020 = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+  const mat3 inset = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+  const mat3 outset = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+  color = inset * (toRec2020 * color);
+  color = clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+  color = outset * agxContrast(color);
+  color = fromRec2020 * pow(max(vec3(0.0), color), vec3(2.2));
+  return clamp(color, 0.0, 1.0);
+}
 // ACES fit by Stephen Hill (as in three.js ACESFilmicToneMapping)
 vec3 rrtOdt(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
 vec3 aces(vec3 c) {
@@ -185,11 +230,12 @@ void main() {
   vec3 c = texture2D(tColor, vUv).rgb + texture2D(tBloom, vUv).rgb * uLook.y;
   vec2 q = vUv - 0.5;
   c *= 1.0 - dot(q, q) * uLook.z;
-  c = aces(c * uLook.x);
+  c = uGrade.z > 0.5 ? agx(c * uLook.x * 1.7) : aces(c * uLook.x);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(l), c, 1.14);                                           // richer
-  c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);                           // gentle contrast
+  c = mix(vec3(l), c, 1.14 * uGrade.x);                                // richer
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.16 * uGrade.y);                // gentle contrast
+  c = c * uGain + uLift * (1.0 - c) * (1.0 - c);                       // the land's own cast
   c += vec3(0.014, 0.003, 0.032) * (1.0 - smoothstep(0.0, 0.45, l));   // violet shadows
   c *= mix(vec3(1.0), vec3(1.04, 0.995, 0.95), smoothstep(0.4, 1.0, l)); // warm lights
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
@@ -198,7 +244,6 @@ void main() {
 
 let ctxRef = null;
 let level = DEFAULT;
-let button = null;
 let sceneRT = null, resolveRT = null, wetRT = null;
 let downs = [], ups = [];
 let scale = 1;              // dynamic resolution, 0.6..1 of the preset
@@ -213,6 +258,8 @@ const pass = (fragmentShader, uniforms) => {
 };
 const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 black.needsUpdate = true;
+const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+white.needsUpdate = true;
 
 const resolve = pass(RESOLVE, {
   tColor: { value: null }, tDepth: { value: null }, tWet: { value: black }, tAmb: { value: black }, tNoise: { value: black },
@@ -222,11 +269,17 @@ const resolve = pass(RESOLVE, {
   // density at the ground, height falloff, glow from lights, overall amount
   uFog: { value: new THREE.Vector4(0.0034, 0.05, 0.3, 1) },
   uFogColor: { value: new THREE.Color(0.075, 0.035, 0.16) },
+  tLand: { value: white }, uSea: { value: new THREE.Vector4(0, -4, 3, 0.4) }, uSeaColor: { value: new THREE.Color(0.2, 0.14, 0.34) },
+  uBounds: { value: new THREE.Vector4(-100, 100, -104, 100) },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
+  tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
 });
-const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
+const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
-const final = pass(FINAL, { tColor: { value: null }, tBloom: { value: null }, uLook: { value: new THREE.Vector3(1.0, 0.36, 0.55) } });
+const final = pass(FINAL, {
+  tColor: { value: null }, tBloom: { value: null }, uLook: { value: new THREE.Vector3(1.0, 0.36, 0.55) },
+  uLift: { value: new THREE.Vector3(0, 0, 0) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uGrade: { value: new THREE.Vector4(1, 1, 0, 0) },
+});
 
 function target(w, h, extra = {}) {
   return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), {
@@ -282,7 +335,24 @@ function masksGround(o) {
 }
 function flat(r, g) {
   const key = `${r}|${g}`;
-  if (!wetMats.has(key)) wetMats.set(key, new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, 0), side: THREE.DoubleSide, toneMapped: false }));
+  // r wet paving, g water, and the height of the surface in b (coarse) and a (fine): -32 .. 96 m
+  if (!wetMats.has(key)) {
+    wetMats.set(key, new THREE.ShaderMaterial({
+      uniforms: { uC: { value: new THREE.Vector2(r, g) } }, side: THREE.DoubleSide,
+      vertexShader: `varying float vY;
+        void main() {
+          vec4 p = vec4(position, 1.0);
+          #ifdef USE_INSTANCING
+            p = instanceMatrix * p;
+          #endif
+          vec4 w = modelMatrix * p;
+          vY = w.y;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `uniform vec2 uC; varying float vY;
+        void main() { float h = clamp((vY + 32.0) / 128.0, 0.0, 1.0) * 255.0; gl_FragColor = vec4(uC, floor(h) / 255.0, fract(h)); }`,
+    }));
+  }
   return wetMats.get(key);
 }
 function bakeWet() {
@@ -299,10 +369,11 @@ function bakeWet() {
   cam.up.set(0, 0, -1);
   cam.lookAt(cam.position.x, 0, cam.position.z);
   cam.updateMatrixWorld(true);
+  cam.layers.enable(5); // WETGROUND patches (web/src/water) live on a layer only this camera sees
   const undo = [];
   scene.traverse((o) => {
     if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return;
-    const cls = o.isMesh ? wetClass(o.material) : null;
+    const cls = o.isMesh ? (o.userData.nkWet || wetClass(o.material)) : null;
     const keep = o.isMesh && o.visible && (cls || (o.castShadow && masksGround(o)));
     undo.push([o, o.material, o.visible]);
     if (!keep) { o.visible = false; return; }
@@ -358,6 +429,10 @@ function draw(renderer, scene, camera, lights, surfaces) {
   u.uTime.value = surfaces?.uniforms.uTime.value || 0;
   renderer.setRenderTarget(resolveRT);
   renderer.render(resolve, quadCam);
+  // light in the air (light/volumes.js): beams and fog volumes, added to the resolved frame before the bloom.
+  // This target has no depth buffer, so their shaders can read the scene's depth texture.
+  const air = ctxRef.light?.volumes;
+  if (air) air.render(renderer, camera, sceneRT.depthTexture, width, height, { noise: u.tNoise.value, amb: u.tAmb.value, park: u.uPark.value });
 
   let src = resolveRT;
   for (let i = 0; i < downs.length; i++) {
@@ -444,7 +519,6 @@ function setQuality(next) {
   scale = 1;
   Object.assign(adaptState, { warm: 3, over: 0, under: 0, before: 0, hold: 0 });
   ctxRef.state.set('quality2', level);
-  if (button) button.textContent = `✦ Quality: ${QUALITY[level].label} (G)`;
   build();
 }
 
@@ -465,23 +539,18 @@ export default {
       get gpuMs() { return gpu.ms; },
       get scale() { return scale; },
       get size() { return [width, height]; },
-      uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms },
+      uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms },
       bakeWet,
       presets: QUALITY,
       set adaptive(v) { adaptive = !!v; },
     };
     ctx.lights?.onStatic(bakeWet);
 
-    button = document.createElement('button');
-    button.className = 'nk-btn';
-    button.textContent = `✦ Quality: ${QUALITY[level].label} (G)`;
     const cycle = () => setQuality({ high: 'medium', medium: 'low', low: 'high' }[level]);
-    button.addEventListener('click', () => { cycle(); button.blur(); });
-    ctx.ui.tools.append(button);
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyG' && !e.repeat && !e.metaKey && !e.ctrlKey && ctx.started && !ctx.ui.isModalOpen()) {
         cycle();
-        ctx.ui.toast(`Quality: ${QUALITY[level].label}`);
+        ctx.ui.toast(`Quality: ${QUALITY[level].label}`, 2);
       }
     });
   },

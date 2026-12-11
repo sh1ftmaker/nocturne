@@ -1,7 +1,7 @@
 // Manifest, zone geometry, marks, paths and 2D collision.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { lod, setLod } from './lod.js';
+import { lod, setLod, lodZone, NB } from './lod.js';
 
 export const ZONES = ['hub', 'court', 'hexwood', 'circuit', 'lagoon', 'revue'];
 
@@ -112,7 +112,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   await Promise.all(ZONES.map(async (z) => {
     const [gltf, stamp] = await loadStamped(`assets/glb/${z}.glb`);
     if (stamps[z]) stamps[z].glb = stamp;
-    step('Raising the night scenery');
+    step('Building the lands');
     if (!gltf) return;
     const root = gltf.scene;
     root.name = `zone_${z}`;
@@ -230,7 +230,13 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     return null;
   }
   const cand = [];
-  /** Height of the walkable surface at (x, z) for someone whose feet are at y (omit y for the topmost). */
+  let noFloor = false; // the last ground() found nothing to stand on
+  /**
+   * Height of the walkable surface at (x, z) for someone whose feet are at y (omit y for the topmost).
+   * Where there is no surface at all (a hole in a land's terrain with no walk triangle over it: open water,
+   * the air beside a ledge, the inside of a cliff) it answers y itself, or 0 without one, so that a camera or
+   * a prop asking there stays level; walkers are kept out by walk(), and hasFloor() tells the two apart.
+   */
   function ground(x, z, y) {
     cand.length = 0;
     const t = fieldHeight(x, z);
@@ -248,7 +254,8 @@ export async function createWorld({ scene, onProgress = () => {} }) {
         cand.push(a * w[1] + b * w[4] + c * w[7]);
       }
     }
-    if (!cand.length) return 0;
+    noFloor = cand.length === 0;
+    if (noFloor) return y ?? 0;
     let best = -Infinity, low = Infinity;
     const top = y === undefined ? Infinity : y + STEP;
     for (const h of cand) {
@@ -347,6 +354,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     trial.set(pos.x + dx, pos.y, pos.z + dz);
     collide(trial, radius);
     const g = ground(trial.x, trial.z, pos.y);
+    if (noFloor) return false; // nothing to stand on: the edge of a holed basin is an edge at any height
     const run = Math.hypot(trial.x - pos.x, trial.z - pos.z);
     if (g - pos.y > Math.min(STEP, 0.14 + run * 1.3) || pos.y - g > DROP) return false;
     if (waters.length && inWater(trial.x, trial.z, g) && !inWater(pos.x, pos.z, pos.y)) return false;
@@ -371,6 +379,11 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     }
     return false;
   }
+  /** Is there any walkable surface at (x, z)? False in a terrain hole that no walk triangle covers. */
+  function hasFloor(x, z) {
+    ground(x, z);
+    return !noFloor;
+  }
   function walk(pos, dx, dz, radius = 0.4) {
     if (!hasGround) { pos.x += dx; pos.z += dz; collide(pos, radius); return true; }
     return tryStep(pos, dx, dz, radius) || (Math.abs(dx) > 1e-6 && tryStep(pos, dx, 0, radius))
@@ -385,8 +398,24 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   function reach(from, kinds = ['RIDE', 'SHOP', 'STALL', 'GAME', 'SHOW', 'PHOTO', 'STAMP', 'MASCOT', 'DATE'], near = 3.5) {
     const start = from || new THREE.Vector3(...(layout?.spawn.pos || [0, 0, 0]));
     start.y = ground(start.x, start.z, start.y);
-    const key = (x, z, y) => `${Math.round(x)},${Math.round(z)},${Math.round(y / 1.5)}`;
-    const seen = new Map([[key(start.x, start.z, start.y), start.clone()]]);
+    // A cell is a 1 m column AND the surface stood on there: the height ground() gives at the column's centre
+    // for feet at the walker's height (its own height where the centre has no floor). Heights are compared
+    // as they are, never put in buckets: a stair's first treads 0.3 m over a deck are cells of their own
+    // exactly when walk() treats them as another surface, at whatever height the deck lies.
+    const columns = new Map(); // "x,z" -> heights seen
+    const cellsSeen = [];
+    const visit = (q) => {
+      const cx = Math.round(q.x), cz = Math.round(q.z), k = `${cx},${cz}`;
+      const at = ground(cx, cz, q.y);
+      const h = noFloor || Math.abs(at - q.y) > STEP ? q.y : at;
+      let list = columns.get(k);
+      if (!list) columns.set(k, list = []);
+      for (const y of list) if (Math.abs(y - h) < 0.05) return false;
+      list.push(h);
+      cellsSeen.push(q.clone());
+      return true;
+    };
+    visit(start);
     const queue = [start.clone()];
     const p = new THREE.Vector3();
     const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -402,13 +431,11 @@ export async function createWorld({ scene, onProgress = () => {} }) {
           walk(p, (ex / d) * st, (ez / d) * st, 0.4);
         }
         if (Math.hypot(tx - p.x, tz - p.z) > 0.45) continue;
-        const k = key(p.x, p.z, p.y);
-        if (seen.has(k)) continue;
-        seen.set(k, p.clone());
+        if (!visit(p)) continue;
         queue.push(p.clone());
       }
     }
-    const cells = [...seen.values()];
+    const cells = cellsSeen;
     const unreachable = [];
     for (const kind of kinds) {
       for (const m of byKind.get(kind) || []) {
@@ -426,13 +453,53 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   // models up to D1, their reduced models up to D2, the land's far mesh beyond. The shaders cross-fade per
   // pixel; `vis` keeps a chunk drawn while any of it is on its side of a boundary, plus a margin. On top of
   // that: distance limits for small things and occlusion from OCCLUDER marks. Skyline pieces are always drawn.
+  // A land the camera is not in steps down by the camera's distance from its border (core/lod.js NB): its own
+  // far boundary shrinks to nothing within some 25 m, and beyond that boundary its far mesh gives way to its
+  // shell, so from the middle of another land it costs about 12,000 triangles. From up high (`high`) and
+  // while a ride forces lands on, the distance counts as less or as none; so it does for a land whose gate
+  // the camera is looking through (throughGate below).
   // A land without a current far version falls back to the old rule: its street scenery is drawn only when
   // the camera is in it, within its `reveal` metres, or it is listed under `sees`. See docs/remodel_plan.md.
   const zoneInfo = layout?.zones || {};
   const chunks = [];
   const zoneShown = {};
   const farReady = new Set(); // lands whose far mesh is in the scene
+  const shellReady = new Set(); // ... and whose shell is
   const camPos = new THREE.Vector3();
+  const culledAt = new THREE.Vector3(1e9, 0, 0); // where the camera was at the last culling
+  const lastPos = new THREE.Vector3(1e9, 0, 0), livePos = new THREE.Vector3(); // ... and in the last frame
+  const LEAP = 4; // metres in one frame: nobody walks or rides that
+  let liveCamera = null;
+  // A land's own meshes come as one mesh per material and 24 m cell. three culls those by their bounding
+  // spheres, which around a camera that stands a few metres from them always reach into the picture: the land
+  // BEHIND the camera at a gate was drawn whole (some 200,000 triangles of the Court while looking back into
+  // the hub). So every chunk that has a box (land cells, far cells, props, buildings) is also tested as a box
+  // against the camera's frustum, every frame (a turn of the head is faster than the culling timer), for the
+  // main camera only: the bakes that look from elsewhere call showAll() first.
+  const viewFrustum = new THREE.Frustum(), viewMatrix = new THREE.Matrix4();
+  const FRUSTUM_TIERS = new Set(['zone', 'far', 'prop', 'full', 'mid']); // what stands still in a box of its own
+  // The same pass holds a building to its level. A house is its full model up to D1 from its centre and its
+  // reduced one from W1 + 1 m before that (core/lod.js, the shader's tests on the instance's place): outside
+  // those distances every pixel of the other model is discarded, but its triangles were drawn, for as long as
+  // the 10 Hz culling's margins said "perhaps" (a house of 140,000 triangles standing 33 m away, 0.8 m past D1).
+  const viewPos = new THREE.Vector3();
+  function frustumPass(camera) {
+    viewFrustum.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    camera.getWorldPosition(viewPos);
+    const { d1, w1 } = lod;
+    for (const c of chunks) {
+      if (!FRUSTUM_TIERS.has(c.tier) || !c.box || c.sky || !c.on) continue;
+      let inView = viewFrustum.intersectsBox(c.box);
+      if (inView && c.points) {
+        // (a metre to spare: a pass that looks from beside the camera measures a little differently)
+        if (c.tier === 'mid') inView = furthest(c.points, viewPos) > d1 - w1 - 2;
+        else if (c.hasMid) inView = nearest(c.points, viewPos) < d1 + 1;
+      }
+      if (inView === c.inView) continue;
+      c.inView = inView;
+      for (const m of c.meshes) m.visible = inView;
+    }
+  }
   const dynBox = new THREE.Box3();
   const MARGIN = 5; // metres a chunk stays drawn past its boundary: more than anyone moves between two updates
   let visTimer = 0, forced = null, allShown = false;
@@ -443,6 +510,36 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     }
     return best;
   }
+  // ---- gates. A gate frames a view into the next land, and that slice has to be the land itself: while the
+  // camera looks through one of a land's gates from within NB.gate0 metres (fading out to NB.gate1), that
+  // land counts as nearer than it is, up to "the camera is in it". 1 = looking straight through, 0 = not.
+  // (From further off the gateway is some 80 pixels wide and shows the land's shell, which keeps the lit
+  // fronts behind it: from 40 m and more the two could not be told apart, and the land was 100,000 to
+  // 300,000 triangles.)
+  const ramp = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const inZone = (z, x, y) => (zoneInfo[z]?.rects || []).some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && y >= z0 && y <= z1);
+  const gates = {}; // zone -> [{ x, y, z, ax, az }]: the gate and the way into the land through it
+  for (const g of layout?.portals || []) {
+    for (const z of g.zones) {
+      const axis = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([ax, az]) => inZone(z, g.pos[0] + ax * 3, g.pos[2] + az * 3)
+        && !inZone(z, g.pos[0] - ax * 3, g.pos[2] - az * 3));
+      if (axis) (gates[z] ||= []).push({ x: g.pos[0], y: g.pos[1] + 2, z: g.pos[2], ax: axis[0], az: axis[1] });
+    }
+  }
+  const camDir = new THREE.Vector3(), lookPoint = new THREE.Vector3();
+  function throughGate(zone, p, dir) {
+    let best = 0;
+    for (const g of gates[zone] || []) {
+      const dx = g.x - p.x, dy = g.y - p.y, dz = g.z - p.z;
+      const flat = Math.hypot(dx, dz), d = Math.hypot(flat, dy);
+      if (flat > NB.gate1 || flat < 1e-3) continue;
+      const inView = ramp((dx * dir.x + dy * dir.y + dz * dir.z) / d, 0.45, 0.65); // the gate is in the picture
+      const square = ramp((dx * g.ax + dz * g.az) / flat, 0.6, 0.85); // seen through, not along its wall
+      best = Math.max(best, inView * square * (1 - ramp(flat, NB.gate0, NB.gate1)));
+    }
+    return best;
+  }
+
   // ---- occlusion. OCCLUDER marks are upright opaque rectangles (house blocks, walls, cliffs). Every update
   // they are drawn into a horizon buffer around the camera: per compass bin, up to OK entries of
   // (distance, tangent of the top, tangent of the bottom). A chunk whose every bin holds a nearer entry
@@ -514,6 +611,33 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     return true;
   }
 
+  // Draws the scene's shadow maps without drawing the scene: three renders them inside render(), before the
+  // camera's own pass, so the camera here looks at nothing, into a target of one pixel.
+  let blindCam = null, blindRT = null;
+  function bakeShadows(renderer) {
+    if (!blindCam) {
+      blindCam = new THREE.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02);
+      blindCam.position.set(0, -9000, 0);
+      blindCam.updateMatrixWorld(true);
+      blindRT = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+    }
+    const target = renderer.getRenderTarget(), bg = scene.background;
+    // what is drawn wherever the camera looks (frustumCulled = false: sprites, people, sheets) is not a caster
+    const undo = [];
+    scene.traverse((o) => {
+      if (o.visible && o.frustumCulled === false && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.castShadow && !o.children.length) { o.visible = false; undo.push(o); }
+    });
+    scene.background = null;
+    try {
+      renderer.setRenderTarget(blindRT);
+      renderer.render(scene, blindCam);
+    } finally {
+      scene.background = bg;
+      for (const o of undo) o.visible = true;
+      renderer.setRenderTarget(target);
+    }
+  }
+
   const nearest = (points, p) => { let m = Infinity; for (const q of points) m = Math.min(m, q.distanceTo(p)); return m; };
   const furthest = (points, p) => { let m = 0; for (const q of points) m = Math.max(m, q.distanceTo(p)); return m; };
   const farthest = (box, p) => Math.hypot(
@@ -522,11 +646,13 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     Math.max(Math.abs(p.z - box.min.z), Math.abs(p.z - box.max.z)));
   const vis = {
     chunks, zoneShown, lod, lodOff,
+    /** how a land the camera is not in steps down (core/lod.js NB); debugging: change it from the console */
+    nb: NB,
     /** lands that have a current far version: Map zone -> entry of assets/glb/far/index.json */
     farZones,
     /**
      * meshes: Object3D[]; zone; box (THREE.Box3) or centre (Vector3); sky = always drawn.
-     * tier: 'full' | 'mid' | 'far' | 'zone' | 'prop' picks the distance rule (see update); without a tier,
+     * tier: 'full' | 'mid' | 'far' | 'shell' | 'zone' | 'prop' picks the distance rule (see update); without a tier,
      * `limit` in metres is all there is. hasMid: a full chunk that has a reduced one, both then with
      * points: Vector3[], the centres of their buildings. small: street furniture.
      * tier 'dyn': { node, local (centre in the node's space), radius } for something that moves.
@@ -536,8 +662,9 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     force(v) { forced = v; visTimer = 0; },
     zoneVisible: (z) => zoneShown[z] !== false,
     /** modules/far.js: the far meshes of these lands are in the scene, so everything else may give way to them */
-    enableFar(zones) {
+    enableFar(zones, shells = []) {
       for (const z of zones) farReady.add(z);
+      for (const z of shells) shellReady.add(z);
       lod.far = farReady.size > 0;
       setLod();
       visTimer = 0;
@@ -548,19 +675,60 @@ export async function createWorld({ scene, onProgress = () => {} }) {
       for (const c of chunks) {
         if (c.tier === 'left' || (c.tier === 'dyn' && c.on !== undefined && c.node.visible !== c.on)) continue;
         c.on = true;
+        c.inView = undefined;
         for (const m of c.meshes) m.visible = true;
       }
     },
     update(dt, camera, renderer) {
       if (!layout) return;
-      if (renderer?.shadowMap.needsUpdate) { vis.showAll(); return; } // the moon's shadow map needs everything
+      const p = camera.getWorldPosition(camPos);
+      liveCamera = camera;
+      // a camera that leapt (a teleport, a cut) has nothing to dissolve from: the lands take their new level
+      // at once, or the far mesh AND the shell of every land that changed are drawn for the length of a fade
+      const leapt = p.distanceToSquared(lastPos) > LEAP * LEAP;
+      lastPos.copy(p);
+      const above = Math.max(0, p.y - ground(p.x, p.z));
+      const high = Math.max(0, above - 9) * 7; // from up high you see over the roofs
+      // every frame, so that the boundaries glide: each land's own far boundary and shell share
+      camera.getWorldDirection(camDir);
+      // where a camera that looks down looks at (on the ground, roughly): the lands round that point are its subject
+      const lookAt = camDir.y < -0.08 ? lookPoint.copy(p).addScaledVector(camDir, (p.y - ground(p.x, p.z)) / -camDir.y) : null;
+      for (const z of farReady) {
+        const flat = rectDistance(z, p);
+        let away = forced === 'all' || forced?.includes(z) ? 0 : Math.max(0, flat - high);
+        // a gate brings the land's own scenery back (its far boundary below), not its far mesh: what lies
+        // beyond that boundary in the few degrees a gate frames stays the shell, like the skyline over the
+        // wall beside it. (The far mesh of a whole land for one gateway was 100,000 triangles and more.)
+        const apart = away;
+        if (away > 0) away *= 1 - throughGate(z, p, camDir);
+        const own = lodZone(z);
+        // from up high a land counts as near, but not one that is far off however it is measured and is not
+        // what the camera looks down at (from a wheel or an aerial view, the lands across the park): that
+        // one stays its shell
+        own.remote = !forced && Math.hypot(flat, above) > (own.remote ? NB.remote0 : NB.remote1)
+          && !(lookAt && rectDistance(z, lookAt) < (own.remote ? NB.subject : NB.subject + 10));
+        if (own.remote) away = flat;
+        // far mesh or shell beyond that boundary: decided with hysteresis (shell from NB.shell1 metres away,
+        // far mesh again from NB.shell0), then dissolved over NB.fade seconds, so that standing still never
+        // shows a mix of the two
+        own.asShell = shellReady.has(z) && (own.remote ? flat : apart) > (own.asShell ? NB.shell0 : NB.shell1);
+        own.mix = leapt ? (own.asShell ? 1 : 0)
+          : Math.min(1, Math.max(0, (own.mix ?? (own.asShell ? 1 : 0)) + (own.asShell ? dt : -dt) / NB.fade));
+        own.set(Math.max(0, lod.d2 - NB.slope * Math.max(0, away - NB.grace)), own.mix * own.mix * (3 - 2 * own.mix));
+        // a boundary that leapt outwards (the camera swung round to a gate): the chunks follow in this frame
+        if (own.d2 > (own.seen ?? 0) + MARGIN) visTimer = 0;
+      }
+      // The moon's shadow map needs every land shown in full, the picture must not get that: the map is drawn
+      // here, by a camera that sees nothing, and the culling below then runs in this same frame.
+      if (renderer?.shadowMap.needsUpdate) { vis.showAll(); bakeShadows(renderer); }
       visTimer -= dt;
-      if (visTimer > 0 && !allShown) return;
+      // a camera that leapt (teleport, a ride's cut, the photo camera) is culled for in this frame: the margins
+      // only cover what someone walks between two updates
+      if (visTimer > 0 && !allShown && p.distanceToSquared(culledAt) < MARGIN * MARGIN * 0.25) { frustumPass(camera); return; }
       visTimer = 0.1;
       allShown = false;
-      const p = camera.getWorldPosition(camPos);
+      culledAt.copy(p);
       const here = zoneAt(p);
-      const high = Math.max(0, p.y - ground(p.x, p.z) - 9) * 7; // from up high you see over the roofs
       for (const z of ZONES) {
         // "near": the land is close enough for its small and living things (guests, actors, street furniture).
         // That is what zoneVisible() answers, as it always did.
@@ -575,10 +743,14 @@ export async function createWorld({ scene, onProgress = () => {} }) {
       const useOcc = occOn && occluders.length > 0 && forced !== 'all';
       if (useOcc) buildHorizon(p);
       vis.hidden = 0;
-      const { d1, w1, d2, w2, small } = lod;
+      const { d1, w1, w2, small } = lod;
+      for (const z of farReady) lodZone(z).seen = lodZone(z).d2;
       for (const c of chunks) {
         if (c.tier === 'left') continue;
-        const far = farReady.has(c.zone); // beyond D2 this land is its far mesh
+        const far = farReady.has(c.zone); // beyond D2 this land is its far mesh, or its shell
+        const own = far ? lodZone(c.zone) : null;
+        // the land's own far boundary; the margin is wider where that boundary moves with the camera
+        const d2 = own ? own.d2 : lod.d2, margin = own && own.d2 < lod.d2 ? MARGIN * 2 : MARGIN;
         let show = c.sky || far || zoneShown[c.zone] !== false;
         let box = c.box;
         if (show && !c.sky) {
@@ -592,15 +764,19 @@ export async function createWorld({ scene, onProgress = () => {} }) {
             box = dynBox;
             box.min.set(x - r, y - r, z - r);
             box.max.set(x + r, y + r, z + r);
-            show = box.distanceToPoint(p) < Math.max(50, r * 170) * lod.scale;
+            // a heavy one that stands in its land's shell gives way to that once the shell is all there is
+            // (beyond its land's far boundary, that is: through a gate the land itself comes back up to there)
+            const dd = box.distanceToPoint(p);
+            show = dd < Math.max(50, r * 170) * lod.scale && !(c.inShell && own && own.shell >= 1 && dd > own.d2 - w2);
           } else {
             const d = box ? box.distanceToPoint(p) : Math.hypot(c.centre.x - p.x, c.centre.z - p.z);
-            const cap = far ? d2 + MARGIN : (c.limit ?? Infinity);
+            const cap = far ? d2 + margin : (c.limit ?? Infinity);
             switch (c.tier) {
               // buildings step from full to reduced by the distance of their centres (c.points)
-              case 'full': show = c.hasMid ? nearest(c.points, p) < d1 + MARGIN / 2 : d < cap; break;
+              case 'full': show = c.hasMid ? d < cap && nearest(c.points, p) < d1 + MARGIN / 2 : d < cap; break;
               case 'mid': show = d < cap && furthest(c.points, p) > d1 - w1 - 1 - MARGIN / 2; break;
-              case 'far': show = far && farthest(box, p) > d2 - w2 - MARGIN; break;
+              case 'far': show = far && own.shell < 1 && farthest(box, p) > d2 - w2 - margin; break;
+              case 'shell': show = far && own.shell > 0 && farthest(box, p) > d2 - w2 - margin; break;
               case 'prop': show = d < (c.small ? Math.min(small + MARGIN, cap) : cap); break;
               case 'zone': show = d < cap; break;
               default: show = c.limit === undefined || d < c.limit;
@@ -612,11 +788,29 @@ export async function createWorld({ scene, onProgress = () => {} }) {
           // something else hid or showed this object since: it is theirs, leave it alone
           if (c.tier === 'dyn' && c.on !== undefined && c.node.visible !== c.on) { c.tier = 'left'; continue; }
           c.on = show;
+          c.inView = undefined;
           for (const m of c.meshes) m.visible = show;
         }
       }
+      frustumPass(camera);
     },
     hidden: 0,
+    /**
+     * Is something of radius r and height h standing at pos (its feet) hidden behind the OCCLUDER marks, seen
+     * from where the camera was at the last update? For things that draw themselves (mascots). Errs towards no.
+     */
+    behind(pos, r = 1.5, h = 3) {
+      if (!occOn || !occluders.length || forced === 'all') return false;
+      // asked before this frame's update, right after a leap: the horizon is the one round the OLD place and
+      // would answer "in plain sight" for everything round the new one. Draw it round where the camera is now.
+      if (liveCamera && liveCamera.getWorldPosition(livePos).distanceToSquared(camPos) > LEAP * LEAP) {
+        camPos.copy(livePos);
+        buildHorizon(camPos);
+      }
+      dynBox.min.set(pos.x - r, pos.y, pos.z - r);
+      dynBox.max.set(pos.x + r, pos.y + h, pos.z + r);
+      return occluded(dynBox, camPos);
+    },
     occ: { occluders, occD, occTop, occBot, occN, OB, OK, occluded },
     /** debugging: vis.occlusion(false) draws everything the distance rules allow */
     occlusion(on) { occOn = on; visTimer = 0; },
@@ -642,6 +836,6 @@ export async function createWorld({ scene, onProgress = () => {} }) {
 
   return {
     manifest, marks, mark, node: (name) => nodes.get(name) || null, path, collide, blocked, zoneAt, load,
-    zoneRoots, loader, addCircle, addBox, ground, walk, inWater, reach, vis, layout, hasGround, bounds: BOUNDS,
+    zoneRoots, loader, addCircle, addBox, ground, hasFloor, walk, inWater, reach, vis, layout, hasGround, bounds: BOUNDS,
   };
 }

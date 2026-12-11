@@ -6,7 +6,8 @@ import { CAST, MASCOT_IDS } from '../people/data.js';
 import { damp, dampAngle, pick, rand } from '../people/util.js';
 
 const WALKERS = 115;
-const DRAW_DISTANCE = 125;
+const DRAW_DISTANCE = 125; // metres from the camera (height counts: from far above nobody is drawn)
+const DRAW_OTHER = 50; // ... in a land that is not near (world.vis.zoneVisible): the few a gate can frame
 const BLEND = 0.35; // seconds of cross-fade between clips
 
 let ctx = null;
@@ -537,20 +538,24 @@ function draw() {
   cam.updateMatrixWorld();
   projection.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   frustum.setFromProjectionMatrix(projection);
-  const talking = ctx.dialogue?.active;
+  const talking = ctx.talk?.active || ctx.holds?.active?.id;
   const speaker = talking ? ctx.mascots?.get(talking) : null;
   for (const set of meshes) set.mesh.count = 0;
   cups.count = 0;
   phones.count = 0;
   let shadowCount = 0;
 
+  const vis = ctx.world.vis, spot = { x: 0, z: 0 };
+  const nearZone = (x, z) => { spot.x = x; spot.z = z; return vis.zoneVisible(ctx.world.zoneAt(spot)); };
   for (const g of guests) {
     const x = g.x + g.ox;
     const z = g.z + g.oz;
     const dx = x - cam.position.x;
     const dz = z - cam.position.z;
     const d2 = dx * dx + dz * dz;
-    if (d2 > DRAW_DISTANCE * DRAW_DISTANCE || d2 < 0.36) continue;
+    const dy = g.y - cam.position.y, d3 = d2 + dy * dy;
+    if (d3 > DRAW_DISTANCE * DRAW_DISTANCE || d2 < 0.36) continue;
+    if (d3 > DRAW_OTHER * DRAW_OTHER && !nearZone(x, z)) continue;
     sphere.center.set(x, g.y + 0.9, z);
     if (!frustum.intersectsSphere(sphere)) continue;
     if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
@@ -622,7 +627,7 @@ export default {
     // on a ride the camera leaves the player's body behind, so nobody needs to make way
     const player = riding ? ctx.camera.position : ctx.player.position;
     const mascots = ctx.mascots || null;
-    const talking = ctx.dialogue?.active || null;
+    const talking = ctx.talk?.active || ctx.holds?.active?.id || null;
     for (const g of guests) simulate(g, dt, player, mascots, talking);
     draw();
   },

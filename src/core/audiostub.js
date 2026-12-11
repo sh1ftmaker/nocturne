@@ -1,6 +1,6 @@
 // Silent stand-in used when core/audio.js is missing or broken, and a safety wrapper around the real one.
 const stub = {
-  unlock() {}, sfx() {}, voice() { return Promise.resolve(); }, stopVoice() {}, music() {},
+  unlock() {}, sfx() {}, music() {},
   setZone() {}, duck() {}, update() {}, setVolume() {},
 };
 
@@ -15,12 +15,11 @@ export function wrapAudio(real) {
       try {
         const fn = real && typeof real[k] === 'function' ? real[k] : stub[k];
         const r = fn.apply(real || stub, args);
-        if (k === 'voice') return Promise.resolve(r).catch((e) => fail(k, e));
         if (r && typeof r.catch === 'function') r.catch((e) => fail(k, e));
         return r;
       } catch (e) {
         fail(k, e);
-        return k === 'voice' ? Promise.resolve() : undefined;
+        return undefined;
       }
     };
   }

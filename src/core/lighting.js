@@ -36,10 +36,26 @@ const uniforms = {
   uNkGrid: { value: new THREE.Vector4(GRID.x0, GRID.z0, 1 / GRID.cell, 12) },
   // rgb fill colour for characters, w rim strength
   uNkChar: { value: new THREE.Vector4(1.2, 1.06, 1.02, 1.2) },
-  // x bounce strength, y time
-  uNkParams: { value: new THREE.Vector4(1, 0, 0, 0) },
+  // x bounce strength, y time, z strength of the lands' top fill and haze (rises a little with the camera)
+  uNkParams: { value: new THREE.Vector4(1, 0, 1, 0) },
   uNkDynPos: { value: Array.from({ length: DYNAMIC }, () => new THREE.Vector4(0, -100, 0, 1)) },
   uNkDynCol: { value: Array.from({ length: DYNAMIC }, () => new THREE.Vector3()) },
+  // light/atmosphere.js: per-land ambient (rgb, one texel per grid cell; a = how much of it comes from below)
+  uNkLand: { value: null },
+  // light/skyvis.js: height of the topmost solid surface, seen from above (uNkTone.w = how much shade it gives)
+  uNkTop: { value: null },
+  // light/index.js: rgb sky tint of the top fill on up-facing surfaces, w its strength (rises with the camera)
+  uNkFill: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // x knee, y ceiling of light REFLECTED by a surface (emissive is left alone, so only emitters bloom);
+  // z strength of the land ambient, w unused
+  uNkTone: { value: new THREE.Vector4(1000, 2000, 0, 0) },
+  // the afterglow low in the south-west (rgb x intensity): a directional fill that stops under roofs and decks
+  uNkDusk: { value: new THREE.Vector3(0, 0, 0) },
+  // light/index.js: floodlights on the skyline pieces north of the park wall (the castle and its crag).
+  // uNkFlood rgb colour, w strength (0 = off); uNkFloodP x = z of the wall, y = height of the castle's foot,
+  // z = its height, w = share that reaches the crag below
+  uNkFlood: { value: new THREE.Vector4(1, 0.76, 0.48, 0) },
+  uNkFloodP: { value: new THREE.Vector4(-104, 44, 50, 0.3) },
 };
 
 const PARS = /* glsl */`
@@ -49,6 +65,13 @@ uniform sampler2D uNkAmb;
 uniform vec4 uNkGrid;
 uniform vec4 uNkChar;
 uniform vec4 uNkParams;
+uniform sampler2D uNkLand;
+uniform sampler2D uNkTop;
+uniform vec4 uNkFill;
+uniform vec4 uNkTone;
+uniform vec3 uNkDusk;
+uniform vec4 uNkFlood;
+uniform vec4 uNkFloodP;
 uniform vec4 uNkDynPos[ ${DYNAMIC} ];
 uniform vec3 uNkDynCol[ ${DYNAMIC} ];
 // windowed inverse square: physical near the lamp, exactly zero at its radius
@@ -71,6 +94,28 @@ const BODY = /* glsl */`
   ivec2 nkC = ivec2( floor( nkG ) );
   IncidentLight nkL;
   nkL.visible = true;
+  // light/atmosphere.js, three pictures side by side: the land's ambient (a = share from below), its top fill
+  // (a = how much lamp light its floors lose), its haze on up-facing surfaces (albedo-free)
+  vec2 nkLU = nkG / vec2( ${GRID.w}.0, ${GRID.h}.0 );
+  nkLU.x = clamp( nkLU.x, 0.006, 0.994 ) / 3.0;
+  vec4 nkLand = texture2D( uNkLand, nkLU );
+  vec4 nkLTop = texture2D( uNkLand, nkLU + vec2( 1.0 / 3.0, 0.0 ) );
+  float nkUp = smoothstep( 0.25, 0.9, nkN.y );
+  // pale paving under a row of lamps must not saturate into a cream sheet: floors take less of each lamp
+  float nkFloorK = 1.0 - nkLTop.a * smoothstep( 0.55, 0.95, nkN.y );
+  // no sky under a deck, an arcade or an eave: a step out along the normal, is there a roof well above? (0..4)
+  float nkOc = 0.0, nkRoof = -1000.0;
+  if ( uNkTone.w > 0.0 ) {
+    vec2 nkTU = ( nkP.xz + nkN.xz * 0.75 - uNkGrid.xy ) / vec2( ${GRID.w * GRID.cell}.0, ${GRID.h * GRID.cell}.0 );
+    nkTU.y = 1.0 - nkTU.y;
+    const vec2 nkTS = vec2( 0.55 / ${GRID.w * GRID.cell}.0, 0.55 / ${GRID.h * GRID.cell}.0 );
+    nkOc = smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + nkTS ).r - nkP.y ) + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU - nkTS ).r - nkP.y )
+      + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + vec2( nkTS.x, - nkTS.y ) ).r - nkP.y ) + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + vec2( - nkTS.x, nkTS.y ) ).r - nkP.y );
+    nkRoof = texture2D( uNkTop, nkTU ).r;
+  }
+  // lamps have no shadows, but a lamp that stands ABOVE the deck or roof a surface lies under does not reach it
+  // (a ride's lights on its platform must not paint the rock beneath it)
+  float nkUnder = 1.0 - nkOc * 0.25 * 0.9;
   #define NK_SHADE( POS, COL ) { \\
     vec3 nkD = POS.xyz - nkP; \\
     float nkD2 = dot( nkD, nkD ); \\
@@ -109,7 +154,7 @@ const BODY = /* glsl */`
       if ( nkD2 < nkR2 ) {
         vec3 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 ).rgb;
         nkL.direction = nkD * inversesqrt( nkD2 );
-        nkL.color = nkB * nkFalloff( nkD2, nkR2 );
+        nkL.color = nkB * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );
         if ( i < ${SPECULAR} ) { NK_APPLY } else { NK_DIFFUSE }
       }
     }
@@ -120,10 +165,53 @@ const BODY = /* glsl */`
   #ifdef STANDARD
     material.roughness = nkRough;
   #endif
+  // the afterglow: shapes forms from the south-west, but not under a platform or inside an arcade
+  nkL.direction = vec3( -0.6917, 0.3459, 0.6341 );
+  nkL.color = uNkDusk * ( 1.0 - nkOc * 0.25 * step( 0.001, uNkTone.w ) );
+  NK_DIFFUSE
+  // floodlights on the castle: two banks at its foot, south-east and south-west, aimed up the walls; warm on
+  // the fronts, nothing on the sides and backs (those keep the moon), less on the crag under it
+  if ( uNkFlood.w > 0.0 && nkP.z < uNkFloodP.x + 1.0 ) {
+    float nkFy = nkP.y - uNkFloodP.y;
+    float nkFk = uNkFlood.w * smoothstep( uNkFloodP.x + 1.0, uNkFloodP.x - 1.0, nkP.z )
+      * mix( uNkFloodP.w * ( 0.35 + 0.65 * smoothstep( -40.0, 0.0, nkFy ) ), 1.0, smoothstep( -5.0, 1.5, nkFy ) )
+      * mix( 1.0, 0.62, saturate( nkFy / uNkFloodP.z ) );
+    nkL.color = uNkFlood.rgb * nkFk * 0.5;
+    nkL.direction = vec3( 0.3511, -0.2107, 0.9123 );
+    NK_APPLY
+    nkL.direction = vec3( -0.3511, -0.2107, 0.9123 );
+    NK_APPLY
+  }
   #if defined( RE_IndirectDiffuse )
     // light bounced off the lit ground and walls nearby
     vec3 nkBounce = texture2D( uNkAmb, nkG / vec2( ${GRID.w}.0, ${GRID.h}.0 ) ).rgb * uNkParams.x;
-    irradiance += nkBounce * ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 );
+    vec3 nkLHaze = texture2D( uNkLand, nkLU + vec2( 2.0 / 3.0, 0.0 ) ).rgb;
+    irradiance += nkBounce * ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 ) * nkUnder;
+    // the land's own ambient (light/atmosphere.js): gold in the hub, turquoise from below in the lagoon...
+    irradiance = max( irradiance + nkLand.rgb * uNkTone.z * mix( 1.0, 1.0 - nkN.y, nkLand.a ), vec3( 0.0 ) );
+    // top fill: roofs and floors between lamps must not go black from the air
+    vec3 nkTopFill = ( uNkFill.rgb * 0.45 + max( nkLand.rgb, vec3( 0.0 ) ) * 1.1 ) * uNkFill.w * ( 0.3 + 0.7 * nkUp );
+    // each land's own top fill (LANDS[...].top): what its roofs, decks and floors get from the sky, in its colour
+    nkTopFill += nkLTop.rgb * nkUp * uNkParams.z;
+    irradiance += nkTopFill;
+    // ... whatever their colour: a tar roof has no albedo to light, so part of the fill is haze lying on it
+    float nkOpen = 1.0 - nkOc * 0.25 * step( 0.001, uNkTone.w );
+    reflectedLight.indirectDiffuse += ( nkTopFill * 0.12 + nkLHaze * nkUp * uNkParams.z ) * nkOpen;
+    irradiance *= 1.0 - nkOc * 0.25 * uNkTone.w;
+    #ifdef NK_ROCK
+    {
+      // rock (light/emissive.js flags every rock_* material): the air at a cliff's foot, measured from the ground
+      // 4 m out from the face, takes the colour of the place and of the lamps there; lips catch a warm rim
+      vec2 nkRU = ( nkP.xz + normalize( nkN.xz + vec2( 1e-4 ) ) * 4.0 - uNkGrid.xy ) / vec2( ${GRID.w * GRID.cell}.0, ${GRID.h * GRID.cell}.0 );
+      nkRU.y = 1.0 - nkRU.y;
+      float nkGround = texture2D( uNkTop, nkRU ).r;
+      float nkFoot = uNkTone.w > 0.0 ? exp( - max( nkP.y - nkGround, 0.0 ) / 3.5 ) * step( nkGround, nkP.y + 1.5 ) : 0.0;
+      vec3 nkAir = vec3( 0.07, 0.06, 0.12 ) + max( nkLand.rgb, vec3( 0.0 ) ) * 0.5 + nkBounce * 1.6;
+      reflectedLight.indirectDiffuse += nkAir * ( 0.045 + 0.2 * nkFoot ) * uNkTone.z * nkUnder;
+      float nkRim = pow( 1.0 - saturate( dot( nkN, nkV ) ), 3.0 ) * smoothstep( 0.05, 0.6, nkN.y );
+      reflectedLight.indirectDiffuse += ( vec3( 0.30, 0.19, 0.10 ) + nkBounce ) * nkRim * 0.3 * uNkTone.z * nkUnder;
+    }
+    #endif
     #ifdef NK_CHARACTER
       float nkNV = saturate( dot( nkN, nkV ) );
       // a fill from where the viewer stands, the sky and the bounce on the base colour, and a rim in the
@@ -140,6 +228,11 @@ const BODY = /* glsl */`
 }
 #endif
 `;
+
+// Shader code another system adds to every lit material along with the grid (web/src/water/glow.js: the glow
+// of the water on the land). pars goes after the declarations, body after the grid code, uniforms are merged.
+// Fill it in before the first frame is drawn.
+export const extras = { pars: '', body: '', uniforms: {} };
 
 // ------------------------------------------------------------------ shader hook
 // Material.onBeforeCompile becomes an accessor: whatever a module assigns is kept and run first, then the
@@ -158,11 +251,27 @@ function installHook() {
     const fs = shader.fragmentShader;
     if (typeof fs !== 'string' || !fs.includes('#include <lights_fragment_begin>') || fs.includes('uNkCells')) return;
     shader.fragmentShader = fs
-      .replace('#include <common>', `#include <common>\n${PARS}`)
-      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n${BODY}`)
+      .replace('#include <common>', `#include <common>\n${PARS}${extras.pars}`)
+      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n${BODY}${extras.body}`)
       // nothing leaves a material brighter than the half-float target and the bloom can carry
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n\tgl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 48.0 ) );');
-    Object.assign(shader.uniforms, uniforms);
+      // Reflected light rolls off above a knee and never passes a ceiling; what a material EMITS is left as it
+      // is. So marble under a lamp cannot blow out or bloom, and bulbs, windows and neon keep their HDR range.
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+	{
+		vec3 nkE = min( totalEmissiveRadiance, gl_FragColor.rgb );
+		vec3 nkS = max( gl_FragColor.rgb - nkE, vec3( 0.0 ) );
+		float nkM = max( nkS.r, max( nkS.g, nkS.b ) );
+		if ( nkM > uNkTone.x ) {
+			float nkO = nkM - uNkTone.x, nkW = uNkTone.y - uNkTone.x;
+			nkS *= ( uNkTone.x + nkO / ( 1.0 + nkO / nkW ) ) / nkM;
+		}
+		// what a material emits keeps its hue: above 1.4 it rolls off to 3.6 at most (a pumpkin, a lantern pane
+		// or a window stays amber under the bloom instead of clipping to a white disc)
+		float nkEM = max( nkE.r, max( nkE.g, nkE.b ) );
+		if ( uNkTone.x < 100.0 && nkEM > 1.4 ) nkE *= ( 1.4 + ( nkEM - 1.4 ) / ( 1.0 + ( nkEM - 1.4 ) / 2.2 ) ) / nkEM;
+		gl_FragColor.rgb = min( nkS + nkE, vec3( 48.0 ) );
+	}`);
+    Object.assign(shader.uniforms, uniforms, extras.uniforms);
   };
   Object.defineProperty(proto, 'onBeforeCompile', {
     configurable: true,
@@ -176,6 +285,23 @@ function installHook() {
   };
 }
 installHook();
+
+/**
+ * Add a shader edit to a material that may already have an onBeforeCompile (modules/buildings.js, surfaces.js):
+ * the edit runs after the existing one and before the light grid's. `key` must name the edit.
+ */
+export function chainCompile(material, key, edit) {
+  const prev = Object.getOwnPropertySymbols(material).map((s) => (s.description === 'nkUserCompile' ? material[s] : null)).find(Boolean);
+  const prevKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey') ? material.customProgramCacheKey : null;
+  material.onBeforeCompile = function nkChained(shader, renderer) {
+    if (prev) prev.call(material, shader, renderer);
+    edit(shader, renderer);
+  };
+  material.customProgramCacheKey = function nkChainedKey() { return `${prevKey ? prevKey.call(material) : (prev ? prev.toString() : '')}|${key}`; };
+  material.needsUpdate = true;
+  return material;
+}
+
 
 // ------------------------------------------------------------------ the system
 const luma = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
@@ -194,6 +320,12 @@ export function createLighting({ renderer, scene }) {
   ambTex.minFilter = ambTex.magFilter = THREE.LinearFilter;
   ambTex.needsUpdate = true;
   uniforms.uNkAmb.value = ambTex;
+  if (!uniforms.uNkLand.value) {
+    const none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+    none.needsUpdate = true;
+    uniforms.uNkLand.value = none;
+    uniforms.uNkTop.value = none;
+  }
 
   function rebuild() {
     dirty = false;
@@ -312,7 +444,8 @@ export function createLighting({ renderer, scene }) {
   // the last of the afterglow, low in the west: no shadow, it only shapes forms
   const dusk = new THREE.DirectionalLight(0xff8a78, 0.35);
   dusk.position.set(-60, 30, 55);
-  scene.add(hemi, moon, moon.target, dusk);
+  // (drawn by the grid shader from uNkDusk, so that it can stop under roofs: not added to the scene)
+  scene.add(hemi, moon, moon.target);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -368,22 +501,32 @@ export function createLighting({ renderer, scene }) {
       return d;
     },
     get count() { return lights.length; },
+    /** every fixed light: { x, y, z, color, power (intensity * unit), radius } (read only) */
+    get all() { return lights; },
+    unit: UNIT,
     /** Called when the fixed scenery has changed (models finished loading). */
     onStatic(fn) { listeners.add(fn); },
     refreshShadows() { moon.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; },
     setQuality({ perPixel = 12, shadowSize = 4096, shadows = true } = {}) {
       uniforms.uNkGrid.value.w = Math.min(PER_CELL, perPixel);
       shadowsOn = shadows;
-      if (moon.shadow.mapSize.x !== shadowSize) {
-        moon.shadow.mapSize.set(shadowSize, shadowSize);
-        moon.shadow.map?.dispose();
-        moon.shadow.map = null;
+      // The moon's shadow map is of the fixed scenery and is drawn with every land shown in full (some millions
+      // of triangles in one frame, core/world.js vis.update): only when it is really another map. This is
+      // called on every change of the render size too (modules/post.js build(), which the adaptive resolution
+      // runs whenever a view gets heavier or lighter, so right after a teleport or a change of land).
+      if (moon.shadow.mapSize.x !== shadowSize || !moon.shadow.map) {
+        if (moon.shadow.mapSize.x !== shadowSize) {
+          moon.shadow.mapSize.set(shadowSize, shadowSize);
+          moon.shadow.map?.dispose();
+          moon.shadow.map = null;
+        }
+        api.refreshShadows();
       }
-      api.refreshShadows();
     },
     setCount() {}, // the old pool's API; kept so stale callers do not throw
     update(dt, camera, t = 0) {
       uniforms.uNkParams.value.y = t;
+      uniforms.uNkDusk.value.set(dusk.color.r, dusk.color.g, dusk.color.b).multiplyScalar(dusk.visible ? dusk.intensity : 0);
       if ((scanTimer -= dt) <= 0) { scanTimer = 0.5; scan(); }
       if (settle > 0 && (settle -= dt) <= 0) {
         api.refreshShadows();

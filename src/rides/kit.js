@@ -287,6 +287,60 @@ export function cloneDyn(node) {
   return c;
 }
 
+/**
+ * `count` copies of a DYN node that are driven like cloneDyn() copies (position, quaternion, scale, visible,
+ * children of their own) but drawn together: ONE InstancedMesh per mesh of the model, with the model's own
+ * materials (shared, never cloned), instead of count x meshes draw calls. Twelve wheel cabins of six
+ * materials are 6 draws, not 72. The copies are added to `parent` and must stay its direct children; the
+ * instance matrices follow them every time the scene's matrices are updated, i.e. once per render.
+ * Anything in the model that is not a plain mesh (a light's glow, a sprite) stays a real child of each copy.
+ */
+export function cloneDynMany(node, count, parent) {
+  node.updateWorldMatrix(true, true);
+  const inv = node.matrixWorld.clone().invert();
+  const parts = [];
+  const plain = (o) => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && o.children.length === 0;
+  node.traverse((o) => { if (o !== node && plain(o)) parts.push({ src: o, rel: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld) }); });
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const c = cloneDyn(node);
+    const drop = [];
+    c.traverse((o) => { if (o !== c && plain(o)) drop.push(o); });
+    for (const o of drop) o.removeFromParent();
+    parent.add(c);
+    items.push(c);
+  }
+  const meshes = parts.map(({ src }) => {
+    const inst = new THREE.InstancedMesh(src.geometry, src.material, count);
+    inst.name = src.name;
+    inst.castShadow = src.castShadow;
+    inst.receiveShadow = src.receiveShadow;
+    inst.renderOrder = src.renderOrder;
+    inst.userData = { ...src.userData, nkDynCopies: count };
+    inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(inst);
+    return inst;
+  });
+  const m = new THREE.Matrix4(), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  const sync = new THREE.Object3D();
+  sync.name = 'dyn_copies_sync';
+  sync.updateMatrixWorld = () => {
+    for (let i = 0; i < count; i++) {
+      const c = items[i];
+      const shown = c.visible && c.parent === parent;
+      if (shown) c.updateMatrix();
+      for (let k = 0; k < parts.length; k++) meshes[k].setMatrixAt(i, shown ? m.multiplyMatrices(c.matrix, parts[k].rel) : none);
+    }
+    for (const inst of meshes) {
+      inst.instanceMatrix.needsUpdate = true;
+      inst.boundingSphere = null; // measured again when the renderer culls it
+      inst.boundingBox = null;
+    }
+  };
+  parent.add(sync);
+  return items;
+}
+
 export function thaw(node) {
   node.traverse((o) => { o.matrixAutoUpdate = true; });
   return node;

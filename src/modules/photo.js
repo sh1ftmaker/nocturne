@@ -13,14 +13,14 @@ const FILTERS = [
   ['moon', 'Moonlit', 'hue-rotate(22deg) saturate(.85) brightness(1.08) contrast(.95)'],
 ];
 const SHAPES = [['wide', 'Wide', 3 / 2], ['square', 'Square', 1], ['portrait', 'Portrait', 4 / 5]];
-const POSES = [['wave', 'Wave'], ['blowkiss', 'Blow a kiss, bold'], ['curtsy', 'Curtsy'], ['pose', 'Strike a pose'], ['dance', 'Dance'], ['cheer', 'Cheer'], ['shy', 'Shy'], ['bow', 'Bow']];
+const POSES = [['wave', 'Wave'], ['blowkiss', 'Blow a kiss'], ['curtsy', 'Curtsy'], ['pose', 'Pose'], ['dance', 'Dance'], ['cheer', 'Cheer'], ['shy', 'Shy'], ['bow', 'Bow']];
 const REPLIES = {
-  knight: ['Ser, chin high. Look at me like the armour is already losing.', 'Chin up. I will count this down like a duel. Smile on the touch.'],
-  roxy: ['Hotshot, the lens showed up late. I was already the picture.', 'Chin up. Front light flirts harder than I do. Use it.'],
-  witch: ['Tilt toward me. The hat behaves only if you look guilty.', 'And the brim, please. A portrait without it is fiction.'],
-  pirate: ['Hold steady for me. Give the frame that grin you walked in with.', 'Both of us in frame. Two headings, one bit of gold trouble.'],
-  princess: ['Marci is ready. Glove poised, crown certain, scandal on a leash.', 'Clean cue. Marci holds still, and the smile charges admission.'],
-  valkyrie: ['Terms accepted. Hold still. The ledger wants proof, and so do I.', 'Smile like you meant the signature. The guild ledger is a gossip.'],
+  knight: ['Of course. Stand next to me and smile.', 'I\'ll count you in. Three, two, one.'],
+  roxy: ['Get my good side. That\'s all of them.', 'Closer. I want you in it too.'],
+  witch: ['Fine. Get the whole hat in.', 'One photo. Make it a good one.'],
+  pirate: ['Aye. Hold still and smile.', 'Get the ship in the back if you can.'],
+  princess: ['Marci is ready. Take as many as you like.', 'Left side, please. It\'s my best one.'],
+  valkyrie: ['Fine. Hold still.', 'Quickly. I\'m on duty.'],
 };
 const CLEAR_KEYS = /^(Key[WASDQERVMJGP]|Space|Arrow\w+|Escape)$/;
 const ALBUM_MAX = 12;
@@ -132,13 +132,13 @@ function remember(canvas, caption) {
 function captionFor(mascot) {
   const zone = park.zones[ctx.world.zoneAt(ctx.player.position)]?.name || 'Nocturne';
   // hook: a mascot outside the MASCOTS table (the wanderer) is captioned with her live name, never her id
-  return mascot ? `Evening, on purpose, with ${MASCOTS[mascot]?.name || ctx.mascots?.get?.(mascot)?.name || mascot} · ${zone}` : zone;
+  return mascot ? `With ${MASCOTS[mascot]?.name || ctx.mascots?.get?.(mascot)?.name || mascot} · ${zone}` : zone;
 }
 
 // ---------------------------------------------------------------- photo mode
 
 function enter() {
-  if (session || !ctx.started || ctx.ui.isModalOpen() || ctx.player.isLocked?.() || ctx.dialogue?.active) return;
+  if (session || !ctx.started || ctx.ui.isModalOpen() || ctx.player.isLocked?.() || ctx.holds?.active) return;
   const T = ctx.THREE;
   const cam = ctx.camera;
   const e = new T.Euler().setFromQuaternion(cam.quaternion, 'YXZ');
@@ -209,7 +209,7 @@ function say(text) {
 function askPose(anim) {
   const s = session;
   const m = nearestMascot();
-  if (!s || !m) return say('Nobody from the company is close enough to ask. Yet.');
+  if (!s || !m) return say('No mascot is close enough to ask.');
   const yaw = Math.atan2(s.pos.x - m.pos.x, s.pos.z - m.pos.z);
   if (!s.held.has(m.id) && ctx.mascots.hold?.(m.id, 'photo', { yaw })) s.held.add(m.id);
   else if (s.held.has(m.id)) ctx.mascots.hold?.(m.id, 'photo', { yaw });
@@ -225,7 +225,7 @@ function askPose(anim) {
 function frameUs() {
   const s = session;
   const m = nearestMascot();
-  if (!s || !m) return say('Step closer. The company does not pose for ghosts.');
+  if (!s || !m) return say('Get closer to her first.');
   const p = ctx.player.position;
   let dx = p.x - m.pos.x;
   let dz = p.z - m.pos.z;
@@ -268,7 +268,7 @@ function shutter() {
     canvas = compose(cropRect(), { filter: FILTERS[s.filter][2], stickers: s.stickers, caption });
   } catch (e) {
     console.warn('[photo] capture failed', e);
-    return say('The camera flirted and missed. Try again.');
+    return say('The photo didn\'t work. Try again.');
   }
   s.flash.classList.remove('go');
   void s.flash.offsetWidth;
@@ -301,7 +301,7 @@ function showPreview(canvas) {
       }, 'Save PNG'),
       h('button', { class: 'nk-btn', onclick: closePreview }, 'One more shot'),
       h('button', { class: 'nk-btn', onclick: exit }, 'Done')),
-    h('p', { class: 'nk-muted' }, 'A copy sits in your journal album, smug.'));
+    h('p', { class: 'nk-muted' }, 'A copy is saved in your journal album.'));
   s.root.append(s.preview);
 }
 
@@ -341,7 +341,7 @@ function render() {
     ),
     m
       ? row(h('span', { class: 'nk-gold' }, `Ask ${MASCOTS[m.id]?.short || m.name} this:`), ...POSES.map(([anim, label]) => btn(label, () => askPose(anim))), btn('Frame the pair', frameUs, 'on'))
-      : h('div', { class: 'nk-muted' }, 'Walk up to the company first. Then ask for a pose.'),
+      : h('div', { class: 'nk-muted' }, 'Walk up to a mascot first, then ask for a pose.'),
     row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · P', exit)),
     h('div', { class: 'nk-muted' }, 'In frame: drag to look · WASD move · Q/E lower/raise · scroll to zoom · R tilt'),
   );
@@ -379,8 +379,8 @@ export default {
     window.addEventListener('keyup', (e) => session?.keys.delete(e.code));
     window.addEventListener('blur', () => session?.keys.clear());
     ctx.bus.on('ride:start', exit);
-    ctx.bus.on('dialogue:start', exit);
-    // selfies taken during a conversation also land in the album
+    ctx.bus.on('hold:start', exit);
+    // a picture she takes with you also lands in the album
     ctx.bus.on('photo:selfie', ({ id }) => {
       try {
         const W = window.innerWidth;
@@ -393,7 +393,7 @@ export default {
       ctx.interact.add({
         pos: mark.pos,
         radius: 2.2,
-        label: 'Frame it, right here',
+        label: 'Take a photo here',
         onUse: enter,
       });
     }
