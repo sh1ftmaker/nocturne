@@ -315,8 +315,7 @@ export function createCoaster(ctx) {
   return {
     id: 'coaster',
     pos: boarding,
-    ask: 'Dr. Ohm checks every lap bar before launch: <em>snug and comfortable?</em>',
-    choices: [{ label: 'Snug. Launch me.', value: 'go' }],
+    choices: [{ label: 'Ride', value: 'go' }],
 
     ambient(dt, t) {
       hearts.forEach((h, i) => h.scale.setScalar(1 + 0.04 * Math.sin(t * 5 + i)));

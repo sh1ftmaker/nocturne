@@ -55,11 +55,11 @@ async function boot() {
   });
   const spawn = ctx.world.mark('SPAWN', 'player');
   ctx.player.teleport(spawn ? spawn.pos : new THREE.Vector3(0, 0, 140), spawn ? spawn.yaw : Math.PI);
-  ctx.interact = createInteract({ ui: ctx.ui, player: ctx.player, audio: ctx.audio, isActive: () => started });
+  ctx.interact = createInteract({ ui: ctx.ui, player: ctx.player, audio: ctx.audio, isActive: () => started, game: ctx, canvas });
   ctx.pause = createPause(ctx);
 
-  // park.json laid over the built-in fallback (play/data.js): the data's text wins wherever it exists
-  const park = await loadPark();
+  // park.json laid over the built-in fallback (play/data.js), loaded once here for the modules that share it
+  await loadPark();
 
   const running = [];
   for (let i = 0; i < MODULES.length; i++) {
@@ -94,8 +94,6 @@ async function boot() {
     if (z === zone) return;
     zone = z;
     ctx.audio.setZone(z);
-    const info = park.zones?.[z];
-    ctx.ui.zoneBanner(info?.name || z, info?.tagline);
     bus.emit('zone:enter', { zone: z });
   }
 

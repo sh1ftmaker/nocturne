@@ -285,7 +285,6 @@ export function createParade(ctx, { borrow, sparks }) {
         const p = ctx.player.position;
         sparks.fountain(v3(p.x, p.y + 1.4, p.z), 0xffc24a, { count: 80, power: 7, spread: 0.7, gravity: 3, life: 2.4 });
         ctx.audio.sfx('magic');
-        ctx.ui.subtitle('The Night Bell', 'Wish made. Good luck with it.', 4);
       },
     },
   };

@@ -48,13 +48,6 @@ export default {
     const director = createDirector(ctx, { holds, heart, talk, gestures, caption });
     const paused = () => !ctx.started || ctx.ui.isModalOpen();
     ctx.talk = talk;
-    // one piece of text on screen: land titles, toasts and announcements wait for her
-    ctx.ui.yieldTo(() => caption.busy || !!holds.active || !!talk.active);
-    ctx.ui.onSpeech((name, text, seconds) => {
-      const who = ctx.mascots.list().find((m) => m.name === name || m.cast?.name === name);
-      caption.say(who ? () => who.actor.headPosition(new THREE.Vector3()) : null, text, { seconds, soft: true });
-      return () => caption.clearSoft();
-    });
 
     ctx.heart = heart;
     ctx.holds = holds;

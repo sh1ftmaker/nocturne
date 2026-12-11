@@ -69,10 +69,6 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
   window.addEventListener('keydown', (e) => {
     if (typing(e.target) || e.metaKey || e.ctrlKey) return;
     keys.add(e.code);
-    if (e.code === 'KeyV' && !e.repeat && isActive() && !owners.size && !ui.isModalOpen()) {
-      view = view === 'first' ? 'third' : 'first';
-      state.set('view', view);
-    }
     if (e.code.startsWith('Arrow') && isActive() && !ui.isModalOpen()) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));

@@ -551,13 +551,7 @@ export default {
     };
     ctx.lights?.onStatic(bakeWet);
 
-    const cycle = () => setQuality({ high: 'medium', medium: 'low', low: 'high' }[level]);
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyG' && !e.repeat && !e.metaKey && !e.ctrlKey && ctx.started && !ctx.ui.isModalOpen()) {
-        cycle();
-        ctx.ui.toast(`Quality: ${QUALITY[level].label}`, 2);
-      }
-    });
+    // the quality is set on the pause sheet and the journal's settings page
   },
   update() { adapt(); },
 };

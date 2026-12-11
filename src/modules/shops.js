@@ -27,18 +27,14 @@ function toggleWear(id) {
   }
   setWorn([...list.filter((x) => EFFECTS[x]?.slot !== def.slot), id]);
   sfx(ctx, 'magic');
-  if (['head', 'back', 'body'].includes(def.slot) && ctx.player.view === 'first') toast(ctx, 'Press V to see yourself.');
   return true;
 }
-
-const REMARKS = ['Good choice.', 'Worth it.', 'Very sweet.', 'Lovely.', 'That\'s the one.'];
 
 function eat(item) {
   eating?.stop();
   const drink = isDrink(item);
   const cv = h('canvas', { width: 600, height: 560 });
-  const label = h('div', {}, item.name);
-  const root = h('div', { class: 'nk-eat' }, cv, label);
+  const root = h('div', { class: 'nk-eat' }, cv);
   ctx.ui.root.append(root);
   const g = cv.getContext('2d');
   const sprite = document.createElement('canvas');
@@ -77,7 +73,7 @@ function eat(item) {
         for (let i = 0; i < 12; i++) crumbs.push({ x: 300 + rand(-90, 90), y: 240 + rand(-50, 30), vx: rand(-160, 160), vy: rand(-220, 20), r: rand(3, 8), c: pick(['#f3c98b', '#d99a52', '#ffd1ea', '#fff4ea']) });
       }
       bitten++;
-      if (bitten === 4) { label.textContent = pick(REMARKS); sfx(ctx, 'heart'); }
+      if (bitten === 4) sfx(ctx, 'heart');
     }
     const rise = Math.min(1, t / 0.45);
     const exit = clamp((t - 3.1) / 0.45, 0, 1);
@@ -121,7 +117,7 @@ function open(kind, id) {
   function buy(item, then) {
     if (!ctx.wallet.spend(item.price)) {
       sfx(ctx, 'lose');
-      toast(ctx, 'Not enough Glimmers. Win some at a booth game, or ask at the Exchange of Glances.');
+      toast(ctx, 'Not enough Glimmers.');
       return;
     }
     sfx(ctx, 'coin');
@@ -138,7 +134,7 @@ function open(kind, id) {
     const poor = ctx.wallet.balance < item.price;
     if (food) {
       btn('Eat it now', () => buy(item, () => { modal.close(); eat(record); }), true, poor);
-      btn('Save it for later', () => buy(item, () => { give(ctx, record); toast(ctx, `${item.name} is in your backpack. The mascots like being brought a treat.`); }), false, poor);
+      btn('Save it for later', () => buy(item, () => { give(ctx, record); toast(ctx, `${item.name}: in your backpack.`); }), false, poor);
     } else if (EFFECTS[item.id] && owns(ctx, item.id)) {
       const on = worn().includes(item.id);
       btn(on ? 'Take off' : 'Wear', () => { toggleWear(item.id); render(); }, !on);
@@ -170,12 +166,12 @@ function open(kind, id) {
       class: 'nk-btn',
       onclick() {
         const now = Date.now();
-        if (ctx.wallet.balance >= 25) return toast(ctx, '"You still have plenty. Come back when you are under 25."');
-        if (now - ctx.state.get('shops.float', 0) < 180000) return toast(ctx, '"One float at a time. Come back in a few minutes."');
+        if (ctx.wallet.balance >= 25) return toast(ctx, 'Only when you have under 25.');
+        if (now - ctx.state.get('shops.float', 0) < 180000) return toast(ctx, 'Once every three minutes.');
         ctx.state.set('shops.float', now);
         ctx.wallet.earn(40);
         sfx(ctx, 'coin');
-        toast(ctx, 'The Exchange gives you 40 Glimmers.');
+        toast(ctx, '+40 Glimmers.');
         render();
       },
     }, 'Ask for 40 free Glimmers'));

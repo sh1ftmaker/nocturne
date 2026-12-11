@@ -269,7 +269,7 @@ export default {
 
   update(dt) {
     void dt; void timer; void chunks; // visibility is world.vis's job (core/world.js)
-    // the boundaries follow the quality preset (G), the size of the picture and the lens
+    // the boundaries follow the quality preset, the size of the picture and the lens
     if (!ctxRef) return;
     const preset = ctxRef.post?.quality || 'medium';
     const height = ctxRef.renderer.domElement.height; // the full picture, not the adaptive render scale

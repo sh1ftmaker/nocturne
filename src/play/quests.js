@@ -1,5 +1,5 @@
 // Quest progress, rewards and passport groupings.
-import { MASCOTS, SPOTS, toast, sfx } from './common.js';
+import { MASCOTS, SPOTS, sfx } from './common.js';
 
 export const GROUPS = {
   zone: Object.keys(SPOTS.STAMP),
@@ -53,7 +53,7 @@ export function checkQuests(ctx, park) {
     const reward = typeof q.reward === 'number' ? q.reward : q.reward?.glimmers || 10;
     ctx.state.set('quests.done', done);
     ctx.wallet.earn(reward);
-    toast(ctx, `Quest complete: ${q.title} · +${reward} Glimmers.`);
+    ctx.ui.log(`Quest done: ${q.title}, +${reward} Glimmers`);
     sfx(ctx, 'win');
   }
   return changed;

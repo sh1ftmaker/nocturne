@@ -170,7 +170,7 @@ export function runGame(ctx, def, park) {
   function start() {
     if (!ctx.wallet.spend(price)) {
       sfx(ctx, 'lose');
-      toast(ctx, `You need ${price} Glimmers. The Exchange of Glances can help.`);
+      toast(ctx, `Not enough Glimmers: ${price} needed.`);
       return;
     }
     sfx(ctx, 'coin');
@@ -186,7 +186,6 @@ export function runGame(ctx, def, park) {
   function showIntro() {
     setCard(
       h('h3', {}, info.name || def.title),
-      h('p', { class: 'nk-muted' }, info.blurb || ''),
       h('p', {}, (isTouch() && def.howtoTouch) || def.howto),
       h('div', { class: 'nk-row' },
         h('button', { class: 'nk-btn primary', onclick: start }, `Play · ${price} gl.`),
@@ -212,7 +211,6 @@ export function runGame(ctx, def, park) {
     ctx.bus.emit('game:end', { id: def.id, score: r.score, win: !!tier, tier });
     setCard(
       h('h3', {}, r.title || (tier ? 'Well done!' : 'Better luck next time')),
-      h('p', {}, r.text || ''),
       prize ? itemCanvas(prize, 110) : null,
       prize ? h('p', {}, h('b', { class: 'nk-gold' }, prize.name), ' is in your backpack.') : null,
       h('p', {}, `${r.scoreLabel || 'Score'}: ${r.score}${record ? '  ·  new best!' : `  ·  best ${best[def.id] || 0}`}`),

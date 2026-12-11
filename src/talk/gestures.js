@@ -3,10 +3,12 @@
 // nod    quick mouse down-up (or up-down): two vertical strokes that come back to where they began
 // shake  quick left-right-left: three horizontal strokes that come back to where they began
 // Both are read from the same look deltas that turn the view (pointer-locked or dragged), and both need
-// short, fast strokes that cancel out, which ordinary looking around does not produce. Y and N do the same.
-// On a touch screen the same strokes come from the right thumb (core/touch.js), and buttons call verb().
-// Q wave, F offer a hand, B bow; left click reaches out. Stepping closer, stepping back, walking off and
-// simply standing there looking are read by answer() while a line waits.
+// short, fast strokes that cancel out, which ordinary looking around does not produce. Y and N do the same
+// (not listed anywhere; a fallback for anyone who cannot make the mouse gesture).
+// On a touch screen the same strokes come from the right thumb (core/touch.js).
+// Wave, offer a hand, bow and touch come from the one action (core/interact.js act()), which picks one by
+// distance and calls verb(). Stepping closer, stepping back, walking off and simply standing there looking
+// are read by answer() while a line waits.
 import * as THREE from 'three';
 
 // Mouse values; a touch screen tunes them (tune(), from core/touch.js): a thumb jitters more than a mouse
@@ -98,7 +100,7 @@ export function createGestures(ctx) {
     sideways.feed(dYaw, dPitch, t);
   });
 
-  const KEYS = { KeyY: 'nod', KeyN: 'shake', KeyQ: 'wave', KeyF: 'offer', KeyB: 'bow' };
+  const KEYS = { KeyY: 'nod', KeyN: 'shake' };
   const quiet = () => !ctx.started || ctx.ui.isModalOpen() || ctx.rides?.active || ctx.photo?.active || ctx.games?.active;
   window.addEventListener('keydown', (e) => {
     const verb = KEYS[e.code];
@@ -106,11 +108,7 @@ export function createGestures(ctx) {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     emit(verb, 'key');
   });
-  ctx.renderer.domElement.addEventListener('mousedown', (e) => {
-    if (e.button !== 0 || quiet() || !document.pointerLockElement) return;
-    emit('touch', 'click');
-  });
-  /** A verb from somewhere other than the keys (the touch buttons, a tap on the view); same rules as a key. */
+  /** A verb from the action (E, a click, a tap); same rules as a key. */
   function verb(name, how = 'button') {
     if (quiet()) return false;
     emit(name, how);
