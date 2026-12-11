@@ -1,7 +1,7 @@
 // The pause sheet: Esc while nothing else is open (☰ on a touch screen). Everything that is not walking,
 // looking or the one action lives here: Step off (on a ride), Map, Journal, Photo, the finale once earned,
 // Tonight (the show times, live), the passport count and the wallet, Recent (ui.log), Quality, View,
-// the controls, and Reset.
+// the controls, Reset, and the credit for the voices.
 import { keyList } from './ui.js';
 import { isTouch } from './touch.js';
 import { GROUPS } from '../play/quests.js';
@@ -156,6 +156,8 @@ export function createPause(ctx) {
       location.reload();
     });
     body.append(reset);
+    // the voices were made with Fish Audio Drama 3, whose licence asks for this line
+    body.append(el('p', 'nk-pause-credit', 'Built with Fish Audio'));
 
     tick = setInterval(show.paint, 1000);
     sheet = ui.modal({

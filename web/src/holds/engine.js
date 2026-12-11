@@ -124,7 +124,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
         const said = new Promise((resolve, reject) => {
           const w = { left: Infinity, resolve, reject };
           waits.add(w);
-          caption.say(headOf(who), words, { ask }).then(() => { if (waits.delete(w)) resolve(); });
+          caption.say(headOf(who), words, { ask, who: who.id }).then(() => { if (waits.delete(w)) resolve(); });
         });
         said.catch(() => {});
         return said;

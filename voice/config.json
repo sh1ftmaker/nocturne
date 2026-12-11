@@ -9,7 +9,8 @@
     "threads": 12,
     "context_length": 2048,
     "profiles": [
-      {"name": "gpu24", "min_free_vram_mib": 22500, "moe_cpu_expert_layers": 4,  "moe_cpu_expert_mmap": true},
+      {"name": "gpu24", "min_free_vram_mib": 22500, "moe_cpu_expert_layers": 6,  "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_encoder_chunk_samples": 131072},
       {"name": "gpu20", "min_free_vram_mib": 19000, "moe_cpu_expert_layers": 12, "moe_cpu_expert_mmap": true},
       {"name": "gpu18", "min_free_vram_mib": 17000, "moe_cpu_expert_layers": 18, "moe_cpu_expert_mmap": true},
       {"name": "gpu16", "min_free_vram_mib": 15000, "moe_cpu_expert_layers": 24, "moe_cpu_expert_mmap": true},

@@ -1,17 +1,19 @@
 // Her words: one short line at a time, floating by her head in the world. No box, no name plate. When a
 // line waits on an answer, two small marks (nod, shake) sit under it, for the first three such lines of a
-// session only.
+// session only. A line that has a recording (talk/voices.js) is spoken from her head as it shows, and stays
+// up until she has finished saying it.
 import * as THREE from 'three';
 
 const NOD = '<svg viewBox="0 0 24 24"><path d="M12 4v15M6.5 13.5 12 19l5.5-5.5" /></svg>';
 const SHAKE = '<svg viewBox="0 0 24 24"><path d="M3 12h18M7 7.5 3 12l4 4.5M17 7.5l4 4.5-4 4.5" /></svg>';
 const HINTS = 3;
+const VOICE_WAIT = 1.5; // seconds a line waits past its reading time for a recording still loading
 const _p = new THREE.Vector3();
 
 /** How long a line stays up, from its length alone. */
 export const readTime = (text) => Math.min(6.5, Math.max(1.7, 1.0 + String(text).length * 0.058));
 
-export function createCaption({ root, camera }) {
+export function createCaption({ root, camera, voices = null }) {
   const box = document.createElement('div');
   box.className = 'nk-caption';
   const words = document.createElement('p');
@@ -21,7 +23,7 @@ export function createCaption({ root, camera }) {
   box.append(words, marks);
   root.append(box);
 
-  let now = null; // { anchor, left, done, wait }
+  let now = null; // { anchor, left, done, ask, soft, voice }
   let hinted = 0;
   let x = 0, y = 0, placed = false;
 
@@ -29,6 +31,7 @@ export function createCaption({ root, camera }) {
     const c = now;
     now = null;
     box.classList.remove('on', 'ask');
+    c?.voice?.stop();
     c?.done();
   }
 
@@ -38,9 +41,10 @@ export function createCaption({ root, camera }) {
     get text() { return now ? words.textContent : ''; },
     /**
      * Show a line by a world point. anchor: () => Vector3 (her head). ask: the line waits on a nod or a
-     * shake. Resolves when its time is up or another line replaces it.
+     * shake. who: the speaker's id, for the recording. Resolves when its time is up (and she has finished
+     * saying it) or another line replaces it.
      */
-    say(anchor, text, { ask = false, seconds, soft = false } = {}) {
+    say(anchor, text, { ask = false, seconds, soft = false, who } = {}) {
       if (now) finish();
       if (!text) return Promise.resolve();
       words.textContent = text;
@@ -49,7 +53,8 @@ export function createCaption({ root, camera }) {
       box.classList.toggle('ask', hint);
       placed = false;
       box.classList.add('on');
-      return new Promise((done) => { now = { anchor, left: seconds ?? readTime(text), done, ask, soft }; });
+      const voice = voices?.say(text, { who, pos: anchor }) || null;
+      return new Promise((done) => { now = { anchor, left: seconds ?? readTime(text), done, ask, soft, voice }; });
     },
     /** Keep the current line up while something waits on the guest. */
     hold(seconds) { if (now) now.left = Math.max(now.left, seconds); },
@@ -59,7 +64,11 @@ export function createCaption({ root, camera }) {
     update(dt) {
       if (!now) return;
       now.left -= dt;
-      if (now.left <= 0) { finish(); return; }
+      if (now.left <= 0) {
+        // the words stay up while she is still saying them; a recording that has not started in time is dropped
+        const v = now.voice;
+        if (!v?.playing || (!v.started && now.left < -VOICE_WAIT)) { finish(); return; }
+      }
       const w = window.innerWidth, h = window.innerHeight;
       let tx = w / 2, ty = h * 0.2;
       const at = now.anchor?.();

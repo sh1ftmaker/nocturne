@@ -180,7 +180,7 @@ function albumPage(rerender) {
         }, 'Remove'))))));
 }
 
-const VOLUMES = [['master', 'Everything'], ['music', 'Music'], ['sfx', 'Effects'], ['ambience', 'Ambience']];
+const VOLUMES = [['master', 'Everything'], ['music', 'Music'], ['sfx', 'Effects'], ['voice', 'Voices'], ['ambience', 'Ambience']];
 const QUALITIES = ['low', 'medium', 'high'];
 
 function applyVolumes() {
