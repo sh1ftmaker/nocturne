@@ -12,6 +12,7 @@ import { createInteract } from './core/interact.js';
 import { loadAudio, wrapAudio } from './core/audiostub.js';
 import { createTitle } from './core/title.js';
 import { createPause } from './core/pause.js';
+import { createTouch } from './core/touch.js';
 import { loadPark } from './play/common.js';
 
 const MODULES = [
@@ -82,6 +83,9 @@ async function boot() {
     }
   }
   ctx.modules = Object.fromEntries(running.map((r) => [r.name, r.mod]));
+  // thumbs on a touch screen (hidden, and idle, everywhere else)
+  ctx.touch = createTouch(ctx);
+  running.push({ name: 'touch', mod: ctx.touch, errors: 0 });
 
   // ---------------------------------------------------------- zones
   let zone = null;

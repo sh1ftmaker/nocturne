@@ -13,6 +13,7 @@ export default {
   id: 'ringtoss',
   title: "Glynn's Ring Toss",
   howto: 'Move to aim. HOLD to wind up (the meter swings), RELEASE to throw. Three rings. Back row pays more; the golden bottle pays most. Mind the breeze.',
+  howtoTouch: 'Touch where to aim. HOLD to wind up (the meter swings), LET GO to throw. Three rings. Back row pays more; the golden bottle pays most. Mind the breeze.',
   prizes: [
     { id: 'prize_star_ribbon', name: 'Paper Star Ribbon', icon: '🌟', desc: 'A ribbon with little paper stars on it.' },
     { id: 'prize_mini_hat', name: 'Delyth Mini Hat', icon: '🎩', desc: 'A thimble-sized copy of Delyth\'s hat.' },

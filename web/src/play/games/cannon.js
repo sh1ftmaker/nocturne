@@ -11,6 +11,7 @@ export default {
   id: 'cannon',
   title: 'Broadside of Roses',
   howto: 'Aim with the mouse. HOLD to charge, RELEASE to fire (or W/S to aim and Space). Seven rose shells. Barrels 15, balloons 25, the golden swan 60. Hits in a row score a bonus. Watch the wind.',
+  howtoTouch: 'Touch to aim. HOLD to charge, LET GO to fire. Seven rose shells. Barrels 15, balloons 25, the golden swan 60. Hits in a row score a bonus. Watch the wind.',
   prizes: [
     { id: 'prize_rose', name: 'Cannon Rose', icon: '🌹', desc: 'A soft fabric rose from the cannon.' },
     { id: 'prize_toy_spyglass', name: 'Brass Spyglass Charm', icon: '🔭', desc: 'A tiny brass spyglass on a chain.' },

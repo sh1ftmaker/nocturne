@@ -52,6 +52,8 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
   let focus = null, focusAge = 9, near = 0; // a mascot to keep in frame
   let faceAt = null;
   const input = { x: 0, z: 0 };
+  // a thumb stick (core/touch.js): x right, z ahead, each -1..1, and how far it is pushed
+  const stick = { x: 0, z: 0, run: false, on: false };
 
   // ------------------------------------------------------------ body
   const avatar = new THREE.Group();
@@ -160,7 +162,12 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
       return;
     }
     let ix = 0, iz = 0;
-    if (isActive() && !ui.isModalOpen()) {
+    let amount = 1;
+    if (stick.on && isActive() && !ui.isModalOpen()) {
+      ix = stick.x;
+      iz = stick.z;
+      amount = Math.min(1, Math.hypot(ix, iz));
+    } else if (isActive() && !ui.isModalOpen()) {
       if (keys.has('KeyW') || keys.has('ArrowUp')) iz += 1;
       if (keys.has('KeyS') || keys.has('ArrowDown')) iz -= 1;
       if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
@@ -168,10 +175,10 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     }
     input.x = ix;
     input.z = iz;
-    running = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    running = keys.has('ShiftLeft') || keys.has('ShiftRight') || (stick.on && stick.run);
     want.set(Math.sin(yaw) * iz - Math.cos(yaw) * ix, 0, Math.cos(yaw) * iz + Math.sin(yaw) * ix);
     const moving = want.lengthSq() > 0;
-    if (moving) want.normalize().multiplyScalar(running ? RUN : WALK);
+    if (moving) want.normalize().multiplyScalar(running ? RUN : WALK * Math.max(0.35, amount));
     // speed builds and bleeds off; it never just appears
     _d.copy(want).sub(velocity);
     const step = (moving ? (running ? 20 : 26) : 32) * dt;
@@ -264,6 +271,10 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     forward(out) { return (out || fwd).set(Math.sin(yaw), 0, Math.cos(yaw)); },
     /** fn(dYaw, dPitch) in radians for every mouse movement that turned the view. */
     onLook(fn) { lookers.add(fn); return () => lookers.delete(fn); },
+    /** Turn the view by a pointer movement of (dx, dy) px at `sens` radians per px (the touch look uses it). */
+    look,
+    /** The thumb stick: { x, z, run, on }; while `on`, it walks the guest instead of the keys. */
+    stick,
     /** A shove that dies away (bounced off somebody large). */
     push(x, z) { shove.set(x, 0, z); velocity.set(0, 0, 0); },
     boomCamera,

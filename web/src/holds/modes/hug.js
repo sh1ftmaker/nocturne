@@ -1,19 +1,24 @@
 // The long hug: she kneels or bends, wraps the guest up with their arms pinned, and the camera pushes in.
 // It lasts until she is done. Per character the count, the restarts, and what struggling does differ.
 
+import { EMBRACE, embrace } from '../embrace.js';
+
 export default {
   kind: 'hug',
   warmth: 3,
   styles: {
     // seconds: how long she means it to last; struggle: what wriggling does (seconds added per burst, or
-    // 'forget': she only notices you at all when you wriggle); again: how many times she restarts it
-    default: { seconds: 10, kneel: 0, bend: 0.45, lift: 0, gap: 0.5, struggle: 0, max: 20, fleece: 0.35 },
-    knight: { seconds: 12, kneel: 1, bend: 0.22, gap: 0.62, struggle: 3, max: 21, count: true, fleece: 0.25 },
-    roxy: { seconds: 26, bend: 0.5, gap: 0.42, struggle: 'forget', lean: 0.2, fleece: 0.3 },
-    witch: { seconds: 16, bend: 0.55, gap: 0.5, struggle: 0, fleece: 0.6, colour: '#1c0a2e' },
-    pirate: { seconds: 11, bend: 0.5, gap: 0.42, struggle: 3, max: 22, squeeze: true, fleece: 0.5, colour: '#2a0710' },
-    princess: { aside: 0.17, seconds: 20, bend: 0.3, lift: 0.42, gap: 0.44, struggle: 5, max: 35, again: 2, fleece: 0.75, colour: '#3a1226' },
-    valkyrie: { aside: 0.12, seconds: 13, bend: 0.3, gap: 0.6, struggle: -2, pat: true, fleece: 0.15 },
+    // 'forget': she only notices you at all when you wriggle); again: how many times she restarts it.
+    // gap, aside, lift, kneel, crouch, bend, lean, twist put her shoulders where her short arms can go right
+    // round the guest (elbows outside their shoulders and pinned arms, a mitten each side of the spine);
+    // arms: changes to EMBRACE (embrace.js), e.g. y, how high on the guest's back her hands go
+    default: { seconds: 10, kneel: 0, bend: 0.3, lift: 0, gap: 0.48, struggle: 0, max: 20, fleece: 0.35 },
+    knight: { seconds: 12, kneel: 1, bend: 0.1, gap: 0.52, struggle: 3, max: 21, count: true, fleece: 0.25, arms: { y: 0.08 } },
+    roxy: { seconds: 26, bend: 0.1, gap: 0.5, struggle: 'forget', lean: 0.06, fleece: 0.3, arms: { y: 0.18 } },
+    witch: { seconds: 16, bend: 0.25, gap: 0.44, struggle: 0, fleece: 0.6, colour: '#1c0a2e', arms: { y: 0.12 } },
+    pirate: { seconds: 11, bend: 0.25, gap: 0.42, struggle: 3, max: 22, squeeze: true, fleece: 0.5, colour: '#2a0710', arms: { y: 0.12 } },
+    princess: { aside: 0.17, seconds: 20, bend: 0.45, lift: 0.3, gap: 0.5, struggle: 5, max: 35, again: 2, fleece: 0.75, colour: '#3a1226', arms: { y: 0.05 } },
+    valkyrie: { aside: 0.05, seconds: 13, bend: 0.45, gap: 0.52, struggle: -2, pat: true, fleece: 0.15, arms: { y: 0.12 } },
   },
 
   async run(h) {
@@ -30,11 +35,14 @@ export default {
     rig.want.kneel = style.kneel;
     rig.want.bend = style.bend;
     rig.want.lean = style.lean || 0;
+    rig.want.crouch = style.crouch || 0;
+    rig.want.twist = style.twist || 0;
     await h.wait(0.5);
 
     // in
     guest.setPose('hugged');
     const squeeze = { now: 0 };
+    const arms = { ...EMBRACE, ...style.arms };
     h.attach((tr) => {
       h.at((style.aside || 0) * push, style.lift * push, style.gap - squeeze.now * 0.06, tr.pos); // aside: chin over her shoulder, so her face is not behind your head
       tr.quat.setFromAxisAngle(guest.root.up, m.yaw + Math.PI);
@@ -42,10 +50,8 @@ export default {
     h.tick = (dt) => {
       push = Math.min(1, push + dt / 2.2);
       squeeze.now += ((h.struggle.level > 0.3 && style.squeeze ? 1 : 0) - squeeze.now) * Math.min(1, dt * 6);
-      // her arms go right round: each mitten lands on the far side of the guest's back
-      const back = guest.point('back');
-      rig.R.to(h.at(0.2, 0, 0).sub(m.pos).add(back).setY(back.y + 0.12));
-      rig.L.to(h.at(-0.2, 0, 0).sub(m.pos).add(back).setY(back.y - 0.14));
+      // her arms go right round: elbows out past the guest's shoulders, each mitten on its own side of the back
+      embrace(rig, guest, arms);
       h.squash(1 - 0.12 * push - 0.08 * squeeze.now, 1 + 0.03 * push, 1 - 0.1 * push);
       h.vignette(style.fleece * push, style.colour);
     };

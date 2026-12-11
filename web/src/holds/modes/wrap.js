@@ -3,15 +3,17 @@
 // mostly cloth, a slot of park ahead, sound muffled.
 import * as THREE from 'three';
 import { makeWrap } from '../props.js';
+import { SHOULDERS, shoulders } from '../embrace.js';
 
 export default {
   kind: 'wrap',
   warmth: 3,
   styles: {
-    default: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.25, out: 0 },
-    knight: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.3, out: 2 }, // two steps back and you are out
-    witch: { colour: '#4b2a86', lining: '#160a26', seconds: 14, walk: 8, speed: 1.0 },
-    pirate: { colour: '#8d1530', lining: '#2a0a10', seconds: 15, walk: 12, speed: 1.7 },
+    // side: how far out at her left you are tucked in; arm: changes to SHOULDERS (embrace.js)
+    default: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.25, out: 0, side: 0.5 },
+    knight: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.3, out: 2, side: 0.64 }, // two steps back and you are out
+    witch: { colour: '#4b2a86', lining: '#160a26', seconds: 14, walk: 8, speed: 1.0, side: 0.52 },
+    pirate: { colour: '#8d1530', lining: '#2a0a10', seconds: 15, walk: 12, speed: 1.7, side: 0.6 },
   },
 
   async run(h) {
@@ -33,9 +35,10 @@ export default {
     await h.herTurn(m.yaw + Math.PI / 2, 0.45);
     guest.setPose('tucked');
     h.attach((tr) => {
-      h.at(0.5, 0, 0.12, tr.pos);
+      h.at(style.side, 0, 0.12, tr.pos); // far enough out that your head clears her shoulder
       tr.quat.setFromAxisAngle(guest.root.up, m.yaw);
     }, 0.5);
+    const arm = { ...SHOULDERS, ...style.arm };
     h.tick = (dt) => {
       shut.now += (shut.want - shut.now) * Math.min(1, dt * 3);
       cloth.set(shut.now);
@@ -43,8 +46,8 @@ export default {
       cloth.scale.y = 1 + 0.3 * pulled; // over your head once you are in
       cloth.position.copy(guest.root.position);
       cloth.rotation.y = m.yaw + 0.35 * (1 - shut.now);
-      // her arm holds it shut round the far shoulder
-      rig.L.to(guest.point('shoulderL').add(new THREE.Vector3(Math.sin(m.yaw), 0, Math.cos(m.yaw)).multiplyScalar(0.12)));
+      // her arm holds it shut round the far shoulder: behind the guest's neck, the mitten on top of it
+      shoulders(rig, rig.L, guest, 'L', arm);
       rig.want.lean = -0.12 * shut.now;
       if (m.moving) guest.locomote(m.moving, dt); else guest.locomote(0, dt);
       h.vignette(inside * 0.82, style.lining);
