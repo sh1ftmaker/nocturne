@@ -291,6 +291,44 @@ export class PhysRig {
     this.scale = mid.y / KINDS[kind].rootHeight;
     this.hipsOffset = rest(hips).p.clone().sub(mid).applyQuaternion(FACE.clone().invert());
     this.hipsSaved = new THREE.Vector3();
+
+    // the other way (readPose): each body's rotation from the bone posed from it, its position from the bone
+    // at its joint
+    const top = this.entries.filter((e) => e.type === MIX && e.b === B.torso && e.t === 1)[0];
+    this.from = BODIES.map((name, i) => {
+      const e = (i === B.torso && top) || this.entries.find((x) => x.type === BODY && x.a === i);
+      if (!e) throw new Error(`retarget: no bone for ${name}`);
+      return { bone: e.bone, Cinv: e.C.clone().invert() };
+    });
+    const at = {
+      torso: roles.spine || roles.chest, head: roles.neck || roles.head,
+      right_upper_arm: roles.rightUpperArm, right_lower_arm: roles.rightLowerArm, right_hand: roles.rightHand,
+      left_upper_arm: roles.leftUpperArm, left_lower_arm: roles.leftLowerArm, left_hand: roles.leftHand,
+      right_thigh: roles.rightUpperLeg, right_shin: roles.rightLowerLeg, right_foot: roles.rightFoot,
+      left_thigh: roles.leftUpperLeg, left_shin: roles.leftLowerLeg, left_foot: roles.leftFoot,
+    };
+    this.joints = BODIES.map((name) => at[name] || null);
+  }
+
+  /**
+   * The bodies' poses (game frame, world) the skeleton shows now, as 13 floats per body from `stride` apart:
+   * position 3 and quaternion 4 (the velocities after them are left to the caller). The pelvis is at the hip
+   * joints' midpoint, the other bodies at the joint their bone starts from.
+   */
+  readPose(out, stride = 13) {
+    this.root.updateMatrixWorld(true);
+    for (let i = 0; i < 15; i++) {
+      const f = this.from[i];
+      f.bone.matrixWorld.decompose(_v, _q, _s);
+      _q.multiply(f.Cinv);
+      const o = i * stride;
+      out[o + 3] = _q.x; out[o + 4] = _q.y; out[o + 5] = _q.z; out[o + 6] = _q.w;
+      const j = this.joints[i];
+      if (j) _v.setFromMatrixPosition(j.matrixWorld);
+      else _v.setFromMatrixPosition(this.roles.leftUpperLeg.matrixWorld).add(_w.setFromMatrixPosition(this.roles.rightUpperLeg.matrixWorld)).multiplyScalar(0.5);
+      out[o] = _v.x; out[o + 1] = _v.y; out[o + 2] = _v.z;
+    }
+    return out;
   }
 
   /**

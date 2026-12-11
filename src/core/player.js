@@ -273,6 +273,8 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     stick,
     /** A shove that dies away (bounced off somebody large). */
     push(x, z) { shove.set(x, 0, z); velocity.set(0, 0, 0); },
+    /** A small shove added to whatever the guest is doing (a body knocked into on the way). */
+    nudge(x, z) { shove.x += x; shove.z += z; },
     boomCamera,
     boomReach,
     lock(owner = 'anon', { body: keep = false } = {}) {

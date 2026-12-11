@@ -3,6 +3,8 @@
 // (Z-up) except the pose records sent back, which are already in the game frame.
 import { extractOnnxMetadata, buildModel } from './model.js';
 import { createWorld, createCharacter, CONTROL_DT, DT, SUBSTEPS, GROUND_GROUPS } from './character.js';
+import { createPuppet } from './puppet.js';
+import { calcHeading } from './model.js';
 
 // Pose record per character: previous and current step, each 15 x (pos3, quat4) + root velocity 3, then flags.
 const NB = 15, POSE = NB * 7 + 3, REC = 2 * POSE + 2;
@@ -15,6 +17,7 @@ let ort = null, world = null;
 let maxBodies = 32, characterCollision = true;
 const kinds = {};            // kind -> { model, session, inName, outName, live: [], pool: [], obs }
 const byId = new Map();      // id -> character
+const puppets = new Set();   // characters with a puppet body (the guest's own)
 const groupCount = new Int32Array(GROUND_GROUPS);
 let simTime = 0;
 const stats = { steps: 0, obs: 0, infer: 0, apply: 0, physics: 0, total: 0, resets: 0 };
@@ -90,7 +93,53 @@ function pickGroup(x, y) {
   return best;
 }
 
+// The guest's own body: 'puppet' (the parts follow the game's pose), 'ragdoll' (the trained controller has it:
+// knocked about, falling, getting up) or 'off' (nothing in the scene: a hold or a ride poses the guest).
+function setMode(c, mode) {
+  if (c.mode === mode) return;
+  const k = kinds[c.kind];
+  if (c.mode === 'ragdoll') {
+    c.removeFromScene();
+    k.live.splice(k.live.indexOf(c), 1);
+  }
+  if (c.mode === 'puppet') c.puppet.remove();
+  if (mode === 'ragdoll') {
+    // the controller starts standing where the parts are, moving as they moved (and as the hit sent them)
+    const m = c.puppet.centre();
+    const q = c.puppet.parts[0].actor.getGlobalPose().get_q();
+    const heading = calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]);
+    const kick = c.kick || [0, 0];
+    c.addToScene(c.group);
+    c.reset(m[0], m[1], c.groundH, heading);
+    c.articulation.setRootLinearVelocity(new world.PhysX.PxVec3(m[3] + kick[0], m[4] + kick[1], 0), true);
+    c.kick = null;
+    k.live.push(c);
+  }
+  if (mode === 'puppet' && c.puppet.has) c.puppet.add(simTime);
+  c.mode = mode;
+  c.fresh = true;
+}
+
 function applyOp(o) {
+  if (o.op === 'spawn' && o.puppet) {
+    const k = kinds[o.kind];
+    if (!k) throw new Error(`unknown kind ${o.kind}`);
+    const c = createCharacter(world, k.model, characterCollision);
+    c.id = o.id; c.kind = o.kind;
+    c.prev = new Float32Array(POSE); c.cur = new Float32Array(POSE);
+    c.puppet = createPuppet(world, k.model);
+    c.group = pickGroup(o.x, o.y);
+    groupCount[c.group]++;
+    c.groundH = o.h;
+    c.ground.cx = o.x; c.ground.cy = o.y; c.ground.group = c.group;
+    c.knock = o.knock || 1e9; c.brace = o.brace || 0;
+    c.tickJ = [0, 0, 0]; c.tickPeak = 0; c.knocked = false;
+    c.mode = 'off';
+    byId.set(o.id, c);
+    puppets.add(c);
+    setMode(c, 'puppet');
+    return;
+  }
   if (o.op === 'spawn') {
     const k = kinds[o.kind];
     if (!k) throw new Error(`unknown kind ${o.kind}`);
@@ -108,6 +157,24 @@ function applyOp(o) {
   if (o.op === 'resetStats') { for (const key in stats) stats[key] = 0; return; }
   const c = byId.get(o.id);
   if (!c) return;
+  if (c.puppet) {
+    if (o.op === 'despawn') {
+      setMode(c, 'off');
+      groupCount[c.group]--;
+      byId.delete(o.id);
+      puppets.delete(c);
+      return;
+    }
+    if (o.op === 'drive') {
+      c.puppet.setTarget(o.d, o.t);
+      if (c.mode === 'puppet' && !c.puppet.inScene) c.puppet.add(simTime);
+      return;
+    }
+    if (o.op === 'mode') { setMode(c, o.mode); return; }
+    if (o.op === 'ground') c.groundH = o.h;
+    // only the controller's body is steered, pushed or moved; the puppet follows its pose
+    if (c.mode !== 'ragdoll') return;
+  }
   switch (o.op) {
     case 'despawn': {
       c.removeFromScene();
@@ -160,16 +227,22 @@ async function controlStep() {
   }
   const t3 = performance.now();
   const scene = world.scene;
+  for (const c of puppets) c.puppet.clear();
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const c of byId.values()) {
       if (s === 0 && c.impulses.length) c.applyImpulses();
       if (c.pushes.length) c.applyForces();
     }
+    const ts = simTime - CONTROL_DT + (s + 1) * DT;
+    for (const c of puppets) if (c.puppet.inScene) c.puppet.drive(ts);
     scene.simulate(DT);
     scene.fetchResults(true);
+    for (const c of puppets) if (c.puppet.inScene) c.puppet.measure();
   }
+  for (const c of puppets) if (c.puppet.inScene) hits(c);
   const t4 = performance.now();
   for (const c of byId.values()) {
+    if (c.puppet && c.mode !== 'ragdoll') { record(c); continue; }
     c.endStep();
     const h = c.rootHeight();
     if (!(h > -1 && h < 50)) {
@@ -185,6 +258,30 @@ async function controlStep() {
   stats.obs += t1 - t0; stats.infer += t2 - t1; stats.apply += t3 - t2; stats.physics += t4 - t3; stats.total += t4 - t0;
 }
 
+// What the guest's parts received this step. Taking a hit head-on while moving is partly braced for (the
+// share of the impulse against the guest's own motion, up to `brace` at 4 m/s and over); beyond `knock`
+// (N s) the controller takes the body over, moving as the hit sent it.
+function hits(c) {
+  const p = c.puppet, j = p.j;
+  c.tickJ[0] += j[0]; c.tickJ[1] += j[1]; c.tickJ[2] += j[2];
+  c.tickPeak = Math.max(c.tickPeak, Math.hypot(j[0], j[1]));
+  const v = p.vel, sp = Math.hypot(v[0], v[1]);
+  let jx = j[0], jy = j[1];
+  if (sp > 0.3) {
+    const ux = v[0] / sp, uy = v[1] / sp;
+    const against = -(jx * ux + jy * uy);
+    if (against > 0) {
+      const k = against * c.brace * Math.min(1, sp / 4);
+      jx += ux * k; jy += uy * k;
+    }
+  }
+  if (Math.hypot(jx, jy) > c.knock) {
+    c.kick = [jx / p.mass, jy / p.mass];
+    c.knocked = true;
+    setMode(c, 'ragdoll');
+  }
+}
+
 function flags(c) {
   const sz = c.model.stand_z, h = c.rootHeight();
   c.down = h < DOWN_FRAC * sz;
@@ -198,7 +295,7 @@ function flags(c) {
 
 function record(c) {
   const t = c.prev; c.prev = c.cur; c.cur = t;
-  c.readPoses(c.cur, 0);
+  if (c.puppet && c.mode !== 'ragdoll') { c.puppet.readPoses(c.cur, 0); c.down = c.gettingUp = false; } else c.readPoses(c.cur, 0);
   if (c.fresh) { c.prev.set(c.cur); c.fresh = false; }
 }
 
@@ -222,7 +319,14 @@ function sendState(m, steps) {
     f[o + 2 * POSE + 1] = c.gettingUp ? 1 : 0;
     ids[i++] = c.id;
   }
-  post({ type: 'state', seq: m.seq, target: m.target, t: simTime, tPrev: simTime - CONTROL_DT, steps, n, ids, buf, stats: { ...stats } }, [buf, ids.buffer]);
+  // the guest's own bodies: mode, impulse received since the last state (game frame, N s), knocked over
+  const pup = [];
+  for (const c of puppets) {
+    const j = c.tickJ;
+    pup.push({ id: c.id, mode: c.mode, j: [j[0], j[2], -j[1]], peak: c.tickPeak, knocked: c.knocked });
+    j[0] = j[1] = j[2] = 0; c.tickPeak = 0; c.knocked = false;
+  }
+  post({ type: 'state', seq: m.seq, target: m.target, t: simTime, tPrev: simTime - CONTROL_DT, steps, n, ids, buf, puppets: pup, stats: { ...stats } }, [buf, ids.buffer]);
 }
 
 function report(err) { post({ type: 'error', message: String(err && err.stack || err) }); }

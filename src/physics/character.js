@@ -8,9 +8,10 @@ import {
 export const DT = 1 / 120, CONTROL_DT = 1 / 30, SUBSTEPS = 4;
 
 // Collision filter bits (word0 = own bits, word1 = bits it collides with; a pair collides when each side's
-// word0 meets the other's word1). Bit 0: character links. Bit 1: props. Bits 2..31: ground groups, one per
-// character up to 30 characters, shared above that.
-export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 30;
+// word0 meets the other's word1). Bit 0: character links. Bit 1: props. Bits 2..30: ground groups, one per
+// character up to 29 characters, shared above that. Bit 31: the guest's own body parts (puppet.js), which
+// touch characters but not each other.
+export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 29, BIT_PUPPET = 0x80000000;
 export const groundBit = g => (1 << (2 + g)) >>> 0;
 
 // Ground box: half extents, and how far the root may drift from its centre before it is moved under it again.
@@ -59,14 +60,36 @@ export function createWorld(PhysX) {
   return { PhysX, E, physics, scene, material, tmp };
 }
 
-function setVec(v, x, y, z) { v.set_x(x); v.set_y(y); v.set_z(z); return v; }
-function setTf(w, p, q) {
+export function setVec(v, x, y, z) { v.set_x(x); v.set_y(y); v.set_z(z); return v; }
+export function setTf(w, p, q) {
   const tf = w.tmp.tf;
   setVec(w.tmp.v, p[0], p[1], p[2]);
   const tq = w.tmp.q; tq.set_x(q[0]); tq.set_y(q[1]); tq.set_z(q[2]); tq.set_w(q[3]);
   tf.set_p(w.tmp.v); tf.set_q(tq);
   return tf;
 }
+/** One MJCF geom as a PhysX shape, posed in its body's frame (null for a type it does not know). */
+export function makeShape(w, geom, shapeFlags) {
+  const { PhysX, physics, material } = w;
+  let shape = null;
+  if (geom.type === 'sphere') {
+    shape = physics.createShape(new PhysX.PxSphereGeometry(geom.radius), material, true, shapeFlags);
+    shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
+  } else if (geom.type === 'capsule' && geom.fromto) {
+    const ft = geom.fromto;
+    const dx = ft[3] - ft[0], dy = ft[4] - ft[1], dz = ft[5] - ft[2];
+    const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    shape = physics.createShape(new PhysX.PxCapsuleGeometry(geom.radius, Math.max(len / 2, 0.001)), material, true, shapeFlags);
+    const dir = len > 0.001 ? [dx / len, dy / len, dz / len] : [1, 0, 0];
+    shape.setLocalPose(setTf(w, [(ft[0] + ft[3]) / 2, (ft[1] + ft[4]) / 2, (ft[2] + ft[5]) / 2], quatFromTwoVec([1, 0, 0], dir)));
+  } else if (geom.type === 'box') {
+    const he = geom.halfExtents;
+    shape = physics.createShape(new PhysX.PxBoxGeometry(he[0], he[1], he[2]), material, true, shapeFlags);
+    shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
+  }
+  return shape;
+}
+
 function rotZ(v, c, s) { return [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]]; }
 
 // The per-character ground: a static box whose top is at the ground height, moved along under the character.
@@ -98,22 +121,7 @@ export function createCharacter(w, model, characterCollision) {
     const wp = body.pos;
     const link = articulation.createLink(body.parent ? linkByName[body.parent] : null, setTf(w, [wp[0], wp[1], wp[2] + zOff], [0, 0, 0, 1]));
     for (const geom of body.geoms) {
-      let shape = null;
-      if (geom.type === 'sphere') {
-        shape = physics.createShape(new PhysX.PxSphereGeometry(geom.radius), material, true, shapeFlags);
-        shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
-      } else if (geom.type === 'capsule' && geom.fromto) {
-        const ft = geom.fromto;
-        const dx = ft[3] - ft[0], dy = ft[4] - ft[1], dz = ft[5] - ft[2];
-        const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        shape = physics.createShape(new PhysX.PxCapsuleGeometry(geom.radius, Math.max(len / 2, 0.001)), material, true, shapeFlags);
-        const dir = len > 0.001 ? [dx / len, dy / len, dz / len] : [1, 0, 0];
-        shape.setLocalPose(setTf(w, [(ft[0] + ft[3]) / 2, (ft[1] + ft[4]) / 2, (ft[2] + ft[5]) / 2], quatFromTwoVec([1, 0, 0], dir)));
-      } else if (geom.type === 'box') {
-        const he = geom.halfExtents;
-        shape = physics.createShape(new PhysX.PxBoxGeometry(he[0], he[1], he[2]), material, true, shapeFlags);
-        shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
-      }
+      const shape = makeShape(w, geom, shapeFlags);
       if (shape) { link.attachShape(shape); shapes.push(shape); }
     }
     if (body.mass && body.inertia && body.com) {
@@ -191,7 +199,7 @@ export function createCharacter(w, model, characterCollision) {
   function setFilter(group) {
     const gb = groundBit(group);
     const own = (BIT_CHAR | gb) >>> 0;
-    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR : 0)) >>> 0;
+    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR | BIT_PUPPET : 0)) >>> 0;
     // self collision goes through the same mask, so it is on only together with character collision
     filter.set_word0(own); filter.set_word1(mask);
     for (const s of shapes) s.setSimulationFilterData(filter);
