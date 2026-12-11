@@ -139,7 +139,7 @@ function place(holder, name, entry, parts, marks, lodParts) {
   const q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const base = new THREE.Matrix4(), tmp = new THREE.Matrix4();
   const limit = distanceLimit(entry);
-  const instances = (list, partList, mode, label) => {
+  const instances = (list, partList, mode, label, zone) => {
     const meshes = [];
     const box = new THREE.Box3();
     // where the shader measures a building's distance from: the origin of its instance matrix (core/lod.js)
@@ -150,7 +150,7 @@ function place(holder, name, entry, parts, marks, lodParts) {
       return new THREE.Vector3().setFromMatrixPosition(tmp.multiplyMatrices(base, partList[0].matrix));
     });
     for (const part of partList) {
-      const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode), list.length);
+      const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode, zone), list.length);
       list.forEach((m, i) => {
         q.setFromAxisAngle(Y, m.yaw);
         s.setScalar(m.props.scale || 1);
@@ -177,11 +177,12 @@ function place(holder, name, entry, parts, marks, lodParts) {
     }
     const far = vis.farZones.has(zone);
     if (!lodParts) {
-      vis.register({ ...instances(list, parts, far ? OUT2 : 0, 'lt'), tier: 'full', hasMid: false, limit, zone });
+      vis.register({ ...instances(list, parts, far ? OUT2 : 0, 'lt', far ? zone : undefined), tier: 'full', hasMid: false, limit, zone });
       continue;
     }
-    const full = vis.register({ ...instances(list, parts, OUT1, 'lt'), tier: 'full', hasMid: true, limit, zone });
-    const mid = instances(list, lodParts, IN1 | (far ? OUT2 : 0), 'ltmid');
+    // both give way at the land's own far boundary, which is nearer than D1 when the camera is in another land
+    const full = vis.register({ ...instances(list, parts, OUT1 | (far ? OUT2 : 0), 'lt', far ? zone : undefined), tier: 'full', hasMid: true, limit, zone });
+    const mid = instances(list, lodParts, IN1 | (far ? OUT2 : 0), 'ltmid', far ? zone : undefined);
     // the reduced model neither casts the moon's shadow nor masks the wet ground: the full one does both
     for (const m of mid.meshes) { m.userData.nkCast = false; m.castShadow = false; }
     mid.box.union(full.box);
@@ -242,7 +243,10 @@ export default {
             const parts = [];
             gltf.scene.traverse((o) => {
               if (!o.isMesh) return;
-              parts.push({ geometry: o.geometry, material: share(o.material, anisotropy), matrix: o.matrixWorld.clone() });
+              const material = share(o.material, anisotropy);
+              // the material library adds land palette, broad variation and a foot gradient by name (web/src/materials/catalogue.js)
+              try { ctx.materials?.catalogue?.(material, o.geometry, o.matrixWorld); } catch (e) { /* the building keeps its own look */ }
+              parts.push({ geometry: o.geometry, material, matrix: o.matrixWorld.clone() });
             });
             return parts;
           };

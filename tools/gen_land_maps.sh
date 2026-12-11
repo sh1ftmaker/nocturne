@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Painted top-down sub-map per land (Nano Banana through tools/gen_image.py), each from that land's plan plus
+# the canonical park map so palette, scale and rendering style match.  Usage: tools/gen_land_maps.sh [land ...]
+cd "$(dirname "$0")/.."
+COMMON="A painted top-down orthographic map (seen from directly above, no perspective, north up) of ONE district of NOCTURNE, a walled night-time fantasy theme park city. The first reference image is the measured plan of this district: follow it EXACTLY: same outline, same walls, same streets (pale lines), same building footprints (dark rectangles, paint each as a roof from above), same water, same round and square features in the same places, same proportions. The second reference image is the finished map of the whole park: match its painting style, palette, line weight, lighting and level of detail exactly, so this reads as a zoomed-in, more detailed sheet of the same map. Neighbouring districts at the edges of the frame are painted too, dimmer. Much finer detail than the park map: individual paving patterns, steps and stairs drawn as stairs, railings, lamp posts with warm glow pools, planters, benches, awnings, stalls, signs as blank shapes. Perpetual twilight, violet shadow, warm gold lantern light. No text, no labels, no legend, no people."
+declare -A P
+P[hub]="THE PROMISE: an old-town lantern-lit street (Lantern Row) running north from the entrance gate at the bottom, up a gentle ramp to a round cobbled plaza with a tiered fountain and a golden winged statue, ringed by timber and stone townhouses with terracotta and slate roofs; shops and cafes; a canal with a small arched footbridge (the Kissing Bridge) across the north side; five gates to the other districts. Warm amber and cream stone, wisteria, string lights."
+P[court]="THE GILDED COURT: white marble terraces climbing north by broad stairs toward the castle, gold-roofed pavilions and colonnades, a battlemented gate arch at the bottom centre, a carousel with white horses on the right, a ceremonial stage at the top centre, clipped hedges, marble fountains, red banners with gold trim. White, gold and crimson."
+P[hexwood]="HEXWOOD CARNIVAL: a gothic carnival on rising ground: a crooked midway of striped purple-and-black tents and game booths, leaning dark-roofed houses, a haunted manor on the west edge, a great ferris wheel with lantern cabins at the top left on a hill, a small outdoor reading stage beside it, twisted trees, pumpkin and candle light, iron fences. Purple, black, sickly green and orange glows."
+P[circuit]="VELVET CIRCUIT: a neon arcade district: a boulevard of dark blue flat-roofed arcades and clubs edged with magenta and cyan neon tube, a concert stage with lighting truss on the east edge, a steel roller coaster (Heartbreaker Express) looping over the yard in the top right with its station, a cafe, cable bridges, wet reflective asphalt and painted lane markings. Midnight blue, hot pink, cyan."
+P[lagoon]="SIREN'S LAGOON: a harbour street of red-roofed timber houses along the top, stairs and boardwalks down to a sunken turquoise lagoon, a pirate ship moored at the east quay, a waterfall and cave at the north end feeding the lagoon, a swinging-ship ride on the west side, a small boat ride dock at the south, rope, barrels, nets, lanterns on posts. Teal water, weathered wood, crimson and gold."
+P[revue]="THE VELVET REVUE: a theatre district: Marquee Row along the top with bulb-lit marquees, a sunken fan-shaped open-air theatre court with curved rows of seats facing a stage on the west side, a grand theatre building along the west wall, restaurants and bars along the south, red carpets, velvet ropes, searchlights. Crimson, pink, cream and gold bulbs."
+for z in "${@:-hub court hexwood circuit lagoon revue}"; do
+  for zz in $z; do
+    python3 tools/gen_image.py "docs/maps/painted/$zz.png" "$COMMON District: ${P[$zz]}" \
+      --ref "docs/maps/plan/${zz}_clean.png" --ref docs/maps/painted/park.jpg > "docs/maps/painted/$zz.log" 2>&1 &
+  done
+done
+wait
+tail -n1 docs/maps/painted/*.log

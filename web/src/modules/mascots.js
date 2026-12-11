@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Actor } from '../people/actor.js';
 import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, yawTo } from '../people/util.js';
+import { farBody } from '../people/farbody.js';
 
 let ctx = null;
 let data = null;
@@ -12,7 +13,7 @@ const list = [];
 const byId = new Map();
 let follower = null;
 let riding = false;
-let quietUntil = 0; // one voice at a time
+let quietUntil = 0; // one speaker at a time
 let now = 0;
 let frame = 0;
 
@@ -25,8 +26,8 @@ const _fwd = new THREE.Vector3();
 const _tgt = new THREE.Vector3();
 const _v = new THREE.Vector3();
 
-const busy = () => ctx.started === false || riding || !!ctx.dialogue?.active
-  || !!ctx.ui?.isModalOpen?.() || !!ctx.player.isLocked?.() || !!ctx.dates?.active;
+const busy = () => ctx.started === false || riding || !!ctx.talk?.active || !!ctx.holds?.active
+  || !!ctx.ui?.isModalOpen?.() || !!ctx.player.isLocked?.();
 
 function forward(out) {
   const f = ctx.player.forward?.();
@@ -36,27 +37,6 @@ function forward(out) {
 }
 
 // ---------------------------------------------------------------- decorations
-
-function labelSprite(name, title, color) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 128;
-  const g = c.getContext('2d');
-  g.textAlign = 'center';
-  g.shadowColor = 'rgba(20,0,30,0.95)';
-  g.shadowBlur = 12;
-  g.fillStyle = '#fff3dc';
-  g.font = '44px Didot, Cochin, Baskerville, Georgia, serif';
-  g.fillText(name, 256, 58, 500);
-  g.fillStyle = color;
-  g.font = 'italic 30px Didot, Cochin, Baskerville, Georgia, serif';
-  g.fillText(`♥ ${title} ♥`, 256, 102, 500);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
-  s.scale.set(1.7, 0.425, 1);
-  return s;
-}
 
 let blobTex = null;
 function blobShadow(radius, color) {
@@ -89,8 +69,7 @@ function say(m, lineId, fallbackText) {
   if (!text) return;
   const seconds = clamp(text.length * 0.065, 2.8, 9);
   quietUntil = now + seconds + 2.5;
-  ctx.ui.subtitle?.(m.name, text, seconds);
-  if (lineId) ctx.audio?.voice?.(lineId, { pos: m.actor.headPosition(new THREE.Vector3()) })?.catch?.(() => {});
+  ctx.together?.caption.say(() => m.actor.headPosition(_v.clone()), text);
 }
 
 function bark(m, anim) {
@@ -101,9 +80,13 @@ function bark(m, anim) {
     m.lastBark = line;
   }
   m.actor.play(anim || pick(['wave', 'beckon', 'wave', 'blowkiss', 'giggle']));
-  say(m, line, m.cast.court);
-  burst(m, 6);
-  ctx.audio?.sfx?.('heart', { pos: m.pos, volume: 0.5 });
+  say(m, line);
+}
+
+/** She caught you looking at her from across the way. */
+function noticed(m) {
+  m.actor.play(pick(['wave', 'beckon']));
+  say(m, null, ctx.talk?.moment(m.id, 'noticed_looking'));
 }
 
 function burst(who, n = 8) {
@@ -170,14 +153,28 @@ function behindPlayer(out, side = 1.3, back = 1.2) {
 function think(m, dt) {
   const p = ctx.player.position;
   const dist = flatDist(p, m.pos);
-  const level = ctx.affection?.get?.(m.id) || 0;
   m.timer -= dt;
   m.barkCooldown -= dt;
   m.courtCooldown -= dt;
+  m.talkCooldown -= dt;
   m.moving = 0;
 
   const free = !busy();
   const faceP = () => { m.yaw = dampAngle(m.yaw, yawTo(m.pos, p), 4, dt); };
+  const gaze = ctx.together?.gestures.gaze;
+  const looked = gaze && gaze.id === m.id ? gaze.seconds : 0;
+
+  // engagement is by body: stand near her, or look at her for a second or two, and she is talking to you
+  if (free && ctx.talk && Math.abs(p.y - m.pos.y) < 2.5 && (m.state === 'idle' || m.state === 'stroll' || m.state === 'return' || m.state === 'follow')) {
+    const close = m.state === 'follow' ? looked > 1.6 && playerSpeed < 0.3 : (dist < 3.3 && lingering > 0.8) || (looked > 1.1 && dist < 6);
+    if (m.talkCooldown <= 0 && close && ctx.talk.begin(m.id)) return dist;
+    if (m.state !== 'follow' && looked > 1.4 && dist >= 6 && dist < 16 && m.courtCooldown <= 0 && now > quietUntil - 2) {
+      noticed(m);
+      m.courtCooldown = 30;
+      m.barkCooldown = Math.max(m.barkCooldown, 12);
+      setState(m, 'approach', 9);
+    }
+  }
 
   // call out when someone comes near
   if (free && (m.state === 'idle' || m.state === 'stroll') && dist < 12 && m.barkCooldown <= 0 && now > quietUntil) {
@@ -190,7 +187,7 @@ function think(m, dt) {
     case 'idle': {
       if (dist < 12) faceP();
       else m.yaw = dampAngle(m.yaw, m.homeYaw, 2, dt);
-      if (free && dist < 8.5 && dist > 3 && m.courtCooldown <= 0 && lingering > (level > 40 ? 1.2 : 2.8)) {
+      if (free && dist < 8.5 && dist > 3 && m.courtCooldown <= 0 && lingering > (ctx.heart?.tier(m.id) > 1 ? 1.2 : 2.8)) {
         setState(m, 'approach', 8);
         break;
       }
@@ -213,34 +210,18 @@ function think(m, dt) {
       if ((dist < 6 && free) || walk(m, m.target, 0.85, dt) || m.timer <= 0 || m.stuck > 1) setState(m, 'idle', rand(3, 8));
       break;
     case 'approach': {
-      // never chases: gives up as soon as the guest walks away
-      if (!free || dist > 11 || m.timer <= 0 || m.stuck > 1 || flatDist(m.pos, m.home) > 8) {
+      // she comes over, but gives up as soon as the guest is plainly going somewhere else
+      if (!free || dist > 17 || m.timer <= 0 || m.stuck > 1 || flatDist(m.pos, m.home) > 14) {
         m.courtCooldown = 25;
         setState(m, 'return');
         break;
       }
-      if (walk(m, p, 1.15, dt, 2.5)) {
-        setState(m, 'court', 14);
-        m.actor.play(m.cast.courtAnim);
-        if (now > quietUntil - 1.5) {
-          const barks = data[m.id].barks || [];
-          say(m, barks.length ? pick(barks) : null, m.cast.court);
-        }
-        burst(m, 9);
-        m.courtCooldown = level > 40 ? 45 : 80;
+      if (walk(m, p, 1.7, dt, 2.6)) {
+        m.courtCooldown = 45;
+        if (!ctx.talk?.begin(m.id, 'approach')) setState(m, 'return', 1.5);
       }
       break;
     }
-    case 'court':
-      faceP();
-      if (dist > 5.5 || m.timer <= 0) {
-        m.actor.play(dist > 5.5 ? 'wave' : 'curtsy');
-        setState(m, 'return', 1.8);
-        m.courtCooldown = Math.max(m.courtCooldown, 60);
-      } else if (!m.actor.shot && Math.random() < dt * 0.4) {
-        m.actor.play(pick(['beckon', 'giggle', 'shy', 'pose']));
-      }
-      break;
     case 'return':
       if (m.timer > 0) { faceP(); break; }
       if (flatDist(m.pos, m.home) > 18 || m.stuck > 2.5) teleport(m, m.home, m.homeYaw);
@@ -278,18 +259,17 @@ function think(m, dt) {
       m.stage = null;
       faceP();
       break;
-    case 'date': // modules/dates.js moves her
-      m.moving = m.dateSpeed || 0;
-      break;
     case 'held':
       if (m.holdYaw !== undefined) m.yaw = dampAngle(m.yaw, m.holdYaw, 5, dt);
+      break;
+    case 'hold': // holds/engine.js moves her
       break;
     default:
       setState(m, 'idle', 2);
   }
 
   // personal space: she steps back rather than crowd a guest
-  if (m.state !== 'talk' && m.state !== 'held' && m.state !== 'follow' && m.state !== 'date' && dist < 1.1 && dist > 0.01) {
+  if (m.state !== 'talk' && m.state !== 'held' && m.state !== 'follow' && m.state !== 'hold' && dist < 1.1 && dist > 0.01) {
     m.pos.x += ((m.pos.x - p.x) / dist) * 1.1 * dt;
     m.pos.z += ((m.pos.z - p.z) / dist) * 1.1 * dt;
     ctx.world.collide?.(m.pos, 0.45);
@@ -306,7 +286,29 @@ const api = {
   get follower() { return follower ? follower.id : null; },
   play(id, anim, opts) { byId.get(id)?.actor.play(anim, opts); },
   burst,
+  walk,
   headPosition(id, out) { return byId.get(id).actor.headPosition(out); },
+
+  /** holds/engine.js takes her over until afterHold(). */
+  takeForHold(id) {
+    const m = byId.get(id);
+    if (!m || m.state === 'hold') return false;
+    m.holder = null;
+    m.stage = null;
+    m.actor.play('idle');
+    setState(m, 'hold');
+    return true;
+  },
+
+  afterHold(id) {
+    const m = byId.get(id);
+    if (!m || m.state !== 'hold') return;
+    m.courtCooldown = 40;
+    m.barkCooldown = 30;
+    m.talkCooldown = 3;
+    m.chatter = 40;
+    setState(m, follower === m ? 'follow' : ctx.talk?.active === id ? 'talk' : 'return', 4);
+  },
 
   /** She comes to a comfortable talking distance and faces the guest. */
   beginTalk(id) {
@@ -332,11 +334,13 @@ const api = {
   endTalk(id, { declined = false } = {}) {
     const m = byId.get(id);
     if (!m) return;
-    m.courtCooldown = declined ? 180 : 60;
-    m.barkCooldown = declined ? 90 : 40;
+    m.courtCooldown = declined ? 60 : 40;
+    m.barkCooldown = declined ? 45 : 30;
+    m.talkCooldown = declined ? 9 : 14;
     m.chatter = 40;
-    m.actor.play(declined ? 'bow' : 'wave');
-    setState(m, follower === m ? 'follow' : m.wasHeld ? 'held' : 'return', 2);
+    // when the guest walks off she goes back to her post, and a companion stops following
+    if (declined && follower === m) follower = null;
+    setState(m, follower === m ? 'follow' : m.wasHeld ? 'held' : 'return', declined ? 3.5 : 2);
   },
 
   follow(id) {
@@ -357,34 +361,10 @@ const api = {
     return true;
   },
 
-  /** Hand in hand: modules/dates.js takes her over until give(). */
-  take(id) {
-    const m = byId.get(id);
-    if (!m) return null;
-    m.stage = null;
-    m.holder = null;
-    m.wasHeld = false;
-    setState(m, 'date');
-    m.dateSpeed = 0;
-    m.dateLook = null;
-    return m;
-  },
-
-  give(id) {
-    const m = byId.get(id);
-    if (!m || m.state !== 'date') return;
-    m.dateLook = null;
-    m.courtCooldown = 90;
-    m.barkCooldown = 40;
-    m.chatter = 40;
-    if (follower !== m && (flatDist(m.pos, m.home) > 14 || Math.abs(m.pos.y - m.home.y) > 0.3)) teleport(m, m.home, m.homeYaw);
-    setState(m, follower === m ? 'follow' : 'return', 0.5);
-  },
-
   /** For shows or photo set-ups: park a mascot somewhere until release(). */
   hold(id, owner, { pos, yaw, anim } = {}) {
     const m = byId.get(id);
-    if (!m || m.state === 'talk' || m.state === 'date' || follower === m) return false;
+    if (!m || m.state === 'talk' || m.state === 'hold' || follower === m) return false;
     m.holder = owner;
     setState(m, 'held');
     if (pos) teleport(m, pos, yaw);
@@ -424,9 +404,6 @@ async function create(id) {
   root.position.copy(home);
   root.rotation.y = homeYaw;
   const name = d.name || cast.name;
-  const label = labelSprite(name, d.title || cast.title, color);
-  label.position.y = 2.5;
-  root.add(label);
   root.add(blobShadow(0.8, '#12001c'));
   const glow = blobShadow(1.5, color);
   glow.position.y = 0.06;
@@ -444,34 +421,26 @@ async function create(id) {
   }
 
   const m = {
-    id, name, cast, color, actor, root, label,
+    id, name, cast, color, actor, root,
     home, homeYaw, yaw: homeYaw, pos: root.position,
     target: home.clone(), stage: null,
     state: 'idle', timer: rand(1, 5), stuck: 0, moving: 0,
-    barkCooldown: rand(1, 4), courtCooldown: rand(8, 20), chatter: 30,
+    barkCooldown: rand(1, 4), courtCooldown: rand(8, 20), talkCooldown: 0, chatter: 30,
     lastBark: null, catching: false, holder: null, wasHeld: false, holdYaw: undefined, lag: 0,
     get position() { return this.pos; },
   };
 
-  ctx.interact?.add({
-    pos: () => m.pos,
-    radius: 3.5,
-    label: () => (follower === m ? `A word with ${cast.short}` : `Meet ${m.name} tonight`),
-    onUse: () => {
-      if (ctx.dialogue) ctx.dialogue.open(id);
-      else bark(m, cast.courtAnim);
-    },
-    enabled: () => {
-      if (riding || ctx.dialogue?.active || ctx.dates?.active || m.state === 'date') return false;
-      if (follower !== m) return true;
-      // a companion must not hog the E key: look at her to talk
-      forward(_fwd);
-      const dx = m.pos.x - ctx.player.position.x;
-      const dz = m.pos.z - ctx.player.position.z;
-      return (dx * _fwd.x + dz * _fwd.z) / (Math.hypot(dx, dz) || 1) > 0.8;
-    },
-  });
   return m;
+}
+
+// A mascot is some 50,000 triangles. She is not drawn where she would stand a dozen pixels tall (95 m at the
+// walking lens, further through a longer one; height counts), nor, from 25 m on, behind a house row or a wall
+// (the OCCLUDER marks, core/world.js vis.behind).
+function worthDrawing(m) {
+  const vis = ctx.world.vis;
+  const d = ctx.camera.position.distanceTo(m.pos);
+  if (d > 95 * Math.max(1, vis.lod?.scale || 1)) return false;
+  return !(d > 25 && vis.behind?.(m.pos, 1.7, 3.4));
 }
 
 export default {
@@ -497,7 +466,7 @@ export default {
     // list when she is ready; if her files are missing the park carries on without her.
     import('../people/wanderer.js')
       .then(({ createWanderer }) => createWanderer(ctx, {
-        walk, teleport, burst, busy, forward, labelSprite, blobShadow,
+        walk, teleport, burst, busy, forward, blobShadow,
         quiet: () => now > quietUntil,
         hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
         playerSpeed: () => playerSpeed,
@@ -525,11 +494,8 @@ export default {
         }, 120);
       }
     });
-    ctx.bus.on('affection:change', (e) => {
-      if (e && e.delta > 0) {
-        burst(e.id, Math.min(18, 4 + e.delta * 2));
-        ctx.audio?.sfx?.('heart', { pos: byId.get(e.id)?.pos });
-      }
+    ctx.bus.on('heart:warmth', (e) => {
+      if (e && e.delta >= 3) burst(e.id, Math.min(12, 2 + e.delta));
     });
     ctx.bus.on('show:start', (e) => {
       for (const m of list) {
@@ -548,21 +514,24 @@ export default {
     dt = Math.min(dt, 0.1);
     now += dt;
     frame++;
+    ctx.together?.update(dt);
     const p = ctx.player.position;
     const moved = Math.hypot(p.x - playerPrev.x, p.z - playerPrev.z);
     playerPrev.copy(p);
     if (dt > 0) playerSpeed += (Math.min(8, moved / dt) - playerSpeed) * Math.min(1, dt * 8);
     lingering = playerSpeed < 0.6 ? lingering + dt : 0;
 
-    const talking = ctx.dialogue?.active || null;
+    let nearest = null, nearestDist = 5.5;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
-      const dist = m.think ? m.think(dt) : think(m, dt); // hook: the wanderer brings her own brain
+      // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
+      const dist = m.state === 'hold' ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
       m.root.rotation.y = m.yaw;
       const camDist = flatDist(ctx.camera.position, m.pos);
-      const visible = camDist < 150 && !(riding && follower === m && m.state !== 'date');
+      const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);
       m.root.visible = visible;
-      m.label.visible = !talking && !ctx.dates?.active && camDist > 3 && camDist < 24 && follower !== m && m.state !== 'date';
+      farBody(m.root, camDist, ctx.world.vis.lod?.scale); // from 14 m on a coarse copy: a seventh of her triangles
+      if (visible && dist < nearestDist && Math.abs(m.pos.y - p.y) < 3) { nearest = m; nearestDist = dist; }
       if (m.moving) m.actor.setBase('walk', m.moving);
       else if (m.actor.base === 'walk') m.actor.setBase('idle');
       if (!visible) continue;
@@ -570,12 +539,13 @@ export default {
       m.lag += dt;
       if (camDist > 55 && (frame + i) % 4) continue;
       let look = null;
-      if (talking === m.id) look = _look.copy(ctx.camera.position);
-      else if (m.state === 'date') look = m.dateLook;
+      if (m.state === 'hold') look = m.holdLook;
       else if (dist < 14 && !riding) look = _look.set(p.x, p.y + 1.65, p.z);
       m.actor.update(Math.min(m.lag, 0.12), look);
       m.lag = 0;
     }
+    // the guest's camera makes room for whoever is close
+    ctx.player.focus = nearest ? nearest.pos : null;
     hearts.update(dt);
   },
 };

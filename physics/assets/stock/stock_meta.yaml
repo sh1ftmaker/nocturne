@@ -1,0 +1,25 @@
+name: stock
+height: 1.611
+root_height: 0.8814
+sole: 0.05
+leg_length: 0.8314
+total_mass: 50.05
+mass: {pelvis: 9.996, torso: 12.014, head: 3.882, upper_arm: 1.624, lower_arm: 1.093, hand: 0.5, thigh: 4.743, shin: 3.119, foot: 1.0}
+scale: 1.0
+time_scale: 1.0
+stock_sole: 0.05
+contact_height: 0.0646
+init_pose: [0, 0, 0.8834, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5708, 0.0, 0.0, 0.0, -1.5708, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+gain_scale: {abdomen: 1.0, neck: 1.0, shoulder: 1.0, elbow: 1.0, hip: 1.0, knee: 1.0, ankle: 1.0}
+gains_k_d_limit_armature:
+  abdomen: [1000.0, 100.0, 200.0, 0.02]
+  neck: [100.0, 10.0, 50.0, 0.01]
+  shoulder: [400.0, 40.0, 100.0, 0.02]
+  elbow: [300.0, 30.0, 70.0, 0.01]
+  hip: [500.0, 50.0, 200.0, 0.02]
+  knee: [500.0, 50.0, 150.0, 0.02]
+  ankle: [400.0, 40.0, 90.0, 0.01]
+body_radius: {pelvis: 0.01999999999999999, torso: -0.009999999999999995, head: 0.095, upper_arm: 0.045, lower_arm: 0.04, hand: 0.04, thigh: 0.055, shin: 0.05, foot: 0.05}
+stock_body_radius: {pelvis: 0.01999999999999999, torso: -0.009999999999999995, head: 0.095, upper_arm: 0.045, lower_arm: 0.04, hand: 0.04, thigh: 0.055, shin: 0.05, foot: 0.05}
+head_center_offset: {mascot: 0.175, stock: 0.175}
+fall_init_motions: [humanoid_getup_facedown.pkl, humanoid_getup_faceup.pkl]

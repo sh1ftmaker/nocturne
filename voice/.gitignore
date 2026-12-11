@@ -1,0 +1,24 @@
+# voice pipeline: keep scripts, configs and notes; ignore everything heavy or generated
+/env/
+/models/
+/cache/
+/bin/
+/logs/
+/out/
+/takes/
+/refs/**/*.wav
+/refs/**/*.flac
+/refs/**/*.m4a
+*.gguf
+*.safetensors
+*.pth
+*.ckpt
+*.bin
+*.wav
+*.flac
+*.m4a
+*.mp3
+*.log
+__pycache__/
+*.pyc
+.venv/

@@ -113,7 +113,7 @@ export function createFinale(ctx, { sparks }) {
     },
 
     action: {
-      label: 'Aim your wish upward',
+      label: 'Launch a heart firework',
       use() {
         const p = ctx.player.position;
         const from = v3(p.x, p.y + 1, p.z).addScaledVector(ctx.player.forward(v3()), 4);

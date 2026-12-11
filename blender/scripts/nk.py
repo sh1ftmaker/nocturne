@@ -3,8 +3,9 @@
 Coordinates are Blender's: +X east, +Y north, +Z up, metres, origin = fountain centre.
 yaw is radians about +Z; yaw 0 means "faces south (-Y)"; the facing vector is (sin yaw, -cos yaw).
 
-Geometry is accumulated in buckets and written as ONE mesh per (group, material), so call the
-primitives as often as you like: draw calls stay low. Box-projected UVs are 1 unit = 1 metre.
+Geometry is accumulated in buckets and written as ONE mesh per (group, material) and, for static scenery,
+per 40 to 80 m of ground (see "export-time batching" at build()), so call the primitives as often as
+you like: draw calls stay low. Every material you add is at least one more draw call per 80 m, though. Box-projected UVs are 1 unit = 1 metre.
 Textures are NOT authored here: the web runtime textures materials by NAME.
 
 A zone script looks like:
@@ -508,11 +509,113 @@ def _box_uv(me):
             uvl.data[li].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
 
 
+# ---- export-time batching of static geometry (draw calls) ----------------------------------------------
+# A land's static geometry reaches build() as one bucket per (material, CHUNK cell). With 50 to 90 materials
+# a land that was 500 meshes, most of them under 200 triangles, and every one a draw call. build() therefore
+# regroups the static buckets per material before it makes objects:
+#   * a material with MERGE_TRIS triangles or fewer in the whole land is ONE mesh (culling a few thousand
+#     triangles saves less than the draw calls of cutting them up cost);
+#   * a heavier one is cut into MERGE_CELL x MERGE_TOP blocks (80 m), and a block that is still heavier than
+#     MERGE_TRIS into MERGE_CELL (40 m) cells, so the big surfaces (paving, walls, rock) are still culled by
+#     frustum, distance and occlusion cell by cell.
+# A bucket may carry vertex colours (b["c"], one RGBA per vertex, e.g. from nkbake): they are kept, and
+# written as the colour attribute "Color" (COLOR_0); buckets without get white where others have colours.
+# Left exactly as authored: DYN groups (animated, addressed by name), the sky group (nk.sky(): always drawn,
+# and web/src/light measures its meshes one by one), water / waterfall / foam meshes (web/src/water and the
+# sound of the falls read them mesh by mesh), see-through materials (they are sorted per mesh), and anything
+# in a nk.solo() group. Mesh names stay static_<material>; UVs are box-projected from world positions, so
+# merging changes no vertex, normal or UV. Nothing a land script has to call: it is the default.
+# Opt out: one piece with group=nk.solo("name"); a whole build with nk.MERGE = False or NK_MERGE=0.
+MERGE = os.environ.get("NK_MERGE", "1") != "0"
+MERGE_CELL = 40.0     # metres: the cell of heavy materials
+MERGE_TOP = 2         # blocks of MERGE_CELL * MERGE_TOP metres come before cells
+MERGE_TRIS = 6000     # a land or block of one material with more triangles than this is cut up
+_NO_MERGE = ("water", "fall", "foam")
+
+
+def solo(name, pivot=(0, 0, 0)):
+    """Opt a piece out of the export-time merge: pass the returned id as group= to the primitives that make
+    it (positions stay in WORLD coordinates). It is exported as node 'KEEP__<name>' with one mesh per
+    material, never joined with anything else, and is otherwise ordinary static scenery (not animated, no
+    manifest mark). Use it for a thing the web must find or hide by itself; for moving parts use group()."""
+    _groups[name] = (Vector(pivot), "KEEP")
+    return name
+
+
+def _alpha(mat):
+    d = _custom.get(mat) or PALETTE.get(mat)
+    return bool(d) and d[5] < 1
+
+
+def _static_plan():
+    """The static buckets regrouped for export: [(material, [bucket, ...]), ...] (see the note above)."""
+    fixed, loose = [], {}
+    for (gid, mat, chunk), b in _buckets.items():
+        if gid is not None or not b["f"]:
+            continue
+        if not MERGE or _alpha(mat) or any(w in mat for w in _NO_MERGE):
+            fixed.append((mat, [b]))
+            continue
+        xs = [v.x for v in b["v"]]
+        ys = [v.y for v in b["v"]]
+        loose.setdefault(mat, []).append(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
+                                          sum(len(f) - 2 for f in b["f"]), b))
+    out = []
+
+    def split(mat, items, size):
+        if size < MERGE_CELL or sum(i[2] for i in items) <= MERGE_TRIS:
+            out.append((mat, [i[3] for i in items]))
+            return
+        cells = {}
+        for i in items:
+            cells.setdefault((math.floor(i[0] / size), math.floor(i[1] / size)), []).append(i)
+        for key in sorted(cells):
+            split(mat, cells[key], size / 2)
+
+    for mat in loose:
+        if sum(i[2] for i in loose[mat]) <= MERGE_TRIS:
+            out.append((mat, [i[3] for i in loose[mat]]))      # a light material: one mesh for the land
+        else:
+            split(mat, loose[mat], MERGE_CELL * MERGE_TOP)
+    return out + fixed
+
+
+def _mesh_object(name, mat, parts, off):
+    me = bpy.data.meshes.new(name)
+    verts, faces, smooth = [], [], []
+    coloured = any(b.get("c") for b in parts)
+    cols = []
+    for b in parts:
+        n = len(verts)
+        verts.extend(v - off for v in b["v"])
+        faces.extend(b["f"] if n == 0 else [[n + i for i in f] for f in b["f"]])
+        smooth.extend(b["s"])
+        if coloured:
+            c = b.get("c") or ()
+            for i in range(len(b["v"])):
+                rgba = c[i] if i < len(c) else (1.0, 1.0, 1.0, 1.0)
+                cols.extend((rgba[0], rgba[1], rgba[2], rgba[3] if len(rgba) > 3 else 1.0))
+    me.from_pydata(verts, [], faces)
+    me.update()
+    me.polygons.foreach_set("use_smooth", smooth)
+    _box_uv(me)
+    if coloured:
+        attr = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+        attr.data.foreach_set("color", cols)
+        me.color_attributes.active_color = attr
+        me.color_attributes.render_color_index = 0
+        _state["coloured"] = True
+    me.materials.append(_material(mat))
+    ob = bpy.data.objects.new(me.name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def build(kit_names=False):
     """Turn the buckets into Blender objects. Returns triangle count."""
     parents, tris = {}, 0
     for gid, (pivot, kind) in _groups.items():
-        e = bpy.data.objects.new(gid if kit_names else f"DYN__{gid}", None)
+        e = bpy.data.objects.new(gid if kit_names else f"KEEP__{gid}" if kind == "KEEP" else f"DYN__{gid}", None)
         e.location = pivot
         bpy.context.scene.collection.objects.link(e)
         parents[gid] = (e, pivot)
@@ -520,19 +623,18 @@ def build(kit_names=False):
         e = bpy.data.objects.new(f"SKY__{_state['zone'] or 'zone'}", None)
         bpy.context.scene.collection.objects.link(e)
         parents["sky"] = (e, Vector((0, 0, 0)))
+    zero = Vector((0, 0, 0))
+    plan = _static_plan()
+    for mat, parts in plan:
+        _mesh_object(f"static_{mat}", mat, parts, zero)
     for (gid, mat, _chunk), b in _buckets.items():
-        off = parents[gid][1] if gid else Vector((0, 0, 0))
-        me = bpy.data.meshes.new(f"{gid or 'static'}_{mat}")
-        me.from_pydata([v - off for v in b["v"]], [], b["f"])
-        me.update()
-        me.polygons.foreach_set("use_smooth", b["s"])
-        _box_uv(me)
-        me.materials.append(_material(mat))
-        ob = bpy.data.objects.new(me.name, me)
-        bpy.context.scene.collection.objects.link(ob)
-        if gid:
-            ob.parent = parents[gid][0]
         tris += sum(len(f) - 2 for f in b["f"])
+        if gid is None:
+            continue
+        ob = _mesh_object(f"{gid}_{mat}", mat, [b], parents[gid][1])
+        ob.parent = parents[gid][0]
+    _state["meshes"] = len(plan) + sum(1 for k in _buckets if k[0] is not None)
+    _state["static_meshes"] = (sum(1 for k, b in _buckets.items() if k[0] is None and b["f"]), len(plan))
     return tris
 
 
@@ -544,18 +646,208 @@ def export(name, preview=None, kit=False):
     if _state["capturing"]:
         raise _Captured()
     _ground_mark()
-    tris = build(kit_names=kit)
+    # nkbake hook: before merge. Whatever bakes per-vertex data goes on THIS line, before build(): it works on
+    # nk._buckets (key (group, material, chunk) -> {"v": [Vector], "f": [[i, ...]], "s": [smooth]}) and stores
+    # one RGBA per vertex as bucket["c"]; build() carries "c" through the merge and exports it as COLOR_0.
+    if not kit:
+        _audit_winding()          # before the bake: it splits vertices, and this reads solids by their welds
+    import nkbake; nkbake.hook(sys.modules[__name__], name, kit)  # NKBAKE: AO / curvature / height -> bucket["c"] (NK_BAKE=0 = off; never fails a build)
+    _state["coloured"] = False
+    if not kit:
+        _audit_facing()
+    # nkmat hook: AFTER any bake, before the merge. Material names that are one shader material in the game
+    # (docs/materials/AUTHORING.md) are folded into one name, their tint kept as a role in the vertex colour's
+    # alpha: fewer names = fewer draw calls. NK_MATMERGE=0 switches it off; a failure only skips it.
+    if not kit:
+        try:
+            import nkmat
+            if nkmat.consolidate() and any(b.get("c") for b in _buckets.values()):
+                pass
+        except Exception as e:  # noqa: BLE001 - never fail a land build over a material table
+            print(f"NKMAT skipped: {e!r}")
+    tris = build(kit_names=kit)   # static buckets are merged per material here (see "export-time batching")
     out = os.path.join(OUT_GLB_DIR, f"{name}.glb")
+    more = {"export_vertex_color": "ACTIVE", "export_all_vertex_colors": False} if _state["coloured"] else {}
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True,
-                              export_cameras=False, export_lights=False, export_extras=False)
+                              export_cameras=False, export_lights=False, export_extras=False, **more)
+    nkbake.after_export(out)      # NKBAKE: packs the land's COLOR_0 to 8 bits; the far version is made after it
     if not kit:
         with open(os.path.join(OUT_MANIFEST_DIR, f"{name}.json"), "w") as f:
             json.dump(_manifest, f)
-    print(f"NK {name}: {tris} tris, {len(_buckets)} meshes, {os.path.getsize(out) // 1024} KB, "
-          f"{len(_manifest)} marks")
+    before, after = _state.get("static_meshes", (0, 0))
+    print(f"NK {name}: {tris} tris, {_state.get('meshes', len(_buckets))} meshes (static {before} -> {after} "
+          f"merged), {os.path.getsize(out) // 1024} KB, {len(_manifest)} marks")
+    if not kit:
+        _far(name)
     if preview and "--no-preview" not in sys.argv:
         render_previews(name, preview)
     return tris
+
+
+def _audit_winding():
+    """Warn about closed solids that are inside out. A box, wall or prism whose faces are wound the wrong way
+    has normals pointing INTO it: the web culls back faces and lights by the normal, so you see its far
+    inner faces, lit from the wrong side, and the bake shades it as a hole. Checked: every piece (faces
+    sharing vertices) of the static buckets and groups that is closed and consistently wound (each edge
+    used once in each direction); its signed volume must be positive. Open sheets are not judged here
+    (_audit_facing does the ground strips). Sets _state["inside_out"] = {material: pieces}."""
+    found = {}
+    for (gid, mat, _chunk), b in _buckets.items():
+        if gid == "sky" or not b["f"]:
+            continue
+        V, F = b["v"], b["f"]
+        par = list(range(len(V)))
+
+        def find(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for f in F:
+            r = find(f[0])
+            for i in f[1:]:
+                par[find(i)] = r
+        isl = {}
+        for fi, f in enumerate(F):
+            isl.setdefault(find(f[0]), []).append(fi)
+        for faces in isl.values():
+            if len(faces) < 4:
+                continue
+            edges = {}
+            ok = True
+            for fi in faces:
+                f = F[fi]
+                for k in range(len(f)):
+                    e = (f[k], f[(k + 1) % len(f)])
+                    if e in edges:
+                        ok = False
+                        break
+                    edges[e] = 1
+                if not ok:
+                    break
+            if not ok or any((e[1], e[0]) not in edges for e in edges):
+                continue
+            o = V[F[faces[0]][0]]
+            vol = 0.0
+            for fi in faces:
+                f = F[fi]
+                p0 = V[f[0]] - o
+                for k in range(1, len(f) - 1):
+                    vol += p0.dot((V[f[k]] - o).cross(V[f[k + 1]] - o))
+            if vol < -1e-7:
+                r = found.setdefault(mat, [0, 0.0, (o.x, o.y, o.z)])
+                r[0] += 1
+                r[1] += -vol / 6
+    for mat, (n, vol, (x, y, z)) in sorted(found.items(), key=lambda kv: -kv[1][1]):
+        print(f"NK WARNING: {n} closed solids of '{mat}' ({vol:.1f} m3, e.g. at {x:.0f}, {y:.0f}, {z:.0f}) are INSIDE "
+              f"OUT: their faces point inward, so the web lights them from the wrong side. Reverse the vertex "
+              f"order of their faces (outlines counter-clockwise seen from above).")
+    _state["inside_out"] = {m: r[0] for m, r in found.items()}
+
+
+def _audit_facing():
+    """Warn about ground strips that face DOWN. The web culls back faces, so a carpet, road or decal wound
+    clockwise (seen from above) is invisible in the park. Reported: loose pieces (islands of faces sharing
+    vertices) made ONLY of downward faces, lying 0.01 to 0.3 m over the terrain or a walk surface, with nothing
+    of the same material facing up just above them (that would be the underside of a slab or a post)."""
+    if not (_state.get("terrain") or _state.get("walks")):
+        return
+    found = {}
+    for (gid, mat, _chunk), b in _buckets.items():
+        if gid is not None:
+            continue
+        V, F = b["v"], b["f"]
+        info = []          # per face: (nz, cx, cy, cz, area)
+        low = False
+        for f in F:
+            nx = ny = nz = 0.0
+            m = len(f)
+            for k in range(m):            # Newell
+                p, q = V[f[k]], V[f[(k + 1) % m]]
+                nx += (p.y - q.y) * (p.z + q.z)
+                ny += (p.z - q.z) * (p.x + q.x)
+                nz += (p.x - q.x) * (p.y + q.y)
+            ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+            c = (sum(V[i].x for i in f) / m, sum(V[i].y for i in f) / m, sum(V[i].z for i in f) / m) if m else (0, 0, 0)
+            info.append((nz / ln if ln > 1e-9 else 0.0, c[0], c[1], c[2], ln / 2))
+        down = []
+        for fi, (nz, cx, cy, cz, _a) in enumerate(info):
+            if nz < -0.7:
+                try:
+                    g = ground(cx, cy, cz)
+                except Exception:  # noqa: BLE001
+                    continue
+                if 0.01 <= cz - g <= 0.3:
+                    down.append(fi)
+        if not down:
+            continue
+        par = list(range(len(V)))
+
+        def find(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for f in F:
+            r = find(f[0])
+            for i in f[1:]:
+                par[find(i)] = r
+        isl = {}
+        for fi, f in enumerate(F):
+            isl.setdefault(find(f[0]), []).append(fi)
+        ups = {}
+        for nz, cx, cy, cz, _a in info:
+            if nz > 0.7:
+                ups.setdefault((math.floor(cx), math.floor(cy)), []).append(cz)
+        for root in {find(F[fi][0]) for fi in down}:
+            faces = isl[root]
+            if any(info[fi][0] >= -0.7 for fi in faces):
+                continue
+            covered = 0
+            for fi in faces:
+                _nz, cx, cy, cz, _a = info[fi]
+                i, j = math.floor(cx), math.floor(cy)
+                if any(cz < z < cz + 4.0 for di in (-1, 0, 1) for dj in (-1, 0, 1) for z in ups.get((i + di, j + dj), ())):
+                    covered += 1
+            if covered * 2 > len(faces):
+                continue
+            r = found.setdefault(mat, [0, 0.0, info[faces[0]][1:3]])
+            r[0] += len(faces)
+            r[1] += sum(info[fi][4] for fi in faces)
+    for mat, (n, area, (x, y)) in sorted(found.items(), key=lambda kv: -kv[1][1]):
+        if area < 0.5:
+            continue
+        print(f"NK WARNING: {n} ground faces of '{mat}' ({area:.1f} m2, e.g. at {x:.0f}, {y:.0f}) face DOWN: "
+              f"invisible in the web (back faces are culled). Wind the strip counter-clockwise seen from above.")
+    _state["facing_down"] = {m: r[0] for m, r in found.items()}
+
+
+def _far(name):
+    """Rebuild the land's far version (build_far.py) from what was just written, so the runtime never falls
+    back to drawing the whole land from everywhere: web/src/core/world.js ignores a far land that was made
+    from another GLB or manifest, and a land drawn in full from across the park costs hundreds of draw calls.
+    About 5 s; NK_FAR=0 skips it. A failure is reported and does not fail the land's build."""
+    import subprocess
+    try:
+        zones = park.ORDER
+    except Exception:  # noqa: BLE001
+        zones = ()
+    if name not in zones or os.environ.get("NK_FAR", "1") == "0":
+        return
+    env = dict(os.environ)
+    env["NK_WEB"] = os.environ.get("NK_OUT") or os.path.join(ROOT, "web")
+    cmd = [bpy.app.binary_path, "-b", "--factory-startup", "--python-exit-code", "1",
+           "-P", os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_far.py"), "--", name]
+    try:
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+        line = next((ln for ln in r.stdout.splitlines() if ln.startswith("FAR ")), "")
+        if r.returncode == 0:
+            print(f"NK {line or 'far version rebuilt'}")
+        else:
+            print(f"NK WARNING: far version of {name} NOT rebuilt (build_far.py exit {r.returncode}); the web will "
+                  f"draw this land in full from everywhere until it is:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-6:]))
+    except Exception as e:  # noqa: BLE001
+        print(f"NK WARNING: far version of {name} NOT rebuilt ({e})")
 
 
 def render_previews(name, views, res=(1280, 720)):
@@ -883,7 +1175,10 @@ def road_on(points, width, mat, lift=0.035, step=1.5, closed=False):
         rows.append(row)
     for i in range(n if closed else n - 1):
         a, b = rows[i], rows[(i + 1) % n]
-        add([a[0], a[1], a[2], b[0], b[1], b[2]], [[0, 1, 4, 3], [1, 2, 5, 4]], mat, None, True)
+        # a[0] is the RIGHT edge of the strip (a[2] the left), so the faces run right, next right, next centre,
+        # centre: counter-clockwise seen from above. (They were wound the other way and faced down: the web
+        # culls back faces, so every strip was invisible.)
+        add([a[0], a[1], a[2], b[0], b[1], b[2]], [[0, 3, 4, 1], [1, 4, 5, 2]], mat, None, True)
 
 
 def _resample(pts, step, closed=False):
@@ -996,7 +1291,10 @@ def _wall_seg(p, q, thick, zb0, zb1, zt0, zt1, mat, group=None):
     d.normalize()
     s = Vector((-d.y, d.x, 0)) * (thick / 2)
     P = lambda v, z: Vector((v.x, v.y, z))
-    v = [P(p - s, zb0), P(p + s, zb0), P(q + s, zb1), P(q - s, zb1), P(p - s, zt0), P(p + s, zt0), P(q + s, zt1), P(q - s, zt1)]
+    # the ring runs p+s, p-s, q-s, q+s: counter-clockwise seen from above, which is what the face list below
+    # needs for outward normals. (It ran clockwise, so every wall, cap, stair cheek and bridge parapet was
+    # inside out: lit from the wrong side in the game, back faces showing through.)
+    v = [P(p + s, zb0), P(p - s, zb0), P(q - s, zb1), P(q + s, zb1), P(p + s, zt0), P(p - s, zt0), P(q - s, zt1), P(q + s, zt1)]
     add(v, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], mat, group)
 
 
@@ -1076,12 +1374,108 @@ def bridge(a, b, width, mat="stone_castle", hump=0.0, deck_mat=None, parapet=1.0
     return top
 
 
-def water(poly, z, mat="water"):
-    """A flat sheet of water (2D outline, convex). Nobody walks or stands where the ground is more than 0.25 m
-    under it (the WATER mark tells the web); shallower than that is a paddle."""
-    add([(x, y, z) for x, y in poly], [list(range(len(poly)))], mat)
+def _wprops(style=None, tint=None, glow=None, seed=None, **more):
+    """Optional water props: only what was given goes into the manifest (the runtime has a default for all)."""
+    p = {}
+    for k, v in (("style", style), ("tint", tint), ("glow", glow), ("seed", seed)) + tuple(more.items()):
+        if v is not None:
+            p[k] = round(v, 3) if isinstance(v, float) else v
+    return p
+
+
+def water(poly, z, mat="water", style=None, glow=None, depth=None, tint=None, wave=None, foam=None, life=None,
+          light=None, mesh=True, id="sheet"):
+    """A flat sheet of water (2D outline). Nobody walks or stands where the ground is more than 0.25 m
+    under it (the WATER mark tells the web); shallower than that is a paddle.
+    The web runtime draws the water itself from the mark (docs/water/AUTHORING.md): model the BED and the
+    banks under it, the look comes from these optional arguments:
+      style  lagoon | canal | pool | poison | fountain | neon | moat | moon (default: the land's own)
+      tint   "#rrggbb" replaces the style's accent colour;  glow  0..2 scales how luminous it is
+      depth  metres, used only where the land has no bed under the water (default 1.6)
+      wave   0 (glass) .. 1 (open lagoon);  foam  0..1 shoreline foam;  light  0..2 glow cast on the land
+      life   "jellyfish" | "lilies" or {"jellyfish": 6, "lilies": 10}: lights under / on the surface
+      mesh   False: do not add the flat mesh (allows a concave outline; the mesh is only a stand-in)"""
+    if mesh:
+        add([(x, y, z) for x, y in poly], [list(range(len(poly)))], mat)
     cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
-    mark("WATER", "sheet", (cx, cy, z), 0, poly=[[round(x, 2), round(-y, 2)] for x, y in poly])
+    mark("WATER", id, (cx, cy, z), 0, poly=[[round(x, 2), round(-y, 2)] for x, y in poly],
+         **_wprops(style, tint, glow, depth=depth, wave=wave, foam=foam, life=life, light=light))
+
+
+def _lip(top, width, yaw):
+    """(a, b, yaw) of a lip given as two ends, or as a centre point with a width and a facing."""
+    if len(top) == 2 and hasattr(top[0], "__len__"):
+        a, b = tuple(top[0]), tuple(top[1])
+        if yaw is None:  # falls to the right of a -> b
+            yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+        return a, b, yaw
+    if width is None or yaw is None:
+        raise ValueError("a lip is two ends (a, b), or a centre with width= and yaw=")
+    c, h = tuple(top), width / 2
+    # the lip runs across the facing (sin yaw, -cos yaw)
+    return (c[0] - math.cos(yaw) * h, c[1] - math.sin(yaw) * h, c[2]), (c[0] + math.cos(yaw) * h, c[1] + math.sin(yaw) * h, c[2]), yaw
+
+
+def waterfall(top, drop, width=None, yaw=None, out=None, bow=0.0, cave=0.0, amount=1.0, style=None, tint=None,
+              glow=None, mist=None, skirt=None, light=None, seed=None, id="fall", leaps=None, spread=None, white=None):
+    """Falling water, drawn by the web runtime (no geometry is added: model the rock behind it and the pool).
+      top    the lip: two ends ((x, y, z), (x, y, z)), or its centre (x, y, z) with width= and yaw=
+      drop   metres from the lip down to where it lands (the pool's surface or the ground)
+      yaw    the way it falls (nk yaw: 0 = south); with two ends the default is to the right of a -> b
+      out    metres it has travelled forward when it lands (default grows with the drop, 0.4 to 2.5)
+      bow    metres the middle of the lip bulges forward (a curved fall)
+      cave   metres of stream drawn behind the lip (water coming out of a cave mouth)
+      amount 0..1 how much water;  style / tint / glow as nk.water;  mist 0..2 (0 = none)
+      skirt=False no foam where it lands;  light=False no accent light at its foot
+      leaps  depths below the lip (metres) of ledges it strikes on the way down: foam and mist at each, then it
+             leaps again (model the ledges);  spread  how much it fans out sideways (default 0.3, 0 = straight)
+      white  0..1 (default 1): white water with a blue shadow whatever the land's style; 0 = a sheet of the
+             style's colour.  A lip under 1.6 m is drawn 1.6 m wide; put the lip on the wall's face.
+    Returns (a, b) as used, in Blender space."""
+    a, b, yaw = _lip(top, width, yaw)
+    mid = tuple((p + q) / 2 for p, q in zip(a, b))
+    mark("WATERFALL", id, mid, yaw, top=[_t3(a), _t3(b)], drop=round(float(drop), 3),
+         **_wprops(style, tint, glow, seed, out=out, bow=bow or None, cave=cave or None,
+                   amount=None if amount == 1.0 else amount, mist=mist, skirt=skirt, light=light,
+                   leaps=[round(float(d), 3) for d in leaps] if leaps else None, spread=spread, white=white))
+    return a, b
+
+
+def water_stair(top, drop, run, steps, width=None, yaw=None, amount=1.0, style=None, tint=None, glow=None,
+                seed=None, id="stair"):
+    """A thin sheet of water running down steps, drawn by the web runtime 2 cm over the stone you model.
+      top    the edge of the top step (two ends, or centre + width= + yaw= as nk.waterfall)
+      drop   metres down in all;  run  metres forward in all;  steps  how many (all equal: rise = drop / steps)
+    The steps themselves are yours: the first riser is at the lip, the last tread ends run metres out."""
+    a, b, yaw = _lip(top, width, yaw)
+    mid = tuple((p + q) / 2 for p, q in zip(a, b))
+    mark("WATERFALL", id, mid, yaw, top=[_t3(a), _t3(b)], drop=round(float(drop), 3), run=round(float(run), 3),
+         steps=int(steps), **_wprops(style, tint, glow, seed, amount=None if amount == 1.0 else amount))
+    return a, b
+
+
+def fountain(pos, r, tiers=(), jets=0, jet_r=None, jet_h=None, spout=0.0, basin=True, depth=None, amount=1.0,
+             style=None, tint=None, glow=None, light=None, seed=None, id="fountain"):
+    """A fountain's WATER, drawn by the web runtime: model the basin wall, the stem and the bowls.
+      pos    centre, z = the water surface in the basin;  r  radius of that water
+      tiers  ((height above pos, radius of the bowl's water), ...) lowest first: each brims over all round
+      jets   how many jets stand in a ring of radius jet_r (default 0.78 r), arcing jet_h high to the middle
+      spout  metres the centre jet rises over the top bowl (0 = none)
+      basin  False if an nk.water() sheet already covers the basin;  depth of the basin if it has no floor
+    Returns the mark's props."""
+    p = _wprops(style, tint, glow, seed, r=round(float(r), 3), tiers=[[round(h, 3), round(tr, 3)] for h, tr in tiers] or None,
+                jets=int(jets) or None, jet_r=jet_r, jet_h=jet_h, spout=spout or None, basin=None if basin else False,
+                depth=depth, amount=None if amount == 1.0 else amount, light=light)
+    mark("FOUNTAIN", id, pos, 0, **p)
+    return p
+
+
+def wet_ground(poly, z, amount=0.9, puddle=False, id="wet"):
+    """Paving that mirrors the lamps (2D outline at height z), whatever its material: amount 0..1, puddle=True
+    for a sharp mirror. cobble, plaza_stone, marble and marble_dark are wet without asking."""
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    mark("WETGROUND", id, (cx, cy, z), 0, poly=[[round(x, 2), round(-y, 2)] for x, y in poly],
+         amount=round(float(amount), 2), **({"puddle": True} if puddle else {}))
 
 
 def sky(on=True):

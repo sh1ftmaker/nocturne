@@ -6,16 +6,16 @@ const BASE = 440;
 const TOP = 80;
 const PAD = { x: 330, y: 462 };
 const TARGET = 42;
-const RANKS = [[0, 'Soft Tap'], [0.4, 'Coy Suitor'], [0.6, 'Clean Gallant'], [0.75, 'Crowd Favorite'], [0.88, 'Knight-Consort'], [0.95, 'FULL BELL']];
+const RANKS = [[0, 'Tap'], [0.4, 'Not Bad'], [0.6, 'Strong'], [0.75, 'Crowd Favourite'], [0.88, 'Knight-Consort'], [0.95, 'FULL BELL']];
 
 export default {
   id: 'highstriker',
   title: 'The Swooning Bell',
-  howto: 'HOLD to heave the mallet, RELEASE near full power. A pink ring closes on the pad: CLICK (or Space) the instant it meets the gold ring. Three swings. Timing beats muscle. The bell can wait. You should not.',
+  howto: 'HOLD to lift the mallet, RELEASE near full power. A pink ring closes on the pad: CLICK (or Space) the moment it meets the gold ring. Three swings. Timing beats strength.',
   prizes: [
-    { id: 'prize_glow_mallet', name: 'Pocket Glow Mallet', icon: '🔨', desc: 'Squeaks with bad intent.' },
-    { id: 'prize_bell_charm', name: 'Little Bell Charm', icon: '🔔', desc: 'It sighs when shaken. Guilty.' },
-    { id: 'prize_plush_knight', name: 'Mini Solina Plush', icon: '🧸', desc: 'Bound to your shelf.', color: '#f0c848' },
+    { id: 'prize_glow_mallet', name: 'Pocket Glow Mallet', icon: '🔨', desc: 'A little glowing mallet that squeaks.' },
+    { id: 'prize_bell_charm', name: 'Little Bell Charm', icon: '🔔', desc: 'A tiny gold bell that rings when you shake it.' },
+    { id: 'prize_plush_knight', name: 'Mini Solina Plush', icon: '🧸', desc: 'A small plush Dame Solina.', color: '#f0c848' },
   ],
   create(api) {
     const { fx, sfx } = api;
@@ -51,7 +51,7 @@ export default {
       puckV = Math.sqrt(2 * 2.2 * peak);
       fx.shake(4 + quality * 12);
       fx.burst(PAD.x, PAD.y, '#ffcf5a', Math.round(10 + quality * 30), { speed: 260 });
-      fx.float(acc > 0.9 ? 'DEAD ON' : acc > 0.6 ? 'QUITE CLOSE' : acc > 0.2 ? 'BIT WIDE' : 'VAIN SWING', PAD.x + 130, 420, '#ff9ad2');
+      fx.float(acc > 0.9 ? 'DEAD ON' : acc > 0.6 ? 'QUITE CLOSE' : acc > 0.2 ? 'BIT WIDE' : 'MISSED', PAD.x + 130, 420, '#ff9ad2');
       sfx('launch');
     }
 
@@ -102,7 +102,7 @@ export default {
                 score, delay: 300,
                 tier: best >= 0.95 ? 3 : best >= 0.8 ? 2 : best >= 0.62 ? 1 : 0,
                 glimmers: best >= 0.95 ? 12 : Math.floor(best * 5),
-                text: best >= 0.95 ? 'The bell sang, and the whole carnival leaned in.' : 'Best swing. Hat approves.',
+                text: best >= 0.95 ? 'You rang the bell!' : 'Your best swing.',
               });
             }
           }

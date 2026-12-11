@@ -1,0 +1,228 @@
+diff --git a/mimickit/envs/deepmimic_env.py b/mimickit/envs/deepmimic_env.py
+index 5d93781..fb3224c 100644
+--- a/mimickit/envs/deepmimic_env.py
++++ b/mimickit/envs/deepmimic_env.py
+@@ -83,6 +83,25 @@ class DeepMimicEnv(char_env.CharEnv):
+         self._fall_tumble_vel = env_config.get("fall_tumble_vel", 0.0) # m/s, and rad/s
+         self._fall_init_motions = env_config.get("fall_init_motions", [])
+         self._fall_states = None
++
++        # grabs (nocturne): a sustained external force on one body, for grab_time seconds. A grab is either a
++        # constant force in a random direction, or a spring that holds the body at an anchor which starts
++        # at the body and drifts with a random velocity, as when the character is held, carried or dragged.
++        self._grab_prob = env_config.get("grab_prob", 0.0)  # share of the environments that are ever grabbed
++        self._grab_interval_min = env_config.get("grab_interval_min", 2.0) # seconds
++        self._grab_interval_max = env_config.get("grab_interval_max", 6.0)
++        self._grab_time_min = env_config.get("grab_time_min", 0.4)
++        self._grab_time_max = env_config.get("grab_time_max", 3.0)
++        self._grab_bodies = env_config.get("grab_bodies", ["torso"])
++        num_grab_bodies = len(self._grab_bodies)
++        self._grab_body_weights = env_config.get("grab_body_weights", [1.0] * num_grab_bodies)
++        self._grab_force_max = env_config.get("grab_force_max", [300.0] * num_grab_bodies) # N
++        self._grab_spring_prob = env_config.get("grab_spring_prob", 0.5)
++        self._grab_spring_k = env_config.get("grab_spring_k", [2500.0] * num_grab_bodies) # N/m
++        self._grab_spring_d = env_config.get("grab_spring_d", [250.0] * num_grab_bodies) # N s/m
++        self._grab_spring_force_max = env_config.get("grab_spring_force_max", [700.0] * num_grab_bodies)
++        self._grab_anchor_vel_max = env_config.get("grab_anchor_vel_max", 1.0) # m/s
++        self._grab_anchor_lift_max = env_config.get("grab_anchor_lift_max", 0.2) # m
+         
+         super().__init__(env_config=env_config, engine_config=engine_config,
+                          num_envs=num_envs, device=device, visualize=visualize,
+@@ -339,6 +358,8 @@ class DeepMimicEnv(char_env.CharEnv):
+ 
+         if (len(env_ids) > 0):
+             self._reset_push(env_ids)
++            if (self._enable_grab()):
++                self._reset_grab(env_ids)
+ 
+         if (self._has_aux_obs() and len(env_ids) > 0):
+             self._reset_aux_obs(env_ids)
+@@ -452,6 +473,9 @@ class DeepMimicEnv(char_env.CharEnv):
+         if (self._enable_push()):
+             self._update_push()
+ 
++        if (self._enable_grab()):
++            self._update_grab()
++
+         if (self._enable_ref_char()):
+             self._update_ref_char()
+         return
+@@ -554,6 +578,111 @@ class DeepMimicEnv(char_env.CharEnv):
+         self._push_timer = torch.zeros([num_envs], device=self._device, dtype=torch.float)
+         self._pushed_buf = torch.zeros([num_envs], device=self._device, dtype=torch.bool)
+         self._fall_grace_time = torch.zeros([num_envs], device=self._device, dtype=torch.float)
++
++        if (self._enable_grab()):
++            self._build_grab_buffers()
++        return
++
++    def _enable_grab(self):
++        return self._grab_prob > 0.0
++
++    def _build_grab_buffers(self):
++        num_envs = self.get_num_envs()
++        dev = self._device
++        self._grab_body_ids = self._build_body_ids_tensor(self._grab_bodies)
++        self._grab_body_w = torch.tensor(self._grab_body_weights, device=dev, dtype=torch.float)
++        self._grab_force_max_t = torch.tensor(self._grab_force_max, device=dev, dtype=torch.float)
++        self._grab_k_t = torch.tensor(self._grab_spring_k, device=dev, dtype=torch.float)
++        self._grab_d_t = torch.tensor(self._grab_spring_d, device=dev, dtype=torch.float)
++        self._grab_spring_fmax_t = torch.tensor(self._grab_spring_force_max, device=dev, dtype=torch.float)
++
++        self._grab_enabled = torch.zeros([num_envs], device=dev, dtype=torch.bool)
++        self._grab_timer = torch.zeros([num_envs], device=dev, dtype=torch.float) # time until the next grab
++        self._grab_time_left = torch.zeros([num_envs], device=dev, dtype=torch.float)
++        self._grab_slot = torch.zeros([num_envs], device=dev, dtype=torch.long) # index into grab_bodies
++        self._grab_is_spring = torch.zeros([num_envs], device=dev, dtype=torch.bool)
++        self._grab_force = torch.zeros([num_envs, 3], device=dev, dtype=torch.float)
++        self._grab_anchor = torch.zeros([num_envs, 3], device=dev, dtype=torch.float)
++        self._grab_anchor_vel = torch.zeros([num_envs, 3], device=dev, dtype=torch.float)
++        self._grab_anchor_dist = torch.zeros([num_envs], device=dev, dtype=torch.float)
++        return
++
++    def get_grabbed(self):
++        # environments where an external force is being applied to the character
++        if (self._enable_grab()):
++            return self._grab_time_left > 0.0
++        return torch.zeros_like(self._pushed_buf)
++
++    def _sample_grab_interval(self, n):
++        return self._grab_interval_min + (self._grab_interval_max - self._grab_interval_min) \
++                    * torch.rand([n], device=self._device)
++
++    def _reset_grab(self, env_ids):
++        n = len(env_ids)
++        self._grab_enabled[env_ids] = torch.rand([n], device=self._device) < self._grab_prob
++        # the first grab can come early, so that short episodes see grabs as well
++        self._grab_timer[env_ids] = self._sample_grab_interval(n) * torch.rand([n], device=self._device)
++        self._grab_time_left[env_ids] = 0.0
++        return
++
++    @torch.compiler.disable
++    def _update_grab(self):
++        dt = self._engine.get_timestep()
++        dev = self._device
++        char_id = self._get_char_id()
++        num_envs = self.get_num_envs()
++        body_pos = self._engine.get_body_pos(char_id)
++        body_vel = self._engine.get_body_vel(char_id)
++
++        active = self._grab_time_left > 0.0
++        self._grab_time_left[active] -= dt
++        self._grab_timer[~active] -= dt
++
++        start = torch.logical_and(torch.logical_and(~active, self._grab_timer <= 0.0), self._grab_enabled)
++        start_ids = start.nonzero(as_tuple=False).flatten()
++        n = start_ids.shape[0]
++        if (n > 0):
++            slot = torch.multinomial(self._grab_body_w, n, replacement=True)
++            self._grab_slot[start_ids] = slot
++            self._grab_time_left[start_ids] = self._grab_time_min + (self._grab_time_max - self._grab_time_min) \
++                                                * torch.rand([n], device=dev)
++            self._grab_timer[start_ids] = self._sample_grab_interval(n)
++            is_spring = torch.rand([n], device=dev) < self._grab_spring_prob
++            self._grab_is_spring[start_ids] = is_spring
++
++            # constant force: mostly horizontal, in a random direction
++            theta = 2.0 * np.pi * torch.rand([n], device=dev)
++            mag = self._grab_force_max_t[slot] * torch.rand([n], device=dev)
++            vert = 0.4 * (2.0 * torch.rand([n], device=dev) - 1.0)
++            force = torch.stack([torch.cos(theta), torch.sin(theta), vert], dim=-1) * mag.unsqueeze(-1)
++            self._grab_force[start_ids] = force
++
++            # spring: the anchor starts at the body, and half of the anchors stay where they are
++            pos = body_pos[start_ids, self._grab_body_ids[slot]]
++            self._grab_anchor[start_ids] = pos
++            theta = 2.0 * np.pi * torch.rand([n], device=dev)
++            speed = self._grab_anchor_vel_max * torch.rand([n], device=dev)
++            speed = torch.where(torch.rand([n], device=dev) < 0.5, speed, torch.zeros_like(speed))
++            lift_time = self._grab_time_left[start_ids].clamp_min(0.4)
++            lift = self._grab_anchor_lift_max * (2.0 * torch.rand([n], device=dev) - 0.5).clamp_min(0.0)
++            anchor_vel = torch.stack([speed * torch.cos(theta), speed * torch.sin(theta), lift / lift_time], dim=-1)
++            self._grab_anchor_vel[start_ids] = anchor_vel
++
++        active = self._grab_time_left > 0.0
++        ids = active.nonzero(as_tuple=False).flatten()
++        if (ids.shape[0] > 0):
++            slot = self._grab_slot[ids]
++            body_ids = self._grab_body_ids[slot]
++            self._grab_anchor[ids] += dt * self._grab_anchor_vel[ids]
++            pos = body_pos[ids, body_ids]
++            vel = body_vel[ids, body_ids]
++            spring_f = self._grab_k_t[slot].unsqueeze(-1) * (self._grab_anchor[ids] - pos) \
++                        + self._grab_d_t[slot].unsqueeze(-1) * (self._grab_anchor_vel[ids] - vel)
++            f_norm = torch.linalg.norm(spring_f, dim=-1, keepdim=True).clamp_min(1e-6)
++            spring_f = spring_f * torch.clamp(self._grab_spring_fmax_t[slot].unsqueeze(-1) / f_norm, max=1.0)
++            force = torch.where(self._grab_is_spring[ids].unsqueeze(-1), spring_f, self._grab_force[ids])
++            # the force is applied on every simulation step of the next timestep
++            self._engine.set_body_forces(ids, char_id, body_ids, force)
+         return
+ 
+     def _enable_push(self):
+diff --git a/mimickit/envs/task_steering_env.py b/mimickit/envs/task_steering_env.py
+index e8616a4..b778dc4 100644
+--- a/mimickit/envs/task_steering_env.py
++++ b/mimickit/envs/task_steering_env.py
+@@ -14,6 +14,10 @@ class TaskSteeringEnv(smp_env.SMPEnv):
+         self._tar_speed_max = env_config["tar_speed_max"]
+         self._tar_change_time_min = env_config["tar_change_time_min"]
+         self._tar_change_time_max = env_config["tar_change_time_max"]
++        # nocturne: this share of the commands is "stand still" (target speed 0), and commands slower than
++        # tar_speed_stand are rewarded for standing in place, whichever way the character drifts
++        self._tar_speed_zero_prob = env_config.get("tar_speed_zero_prob", 0.0)
++        self._tar_speed_stand = env_config.get("tar_speed_stand", 0.0)
+ 
+         self._reward_steering_tar_w = float(env_config["reward_steering_tar_w"])
+         self._reward_steering_face_w = float(env_config["reward_steering_face_w"])
+@@ -124,7 +128,7 @@ class TaskSteeringEnv(smp_env.SMPEnv):
+         tar_dir = self._tar_dir[env_ids]
+         face_dir = self._face_dir[env_ids]
+ 
+-        tar_dist = (tar_speed - self._tar_speed_min) / (self._tar_speed_max - self._tar_speed_min)
++        tar_dist = (tar_speed - self._tar_speed_min) / max(self._tar_speed_max - self._tar_speed_min, 1e-5)
+         tar_dist = (tar_dist_max - tar_dist_min) * tar_dist + tar_dist_min
+         tar_dist = tar_dist.unsqueeze(-1)
+ 
+@@ -202,6 +206,9 @@ class TaskSteeringEnv(smp_env.SMPEnv):
+ 
+         tar_dir = torch.stack([torch.cos(rand_theta), torch.sin(rand_theta)], dim=-1)
+         tar_speed = (self._tar_speed_max - self._tar_speed_min) * torch.rand(n, device=self._device) + self._tar_speed_min
++        if (self._tar_speed_zero_prob > 0.0):
++            stand = torch.rand(n, device=self._device) < self._tar_speed_zero_prob
++            tar_speed = torch.where(stand, torch.zeros_like(tar_speed), tar_speed)
+         face_tar_dir = torch.stack([torch.cos(rand_face_theta), torch.sin(rand_face_theta)], dim=-1)
+ 
+         self._tar_speed[env_ids] = tar_speed
+@@ -243,7 +250,8 @@ class TaskSteeringEnv(smp_env.SMPEnv):
+                                                       dt=self._engine.get_timestep(),
+                                                       vel_err_scale=self._reward_steering_vel_scale,
+                                                       tar_reward_w=self._reward_steering_tar_w,
+-                                                      face_reward_w=self._reward_steering_face_w)
++                                                      face_reward_w=self._reward_steering_face_w,
++                                                      stand_speed=self._tar_speed_stand)
+ 
+         if (self._reward_min_root_h > 0.0):
+             root_h = char_root_pos[:, 2]
+@@ -281,7 +289,7 @@ def compute_steering_observations(root_rot, tar_dir, tar_speed, face_dir):
+ 
+ 
+ def compute_steering_reward(root_pos, prev_root_pos, root_rot, tar_dir, tar_speed, face_dir, dt,
+-                           vel_err_scale, tar_reward_w, face_reward_w):
++                           vel_err_scale, tar_reward_w, face_reward_w, stand_speed=0.0):
+ 
+     delta_root_pos = root_pos - prev_root_pos
+     root_vel = delta_root_pos / dt
+@@ -294,6 +302,13 @@ def compute_steering_reward(root_pos, prev_root_pos, root_rot, tar_dir, tar_spee
+     
+     proj_speed = torch.sum(tar_dir * root_vel[..., :2], dim=-1)
+     wrong_dir = proj_speed < 0
++    if (stand_speed > 0.0):
++        # when the command is to stand, the direction of the residual velocity does not matter, and the
++        # velocity error is penalized more sharply, so that slow drifting is not as good as standing
++        stand = tar_speed < stand_speed
++        wrong_dir = torch.logical_and(wrong_dir, ~stand)
++        stand_reward = torch.exp(-4.0 * vel_err_scale * tar_vel_err)
++        tar_reward = torch.where(stand, stand_reward, tar_reward)
+     tar_reward[wrong_dir] = 0
+ 
+     heading_rot = torch_util.calc_heading_quat(root_rot)

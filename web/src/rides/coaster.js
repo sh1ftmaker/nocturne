@@ -2,10 +2,123 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, rand, v3, UP, mesh, box, ball, cyl, stdMat, glowMat, glowSprite, glowPool, goldMat,
-  heartPoint, markOf, nodeOf, pathOf, sampleCurve, cloneDyn, localBox, modelQuat, stow, groundAt, onGround,
+  heartPoint, markOf, nodeOf, pathOf, sampleCurve, cloneDynMany, localBox, modelQuat, stow, groundAt, onGround, safe,
 } from './kit.js';
 
 const CARS = 5;
+
+// ---------------------------------------------------------------- which way is up along the track
+// The PATH "coaster" may say how the car sits on the rails, one value per PATH point (docs/maps/LAND_AGENT.md):
+//   up    [[x, y, z], ...]  the car's up vector (three space, as the points). Unambiguous; best for inversions.
+//   bank  [radians, ...]    roll about the direction of travel from the upright (gravity) frame, + leans the
+//                           car's up to its LEFT, pi = upside down (blender/scripts/asset_coaster.py
+//                           ride_path). Where the track is near vertical the upright frame means nothing, so
+//                           those points are carried over from their neighbours without twisting.
+//   roll  [radians, ...]    roll (same sign) from the frame that follows the track without twisting, which
+//                           starts upright at the first point. For hand-laid tracks.
+// With none of these the car banks into turns by its speed, as it always did (level tracks only).
+
+const _q = new THREE.Quaternion();
+/** Carries u from a point where the track runs along a to one where it runs along b, without twisting. */
+function carry(u, a, b) {
+  return across(u.applyQuaternion(_q.setFromUnitVectors(a, b)), b);
+}
+/** The part of u square to the track direction t, unit length (null if there is none). */
+function across(u, t) {
+  u.addScaledVector(t, -u.dot(t));
+  return u.lengthSq() > 1e-8 ? u.normalize() : null;
+}
+/** Upright on a track running along t: null where it runs (nearly) straight up or down. */
+function upright(t, steep = 0.95) {
+  return Math.abs(t.y) > steep ? null : v3(0, 1, 0).addScaledVector(t, -t.y).normalize();
+}
+
+/**
+ * The car's up at every sample of `track` (sampleCurve of path.curve), from the PATH's up / bank / roll.
+ * Returns { ups, from } or null when the PATH gives none of them.
+ */
+export function trackUps(path, track) {
+  const { tans, count: N, ds, closed } = track;
+  const props = path.props || {};
+  const ctrl = path.curve.points;
+  const n = ctrl.length;
+  const given = ['up', 'bank', 'roll'].find((k) => Array.isArray(props[k]) && props[k].length === n);
+  for (const k of ['up', 'bank', 'roll']) {
+    if (Array.isArray(props[k]) && props[k].length !== n) console.warn(`[coaster] PATH "coaster" has ${n} points but ${props[k].length} "${k}" values: ignored`);
+  }
+  if (!given) return null;
+  const wrapC = (i) => (closed ? ((i % n) + n) % n : clamp(i, 0, n - 1));
+  // where each PATH point lies along the sampled track
+  const lens = path.curve.getLengths();
+  const D = lens.length - 1;
+  const sOf = (i) => { const f = (closed ? i / n : i / (n - 1)) * D, a = Math.min(D, Math.floor(f)); return lens[a] + (lens[Math.min(D, a + 1)] - lens[a]) * (f - a); };
+  const at = Array.from({ length: n }, (_, i) => sOf(i));
+  const span = closed ? n : n - 1; // segments between PATH points
+  let seg = 0;
+  const locate = (s) => { // -> [point before, point after, share of the way]
+    while (seg < span - 1 && s >= sOf(seg + 1)) seg++;
+    const a = at[seg], b = seg + 1 < n ? at[seg + 1] : lens[D];
+    return [seg, wrapC(seg + 1), b > a ? clamp((s - a) / (b - a), 0, 1) : 0];
+  };
+
+  if (given === 'roll') {
+    // the frame that follows the track without twisting, upright at the start ...
+    const frame = [upright(tans[0], 0.999) || v3(1, 0, 0)];
+    for (let i = 1; i < N; i++) frame.push(carry(frame[i - 1].clone(), tans[i - 1], tans[i]) || frame[i - 1].clone());
+    let slip = 0;
+    if (closed) { // ... which on a circuit must come home as it left: the leftover twist is spread over the lap
+      const home = carry(frame[N - 1].clone(), tans[N - 1], tans[0]) || frame[0];
+      slip = Math.atan2(v3().crossVectors(frame[0], home).dot(tans[0]), frame[0].dot(home));
+    }
+    const ups = frame.map((u, i) => {
+      const [a, b, k] = locate(i * ds);
+      const angle = lerp(Number(props.roll[a]) || 0, Number(props.roll[b]) || 0, k) + (slip * i) / N;
+      // + leans to the car's left (up x forward)
+      return v3().crossVectors(u, tans[i]).multiplyScalar(Math.sin(angle)).addScaledVector(u, Math.cos(angle)).normalize();
+    });
+    return { ups, from: 'roll' };
+  }
+
+  // up at each PATH point
+  const cT = ctrl.map((_, i) => v3().subVectors(ctrl[wrapC(i + 1)], ctrl[wrapC(i - 1)]).normalize());
+  const cU = ctrl.map((_, i) => {
+    if (given === 'up') { const u = props.up[i]; return Array.isArray(u) ? across(v3(u[0], u[1], u[2]), cT[i]) : null; }
+    const g = upright(cT[i]);
+    const b = Number(props.bank[i]);
+    if (!g || !Number.isFinite(b)) return null;
+    return v3().crossVectors(g, cT[i]).multiplyScalar(Math.sin(b)).addScaledVector(g, Math.cos(b)).normalize();
+  });
+  const known = cU.map((u, i) => (u ? i : -1)).filter((i) => i >= 0);
+  if (!known.length) return null;
+  // points without one (vertical track under "bank") take theirs from both neighbours, carried without twist
+  known.forEach((a, k) => {
+    let b = known[(k + 1) % known.length];
+    if (k === known.length - 1) { if (!closed) return; b += n; }
+    const gap = b - a - 1;
+    if (gap < 1) return;
+    const fwd = [], back = [];
+    let u = cU[a].clone();
+    for (let j = 1; j <= gap; j++) { u = carry(u.clone(), cT[wrapC(a + j - 1)], cT[wrapC(a + j)]) || u; fwd.push(u); }
+    u = cU[wrapC(b)].clone();
+    for (let j = gap; j >= 1; j--) { u = carry(u.clone(), cT[wrapC(a + j + 1)], cT[wrapC(a + j)]) || u; back[j - 1] = u; }
+    for (let j = 1; j <= gap; j++) {
+      const f = fwd[j - 1], w = j / (gap + 1);
+      cU[wrapC(a + j)] = f.dot(back[j - 1]) > 0 ? f.clone().lerp(back[j - 1], w).normalize() : f;
+    }
+  });
+  if (!closed) { // open ends beyond the first and last known point
+    for (let i = known[0] - 1; i >= 0; i--) cU[i] = carry(cU[i + 1].clone(), cT[i + 1], cT[i]) || cU[i + 1].clone();
+    for (let i = known[known.length - 1] + 1; i < n; i++) cU[i] = carry(cU[i - 1].clone(), cT[i - 1], cT[i]) || cU[i - 1].clone();
+  }
+  // and between the points the up turns evenly from one to the next
+  const ups = [];
+  for (let i = 0; i < N; i++) {
+    const [a, b, k] = locate(i * ds);
+    const u = cU[a].clone().lerp(cU[b], k);
+    ups.push(across(u, tans[i]) || across(cU[a].clone(), tans[i]) || (ups[i - 1] ? ups[i - 1].clone() : v3(0, 1, 0)));
+  }
+  return { ups, from: given };
+}
 
 export function createCoaster(ctx) {
   // the track is the land's PATH; without one there is nothing to ride
@@ -42,27 +155,46 @@ export function createCoaster(ctx) {
     v2 = v * v;
   }
 
-  // Banking: lean into the turn in proportion to the centripetal acceleration.
-  const rawBank = new Float32Array(N);
-  const right = v3();
-  const turn = v3();
-  for (let i = 0; i < N; i++) {
-    right.crossVectors(tans[i], UP).normalize();
-    turn.copy(tans[track.wrap(i + 1)]).sub(tans[track.wrap(i - 1)]).divideScalar(2 * ds);
-    rawBank[i] = (speed[i] * speed[i] * turn.dot(right)) / 9.81;
+  // How the car sits on the rails: what the PATH says (up, bank or roll per point: loops, corkscrews and
+  // helices ride through on those), else it leans into the turn in proportion to the centripetal acceleration.
+  let steepest = 0;
+  for (const t of tans) steepest = Math.max(steepest, Math.abs(t.y));
+  const said = safe('coaster frame', () => trackUps(path, track), null);
+  let ups = said?.ups;
+  if (!ups && steepest > 0.9) {
+    // a track that stands on end with nothing to say which way up the car is: follow it without twisting
+    console.warn('[coaster] PATH "coaster" goes vertical but has no "up", "bank" or "roll" per point: the cars keep an untwisted frame (docs/maps/LAND_AGENT.md)');
+    ups = trackUps({ curve: path.curve, props: { roll: path.curve.points.map(() => 0) } }, track).ups;
   }
-  const ups = [];
-  for (let i = 0; i < N; i++) {
-    let b = 0;
-    for (let j = -7; j <= 7; j++) b += rawBank[track.wrap(i + j)];
-    b = clamp(b / 15, -1.5, 1.5);
-    right.crossVectors(tans[i], UP).normalize();
-    const u = v3().crossVectors(right, tans[i]).addScaledVector(right, b).normalize();
-    ups.push(u);
+  if (!ups) {
+    const rawBank = new Float32Array(N);
+    const right = v3();
+    const turn = v3();
+    for (let i = 0; i < N; i++) {
+      right.crossVectors(tans[i], UP).normalize();
+      turn.copy(tans[track.wrap(i + 1)]).sub(tans[track.wrap(i - 1)]).divideScalar(2 * ds);
+      rawBank[i] = (speed[i] * speed[i] * turn.dot(right)) / 9.81;
+    }
+    ups = [];
+    for (let i = 0; i < N; i++) {
+      let b = 0;
+      for (let j = -7; j <= 7; j++) b += rawBank[track.wrap(i + j)];
+      b = clamp(b / 15, -1.5, 1.5);
+      right.crossVectors(tans[i], UP).normalize();
+      const u = v3().crossVectors(right, tans[i]).addScaledVector(right, b).normalize();
+      ups.push(u);
+    }
   }
+  // the chain only clanks on an upright climb (a slow crawl over the top of a loop is not a lift hill)
+  for (let i = 0; i < N; i++) if (lift[i] && (ups[i].y < 0.5 || tans[i].y > 0.8)) lift[i] = 0;
+  // PATH props.lifts = [[from, to], ...] (metres along the path) names the chain lifts: then only those clank.
+  // It changes no speed (blender/scripts/asset_coaster.py validate() mirrors the speed model above).
+  const chains = Array.isArray(path.props.lifts) ? path.props.lifts.filter((c) => Array.isArray(c) && c.length === 2) : null;
+  if (chains) for (let i = 0; i < N; i++) lift[i] = lift[i] && chains.some(([s0, s1]) => i * ds >= s0 && i * ds <= s1) ? 1 : 0;
   const upAt = (s, out = v3()) => {
     const [a, b, k] = track.index(s);
-    return out.copy(ups[a]).lerp(ups[b], k).normalize();
+    out.copy(ups[a]).lerp(ups[b], k);
+    return out.lengthSq() > 1e-6 ? out.normalize() : out.copy(ups[a]);
   };
 
   // Rails of our own when the land's model is not there (its car is modelled with the track).
@@ -106,9 +238,10 @@ export function createCoaster(ctx) {
     cyl(0.04, 0.04, 1.2, gold, 0, 1.02, 0.35, g, 6).rotation.z = Math.PI / 2;
     return g;
   };
+  const copies = source ? cloneDynMany(source, CARS, root) : null; // one draw per material for the train
   const cars = [];
   for (let i = 0; i < CARS; i++) {
-    const car = source ? cloneDyn(source) : standIn();
+    const car = copies ? copies[i] : standIn();
     const under = glowSprite(i % 2 ? 0x69f0ff : 0xff4fb4, 2.4, 0.55);
     under.position.y = 0.15;
     car.add(under);
@@ -182,8 +315,8 @@ export function createCoaster(ctx) {
   return {
     id: 'coaster',
     pos: boarding,
-    ask: 'Old tradition, the restraint line: <em>snug, and comfortable?</em>',
-    choices: [{ label: 'Snug and comfortable. Launch me, doctor.', value: 'go' }],
+    ask: 'Dr. Ohm checks every lap bar before launch: <em>snug and comfortable?</em>',
+    choices: [{ label: 'Snug. Launch me.', value: 'go' }],
 
     ambient(dt, t) {
       hearts.forEach((h, i) => h.scale.setScalar(1 + 0.04 * Math.sin(t * 5 + i)));
@@ -201,10 +334,10 @@ export function createCoaster(ctx) {
 
     start(session) {
       const laps = L < 260 ? 2 : 1;
-      ride = { s: 0, v: 0, t: 0, total: L * laps, clank: 0, wind: 0, drop: false, flash: 0, done: 0, launched: false };
+      ride = { s: 0, v: 0, t: 0, total: L * laps, clank: 0, wind: 0, drop: false, flash: 0, done: 0, launched: false, up: null };
       placeTrain(0);
       streaks.visible = true;
-      session.say('Dr. Violette Ohm', 'Snug, and comfortable? Lovely. Launch is a metaphor. The g-forces are not.', 4);
+      session.say('Dr. Violette Ohm', 'Bar down. Snug? Good. Launching in three.', 4);
       session.sfx('horn', { volume: 0.7 });
     },
 
@@ -213,7 +346,7 @@ export function createCoaster(ctx) {
       r.t += dt;
       const remaining = r.total - r.s;
       if (r.t > 3.6) {
-        if (!r.launched) { r.launched = true; session.sfx('launch'); session.say('Fenna Rask', 'Grip the bar, hotshot. I want you back in one piece.', 2.5); }
+        if (!r.launched) { r.launched = true; session.sfx('launch'); session.say('Fenna Rask', 'Hold the bar. Here we go!', 2.5); }
         const target = brake(profile(r.s), remaining);
         r.v = lerp(r.v, target, Math.min(1, dt * (r.s < 30 ? 1.3 : 3)));
         r.s = Math.min(r.total, r.s + r.v * dt);
@@ -230,7 +363,16 @@ export function createCoaster(ctx) {
       eye.x += rand(-1, 1) * 0.014 * shake;
       eye.y += rand(-1, 1) * 0.018 * shake + (lift[i] ? Math.abs(Math.sin(r.t * 18)) * 0.012 : 0);
       eye.z += rand(-1, 1) * 0.014 * shake;
-      session.view(eye, look, up, 27 * smooth(8, 25, r.v));
+      // The rider's horizon. Upside down the camera goes with the car, all the way round and without a jump
+      // (the frame along the track is continuous). The right way up it takes only part of the bank, and it
+      // always turns a little behind the car, so the horizon swings instead of snapping.
+      const level = upright(tan);
+      const want = up.clone();
+      if (level) want.lerp(level, 0.3 * smooth(0.3, 0.8, up.y)).normalize();
+      if (!r.up) r.up = want.clone();
+      else if (r.up.lerp(want, Math.min(1, dt * 9)).lengthSq() > 1e-6) r.up.normalize();
+      else r.up.copy(want);
+      session.view(eye, look, r.up, 27 * smooth(8, 25, r.v));
 
       if (lift[i] && r.v > 0.5) {
         r.clank -= dt;
@@ -246,14 +388,14 @@ export function createCoaster(ctx) {
         r.drop = true;
         r.flash = 1.2;
         session.sfx('cheer');
-        session.say('The Night Bell', 'Hands up, if the mood says so.', 2);
+        session.say('The Night Bell', 'Hands up if you like.', 2);
       }
       if (r.flash > 0) {
         r.flash -= dt;
         if (r.flash <= 0) {
           session.flash(0.85);
           session.sfx('camera');
-          session.say('Open ride camera', 'Click. That one is indecently good.', 2.5);
+          session.say('Open ride camera', 'Click. Great photo.', 2.5);
         }
       }
 
@@ -283,7 +425,7 @@ export function createCoaster(ctx) {
       if (r.s >= r.total - 0.6) {
         r.done += dt;
         if (r.done > 1.6) {
-          session.say('Fenna Rask', 'Back in one piece. Heart rate gorgeous. I approve the survival.', 3.5);
+          session.say('Fenna Rask', 'Back in one piece. Again?', 3.5);
           return true;
         }
       }
@@ -291,7 +433,7 @@ export function createCoaster(ctx) {
     },
 
     action: {
-      label: 'Hands up. Your call.',
+      label: 'Hands up',
       use(session) {
         if (!ride) return;
         session.sfx('cheer', { volume: 0.7 });

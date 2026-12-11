@@ -13,3 +13,19 @@ bible/grok.log
 remodel_preview/
 blender/scripts/legacy/glb/
 __pycache__/
+build/
+
+# Physics training: environments, datasets, checkpoints and third-party clones stay local
+physics/env/
+physics/data/
+physics/output/
+physics/logs/
+physics/MimicKit/
+physics/isaacgym_pkg/
+# Voice generation: models, caches, binaries and environments stay local
+voice/env/
+voice/bin/
+voice/cache/
+voice/models/
+voice/logs/
+voice/takes/

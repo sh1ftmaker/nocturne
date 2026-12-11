@@ -226,8 +226,8 @@ export function createCarousel(ctx) {
   return {
     id: 'carousel',
     pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3(center.x, center.y, center.z + radius + 2.5)),
-    ask: 'Twelve white horses in gold barding. One button, marked <b>MAY I</b>, chooses yours.',
-    choices: names.map((n, i) => ({ label: `May I: ${n}`, value: i })),
+    ask: 'Twelve white horses. Pick one.',
+    choices: names.map((n, i) => ({ label: `Ride ${n}`, value: i })),
 
     ambient(dt, t) {
       crown.material.opacity = 0.6 + 0.35 * Math.sin(t * 2.5);
@@ -237,7 +237,7 @@ export function createCarousel(ctx) {
     start(session) {
       const idx = horses.length ? Math.floor((Number(session.choice) || 0) * horses.length / 3) % horses.length : -1;
       ride = { t: 0, horse: horses[idx] || null, rung: false, chime: 3, name: names[session.choice] || 'your chosen horse' };
-      session.say('Dame Solina Varrow', `${ride.name} takes you, Ser. Grip the pole, and spend your poise however you like.`, 4);
+      session.say('Dame Solina Varrow', `${ride.name} it is. Hold on to the pole.`, 4);
       session.sfx('bell');
     },
 
@@ -263,25 +263,25 @@ export function createCarousel(ctx) {
       if (r.chime <= 0 && r.t < 42) { r.chime = rand(4.5, 7); session.sfx('magic', { volume: 0.35 }); }
       if (r.t > 20 && !r.said) {
         r.said = true;
-        session.say('Dame Solina Varrow', 'A brass ring is coming. Seize it for glory, or let it pass and stay elegant.', 4);
+        session.say('Dame Solina Varrow', 'Brass ring coming up. Grab it if you can.', 4);
       }
       session.hud(`Riding ${r.name} now.`, r.t / 48);
       return r.t >= 48;
     },
 
     action: {
-      label: 'Reach for the brass ring. Dare.',
+      label: 'Grab the brass ring',
       use(session) {
         if (!ride) return;
-        if (ride.rung) { session.say('Dame Solina Varrow', 'One ring. One oath. Make both of them count, Ser.', 3); return; }
+        if (ride.rung) { session.say('Dame Solina Varrow', 'One ring per ride, I\'m afraid.', 3); return; }
         session.sfx('ring_clink');
         if (ride.t > 8 && Math.random() < 0.65) {
           ride.rung = true;
           session.sfx('win');
           ctx.wallet?.earn(3);
-          session.say('Dame Solina Varrow', 'Caught. Three Glimmers, plus admiration, which spends better.', 3.5);
+          session.say('Dame Solina Varrow', 'Got it! Three Glimmers for you.', 3.5);
         } else {
-          session.say('Dame Solina Varrow', 'A whisker short. Poise saved. That ring loves a second chance.', 3);
+          session.say('Dame Solina Varrow', 'Just missed. Try again.', 3);
         }
       },
     },

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createEngine } from './core/engine.js';
 import { createLighting } from './core/lighting.js';
 import { createBus } from './core/bus.js';
-import { createState, createWallet, createInventory, createPassport, createAffection } from './core/state.js';
+import { createState, createWallet, createInventory, createPassport } from './core/state.js';
 import { createClock } from './core/clock.js';
 import { createWorld } from './core/world.js';
 import { createUI } from './core/ui.js';
@@ -11,20 +11,13 @@ import { createPlayer } from './core/player.js';
 import { createInteract } from './core/interact.js';
 import { loadAudio, wrapAudio } from './core/audiostub.js';
 import { createTitle } from './core/title.js';
+import { createPause } from './core/pause.js';
+import { loadPark } from './play/common.js';
 
 const MODULES = [
-  'sky', 'surfaces', 'props', 'buildings', 'lights', 'signs', 'particles', 'mascots', 'dialogue', 'guests', 'rides', 'dates', 'shows',
-  'games', 'shops', 'journal', 'photo', 'post',
+  'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', 'mascots', 'together', 'guests', 'rides', 'shows',
+  'games', 'shops', 'journal', 'photo', '../light/index', 'post',
 ];
-const ZONE_FALLBACK = {
-  hub: ['The Promise', 'Fountain. Castle. You, already mid-glance.'],
-  court: ['The Gilded Court', 'Gold on marble, chivalry in the grin.'],
-  hexwood: ['Hexwood Carnival', 'The hexes sweeten. The dark does not.'],
-  circuit: ['Velvet Circuit', 'Neon hearts synced to a guilty downbeat.'],
-  lagoon: ["Siren's Lagoon", 'Tales taller than the water is deep.'],
-  revue: ['The Velvet Revue', 'House lights dressed for you tonight.'],
-};
-
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('gl');
 const title = createTitle(document.getElementById('title'));
@@ -43,7 +36,6 @@ async function boot() {
     wallet: createWallet(state, bus),
     inventory: createInventory(state, bus),
     passport: createPassport(state, bus),
-    affection: createAffection(state, bus),
     manifest: [],
     get started() { return started; },
   };
@@ -53,7 +45,7 @@ async function boot() {
   ctx.ui = createUI({ root: document.getElementById('ui'), canvas, bus, audio: ctx.audio });
   ctx.ui.setBalance(ctx.wallet.balance);
 
-  title.progress(0.03, 'Coaxing the lanterns into gold');
+  title.progress(0.03, 'Lighting the lanterns');
   ctx.world = await createWorld({ scene, onProgress: (f, label) => title.progress(0.03 + f * 0.55, label) });
   ctx.manifest = ctx.world.manifest;
 
@@ -63,18 +55,15 @@ async function boot() {
   const spawn = ctx.world.mark('SPAWN', 'player');
   ctx.player.teleport(spawn ? spawn.pos : new THREE.Vector3(0, 0, 140), spawn ? spawn.yaw : Math.PI);
   ctx.interact = createInteract({ ui: ctx.ui, player: ctx.player, audio: ctx.audio, isActive: () => started });
-  bus.on('dialogue:start', () => ctx.ui.freeMouse());
+  ctx.pause = createPause(ctx);
 
-  let park = null;
-  try {
-    const r = await fetch('data/park.json', { cache: 'no-cache' });
-    if (r.ok) park = await r.json();
-  } catch (e) { console.warn('[main] park.json unavailable', e); }
+  // park.json laid over the built-in fallback (play/data.js): the data's text wins wherever it exists
+  const park = await loadPark();
 
   const running = [];
   for (let i = 0; i < MODULES.length; i++) {
     const name = MODULES[i];
-    title.progress(0.6 + (i / MODULES.length) * 0.38, 'The company, armed in sequins');
+    title.progress(0.6 + (i / MODULES.length) * 0.38, 'Waking the company');
     try {
       const mod = (await import(`./modules/${name}.js`)).default;
       if (!mod) throw new Error('no default export');
@@ -101,9 +90,8 @@ async function boot() {
     if (z === zone) return;
     zone = z;
     ctx.audio.setZone(z);
-    const info = park?.zones?.[z];
-    const fall = ZONE_FALLBACK[z];
-    ctx.ui.zoneBanner(info?.name || fall[0], info?.tagline || fall[1]);
+    const info = park.zones?.[z];
+    ctx.ui.zoneBanner(info?.name || z, info?.tagline);
     bus.emit('zone:enter', { zone: z });
   }
 
@@ -117,6 +105,7 @@ async function boot() {
     checkZone();
     bus.emit('park:ready', {});
     ctx.ui.captureMouse();
+    ctx.ui.showHint();
   }
 
   // ---------------------------------------------------------- loop
@@ -195,5 +184,5 @@ async function boot() {
 
 boot().catch((e) => {
   console.error('[main] boot failed', e);
-  title.fail('Gate stuck mid-smirk. Check the browser console.');
+  title.fail('The park failed to load. Check the browser console.');
 });

@@ -1,10 +1,19 @@
-// DOM UI toolkit: panels, modals, toasts, subtitles, prompt and the small core HUD.
+// DOM UI toolkit: panels, modals, toasts, the land title and the prompt. Nothing here stays on screen while
+// the guest just walks, and there is never more than one piece of text up: land titles, toasts and spoken
+// announcements take turns (notice()), and all of them wait while a mascot is speaking or holding the guest.
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text !== undefined) n.textContent = text;
   return n;
 };
+
+export const KEYS = [
+  ['Click', 'look'], ['W A S D', 'walk'], ['Shift', 'run'], ['E', 'shops, rides, games'], ['V', 'view'],
+  ['Nod', 'yes (or Y)'], ['Shake head', 'no (or N)'], ['Q', 'wave'], ['F', 'offer a hand'], ['B', 'bow'], ['Click her', 'touch'],
+  ['M', 'map'], ['J', 'journal'], ['P', 'photo'], ['G', 'quality'], ['Esc', 'pause'],
+];
+const HINTED = 'nocturne.hinted';
 
 export function createUI({ root, canvas, bus, audio }) {
   const panels = new Map();
@@ -17,19 +26,42 @@ export function createUI({ root, canvas, bus, audio }) {
   wallet.append(el('span', 'nk-coin', '✦'), walletNum, el('small', null, 'Glimmers'));
   const banner = el('div', 'nk-zone');
   const toasts = el('div', 'nk-toasts');
-  const subtitle = el('div', 'nk-subtitle nk-glass');
-  const prompt = el('button', 'nk-prompt nk-glass');
-  const cross = el('div', 'nk-cross');
-  const hint = el('div', 'nk-hint', 'Tonight: click to look · WASD walk · Shift run · E interact · V view · M map · J journal · P photo');
-  const tools = el('div', 'nk-tools');
-  hud.append(wallet, banner, toasts, subtitle, prompt, cross, hint, tools);
+  const prompt = el('button', 'nk-prompt');
+  const hint = el('div', 'nk-hint');
+  for (const [key, what] of KEYS) {
+    const item = el('span');
+    item.append(el('kbd', null, key), ` ${what}`);
+    hint.append(item);
+  }
+  hud.append(wallet, banner, toasts, prompt, hint);
   root.append(hud);
 
-  let subTimer = 0, bannerTimer = 0, shownBalance = null;
+  let walletTimer = 0, walletHolds = 0, shownBalance = null;
+  let letGo = false; // we gave the mouse back ourselves (as opposed to the guest pressing Esc)
+
+  // The wallet slides in when the balance changes or while something that takes money is open.
+  function walletOn(seconds) {
+    clearTimeout(walletTimer);
+    wallet.classList.add('on');
+    walletTimer = setTimeout(() => { if (!walletHolds) wallet.classList.remove('on'); }, seconds * 1000);
+  }
+  /** Keeps the wallet up (a shop, a game); call the returned function when done. */
+  function holdWallet() {
+    let held = true;
+    walletHolds++;
+    wallet.classList.add('on');
+    return () => {
+      if (!held) return;
+      held = false;
+      walletHolds--;
+      walletOn(1.5);
+    };
+  }
 
   function setBalance(v) {
     walletNum.textContent = String(v);
     if (shownBalance !== null && v !== shownBalance) {
+      walletOn(3);
       wallet.classList.remove('bump');
       void wallet.offsetWidth;
       wallet.classList.add('bump');
@@ -38,7 +70,27 @@ export function createUI({ root, canvas, bus, audio }) {
   }
   bus.on('wallet:change', ({ balance }) => setBalance(balance));
 
-  function freeMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
+  /** The key list, once per browser session, for a few seconds. */
+  function showHint(seconds = 8) {
+    try {
+      if (sessionStorage.getItem(HINTED)) return;
+      sessionStorage.setItem(HINTED, '1');
+    } catch { /* private mode: show it anyway */ }
+    notice({ kind: 'hint', seconds, show: () => hint.classList.add('on'), hide: () => hint.classList.remove('on') });
+  }
+
+  function freeMouse() {
+    if (!document.pointerLockElement) return;
+    letGo = true;
+    document.exitPointerLock();
+  }
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement) { letGo = false; return; }
+    const byGuest = !letGo;
+    letGo = false;
+    // the browser swallows the Esc that ends mouse look, so this is how the pause sheet hears about it
+    if (byGuest) bus.emit('ui:escape', {});
+  });
 
   function captureMouse() {
     if (modals.length || document.pointerLockElement) return;
@@ -121,32 +173,80 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }, true);
 
-  function toast(text) {
-    const t = el('div', 'nk-toast nk-glass', text);
-    toasts.append(t);
-    while (toasts.children.length > 4) toasts.firstChild.remove();
-    setTimeout(() => t.classList.add('out'), 3600);
-    setTimeout(() => t.remove(), 4300);
+  // ------------------------------------------------------------ one piece of text at a time
+  const STALE = 20000; // a notice that has waited this long is no longer news
+  const queue = [];
+  let current = null;
+  let yields = () => false; // true while her words or a hold have the screen
+  let speak = null;         // (name, text, seconds) => hide(): set by modules/together.js
+
+  function pump() {
+    const t = performance.now();
+    const blocked = yields() || modals.length > 0; // a sheet is its own piece of text
+    if (current) {
+      if (!blocked && t < current.until) return;
+      current.hide();
+      current = null;
+    }
+    if (blocked) return;
+    while (queue.length) {
+      const n = queue.shift();
+      if (t - n.born > STALE) continue;
+      current = n;
+      n.until = t + n.seconds * 1000;
+      n.show();
+      return;
+    }
+  }
+  setInterval(pump, 120);
+
+  /** Queue a piece of text: { kind, seconds, show(), hide() }. A newer one of the same kind replaces a waiting one. */
+  function notice(n) {
+    n.born = performance.now();
+    if (n.kind !== 'toast') for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === n.kind) queue.splice(i, 1);
+    queue.push(n);
+    pump();
   }
 
+  function toast(text, seconds = 3.6) {
+    const t = el('div', 'nk-toast nk-glass', text);
+    const hide = () => { t.classList.add('out'); setTimeout(() => t.remove(), 700); };
+    if (modals.length) {
+      // inside a shop or a game sheet the receipt shows at once
+      toasts.append(t);
+      while (toasts.children.length > 3) toasts.firstChild.remove();
+      setTimeout(hide, seconds * 1000);
+      return;
+    }
+    notice({ kind: 'toast', seconds: Math.min(seconds, queue.length ? 2.2 : seconds), show: () => toasts.append(t), hide });
+  }
+
+  /** A spoken line from a show, a ride or the park's announcer: shown like any other speech, by the speaker. */
   function sub(name, text, seconds) {
-    clearTimeout(subTimer);
-    subtitle.textContent = '';
-    if (!text) { subtitle.classList.remove('on'); return; }
-    if (name) subtitle.append(el('b', null, name));
-    subtitle.append(el('span', null, text));
-    subtitle.classList.add('on');
-    const s = seconds ?? Math.max(2.5, String(text).length * 0.065);
-    subTimer = setTimeout(() => subtitle.classList.remove('on'), s * 1000);
+    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === 'speech') queue.splice(i, 1);
+    if (current?.kind === 'speech') { current.hide(); current = null; }
+    if (!text || !speak) return;
+    let hide = null;
+    notice({
+      kind: 'speech',
+      seconds: seconds ?? Math.max(2.5, String(text).length * 0.065),
+      show() { hide = speak(name, text, this.seconds); },
+      hide() { hide?.(); },
+    });
   }
 
   function zoneBanner(name, tagline) {
-    clearTimeout(bannerTimer);
-    banner.textContent = '';
-    banner.append(el('h3', null, name));
-    if (tagline) banner.append(el('p', null, tagline));
-    banner.classList.add('on');
-    bannerTimer = setTimeout(() => banner.classList.remove('on'), 3800);
+    notice({
+      kind: 'banner',
+      seconds: 3.8,
+      show() {
+        banner.textContent = '';
+        banner.append(el('h3', null, name));
+        if (tagline) banner.append(el('p', null, tagline));
+        banner.classList.add('on');
+      },
+      hide() { banner.classList.remove('on'); },
+    });
   }
 
   let promptText = null;
@@ -155,7 +255,7 @@ export function createUI({ root, canvas, bus, audio }) {
     promptText = text;
     prompt.textContent = '';
     if (text) {
-      prompt.append(el('kbd', null, 'E'), el('i', null, '·'), el('span', null, text));
+      prompt.append(el('kbd', null, 'E'), el('span', null, text));
     }
     prompt.classList.toggle('on', !!text);
   }
@@ -166,6 +266,10 @@ export function createUI({ root, canvas, bus, audio }) {
     modal,
     toast,
     subtitle: sub,
+    /** fn() is true while a mascot's words or a hold have the screen: everything queued here waits. */
+    yieldTo(fn) { yields = fn; },
+    /** fn(name, text, seconds) shows a spoken line and returns a function that takes it down. */
+    onSpeech(fn) { speak = fn; },
     isModalOpen: () => modals.length > 0,
     // extensions
     freeMouse,
@@ -173,8 +277,9 @@ export function createUI({ root, canvas, bus, audio }) {
     zoneBanner,
     setPrompt,
     setBalance,
+    holdWallet,
+    showHint,
     promptEl: prompt,
-    tools,
     hud,
     onModalChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

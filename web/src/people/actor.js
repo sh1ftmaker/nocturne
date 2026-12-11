@@ -189,7 +189,7 @@ export class Actor {
     return this.shot ? this.shot.name : this.base;
   }
 
-  /** World position of the face, for cameras and voices. */
+  /** World position of the face, for cameras. */
   headPosition(out) {
     if (this.headBone) {
       this.headBone.getWorldPosition(out);

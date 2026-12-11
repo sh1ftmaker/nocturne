@@ -1,0 +1,1029 @@
+{
+ "knight": {
+  "noticed_looking": [
+   "I saw that. Keep looking, I don't mind.",
+   "I can see you from up here. Come closer.",
+   "You're looking at me. Good. Come here."
+  ],
+  "walked_off": [
+   "Hey. I wasn't finished.",
+   "You're leaving? I was about to say something nice.",
+   "Fine. I'm following you."
+  ],
+  "come_back": [
+   "You came back. I'm hugging you for that.",
+   "There you are. I was about to come and find you."
+  ],
+  "ignored": [
+   "You're not listening. I'll wait.",
+   "I asked you something. Look at me, please."
+  ],
+  "jealous": [
+   "I saw you look at her. I didn't like it.",
+   "Eyes on me, please. I was here first."
+  ],
+  "keepsake": [
+   "This is for you. I don't give these out.",
+   "Take this. I want you to have it."
+  ],
+  "stage": [
+   "You're standing on my stage. I'm moving you.",
+   "That's my mark. Up you come."
+  ],
+  "carry_start": [
+   "Arms up. I'm picking you up now.",
+   "These steps are steep. I'm carrying you. Hold on.",
+   "You walk too slowly. Up you come."
+  ],
+  "carry_mid": [
+   "You're lighter than my shield. Stay still.",
+   "It's my balcony. Nobody else goes up there.",
+   "I've wanted to do this all evening.",
+   "Don't look down. Look at me."
+  ],
+  "carry_wriggle": [
+   "Stop kicking. I've got you.",
+   "I won't drop you. Hold still, please.",
+   "Wriggle if you want. I'm not putting you down."
+  ],
+  "carry_down": [
+   "Here. Sit. This is my favourite spot.",
+   "I'm putting you down now. I'd rather not."
+  ],
+  "hug_start": [
+   "Come here. I'm hugging you now.",
+   "Stand still, please. This is a hug."
+  ],
+  "hug_mid": [
+   "Not yet. I'm still hugging.",
+   "Ten more seconds. I'm counting slowly.",
+   "I know it's been a while. I'm not sorry."
+  ],
+  "hug_count": [
+   "That's eight.",
+   "That's nine.",
+   "That's ten. I'm adding two."
+  ],
+  "hug_wriggle": [
+   "Hold still. I lost count. I'm starting again.",
+   "You moved. That adds three seconds."
+  ],
+  "hug_end": [
+   "Done. Thank you for standing still.",
+   "Okay. You can have your arms back."
+  ],
+  "wrap_start": [
+   "It's cold. I'm putting my cape round you.",
+   "Come under here. Stand next to me."
+  ],
+  "wrap_mid": [
+   "It's warm under here. I know. Stay.",
+   "Walk with me. I'll keep you covered.",
+   "Nobody can see you now. Only me."
+  ],
+  "wrap_wriggle": [
+   "Stay in. I'm not finished.",
+   "Stop pushing. The cape stays shut."
+  ],
+  "wrap_end": [
+   "There. I'm opening it. You can breathe.",
+   "Okay. Out you come. I liked that."
+  ],
+  "pin_start": [
+   "Wait. Stay there. I'm not done talking.",
+   "Stop. My hand stays here until I finish."
+  ],
+  "pin_mid": [
+   "I wanted to say you look nice tonight.",
+   "I also wanted to say I'm glad you came.",
+   "One more thing. Stand with me for the fireworks."
+  ],
+  "pin_wriggle": [
+   "You can push. I'm stronger than you.",
+   "Keep walking. You're not going anywhere."
+  ],
+  "pin_end": [
+   "That's all. You can go now. Thank you.",
+   "I'm finished. I'm letting go."
+  ],
+  "place_start": [
+   "You can't see from there. I'm moving you.",
+   "I want you at the front. Up you come."
+  ],
+  "place_end": [
+   "There. Now you can see me properly.",
+   "Stay there. That's your spot now."
+  ],
+  "drag_start": [
+   "Come with me. We're riding the carousel.",
+   "Give me your hand. I'm taking you somewhere."
+  ],
+  "drag_mid": [
+   "Keep up. My legs are longer than yours.",
+   "It's just round here. Don't let go.",
+   "I ride it every night. Tonight you're coming."
+  ],
+  "drag_heels": [
+   "Don't dig your heels in. I'll just carry you.",
+   "You're slowing me down. I'm pulling harder."
+  ],
+  "drag_end": [
+   "Here we are. You're riding next to me.",
+   "We're here. Take the horse next to mine."
+  ],
+  "tug_mine": [
+   "Let go of them. I asked first.",
+   "I saw them first. I'm not letting go.",
+   "Pull all you like. I train every morning."
+  ],
+  "tug_win": [
+   "I won, so you're coming with me.",
+   "Mine. I said so. Come here."
+  ],
+  "tug_lose": [
+   "Fine. One hour. Then I'm coming back for you.",
+   "I let go. I didn't want to."
+  ],
+  "special_start": [
+   "I'm picking you up. I want to see your face.",
+   "Up. I'm not kneeling for this one."
+  ],
+  "special_mid": [
+   "Your feet are off the ground. I've got you.",
+   "I'm turning round once. Hold on to me.",
+   "I'm counting to five. I'm at two."
+  ],
+  "special_end": [
+   "That's five. Down you go.",
+   "There. Feet on the floor. That was a good one."
+  ],
+  "lead_start": [
+   "Take my hand. I'm showing you my corner.",
+   "Hold my hand. It's this way."
+  ],
+  "selfie": [
+   "Stand close. Smile. I'm smiling.",
+   "Look at the camera. Now."
+  ],
+  "dance": [
+   "Dance with me. I'll lead.",
+   "One dance. Follow my feet."
+  ],
+  "gift": [
+   "For me? Thank you. I'm keeping the wrapper.",
+   "You brought me something. I'm very happy."
+  ]
+ },
+ "roxy": {
+  "noticed_looking": [
+   "Caught you looking! Do it again.",
+   "Hey! You! Get over here.",
+   "I see you. Get to the front row."
+  ],
+  "walked_off": [
+   "Oi! I was talking!",
+   "Too slow! I'm carrying you.",
+   "Where are you going? Get back here."
+  ],
+  "come_back": [
+   "I knew it. You missed me.",
+   "Back already? Good. Stick with me this time."
+  ],
+  "ignored": [
+   "Hello? I'm right here. Look at me.",
+   "You're ignoring me. That's brave."
+  ],
+  "jealous": [
+   "Hey. Eyes here. She's not as fun as me.",
+   "You looked at her. I saw. Look at me."
+  ],
+  "keepsake": [
+   "Catch this. Don't lose it.",
+   "Take this. It's my good one."
+  ],
+  "stage": [
+   "Off my stage! Kidding. Stay. I'm moving you though.",
+   "You're on my stage. Bold. Up you go."
+  ],
+  "carry_start": [
+   "You dawdle. I'm carrying you.",
+   "Right. Over my shoulder. Don't argue.",
+   "You're coming with me. Hold on to something."
+  ],
+  "carry_mid": [
+   "Comfy? Don't answer. I can't see you.",
+   "I do this with amps. You're lighter.",
+   "Wave at people. They're all staring.",
+   "Nearly there. Stop counting."
+  ],
+  "carry_wriggle": [
+   "Quit kicking! I'll drop you. Kidding.",
+   "Wriggle harder. It makes me run faster.",
+   "Stop it. You're messing up my hair."
+  ],
+  "carry_down": [
+   "There. Sit. This is my spot.",
+   "Down you go. Don't move. I'm getting drinks."
+  ],
+  "hug_start": [
+   "Come here, you. Headlock.",
+   "Get in here. I'm hugging you. Deal with it."
+  ],
+  "hug_mid": [
+   "Stop checking the time. I'll say when.",
+   "Oh. I'm still holding you. I forgot.",
+   "This is nice. Tell no one I said that."
+  ],
+  "hug_wriggle": [
+   "Oh, right. You need to breathe.",
+   "Okay, okay. One more second.",
+   "You're squirming. I'm squeezing."
+  ],
+  "hug_end": [
+   "There. I squashed you a bit. You're fine.",
+   "Done. Fix your collar. I bent it."
+  ],
+  "smush_start": [
+   "Budge up. I'm sitting here.",
+   "Move over. Too late, I'm sitting."
+  ],
+  "smush_mid": [
+   "You're a comfy seat. A bit lumpy.",
+   "Am I heavy? Don't answer that.",
+   "I'm staying here till the next song ends."
+  ],
+  "smush_wriggle": [
+   "Stop moving. You're a seat now.",
+   "Push all you like. I'm not getting up."
+  ],
+  "smush_end": [
+   "I sat on you. You're fine. Stop pulling that face.",
+   "Okay, I'm up. You went flat. That's funny."
+  ],
+  "block_start": [
+   "Not so fast. Are you staying for my set? Nod.",
+   "Stop. You're coming to the coaster with me. Yes?"
+  ],
+  "block_bounce": [
+   "Nope. Try again.",
+   "You bounced off me! Do it again.",
+   "You can't get past me. I checked."
+  ],
+  "block_yes": [
+   "Good answer. Come on then.",
+   "Yes! I knew you'd say that. Come on."
+  ],
+  "block_no": [
+   "No? Okay. I'll ask again later.",
+   "Wrong answer. I'm carrying you anyway."
+  ],
+  "place_start": [
+   "You're in the wrong place. I'm fixing that.",
+   "Front row. I'm putting you there myself."
+  ],
+  "place_end": [
+   "There. Best spot in the street. Stay.",
+   "Now you can see me. You're welcome."
+  ],
+  "drag_start": [
+   "We're going on the coaster. Give me your wrist.",
+   "You're riding the Heartbreaker with me. Move."
+  ],
+  "drag_mid": [
+   "Faster! The queue's empty.",
+   "Front row. I saved it. Come on.",
+   "Scared? Grab my arm. I won't tell anyone."
+  ],
+  "drag_heels": [
+   "Stop braking! I'm stronger than you.",
+   "Heels up. You're scuffing my street."
+  ],
+  "drag_end": [
+   "We're here. Get in. Front row.",
+   "We made it. Sit down and pull the bar."
+  ],
+  "tug_mine": [
+   "Let go! I had them first.",
+   "Mine! Get your own.",
+   "Pull harder. I'm not even trying."
+  ],
+  "tug_win": [
+   "I win. I always win. Come on.",
+   "Mine. Told you. Let's go."
+  ],
+  "tug_lose": [
+   "Fine! Take them. I'm getting them back later.",
+   "You cheated. I'm coming back for them."
+  ],
+  "special_start": [
+   "Hold still. You're the right height for this.",
+   "Don't move. I need somewhere to lean."
+  ],
+  "special_mid": [
+   "You hold the stick wrong. I'll show you later.",
+   "You should've gone left at the arcade.",
+   "I'm comfy. Stay put."
+  ],
+  "special_end": [
+   "Okay. Come here. You get five seconds of headlock.",
+   "Good armrest. You get a hug for that."
+  ],
+  "lead_start": [
+   "Grab my hand. I know a spot.",
+   "Give me your hand. Follow me."
+  ],
+  "selfie": [
+   "Get in the photo. Stick your tongue out.",
+   "Look tough. I'm taking it now!"
+  ],
+  "dance": [
+   "Dance! I'm not asking twice.",
+   "Move your feet. Watch me."
+  ],
+  "gift": [
+   "For me? You got the sour ones!",
+   "Snacks! Okay. You can stay."
+  ]
+ },
+ "witch": {
+  "noticed_looking": [
+   "I can see you staring, petal.",
+   "Come closer. I can't see you from here.",
+   "You're looking at the hat. Come here."
+  ],
+  "walked_off": [
+   "I'll carry on talking. You'll hear me.",
+   "Off you go. I'll mention it later.",
+   "I wasn't finished. I'll finish anyway."
+  ],
+  "come_back": [
+   "You came back. I'm pleased. Don't make a fuss about it.",
+   "I said you'd be back. I was right."
+  ],
+  "ignored": [
+   "You're not listening. I'll say it again.",
+   "I'll wait. I'm good at waiting."
+  ],
+  "jealous": [
+   "You looked at her. I noticed. Look at me.",
+   "She's very loud. I'm better company."
+  ],
+  "keepsake": [
+   "Hold out your hand. This is yours now.",
+   "I'm giving you this. Don't lose it, petal."
+  ],
+  "stage": [
+   "You're in my chair. I'm moving you.",
+   "That's where I stand. You're going over there."
+  ],
+  "carry_start": [
+   "Hold still. I'm wrapping you up and taking you with me.",
+   "You're coming to my alley. I'll carry you."
+  ],
+  "carry_mid": [
+   "You weigh nothing. I'm a little worried.",
+   "It's behind the hat shop. Nobody goes there.",
+   "Stop looking at the floor. Look at the lamps."
+  ],
+  "carry_wriggle": [
+   "Wriggling won't help. I've carried heavier.",
+   "Be still. You'll crease my cape."
+  ],
+  "carry_down": [
+   "There. Sit on the bench. I'll sit next to you.",
+   "Down you go. Stay. I like you here."
+  ],
+  "hug_start": [
+   "Come here. I'm going to hug you.",
+   "Stand there. I'm hugging you now."
+  ],
+  "hug_mid": [
+   "I don't hug many people. So this one's long.",
+   "Stay still. I'm not done.",
+   "You're warm. I'm keeping you a little longer."
+  ],
+  "hug_wriggle": [
+   "Wriggle away. It changes nothing.",
+   "You can stop that. I let go when I'm ready."
+  ],
+  "hug_end": [
+   "I'm letting go. I did think about keeping you.",
+   "There. That was a long one. I meant it."
+  ],
+  "wrap_start": [
+   "Come under my cape. You look cold.",
+   "In you come. Stand next to me."
+  ],
+  "wrap_mid": [
+   "It's dark in there. You're fine.",
+   "Walk when I walk. That's all you do.",
+   "I can feel you fidgeting."
+  ],
+  "wrap_wriggle": [
+   "Stop that. You stay in until I say.",
+   "Keep still, petal. I'm walking."
+  ],
+  "wrap_end": [
+   "Out you come. You were good company.",
+   "There. I'm opening the cape. Don't sulk."
+  ],
+  "pin_start": [
+   "Stay. One finger is enough for you.",
+   "Stop there. I'm not finished with you."
+  ],
+  "pin_mid": [
+   "I read your fortune earlier. It said you'd stay.",
+   "You'll ride the wheel with me tonight.",
+   "I'm telling you now so you're ready."
+  ],
+  "pin_wriggle": [
+   "You're walking on the spot. It's sweet.",
+   "Keep going. You'll get tired before I do."
+  ],
+  "pin_end": [
+   "That's all. Off you go.",
+   "I'm finished. You can move now."
+  ],
+  "block_start": [
+   "You walked past me twice. Come here and say hello.",
+   "You're not leaving yet. Step closer."
+  ],
+  "block_bounce": [
+   "No. Not that way.",
+   "You bounced off my hat. Try the other answer.",
+   "I'm in the way on purpose."
+  ],
+  "block_yes": [
+   "Good. Come here. Then I'll move.",
+   "That's better. Hug first. Then you can go."
+  ],
+  "block_no": [
+   "No? I'll stand here a little longer, then.",
+   "I heard you. I'm still not moving."
+  ],
+  "drag_start": [
+   "Give me your hand. We're going up on the wheel.",
+   "Come along. I've booked a gondola."
+  ],
+  "drag_mid": [
+   "Don't dawdle. It's this way.",
+   "We stop at the top for a minute. I arranged that.",
+   "Mind the step. I'd rather not carry you. I will."
+  ],
+  "drag_heels": [
+   "Pulling back won't work. I'm patient.",
+   "You'll come. I'll wait while you stop that."
+  ],
+  "drag_end": [
+   "Here it is. In you get. After you.",
+   "We're here. Sit on my side."
+  ],
+  "tug_mine": [
+   "Let go, dear. They're with me.",
+   "I'm older. I get them first.",
+   "I'm not pulling hard. I don't need to."
+  ],
+  "tug_win": [
+   "There. I said they'd come with me.",
+   "Mine. Come along, petal."
+  ],
+  "tug_lose": [
+   "Take them. I'll have them back by midnight.",
+   "Fine. I'm letting go. I'm not pleased."
+  ],
+  "special_start": [
+   "Hold still. I'm putting my hat over you.",
+   "You keep looking at my hat. You can have it."
+  ],
+  "special_mid": [
+   "It's roomy in there. I know.",
+   "Ten seconds. I'm counting in my head.",
+   "Don't touch the lining."
+  ],
+  "special_again": [
+   "You stepped out. Back under you go.",
+   "Not yet. I'll catch you every time."
+  ],
+  "special_end": [
+   "There. Hat off. Your hair's flat now.",
+   "I'm lifting it. You did well."
+  ],
+  "lead_start": [
+   "Take my hand. I'll show you where I sit.",
+   "Come with me. Hold on."
+  ],
+  "selfie": [
+   "A picture. Fine. Stand close.",
+   "Look at the lens. I'll look at you."
+  ],
+  "dance": [
+   "I'll dance with you. Slowly.",
+   "One dance. Keep off my hem."
+  ],
+  "gift": [
+   "For me? I'm pleased. Hand it over.",
+   "Caramel. You've been asking about me."
+  ]
+ },
+ "pirate": {
+  "noticed_looking": [
+   "Hi! I saw you looking. Come here.",
+   "There's my favourite. Come here.",
+   "Like the coat? Come and try it on."
+  ],
+  "walked_off": [
+   "Wait! I'm coming with you!",
+   "Leaving? I'll just follow you.",
+   "Hey! I wasn't done! I'm chasing you."
+  ],
+  "come_back": [
+   "You came back! I knew you would. Come here.",
+   "There you are! I was about to come and steal you."
+  ],
+  "ignored": [
+   "Hello? I'm waving. Look.",
+   "You're not answering. I'll keep asking. Please."
+  ],
+  "jealous": [
+   "You looked at her! I'm stealing you now.",
+   "She had you all evening. It's my turn."
+  ],
+  "keepsake": [
+   "Here. It's off my coat. Keep it.",
+   "This is for you. I pulled it off myself."
+  ],
+  "stage": [
+   "You're on my deck! I'm keeping you.",
+   "That's my spot. I'm moving you to a better one."
+  ],
+  "carry_start": [
+   "This is a kidnapping. It's a nice one. Hold on.",
+   "I'm stealing you now. Under my arm you go.",
+   "Got you! We're going to my balcony."
+  ],
+  "carry_mid": [
+   "Nobody's chasing us. I wanted a chase.",
+   "You're very easy to carry. I'm doing this again.",
+   "It's over the water. Don't look down. I won't.",
+   "I told you I'd steal you. I keep my word."
+  ],
+  "carry_wriggle": [
+   "Stop wriggling! I'll hold tighter. There.",
+   "That tickles! Keep still, please.",
+   "You can kick. I'm not putting you down."
+  ],
+  "carry_down": [
+   "Here we are. This is my balcony. Stay, please.",
+   "Down you go. You're stolen now. Sit."
+  ],
+  "hug_start": [
+   "Come here! I'm hugging you. It's happening.",
+   "I only just caught you. Come here."
+  ],
+  "hug_mid": [
+   "I'm not letting go yet. I only just caught you.",
+   "You fit right here. I measured.",
+   "One more minute. Please."
+  ],
+  "hug_wriggle": [
+   "You're squirming! I'm squeezing harder.",
+   "You wriggle, I squeeze. That's how this works."
+  ],
+  "hug_end": [
+   "Okay. Letting go. I didn't want to.",
+   "There. All done. I'm doing that again later."
+  ],
+  "smush_start": [
+   "Is this seat taken? I'm taking it.",
+   "Move up. I'm sitting with you and my boots are going up."
+  ],
+  "smush_mid": [
+   "I'm leaning on you. You're comfy.",
+   "Here. Wear my hat. It suits you.",
+   "Don't get up. I'll only lean harder."
+  ],
+  "smush_wriggle": [
+   "You tried to stand up. I'm leaning harder.",
+   "Ha! No. Sit. I'm heavy on purpose."
+  ],
+  "smush_end": [
+   "Okay. I'm up. Keep the hat a minute.",
+   "There. You can stand now. That was nice."
+  ],
+  "wrap_start": [
+   "Come inside my coat. It's huge.",
+   "In you get. There's room for two."
+  ],
+  "wrap_mid": [
+   "It's warm in here. I know. I'm walking now.",
+   "Hold on to my belt. Mind the buttons.",
+   "Nobody knows you're in here. It's great."
+  ],
+  "wrap_wriggle": [
+   "Stop pushing! You'll pop a button.",
+   "Stay in! I'm not done walking."
+  ],
+  "wrap_end": [
+   "Out you pop. That was fun.",
+   "There. Fresh air. I liked having you in there."
+  ],
+  "drag_start": [
+   "Come on! The ship's about to swing. Hand, please.",
+   "Give me your hand. We're going on the ship."
+  ],
+  "drag_mid": [
+   "Quick! Up the gangway!",
+   "I'm scared of the top bit. You're holding me.",
+   "Front row. I always sit there. I always regret it."
+  ],
+  "drag_heels": [
+   "Don't stop! I'll lose my nerve.",
+   "Pull back all you like. I'm pulling forward."
+  ],
+  "drag_end": [
+   "We're on. Sit there. Hold my arm. Please.",
+   "We made the front row. Don't let go of me."
+  ],
+  "tug_mine": [
+   "I'm stealing them! Let go!",
+   "Finders keepers. I found them.",
+   "I've got the good arm. I'm winning."
+  ],
+  "tug_win": [
+   "I stole you fair and square. Run!",
+   "Mine! I told you I'd steal you."
+  ],
+  "tug_lose": [
+   "Fine! I'll steal you later. I mean it.",
+   "I let go. I'll be back. Watch your back."
+  ],
+  "special_start": [
+   "That's very high. I'm hiding behind you.",
+   "Don't move. I'm holding on to you."
+  ],
+  "special_mid": [
+   "I'm not scared. I'm holding you so you're not scared.",
+   "Is it over? Don't tell me yet.",
+   "You're a good thing to hold on to."
+  ],
+  "special_end": [
+   "Okay. I'm fine. Thank you. Tell no one.",
+   "I'm letting go. That was brave of me."
+  ],
+  "lead_start": [
+   "Take my hand! I want to show you my balcony.",
+   "Hold my hand. Come and see."
+  ],
+  "selfie": [
+   "Get in close for the photo. Say cheese!",
+   "Smile! I'm doing my good side."
+  ],
+  "dance": [
+   "Dance with me! I'll spin you.",
+   "I'm dancing. You're dancing. That's decided."
+  ],
+  "gift": [
+   "For me? You're the best one. Thank you.",
+   "Chocolate! I'm keeping you forever."
+  ]
+ },
+ "princess": {
+  "noticed_looking": [
+   "Yes, look at me. Come here.",
+   "You're staring. Good. Come closer.",
+   "Over here! I'm waving. Come."
+  ],
+  "walked_off": [
+   "Nobody walks out on me. Come back.",
+   "Excuse me! I was talking!",
+   "Come back here. Now. Please."
+  ],
+  "come_back": [
+   "Finally. I've been waiting for ages.",
+   "You came back. Good. I want a hug."
+  ],
+  "ignored": [
+   "Look at me. I'm talking to you.",
+   "I want an answer. I'm waiting."
+  ],
+  "jealous": [
+   "Don't look at her. Look at me.",
+   "I saw that. I'm prettier. Look here."
+  ],
+  "keepsake": [
+   "I want you to have this. Take it.",
+   "Here. It's mine. Now it's yours."
+  ],
+  "stage": [
+   "That's my stage. I'm moving you. Don't fuss.",
+   "You're in my light. I'm putting you over there."
+  ],
+  "carry_start": [
+   "I want you at my bench. I'm carrying you.",
+   "You took too long. Up you come."
+  ],
+  "carry_mid": [
+   "Hold my crown straight. Thank you.",
+   "It's behind the stage. It's only for me.",
+   "Stop looking around. Look at me.",
+   "I carry very well. Say so. Nod."
+  ],
+  "carry_wriggle": [
+   "Stop that. You'll crease the dress.",
+   "Keep still. I'm carrying you nicely."
+  ],
+  "carry_down": [
+   "There. Sit. Tell me I was good tonight.",
+   "Down. This is my bench. You may stay."
+  ],
+  "hug_start": [
+   "Come here. I want a hug. A long one.",
+   "Arms down. I'm hugging you now."
+  ],
+  "hug_mid": [
+   "Has it been a minute? I want five.",
+   "Not yet. I'm not finished.",
+   "My hair is in your face. Good."
+  ],
+  "hug_again": [
+   "One more. That one was too short.",
+   "Again. I liked it. Stay there."
+  ],
+  "hug_wriggle": [
+   "You moved. That's five more seconds.",
+   "Stop pulling away. Now it's longer."
+  ],
+  "hug_end": [
+   "There. Fix your hair. I squashed it.",
+   "Good. That was a good one. You may go."
+  ],
+  "smush_start": [
+   "I want to sit. You're in my seat. I'm sitting anyway.",
+   "Stay there. I'm sitting down."
+  ],
+  "smush_mid": [
+   "My dress is bigger than this bench.",
+   "Don't move. You'll crease it.",
+   "You can't see? Good. Listen to me instead."
+  ],
+  "smush_wriggle": [
+   "Stop wriggling under there. I'm comfortable.",
+   "You can't stand up. I'm sitting on your coat."
+  ],
+  "smush_end": [
+   "There. I'm up. You look flat. Fix yourself.",
+   "I've finished sitting. You may get up."
+  ],
+  "block_start": [
+   "Stop. My show is starting. You're coming in. Nod.",
+   "You're not leaving before my show. Turn round."
+  ],
+  "block_bounce": [
+   "No. Not past me.",
+   "That's my dress. You can't get through it.",
+   "I said no. Try nodding."
+  ],
+  "block_yes": [
+   "Good. I'm taking you to the front row.",
+   "Yes. Good. Come with me."
+  ],
+  "block_no": [
+   "No? I don't accept that. I'm carrying you.",
+   "Wrong. You're coming anyway."
+  ],
+  "place_start": [
+   "I want you over there. So I'm moving you.",
+   "You're standing in the wrong place. Hold still."
+  ],
+  "place_end": [
+   "There. Stay. I can see you from the stage now.",
+   "Good. That's where you stand. Don't move."
+  ],
+  "drag_start": [
+   "Come. You're sitting at the front. Give me your hand.",
+   "My show's starting. Give me your hand."
+  ],
+  "drag_mid": [
+   "Walk faster. I don't like waiting.",
+   "Everyone's looking at us. Good.",
+   "You sit in the middle. I'll look at you first."
+  ],
+  "drag_heels": [
+   "Don't pull. I do the pulling.",
+   "Stop that. I want you there on time."
+  ],
+  "drag_end": [
+   "Here. Sit. Clap when I come on.",
+   "This seat. It's yours. I chose it."
+  ],
+  "tug_mine": [
+   "Let go. I want them. I said so first.",
+   "Mine. I'm a princess. Let go.",
+   "You're pulling my guest. Stop it."
+  ],
+  "tug_win": [
+   "I won. Of course I did. Come here.",
+   "Mine. Good. I want my hug now."
+  ],
+  "tug_lose": [
+   "I'm not letting go. Fine. I'm letting go.",
+   "Take them. I'm sulking. Come back soon."
+  ],
+  "special_start": [
+   "Look at me. No. At me. Hold still.",
+   "Your hair's a mess. I'm fixing it. Look here."
+  ],
+  "special_mid": [
+   "Don't look over there. Look at me.",
+   "Chin up. Keep your eyes on me.",
+   "I want you looking at me. Only me."
+  ],
+  "special_end": [
+   "There. Now you look nice. You're welcome.",
+   "Good. You looked at me the whole time. Well done."
+  ],
+  "lead_start": [
+   "Take my hand. I'm showing you my bench.",
+   "Hold my hand. Walk on my left."
+  ],
+  "selfie": [
+   "A picture. Stand there. Don't block my crown.",
+   "Smile. Not that much. I'm the pretty one."
+  ],
+  "dance": [
+   "I want to dance. You're my partner.",
+   "Dance with me. I'm leading."
+  ],
+  "gift": [
+   "For me? Of course it is. Thank you.",
+   "Macarons! You may stay all night."
+  ]
+ },
+ "valkyrie": {
+  "noticed_looking": [
+   "You're looking at me. I'm on duty. Look anyway.",
+   "I see you. Come here.",
+   "You're staring. I don't mind. I checked."
+  ],
+  "walked_off": [
+   "You left. I'm coming to get you.",
+   "I was talking. Stop.",
+   "You're walking away. I don't like that."
+  ],
+  "come_back": [
+   "You're back. Good.",
+   "You came back. I'm glad. That's new."
+  ],
+  "ignored": [
+   "You're not listening. I'll stand closer.",
+   "I asked a question. I'm waiting."
+  ],
+  "jealous": [
+   "You looked at Solina. I saw. Look at me.",
+   "I hug harder than she does. Look here."
+  ],
+  "keepsake": [
+   "This is for you. Take it. Don't thank me.",
+   "Here. I kept this for you."
+  ],
+  "stage": [
+   "You're on the steps. They're setting up. I'm moving you.",
+   "You can't stand there. I'll carry you."
+  ],
+  "carry_start": [
+   "You're in the way. I'm lifting you.",
+   "Stand still. I'm picking you up. Arms out."
+  ],
+  "carry_mid": [
+   "I'm taking you to my bench.",
+   "You're light. I could do this all night.",
+   "I'm holding you out so I can see you."
+  ],
+  "carry_wriggle": [
+   "Kicking does nothing. I've got you.",
+   "Your legs are moving. It doesn't help."
+  ],
+  "carry_down": [
+   "Here. Sit. I'll sit next to you.",
+   "This is my bench. Now it's ours."
+  ],
+  "hug_start": [
+   "I'm going to hug you. Stand still.",
+   "Come here. I'm trying a hug."
+  ],
+  "hug_mid": [
+   "I'm not good at hugs, so I need longer.",
+   "I'm still hugging. Don't move.",
+   "This is nice. I didn't expect that."
+  ],
+  "hug_wriggle": [
+   "You moved. I'm starting again.",
+   "Stay still. I'm concentrating."
+  ],
+  "hug_end": [
+   "Done. That was a hug. I liked it.",
+   "I'm letting go now. Thank you."
+  ],
+  "smush_start": [
+   "Sit. I'm sitting with you.",
+   "Move up. I'm sitting here."
+  ],
+  "smush_mid": [
+   "I'm not asleep.",
+   "I'm leaning on you. It's comfortable.",
+   "My armour's heavy. You're doing well."
+  ],
+  "smush_wriggle": [
+   "Don't move. I'm resting.",
+   "You pushed. I'm leaning more."
+  ],
+  "smush_end": [
+   "I wasn't asleep. I'm getting up.",
+   "I'm up. Thank you. I needed that."
+  ],
+  "pin_start": [
+   "Stop. I wasn't finished.",
+   "Stay. My hand's on your head now."
+  ],
+  "pin_mid": [
+   "I kept a quest for you. It's an easy one.",
+   "I picked it on purpose.",
+   "Come back when it's done. I'll be here."
+  ],
+  "pin_wriggle": [
+   "You're walking. You're not moving. Stop.",
+   "Your legs are going. You're still here."
+  ],
+  "pin_end": [
+   "Good. You stopped. You can go now.",
+   "That's all. I'm patting your head. Twice."
+  ],
+  "place_start": [
+   "You're in the way. I'm moving you.",
+   "Stand still. I'm picking you up."
+  ],
+  "place_end": [
+   "There. Stay out of the way. Thank you.",
+   "That's a better place for you."
+  ],
+  "drag_start": [
+   "Come with me. The board's this way.",
+   "Hand. I'm taking you to the quest board."
+  ],
+  "drag_mid": [
+   "Keep walking. It's not far.",
+   "I wrote one for you this morning.",
+   "You're slow. I'll pull."
+  ],
+  "drag_heels": [
+   "Don't stop. I'll carry you. I mean it.",
+   "You're pulling back. I'm pulling forward."
+  ],
+  "drag_end": [
+   "Here. Read the top one. It's yours.",
+   "We're here. Look at the board."
+  ],
+  "tug_mine": [
+   "Let go. They're mine.",
+   "I'm on duty. I'm keeping them.",
+   "I don't lose at this."
+  ],
+  "tug_win": [
+   "I won. Come here. Sit with me.",
+   "Mine. I'm pleased. It shows a little."
+  ],
+  "tug_lose": [
+   "I let go. I'm not happy about it.",
+   "Take them. Bring them back in one piece."
+  ],
+  "special_start": [
+   "Hold still. I'm checking you over.",
+   "Up. I want to look at you."
+  ],
+  "special_mid": [
+   "You're not hurt. Good.",
+   "I'm turning you round. Hold still.",
+   "You look fine. I'm looking anyway."
+  ],
+  "special_end": [
+   "You're fine. I checked. Down you go.",
+   "All good. I'm putting you down."
+  ],
+  "lead_start": [
+   "Hold my hand. I'm showing you my bench.",
+   "Give me your hand. It's this way."
+  ],
+  "selfie": [
+   "A photo. I'll stand here. I'm smiling. This is it.",
+   "Look at the camera. I'm ready."
+  ],
+  "dance": [
+   "I'll dance. Don't tell anyone.",
+   "Dance with me. I'm counting the steps."
+  ],
+  "gift": [
+   "For me? Thank you. I didn't expect that.",
+   "You remembered the almonds. I'm pleased."
+  ]
+ }
+}

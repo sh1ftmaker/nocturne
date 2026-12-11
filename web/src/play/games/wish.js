@@ -7,20 +7,20 @@ const GRAVITY = 620;
 const START = { x: 400, y: 450 };
 
 const WISHES = [
-  { id: 'love', label: 'Romance, if you dare', fortunes: ['Someone saved you the last dance. Noted in gold.', 'A glove will be offered. Take it, or just admire the stitching.', 'Tonight your compliment lands where you aimed it.'] },
-  { id: 'luck', label: 'Bright fortune', fortunes: ['The next ring has plans for that bottle.', 'A swan is drifting your way, smug.', 'Your glimmers return with friends. Show-offs.'] },
-  { id: 'courage', label: 'Bold courage', fortunes: ['Ask. Yes or no, the room applauds.', 'The front row is closer than the lights admit.', 'By the waterfall, the shy sentence finally gets said.'] },
-  { id: 'surprise', label: 'A bright ambush', fortunes: ['Look up when the next bell rings.', 'Return a kind fortune. It shows off better.', 'Still the sun in the royal box. Still you, somehow.'] },
+  { id: 'love', label: 'Romance', fortunes: ['Someone is saving you a dance tonight.', 'Someone tall is going to pick you up tonight.', 'Your next compliment will land.'] },
+  { id: 'luck', label: 'Luck', fortunes: ['Your next ring toss lands.', 'You will win at the next booth you try.', 'Your Glimmers will come back with friends.'] },
+  { id: 'courage', label: 'Courage', fortunes: ['Go and say hello to the one you like.', 'Sit in the front row tonight.', 'Say it by the waterfall. Nobody else will hear.'] },
+  { id: 'surprise', label: 'A surprise', fortunes: ['Look up when the next bell rings.', 'Something good happens before the fireworks.', 'Somebody here has noticed you.'] },
 ];
 
 export default {
   id: 'wish',
   title: 'Fountain of Small Oaths',
-  howto: 'Pick a wish. DRAG back from the coin and release to flick it, slingshot style. Higher basin, sweeter blessing. The Promise\'s open hands are the sweetest catch of all.',
+  howto: 'Pick a wish. DRAG back from the coin and let go to flick it, like a slingshot. Higher bowls pay more. The Promise\'s open hands pay the most.',
   prizes: [
-    { id: 'prize_wet_penny', name: 'Wet-Gold Penny', icon: '🪙', desc: 'Kept a wish warm. Devoted.' },
-    { id: 'prize_wisteria_charm', name: 'Wisteria Petal Charm', icon: '🌸', desc: 'Pressed in violet glass. Proud.' },
-    { id: 'prize_promise_feather', name: "The Promise's Feather", icon: '🪶', desc: 'A single gold feather. Rare, and it knows.', art: 'star' },
+    { id: 'prize_wet_penny', name: 'Wet-Gold Penny', icon: '🪙', desc: 'A gold penny, still wet from the fountain.' },
+    { id: 'prize_wisteria_charm', name: 'Wisteria Petal Charm', icon: '🌸', desc: 'A wisteria petal pressed in violet glass.' },
+    { id: 'prize_promise_feather', name: "The Promise's Feather", icon: '🪶', desc: 'A gold feather. The rarest prize at the fountain.', art: 'star' },
   ],
   create(api) {
     const { fx, sfx } = api;
@@ -33,9 +33,9 @@ export default {
     const handsX = () => 400 + Math.sin(api.t * 1.1) * 46;
     const targets = () => [
       { name: 'hands', x: handsX(), y: 112, w: 24, tier: 3, glim: 15 },
-      { name: 'higher bowl', x: 400, y: 214, w: 56, tier: 2, glim: 6 },
-      { name: 'midmost bowl', x: 400, y: 300, w: 112, tier: 1, glim: 2 },
-      { name: 'vast basin', x: 400, y: 388, w: 250, tier: 0, glim: 0 },
+      { name: 'top bowl', x: 400, y: 214, w: 56, tier: 2, glim: 6 },
+      { name: 'middle bowl', x: 400, y: 300, w: 112, tier: 1, glim: 2 },
+      { name: 'basin', x: 400, y: 388, w: 250, tier: 0, glim: 0 },
     ];
 
     const velocity = (p) => ({ vx: clamp((START.x - p.x) * 5, -520, 520), vy: clamp((START.y - p.y) * 7.2, -780, 0) });
@@ -52,16 +52,16 @@ export default {
         fx.burst(coin.x, hitY, '#bfeaff', 18, { speed: 140 });
         if (target.tier >= 2) fx.shake(target.tier * 4);
         const fortune = pick(wish.fortunes);
-        fx.float(target.name === 'hands' ? 'THE PROMISE CAUGHT IT!' : `Into the ${target.name}. Yes.`, 400, 150, '#ffcf5a', 30);
+        fx.float(target.name === 'hands' ? 'THE PROMISE CAUGHT IT!' : `Into the ${target.name}!`, 400, 150, '#ffcf5a', 30);
         result = { fortune, target };
         api.finish({
           score: [10, 25, 50, 100][target.tier], tier: target.tier, glimmers: target.glim, delay: 1500,
-          title: 'The Promise hears you now.', text: `"${fortune}"`, scoreLabel: 'Bright blessing',
+          title: 'Wish made.', text: `"${fortune}"`, scoreLabel: 'Luck',
         });
       } else {
         sfx('click');
         api.ctx.wallet.earn(api.price);
-        api.finish({ score: 0, tier: 0, delay: 900, title: 'Rolled back, unspent.', text: 'Cobbles gave the glimmer back. Wishes can still be changed.', scoreLabel: 'Bright blessing' });
+        api.finish({ score: 0, tier: 0, delay: 900, title: 'Missed the water.', text: 'Your Glimmer rolled back to you. Try again.', scoreLabel: 'Luck' });
       }
       coin = null;
     }
@@ -168,7 +168,7 @@ export default {
         }
         if (!wish) {
           g.fillStyle = 'rgba(14,4,26,.62)'; g.fillRect(0, 0, 800, 512);
-          glowText(g, 'Speak your wish, then.', 400, 100, { size: 36 });
+          glowText(g, 'Pick a wish.', 400, 100, { size: 36 });
           for (const c of choices) {
             g.fillStyle = 'rgba(90,30,120,.9)'; g.strokeStyle = '#e6b455'; g.lineWidth = 1.5;
             g.beginPath(); g.roundRect(c.x - 125, c.y - 28, 250, 56, 28); g.fill(); g.stroke();
@@ -176,7 +176,7 @@ export default {
           }
         } else {
           glowText(g, `Tonight you wished: ${wish.label.toLowerCase()}`, 400, 34, { size: 21 });
-          glowText(g, result ? '' : coin ? '' : 'DRAG back from the coin, then let go, bravely', 400, 496, { size: 17, color: '#cbb8e0' });
+          glowText(g, result ? '' : coin ? '' : 'DRAG back from the coin, then let go', 400, 496, { size: 17, color: '#cbb8e0' });
         }
       },
     };

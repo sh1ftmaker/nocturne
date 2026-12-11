@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NOCTURNE material test</title>
+  <style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }
+    #hud { position: fixed; left: 8px; top: 8px; color: #fec; font: 12px monospace; background: #0008; padding: 4px 8px; white-space: pre; }</style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="hud"></div>
+<script type="module">
+// Every family of web/src/materials in every land palette: per stall a wall, a floor, a 60 degree slope and a
+// 35 degree roof, lit like the park (real sky, lighting grid, surfaces and post modules). Rows are families
+// (north to south in table.json order), columns are the six lands; a family without a land palette shows six of
+// its named colours or patterns instead.
+//   ?row=<family or index>[&half=1]  look at one row (first or second three lands)      ?cam=x,y,z,tx,ty,tz      ?q=low|medium|high
+//   ?mat=0  the same names without the library (what the GLB alone gives)   ?mat=flat  library, patterns off
+//   ?mattex=0  no painted tiles (procedural only)    ?manual  no loop: __mt.step(n)
+// W A S D / arrows move, Q E down / up, drag to look.
+import * as THREE from 'three';
+import { createLighting } from './src/core/lighting.js';
+import sky from './src/modules/sky.js';
+import materials from './src/materials/index.js';
+import surfaces from './src/modules/surfaces.js';
+import post from './src/modules/post.js';
+
+const params = new URLSearchParams(location.search);
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.info.autoReset = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1400);
+const resizers = new Set();
+const engine = { renderer, scene, camera, onResize: (fn) => resizers.add(fn), render() { renderer.render(scene, camera); } };
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); resizers.forEach((f) => f()); });
+
+const table = await (await fetch('./src/materials/table.json', { cache: 'no-cache' })).json();
+const LANDS = table.lands;
+const FAMILIES = Object.keys(table.families);
+const VARIANTS = {
+  plain: ['', 'light', 'dark', 'warm', 'terracotta', 'rope'],
+  velvet: ['red', 'crimson', 'purple', 'pink', 'teal', 'white'],
+  gilt: ['', 'bright', 'antique', 'brass', '_w80', 'gold'],
+  iron: ['', 'black', 'steel', 'rust', '_w80', '_w0'],
+  paintmetal: ['steel', 'chrome', 'violet', 'midnight', 'crimson', 'mint'],
+  canvas: ['red', 'violet', 'teal', 'plain_white', 'plain_crimson', 'gold'],
+  sand: ['', 'light', 'dark', 'wet', 'gravel', '_m40'],
+  asphalt: ['', 'light', 'dark', '_t0', '_w90', '_t100'],
+  glass: ['', 'light', 'dark', 'alt', 'midnight', 'purple'],
+  marble: ['court', 'court_checker', 'court_border', 'court_radial', 'revue_checker', 'hub_dark'],
+};
+const nameOf = (family, col) => {
+  const v = VARIANTS[family];
+  if (!v) return `${family}_${LANDS[col]}`;
+  const t = v[col];
+  return t.startsWith('_') ? `${family}_${t}` : (t ? `${family}_${t}` : family);
+};
+
+// ---------------------------------------------------------------- the stalls
+const root = new THREE.Group();
+root.name = 'zone_hub';
+scene.add(root);
+const STALL = 8, ROW = 11, X0 = -((LANDS.length - 1) * STALL) / 2, Z0 = -((FAMILIES.length - 1) * ROW) / 2;
+const mat = (name) => new THREE.MeshStandardMaterial({ name, color: 0x8a8078, roughness: 0.8 });
+const lamps = [];
+function quad(w, h, m) { const g = new THREE.PlaneGeometry(w, h, 1, 1); return new THREE.Mesh(g, m); }
+function label(text, x, y, z, size = 0.5) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffe6b0'; g.font = '40px monospace'; g.textBaseline = 'middle';
+  g.fillText(text, 4, 32);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size * 8, size), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, name: 'label_glow' }));
+  m.position.set(x + size * 4, y, z);
+  scene.add(m);
+}
+FAMILIES.forEach((family, r) => {
+  const z = Z0 + r * ROW;
+  LANDS.forEach((land, c) => {
+    const x = X0 + c * STALL;
+    let name = nameOf(family, c);
+    if (family === 'marble' && name.includes('radial')) name += `__px${Math.round((x - 1.6) * 10)}_pz${Math.round((z + 2) * 10)}`;
+    const m = mat(name);
+    // wall 3.4 x 3.4 facing south, with a return so a corner shows
+    const wall = quad(3.4, 3.4, m); wall.position.set(x - 1.6, 1.7, z); root.add(wall);
+    const side = quad(1.2, 3.4, m); side.rotation.y = -Math.PI / 2; side.position.set(x - 3.3, 1.7, z + 0.6); root.add(side);
+    // floor 3.4 x 4
+    const floor = quad(3.4, 4, m); floor.rotation.x = -Math.PI / 2; floor.position.set(x - 1.6, 0.01, z + 2); root.add(floor);
+    // a 60 degree slope and, above it, a 35 degree roof pitch
+    const slope = quad(2.6, 3, m); slope.rotation.x = -Math.PI / 6; slope.position.set(x + 1.9, 1.3, z + 0.75); root.add(slope);
+    const roof = quad(2.6, 3, m); roof.rotation.x = -(Math.PI / 2 - (35 * Math.PI) / 180); roof.position.set(x + 1.9, 3.46, z - 1.23); root.add(roof);
+    // a drum: curved surfaces must not stretch or swim
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.2, 20), m); drum.position.set(x + 3.4, 1.1, z + 2.6); root.add(drum);
+    label(name, x - 3.3, 3.75, z + 0.02, 0.22);
+    lamps.push({ pos: [x + 0.2, 2.6, z + 3.4], color: '#ffc477', intensity: 0.85, radius: 11 });
+  });
+  label(family, X0 - 9.5, 1.2, z + 1, 0.7);
+});
+const ground = quad(400, 500, mat('black')); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; root.add(ground);
+root.updateMatrixWorld(true);
+
+// ---------------------------------------------------------------- the runtime
+const world = {
+  zoneRoots: { hub: root }, marks: () => [], mark: () => null, manifest: [],
+  bounds: { x0: -170, x1: 170, z0: -210, z1: 170 },
+  zoneAt: (p) => LANDS[Math.max(0, Math.min(LANDS.length - 1, Math.round((p.x - X0) / STALL)))],
+  vis: { showAll() {}, update() {} }, ground: () => 0,
+};
+const store = { quality2: params.get('q') || 'medium' };
+const ctx = {
+  THREE, scene, camera, renderer, engine, world, started: true,
+  state: { get: (k, d) => store[k] ?? d, set: (k, v) => { store[k] = v; } },
+  ui: { isModalOpen: () => false, toast() {}, tools: { append() {} } },
+  lights: createLighting(engine),
+};
+const note = [];
+const tryInit = async (name, mod) => { try { await mod.init(ctx); } catch (e) { note.push(`${name} failed: ${e.message}`); console.error(name, e); } };
+await tryInit('sky', sky);
+await tryInit('materials', materials);
+await tryInit('surfaces', surfaces);
+for (const l of lamps) ctx.lights.add(l);
+await tryInit('post', post);
+if (ctx.post) ctx.post.adaptive = false;
+
+const rowArg = params.get('row');
+let row = rowArg === null ? -1 : (FAMILIES.includes(rowArg) ? FAMILIES.indexOf(rowArg) : Number(rowArg) || 0);
+const cam = params.get('cam')?.split(',').map(Number)
+  || (row >= 0 ? [Number(params.get('half') || 0) ? 12.3 : -11.7, 4.2, Z0 + row * ROW + 8.2, Number(params.get('half') || 0) ? 12.3 : -11.7, 1.9, Z0 + row * ROW] : [0, 60, Z0 - 40, 0, 0, Z0 + 60]);
+const pos = new THREE.Vector3(cam[0], cam[1], cam[2]);
+let yaw = Math.atan2(cam[3] - cam[0], cam[5] - cam[2]), pitch = Math.atan2(cam[4] - cam[1], Math.hypot(cam[3] - cam[0], cam[5] - cam[2]));
+const keys = new Set();
+addEventListener('keydown', (e) => keys.add(e.code));
+addEventListener('keyup', (e) => keys.delete(e.code));
+canvas.addEventListener('pointermove', (e) => { if (e.buttons) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.004)); } });
+function place(dt) {
+  const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const r = new THREE.Vector3(-f.z, 0, f.x).normalize();
+  const v = (keys.has('ShiftLeft') ? 30 : 9) * dt;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) pos.addScaledVector(f, v);
+  if (keys.has('KeyS') || keys.has('ArrowDown')) pos.addScaledVector(f, -v);
+  if (keys.has('KeyD') || keys.has('ArrowRight')) pos.addScaledVector(r, v);
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) pos.addScaledVector(r, -v);
+  if (keys.has('KeyE')) pos.y += v;
+  if (keys.has('KeyQ')) pos.y -= v;
+  camera.position.copy(pos);
+  camera.lookAt(pos.x + f.x, pos.y + f.y, pos.z + f.z);
+  camera.updateMatrixWorld(true);
+}
+
+const hud = document.getElementById('hud');
+let t = 20, frames = 0;
+function tick(dt) {
+  t += dt;
+  renderer.info.reset();
+  place(dt);
+  ctx.lights.update(dt, camera, t);
+  try { sky.update?.(dt, t); surfaces.update(dt, t); if (ctx.post) post.update?.(dt, t); } catch (e) { if (!note.length) note.push(String(e.message)); }
+  engine.render(dt);
+  if (frames++ % 20 === 0) {
+    const i = renderer.info.render, lib = ctx.materials;
+    hud.textContent = `materials test  ${lib ? `library on: ${lib.stats.materials} materials, ${Object.keys(lib.stats.textures).length} tiles (${(lib.stats.texBytes / 1048576).toFixed(1)} MB)` : 'library OFF'}`
+      + `\n${i.calls} calls  ${(i.triangles / 1000).toFixed(0)}k tris  ${renderer.info.programs.length} programs${note.length ? `\n${note.join('\n')}` : ''}`;
+  }
+}
+window.__mt = { ctx, step: (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) tick(dt); }, setCam: (x, y, z, tx, ty, tz) => { pos.set(x, y, z); yaw = Math.atan2(tx - x, tz - z); pitch = Math.atan2(ty - y, Math.hypot(tx - x, tz - z)); }, FAMILIES, ROW, Z0 };
+if (!params.has('manual')) {
+  let last = performance.now();
+  const loop = (now) => { requestAnimationFrame(loop); tick(Math.min(0.05, (now - last) / 1000)); last = now; };
+  requestAnimationFrame(loop);
+} else window.__mt.step(3);
+window.__mtReady = true;
+</script>
+</body>
+</html>

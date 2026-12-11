@@ -2,12 +2,53 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, smooth, v3, UP, mesh, box, cyl, stdMat, glowMat, glowSprite, glowPoints, goldMat,
-  markOf, nodeOf, cloneDyn, localBox, thaw, stow, groundAt, onGround,
+  markOf, nodeOf, cloneDynMany, localBox, thaw, stow, groundAt, onGround,
 } from './kit.js';
 
 const COUNT = 12;
 const BOTTOM = -Math.PI / 2;
 const RISE = 28, HOLD = 13, FALL = 26;
+
+/**
+ * Which way the wheel faces: the horizontal unit vector along its axle, pointing at the side one boards and
+ * looks out from. The land says so with the yaw of its marks (a mark's yaw turns about the vertical, as
+ * everywhere): DYN "ferris_wheel" yaw 0 is the wheel as first modelled, axle east-west with its face to the
+ * east, and the capture tools turn that yaw with the geometry; RIDE "ferris" looks at the wheel from the
+ * boarding side. A wheel raised some other way is believed over its marks: the axle is the direction its
+ * model is thin in.
+ */
+function facing(dyn, boarding, wheelNode, axle, R) {
+  const fromDyn = dyn ? v3(Math.cos(dyn.yaw), 0, -Math.sin(dyn.yaw)) : null;
+  const fromRide = boarding ? v3(-Math.sin(boarding.yaw), 0, -Math.cos(boarding.yaw)) : null;
+  if (!wheelNode) return (dyn && dyn.yaw ? fromDyn : fromRide) || fromDyn || v3(1, 0, 0);
+  // how thick the model is along a direction (the rim is 2R across, the wheel a few metres deep)
+  const pts = [];
+  const p = v3();
+  wheelNode.updateWorldMatrix(true, true);
+  wheelNode.traverse((o) => {
+    const pos = o.isMesh && o.geometry?.attributes?.position;
+    if (!pos) return;
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) pts.push(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(axle).clone());
+  });
+  if (!pts.length) return fromDyn || fromRide || v3(1, 0, 0);
+  const thick = (n) => { let a = Infinity, b = -Infinity; for (const q of pts) { const d = q.dot(n); a = Math.min(a, d); b = Math.max(b, d); } return b - a; };
+  const thin = (n) => n && thick(n) < R * 0.7;
+  if (thin(fromDyn)) return fromDyn;
+  if (thin(fromRide)) return fromRide;
+  // neither mark agrees with the model: find the axle in it, and face the boarding side
+  let best = v3(1, 0, 0), least = Infinity;
+  for (let k = 0; k < 36; k++) {
+    const n = v3(Math.cos((k / 36) * Math.PI), 0, -Math.sin((k / 36) * Math.PI));
+    const d = thick(n);
+    if (d < least) { least = d; best = n; }
+  }
+  const side = boarding ? v3().subVectors(boarding.pos, axle).dot(best) : (fromRide || fromDyn).dot(best);
+  if (side < 0) best.negate();
+  console.warn('[ferris] the yaw of DYN "ferris_wheel" / RIDE "ferris" does not match the wheel\'s model: '
+    + `its axle runs along (${best.x.toFixed(2)}, ${best.z.toFixed(2)}); set the marks' yaw to match`);
+  return best;
+}
 
 export function createFerris(ctx) {
   // the land raises the wheel: the DYN group's origin (or its mark) is the axle
@@ -28,12 +69,18 @@ export function createFerris(ctx) {
   else axle.copy(dyn.pos);
   // the cobbles the wheel stands on: where one boards, else the ground under the lowest cabin
   const cobbles = boarding ? boarding.pos.y : groundAt(ctx, axle.x, axle.z, axle.y - R);
+  // the wheel's own frame: `out` along the axle (towards the boarding side), `along` level in its plane
+  const out = facing(dyn, boarding, wheelNode, axle, R);
+  const along = v3().crossVectors(out, UP).normalize();
+  const turned = new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(-out.z, out.x));
+  const spin = new THREE.Quaternion();
 
   const gold = goldMat();
   let wheel = wheelNode;
   if (!wheel) {
     wheel = new THREE.Group();
     wheel.position.copy(axle);
+    wheel.quaternion.copy(turned);
     const iron = stdMat(0x4b1d6b, { metalness: 0.6, emissive: 0x1a0830 });
     for (const x of [-1.3, 1.3]) {
       mesh(new THREE.TorusGeometry(R, 0.2, 8, 72), gold, x, 0, 0, wheel).rotation.y = Math.PI / 2;
@@ -48,18 +95,20 @@ export function createFerris(ctx) {
     const top = v3(), foot = v3(), up = v3(0, 1, 0);
     for (const x of [-2.4, 2.4]) {
       for (const z of [-8, 8]) {
-        top.set(axle.x + x, axle.y, axle.z);
-        onGround(ctx, foot.set(axle.x + x, 0, axle.z + z), 0, cobbles);
+        top.copy(axle).addScaledVector(out, x);
+        onGround(ctx, foot.copy(top).addScaledVector(along, z), 0, cobbles);
         const leg = cyl(0.35, 0.5, top.distanceTo(foot), iron, 0, 0, 0, root, 8);
         leg.position.copy(top).add(foot).multiplyScalar(0.5);
         leg.quaternion.setFromUnitVectors(up, top.clone().sub(foot).normalize());
       }
     }
   }
+  const wheelBase = wheel.quaternion.clone();
 
   // Chasing bulbs around the rim.
   const lights = new THREE.Group();
   lights.position.copy(axle);
+  lights.quaternion.copy(turned);
   root.add(lights);
   const bulbSets = [0xff4fb4, 0xffcf6e, 0xb06bff].map((color, set) => {
     const pts = [];
@@ -100,9 +149,10 @@ export function createFerris(ctx) {
     cyl(0.04, 0.04, 0.5, gold, 0, -0.05, 0, g, 6);
     return g;
   };
+  const copies = source ? cloneDynMany(source, COUNT, root) : null; // one draw per material for all cabins
   const cabins = [];
   for (let i = 0; i < COUNT; i++) {
-    const c = source ? cloneDyn(source) : standIn(i);
+    const c = copies ? copies[i] : standIn(i);
     const lamp = glowSprite(0xffcf8a, 1.3, 0.7);
     lamp.position.y = floorY + 1.9;
     c.add(lamp);
@@ -114,6 +164,7 @@ export function createFerris(ctx) {
   // The open cabin the rider actually sits in, so nothing blocks the view.
   const rig = new THREE.Group();
   rig.visible = false;
+  rig.quaternion.copy(turned);
   root.add(rig);
   const half = clamp(width / 2, 0.95, 1.4);
   const velvet = stdMat(0x4b1d6b, { emissive: 0x140620, roughness: 0.9 });
@@ -144,26 +195,28 @@ export function createFerris(ctx) {
 
   let theta = 0;
   let ride = null;
-  const cabinPos = (i, out = v3()) => {
+  const cabinPos = (i, to = v3()) => {
     const a = BOTTOM + (i / COUNT) * TAU - theta;
-    return out.set(axle.x, axle.y + Math.sin(a) * R, axle.z + Math.cos(a) * R);
+    return to.copy(axle).addScaledVector(UP, Math.sin(a) * R).addScaledVector(along, Math.cos(a) * R);
   };
 
   function pose(t) {
-    wheel.rotation.x = theta;
-    lights.rotation.x = theta;
+    // the wheel turns about its axle, wherever that points
+    spin.setFromAxisAngle(out, theta);
+    wheel.quaternion.copy(spin).multiply(wheelBase);
+    lights.quaternion.copy(spin).multiply(turned);
     cabins.forEach((c, i) => {
       cabinPos(i, c.position);
-      c.rotation.set(Math.sin(t * 1.1 + i * 1.7) * 0.025, 0, 0);
+      c.quaternion.setFromAxisAngle(out, Math.sin(t * 1.1 + i * 1.7) * 0.025);
     });
     bulbSets.forEach((b, i) => { b.material.opacity = 0.45 + 0.55 * Math.max(0, Math.sin(t * 3 - (i * TAU) / 3)); });
   }
 
   return {
     id: 'ferris',
-    pos: boarding ? v3().copy(boarding.pos) : v3(axle.x + 6, cobbles, axle.z),
-    ask: 'Slow lantern cabins over the whole city. The curtain closes from the inside, and opens whenever you fancy. Hat envies the view.',
-    choices: [{ label: 'Step into the lantern', value: 'go' }],
+    pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3().copy(axle).addScaledVector(out, 6), 0, cobbles),
+    ask: 'A slow wheel with gondolas for two. It stops at the top, and the gondola has a curtain.',
+    choices: [{ label: 'Get in', value: 'go' }],
 
     ambient(dt, t) {
       if (ride) { bulbSets.forEach((b, i) => { b.material.opacity = 0.45 + 0.55 * Math.max(0, Math.sin(t * 3 - (i * TAU) / 3)); }); return; }
@@ -183,7 +236,7 @@ export function createFerris(ctx) {
       cabins[best].visible = false;
       rig.visible = true;
       curtains.forEach((c) => { c.visible = false; });
-      session.say('Delyth Glynn', 'Up we go. View is complimentary. The swoon is billed extra.', 4);
+      session.say('Delyth Glynn', 'Up we go. Don\'t rock it.', 4);
       session.sfx('bell');
     },
 
@@ -200,32 +253,32 @@ export function createFerris(ctx) {
       rig.position.copy(cabins[r.cabin].position);
 
       const once = (key, at, fn) => { if (r.t >= at && !r.said.has(key)) { r.said.add(key); fn(); } };
-      once('mid', 12, () => session.say('Delyth Glynn', 'Under us, the districts glitter and pretend they are subtle.', 4.5));
+      once('mid', 12, () => session.say('Delyth Glynn', 'That\'s the whole park under us. The plaza and all five lands.', 4.5));
       once('top', RISE - 0.8, () => {
         session.sfx('magic');
-        session.title('Everything From The Top', 'all of Nocturne, held still. Yours to look at.', 6);
+        session.title('The Top of the Wheel', 'All of Nocturne.', 6);
         ctx.bus.emit('ferris:top', {});
       });
-      once('sun', RISE + 4, () => session.say('Delyth Glynn', 'The sun is loitering in the royal box. Make a wish before it notices you.', 5.5));
-      once('down', RISE + HOLD + 3, () => session.say('Delyth Glynn', 'Down we come. Things return, a little wiser, a little more dangerous.', 4.5));
+      once('sun', RISE + 4, () => session.say('Delyth Glynn', 'Last of the sunset. Make a wish, quick.', 5.5));
+      once('down', RISE + HOLD + 3, () => session.say('Delyth Glynn', 'Going down. That was the best bit.', 4.5));
 
       const atTop = smooth(RISE - 7, RISE, r.t) * (1 - smooth(RISE + HOLD, RISE + HOLD + 7, r.t));
-      const eye = rig.position.clone().add(v3(0.3, floorY + 1.5, 0));
+      const eye = rig.position.clone().addScaledVector(out, 0.3).addScaledVector(UP, floorY + 1.5);
       const pan = atTop * Math.sin((r.t - RISE) * 0.25) * 0.65;
-      const fwd = v3(Math.cos(pan), lerp(-0.08, -0.26, atTop), Math.sin(pan)).normalize();
+      const fwd = v3().addScaledVector(out, Math.cos(pan)).addScaledVector(along, Math.sin(pan)).setY(lerp(-0.08, -0.26, atTop)).normalize();
       session.view(eye, fwd, UP, atTop * 9);
       session.hud(`${Math.max(0, Math.round(eye.y - cobbles))} m above the cobbles`, r.t / (RISE + HOLD + FALL));
       return r.t >= RISE + HOLD + FALL + 0.5;
     },
 
     action: {
-      label: () => (ride?.curtain ? 'Open the curtain wide' : 'Draw the curtain shut'),
+      label: () => (ride?.curtain ? 'Open the curtain' : 'Close the curtain'),
       use(session) {
         if (!ride) return;
         ride.curtain = !ride.curtain;
         curtains.forEach((c) => { c.visible = ride.curtain; });
         session.sfx('whoosh', { volume: 0.4 });
-        session.say('Delyth Glynn', ride.curtain ? 'Curtain drawn. Your own small theatre. I am a terrible audience.' : 'And the city rushes back, thrilled to have caught us looking.', 3);
+        session.say('Delyth Glynn', ride.curtain ? 'Curtain shut. Just us, then.' : 'Curtain open. There\'s the park again.', 3);
       },
     },
 
@@ -251,7 +304,7 @@ export function createFerris(ctx) {
         rig.visible = true;
         rig.scale.setScalar(1.35);
         curtains.forEach((c) => { c.visible = false; });
-        return { floorY, forward: v3(1, 0, 0) };
+        return { floorY, forward: out.clone() };
       },
       /** angle 0 = boarding, PI = the top. Returns the cabin pivot; its floor is floorY below. */
       turn(angle, t) {

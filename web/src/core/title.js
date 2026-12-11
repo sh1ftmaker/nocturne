@@ -26,7 +26,7 @@ export function createTitle(root) {
     ready(onEnter, onReset) {
       loaded = true;
       bar.style.width = '100%';
-      label.textContent = 'The gate swings open.';
+      label.textContent = 'Ready.';
       root.classList.add('ready');
       sync();
       go.addEventListener('click', () => { if (!go.disabled) onEnter(); });

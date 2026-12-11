@@ -126,8 +126,6 @@
   "web/data",
   "web/src",
   "web/index.html",
-  "tools/voice_direction.json",
-  "tools/make_voices.mjs",
   "bible",
   "docs",
   "README.md",

@@ -1,0 +1,101 @@
+// Carry-off: she scoops the guest up and takes them across the park to her own corner (the DATE nook with
+// her id in the manifest), talking on the way. The guest can look around and wriggle. It ends when she sets
+// them down there.
+import { yawTo } from '../../people/util.js';
+
+// how each grip holds the body: hips in her frame [left, up, ahead], which way the head and chest point,
+// the guest's pose, and what her hands hold (points on the guest)
+const GRIPS = {
+  // across both arms, head at her left shoulder
+  bridal: { hips: [-0.06, 1.34, 0.5], up: [0.9, 0.42, 0.05], front: [-0.15, 0.75, 0.6], pose: 'cradle', R: 'kneeR', L: 'back', bend: 0.06, bob: 0.03, camSide: 0.75 },
+  // over her right shoulder, head down her back
+  shoulder: { hips: [-0.36, 1.98, 0.02], up: [0, -0.93, -0.36], front: [0, -0.36, 0.93], pose: 'fold', R: 'kneeR', L: null, bend: 0.1, bob: 0.06, camSide: -2.3 },
+  // under her right arm like a parcel, face down, head first
+  underarm: { hips: [-0.5, 1.2, 0.02], up: [0, 0.1, 1], front: [0.25, -1, 0.1], pose: 'parcel', R: 'chest', L: null, bend: 0.04, bob: 0.05, camSide: -0.9 },
+  // by the armpits at arm's length, face to face
+  armpits: { hips: [0, 1.52, 0.8], up: [0, 1, 0], front: [0, 0, -1], pose: 'dangle', R: 'armpitL', L: 'armpitR', bend: 0, bob: 0.02, camSide: 1.25 },
+};
+
+export default {
+  kind: 'carry',
+  warmth: 4,
+  GRIPS,
+  styles: {
+    default: { grip: 'bridal', speed: 2.6, lift: 'armsUp' },
+    knight: { grip: 'bridal', speed: 2.5 },
+    princess: { grip: 'bridal', speed: 2.2 },
+    roxy: { grip: 'shoulder', speed: 4.4, lift: null },
+    pirate: { grip: 'underarm', speed: 4.8, lift: null },
+    witch: { grip: 'underarm', speed: 2.3, lift: null },
+    valkyrie: { grip: 'armpits', speed: 2.4 },
+  },
+
+  async run(h) {
+    const { m, rig, guest, style, ctx } = h;
+    const grip = GRIPS[style.grip];
+    const nook = h.opts.to || ctx.together.nookOf(m.id);
+    if (!nook) return;
+    if (!await h.approach({ reach: 1.15, speed: style.speed + 1 })) { h.result.fled = true; return; }
+
+    h.cam = {
+      pivot: (out) => rig.point('chest', out).lerp(guest.point('chest'), 0.5),
+      yaw: () => m.yaw + Math.PI + grip.camSide,
+      pitch: -0.12, dist: 4.4, fov: 56, free: 1.5,
+    };
+    h.say('carry_start');
+    if (style.lift) guest.setPose(style.lift);
+    rig.want.bend = 0.55;
+    rig.want.crouch = 0.28;
+    await h.wait(0.7);
+
+    // up
+    guest.setPose(grip.pose, null, 0.5);
+    h.carry(grip.hips, grip.up, grip.front, 0.7, grip.bob);
+    h.tick = () => {
+      if (grip.R) rig.R.to(guest.point(grip.R));
+      if (grip.L) rig.L.to(guest.point(grip.L));
+    };
+    await h.wait(0.45);
+    rig.want.bend = grip.bend;
+    rig.want.crouch = 0;
+    await h.wait(0.6);
+
+    // across the park
+    const goal = nook.stand(1.15);
+    const path = ctx.together.route(m.pos, goal);
+    const speed0 = Math.min(7.5, Math.max(style.speed, path.length / 22));
+    let hurry = 0, said = 0, wriggles = 0, hitch = 0;
+    const marks = [0.22, 0.52, 0.8];
+    let travelled = 0;
+    const walking = h.herAlong(path, () => {
+      travelled += (speed0 + hurry) * h.dt;
+      hurry = Math.max(0, hurry - h.dt * 0.6);
+      if (said < marks.length && travelled > path.length * marks[said] && path.length > 12) { said++; h.say('carry_mid'); }
+      if (h.struggled() && h.struggle.level > 0.5 && wriggles < 3 && !ctx.together.caption.busy) {
+        wriggles++;
+        h.say('carry_wriggle');
+        // she takes a better grip and steps out
+        hitch = h.t + 0.5;
+        hurry = 1.2;
+      }
+      rig.want.bend = grip.bend + (h.t < hitch ? 0.25 : 0);
+      return speed0 + hurry;
+    });
+    await walking;
+
+    // down, at her corner
+    await h.herTurn(yawTo(m.pos, nook.pos) + Math.PI, 0.5);
+    rig.want.bend = 0.5;
+    rig.want.crouch = 0.25;
+    await h.wait(0.35);
+    guest.setPose(null, null, 0.5);
+    const spot = h.at(0, 0, 1.0);
+    h.stand(spot, m.yaw + Math.PI, 0.6);
+    h.say('carry_down');
+    await h.wait(0.6);
+    h.tick = null;
+    rig.rest();
+    await h.wait(1.3);
+    h.result.at = 'nook';
+  },
+};

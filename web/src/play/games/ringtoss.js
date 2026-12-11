@@ -12,11 +12,11 @@ const NECK = 0.42;
 export default {
   id: 'ringtoss',
   title: "Glynn's Ring Toss",
-  howto: 'Move to aim. HOLD to wind up (the meter swings), RELEASE to throw. Three rings. Back row pays best; the golden bottle pays most. Mind the breeze; it gossips badly.',
+  howto: 'Move to aim. HOLD to wind up (the meter swings), RELEASE to throw. Three rings. Back row pays more; the golden bottle pays most. Mind the breeze.',
   prizes: [
-    { id: 'prize_star_ribbon', name: 'Paper Star Ribbon', icon: '🌟', desc: 'Tipped out of an unwise hat.' },
-    { id: 'prize_mini_hat', name: 'Delyth Mini Hat', icon: '🎩', desc: 'Gold filigree, one thimble of nerve.' },
-    { id: 'prize_plush_witch', name: 'Mini Delyth Plush', icon: '🧸', desc: 'Dry wit. Unfairly soft.', color: '#9a4fd0' },
+    { id: 'prize_star_ribbon', name: 'Paper Star Ribbon', icon: '🌟', desc: 'A ribbon with little paper stars on it.' },
+    { id: 'prize_mini_hat', name: 'Delyth Mini Hat', icon: '🎩', desc: 'A thimble-sized copy of Delyth\'s hat.' },
+    { id: 'prize_plush_witch', name: 'Mini Delyth Plush', icon: '🧸', desc: 'A small plush Delyth. Softer than the real one.', color: '#9a4fd0' },
   ],
   create(api) {
     const { fx, sfx } = api;
@@ -38,7 +38,7 @@ export default {
     let power = 0;
     let wind = rand(-0.08, 0.08);
     let flight = null;
-    let quip = 'Bottles are waiting. Charm the gold one, if you have the nerve.';
+    let quip = 'Three rings. Go for the gold bottle if you\'re feeling lucky.';
     const landed = [];
 
     const sway = () => aim + Math.sin(api.t * 2.3) * 0.045 + Math.sin(api.t * 3.7) * 0.02;
@@ -73,21 +73,21 @@ export default {
         fx.shake(best === gold ? 12 : 5);
         sfx('ring_clink');
         sfx('bell');
-        quip = best === gold ? 'Gold. I am undone in a professional capacity.' : pick(['Rude of that ring. The bottles are gloating. Once more.', 'Ringed. I am charmed, which I will deny in writing.', 'A clean toss. I have no clever note. Suspicious.']);
+        quip = best === gold ? 'The gold one. Fine, I\'m impressed.' : pick(['Ringed. Not bad.', 'Nice toss. Don\'t tell anyone I said that.', 'Clean. I\'ve got nothing to complain about.']);
         done();
       } else if (best && bd < 0.16) {
         best.wob = 1;
         sfx('ring_clink');
-        fx.float('So close, petal.', p.x, p.y - 20, '#ff9ad2');
+        fx.float('So close.', p.x, p.y - 20, '#ff9ad2');
         fx.shake(3);
         const dir = Math.sign(flight.x1 - best.x) || 1;
         flight = { state: 'bounce', t: 0, dur: 0.5, x0: flight.x1, x1: flight.x1 + dir * 0.18, z0: flight.z1, z1: flight.z1 - 0.12 };
-        quip = pick(['Nearly. My favorite species of miss. Infuriating. Do continue.', 'The bottle blushed first. I only followed its lead.', 'Dreadful arc. Caramel is available. Mercy is not.']);
+        quip = pick(['Nearly. Go again.', 'Bounced off. Unlucky.', 'Dreadful throw. Have a caramel.']);
       } else {
         landed.push({ x: clamp(flight.x1, -1, 1), z: flight.z1 });
         fx.float('TIN CLATTER', p.x, p.y, '#cbb8e0', 22);
         sfx('click');
-        quip = flight.z1 > 1.1 ? 'Clear over the back. Ambitious, doomed, oddly fetching.' : 'The table thanks you. Dryly.';
+        quip = flight.z1 > 1.1 ? 'Right over the back. Too hard.' : 'Short. Throw harder.';
         done();
       }
     }
@@ -99,7 +99,7 @@ export default {
         const tier = goldHit || score >= 70 ? 3 : score >= 35 ? 2 : hits ? 1 : 0;
         api.finish({
           score, tier, glimmers: Math.floor(score / 12),
-          text: hits ? `${hits} of 3 ringed. Delyth tips that unwise brim.` : '"Rings come back. Pride may stay. Rhymes won\'t."',
+          text: hits ? `${hits} of 3 ringed. Delyth tips her hat.` : '"Nothing. Have another go."',
         });
       }
     }

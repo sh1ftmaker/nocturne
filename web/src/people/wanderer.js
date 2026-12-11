@@ -1,10 +1,11 @@
 // The seventh mascot: a VRM avatar who has no post. She walks the whole park along the guests' lanes,
-// stops to look at things, waves, poses, notices you, and has a short word if you press E.
+// stops to look at things, waves, poses, notices you, and has a short word if you stand with her or look
+// at her: her lines are captions by her head and the guest answers with a nod, a shake or their feet.
 // Built by modules/mascots.js (which keeps her in ctx.mascots.list()); her body is people/vrmActor.js,
-// her routes people/roam.js, her words data/wanderer.json (written by Grok, voiced by tools/make_voices.mjs).
-// Deliberately small: no affection, keepsakes, dates or dialogue tree.
+// her routes people/roam.js, her words data/wanderer.json (written by Grok).
+// Deliberately small: no keepsakes, evenings, holds or dialogue tree.
 import * as THREE from 'three';
-import { VrmActor, voiceEnvelope } from './vrmActor.js';
+import { VrmActor } from './vrmActor.js';
 import { createRoam } from './roam.js';
 import { WANDERER } from './data.js';
 import { clamp, dampAngle, flatDist, pick, rand, webURL, wrapAngle, yawTo } from './util.js';
@@ -13,14 +14,6 @@ const STROLL = 0.8;       // of the speed at which her walk clip does not skate:
 const NOTICE = 8;         // metres: she turns her head
 const GREET = 9.5;        // metres: she may call out
 const PAUSE_ACTS = ['look', 'look', 'wave', 'pose', 'giggle', 'curtsy', 'look', 'cheer', 'shy', 'dance', 'blowkiss', 'beckon'];
-
-const CSS = `
-.nk-wander{position:absolute;left:50%;bottom:calc(6% + 142px);transform:translate(-50%,12px);display:flex;flex-direction:column;gap:8px;
-  align-items:stretch;width:min(560px,88vw);padding:14px 18px;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
-.nk-wander.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.nk-wander .nk-btn{text-align:left;font-size:17px;line-height:1.3;padding:8px 16px}
-.nk-wander .nk-btn b{color:var(--gold,#e6b455);font-weight:400;margin-right:9px}
-`;
 
 async function loadData() {
   try {
@@ -34,7 +27,7 @@ async function loadData() {
 }
 
 /**
- * env comes from modules/mascots.js: { walk, teleport, burst, busy, forward, labelSprite, blobShadow,
+ * env comes from modules/mascots.js: { walk, teleport, burst, busy, forward, blobShadow,
  * quiet(), hushFor(s), playerSpeed(), lingering(), riding() }.
  * Resolves to a mascot record (the same shape the other six have) or throws.
  */
@@ -56,9 +49,6 @@ export async function createWanderer(ctx, env) {
   const roam = createRoam(ctx);
   while (!roam.step(3)) await new Promise((r) => setTimeout(r, 16));
   const root = actor.root;
-  const label = env.labelSprite(name, title, color);
-  label.position.y = 2.72;
-  root.add(label);
   const glow = env.blobShadow(1.3, color);
   glow.position.y = 0.06;
   glow.material.blending = THREE.AdditiveBlending;
@@ -84,7 +74,7 @@ export async function createWanderer(ctx, env) {
   ctx.scene.add(root);
 
   const m = {
-    id, name, color, actor, root, label,
+    id, name, color, actor, root,
     cast: { name, short, title, age: data.age || WANDERER.age, color, courtAnim: 'curtsy', showAnim: [null, 'cheer'] },
     home, homeYaw: startYaw, yaw: startYaw, pos: root.position,
     target: home.clone(), stage: null,
@@ -95,31 +85,22 @@ export async function createWanderer(ctx, env) {
     get position() { return this.pos; },
   };
 
-  // ---------------------------------------------------------------- her voice
+  // ---------------------------------------------------------------- her words
   let talkToken = 0;
-  const _mouth = new THREE.Vector3();
   function say(lineId, seconds) {
     const text = lines[lineId];
     if (!text) return Promise.resolve();
     const hold = seconds ?? clamp(text.length * 0.065, 2.8, 10);
     env.hushFor(hold + 2.5);
-    ctx.ui.subtitle?.(name, text, hold);
-    actor.speak(lineId, text);
+    ctx.together?.caption.say(() => actor.headPosition(new THREE.Vector3()), text, { seconds: hold });
+    // her mouth moves, and whoever waits for her waits, for the time the words would take to say
+    const spoken = hold * 0.8;
+    actor.speak(text, spoken);
     const token = ++talkToken;
-    const began = performance.now();
-    const voiced = ctx.audio?.voice?.(lineId, { pos: () => actor.headPosition(_mouth) });
-    // (never wait on a recording for longer than the line could possibly take)
-    const limit = new Promise((res) => setTimeout(res, hold * 1000 + 2500));
-    return Promise.race([Promise.resolve(voiced).catch(() => {}), limit]).then(() => {
-      if (token !== talkToken) return undefined;
-      // a real recording has just ended: close her mouth. No recording (or no sound): the mouth keeps the
-      // time the words would take, and so does whoever waits for her to finish.
-      if (performance.now() - began > 700) { actor.hush(); return undefined; }
-      return new Promise((res) => setTimeout(res, Math.max(0, hold * 1000 * 0.8 - (performance.now() - began))));
+    return new Promise((res) => setTimeout(res, spoken * 1000)).then(() => {
+      if (token === talkToken) actor.hush();
     });
   }
-  // have the loudness curves ready before she first opens her mouth
-  for (const k of barks.slice(0, 3)) voiceEnvelope(k);
 
   // ---------------------------------------------------------------- routes
   let path = [];        // nodes still ahead
@@ -177,112 +158,50 @@ export async function createWanderer(ctx, env) {
     setState('pause', rand(1.5, 3));
   }
 
-  // ---------------------------------------------------------------- the short greeting (E)
-  const ui = { el: null, buttons: [], open: false, handlers: [] };
-  function buildUI() {
-    if (ui.el || !ctx.ui?.panel) return;
-    if (!document.getElementById('nk-wander-css')) {
-      const st = document.createElement('style');
-      st.id = 'nk-wander-css';
-      st.textContent = CSS;
-      document.head.append(st);
-    }
-    ui.el = ctx.ui.panel('wanderer', 'nk-wander nk-glass');
-    window.addEventListener('keydown', (e) => {
-      if (!ui.open) return;
-      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-      if (digit && !e.repeat && ui.handlers[Number(digit[1]) - 1]) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        ui.handlers[Number(digit[1]) - 1]();
-      } else if (e.code === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        endTalk(true);
-      }
-    }, true);
-  }
-  function showChoices(list) {
-    buildUI();
-    if (!ui.el) return;
-    ui.el.textContent = '';
-    ui.handlers = [];
-    list.forEach((c, i) => {
-      const b = document.createElement('button');
-      b.className = 'nk-btn';
-      const n = document.createElement('b');
-      n.textContent = String(i + 1);
-      b.append(n, c.text);
-      const fn = () => { ctx.audio?.sfx?.('click', { volume: 0.6 }); c.onPick(); };
-      b.addEventListener('click', fn);
-      ui.handlers.push(fn);
-      ui.el.append(b);
-    });
-    ui.el.classList.add('on');
-    ui.open = true;
-    ctx.ui.freeMouse?.();
-  }
-  function hideChoices() {
-    if (!ui.el) return;
-    ui.el.classList.remove('on');
-    ui.open = false;
-    ui.handlers = [];
-  }
-
-  let talk = null; // { step, token }
+  // ---------------------------------------------------------------- the short greeting
+  // Her greeting, then one thing she can be told with the body: a nod (or a step closer, a wave, a touch)
+  // is "I like you", a shake or a step back is "just passing", standing there listening is "go on".
+  const YES = ['yes', 'closer', 'touch', 'wave', 'offer', 'bow'];
+  let talk = null; // { token }
   function beginTalk() {
-    if (!greeting || talk || m.state === 'held' || m.state === 'date') return;
+    if (!greeting || talk || m.state === 'held' || !ctx.together || ctx.talk?.active || ctx.holds?.active) return;
     const met = !!ctx.state?.get?.('wanderer.met', false);
     const first = (met && lines[greeting.again]) ? greeting.again : greeting.first;
-    talk = { token: {}, wasLocked: !!document.pointerLockElement };
+    talk = { token: {} };
     const mine = talk.token;
+    const live = () => talk && talk.token === mine;
     setState('talk');
     path = [];
     actor.play('wave');
     actor.setMood('happy');
-    env.burst(m, 6);
-    ctx.audio?.sfx?.('heart', { pos: m.pos, volume: 0.5 });
     ctx.state?.set?.('wanderer.met', true);
-    say(first);
-    // the replies appear once she has started speaking
-    setTimeout(() => {
-      if (!talk || talk.token !== mine) return;
-      showChoices((greeting.replies || []).filter((r) => r.text && lines[r.line]).map((r) => ({
-        text: r.text,
-        onPick: () => answer(r),
-      })));
-    }, 900);
+    const replies = (greeting.replies || []).filter((r) => lines[r.line]);
+    say(first).then(() => {
+      if (!live()) return null;
+      return ctx.together.gestures.answer(m, { timeout: 7 });
+    }).then((answer) => {
+      if (!live() || !answer) return null;
+      if (answer === 'leave') { endTalk(true); return null; }
+      const reply = YES.includes(answer) ? replies[0] : answer === 'no' || answer === 'back' ? replies[replies.length - 1] : replies[Math.min(1, replies.length - 1)];
+      if (!reply) return null;
+      if (reply.anim) actor.play(reply.anim);
+      if (reply.mood) actor.flash(reply.mood, 3);
+      return say(reply.line).then(() => reply);
+    }).then((reply) => {
+      if (!live()) return null;
+      const bye = reply && !reply.end ? pick((greeting.farewell || []).filter((k) => lines[k])) : null;
+      if (!bye) return null;
+      actor.play('curtsy');
+      return say(bye);
+    }).then(() => { if (live()) endTalk(false, true); });
   }
-  function answer(reply) {
-    if (!talk) return;
-    const mine = talk.token;
-    hideChoices();
-    if (reply.anim) actor.play(reply.anim);
-    if (reply.mood) actor.flash(reply.mood, 3);
-    if (!reply.end) env.burst(m, 5);
-    say(reply.line).then(() => {
-      if (!talk || talk.token !== mine) return;
-      if (reply.end) { endTalk(false, true); return; }
-      const bye = pick((greeting.farewell || []).filter((k) => lines[k]));
-      setTimeout(() => {
-        if (!talk || talk.token !== mine) return;
-        if (bye) {
-          actor.play('curtsy');
-          say(bye).then(() => { if (talk && talk.token === mine) endTalk(false, true); });
-        } else endTalk(false, true);
-      }, 350);
-    });
-  }
-  /** walkedOff: the guest left or pressed Esc; she takes it lightly. */
+  /** walkedOff: the guest left; she takes it lightly. */
   function endTalk(walkedOff = false, spoken = false) {
     if (!talk) return;
-    const wasLocked = talk.wasLocked;
     talk = null;
-    hideChoices();
+    ctx.together?.gestures.cancel();
     if (walkedOff) {
-      ctx.audio?.stopVoice?.();
       actor.hush();
-      ctx.ui.subtitle?.('', '');
       actor.play('wave');
       // a parting word, unless the guest is already on a ride
       if (lines[greeting?.walkoff] && !env.riding()) say(greeting.walkoff);
@@ -290,19 +209,9 @@ export async function createWanderer(ctx, env) {
     actor.setMood('smile');
     m.barkCooldown = walkedOff ? 90 : 50;
     aloof = 30;
-    if (wasLocked && !ctx.ui.isModalOpen?.()) ctx.ui.captureMouse?.();
     setState('pause', walkedOff ? 2.6 : 3.2);
     lookPoint = null;
   }
-
-  ctx.interact?.add({
-    pos: () => m.pos,
-    radius: 3.6,
-    label: () => greeting?.prompt || name,
-    onUse: () => beginTalk(),
-    enabled: () => !!greeting && !talk && !env.riding() && !ctx.dialogue?.active && !ctx.dates?.active
-      && m.state !== 'held' && m.state !== 'date' && root.visible,
-  });
 
   ctx.bus?.on?.('ride:start', (e) => {
     endTalk(true);
@@ -360,6 +269,11 @@ export async function createWanderer(ctx, env) {
       }
       // lingering beside her: she stops for you
       if (m.state === 'travel' && dist < 3.4 && env.lingering() > 1.2 && aloof <= 0) setState('notice', 4);
+      // standing with her, or looking at her for a second or two from close by: she says hello
+      const gaze = ctx.together?.gestures.gaze;
+      const looked = gaze && gaze.id === id ? gaze.seconds : 0;
+      if (aloof <= 0 && !env.riding() && actor.level > 0 && !actor.speaking
+        && ((dist < 3.2 && env.lingering() > 1.6) || (looked > 1.2 && dist < 6))) beginTalk();
       // being looked at, steadily, from close by: the shy beat
       env.forward(_f);
       const facing = dist > 0.3 ? ((m.pos.x - p.x) * _f.x + (m.pos.z - p.z) * _f.z) / Math.max(0.3, Math.hypot(m.pos.x - p.x, m.pos.z - p.z)) : 0;
@@ -443,18 +357,13 @@ export async function createWanderer(ctx, env) {
         path = [];
         break;
 
-      case 'date':
-        m.moving = m.dateSpeed || 0;
-        path = [];
-        break;
-
       default: // 'return', 'idle' and the like, set by the shared mascot API: carry on roaming from here
         path = [];
         setState('pause', Math.max(1.2, m.timer));
     }
 
     // she does not crowd a guest, and a guest cannot walk through her
-    if (m.state !== 'held' && m.state !== 'date' && dist < 1.15 && dist > 0.01) {
+    if (m.state !== 'held' && dist < 1.15 && dist > 0.01) {
       const d = Math.max(0.05, Math.hypot(m.pos.x - p.x, m.pos.z - p.z));
       const bx = ((m.pos.x - p.x) / d) * 1.1 * dt;
       const bz = ((m.pos.z - p.z) / d) * 1.1 * dt;

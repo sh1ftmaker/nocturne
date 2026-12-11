@@ -14,7 +14,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXT = {'.json', '.js', '.mjs', '.md', '.py', '.html', '.css', '.txt'}
 SKIP_DIRS = {'node_modules', 'third_party', 'legacy', '.git', 'mixamo_raw', 'vendor', 'remodel_preview'}
-SKIP_FILES = {'rename_cast.py', 'cast_names.json', 'voice_cache.json'}
+SKIP_FILES = {'rename_cast.py', 'cast_names.json'}
 
 
 def main():

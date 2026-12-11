@@ -36,10 +36,11 @@ def smoothstep(a, b, x):
 
 def base(x, y):
     """THE SEAM HEIGHT. Every land's terrain equals this on every border it shares with another land, so the
-    lands meet without a step wherever they touch. It depends on northing only: the park climbs north.
-      y <= -80: 0 (arrival)      -46..22: +3 (The Promise)      36..44: +5      72: +9      >= 100: +12"""
-    return (3.0 * smoothstep(-80, -46, y) + 2.0 * smoothstep(22, 36, y)
-            + 4.0 * smoothstep(44, 72, y) + 3.0 * smoothstep(76, 100, y))
+    lands meet without a step wherever they touch. It depends on northing only: the park climbs north, steeply
+    (22 m from the gate to the north wall; inside its borders a land is free to rise or sink far more).
+      y <= -80: 0 (arrival)      -46..22: +4 (The Promise)      36..44: +8      72: +16      >= 100: +22"""
+    return (4.0 * smoothstep(-80, -46, y) + 4.0 * smoothstep(22, 36, y)
+            + 8.0 * smoothstep(44, 72, y) + 6.0 * smoothstep(76, 100, y))
 
 
 # Openings between lands: the ONLY places a guest crosses a border. pos is the middle of the opening on the

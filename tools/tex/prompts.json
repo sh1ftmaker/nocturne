@@ -1,0 +1,16 @@
+{
+  "suffix": "Seamless tileable texture, square, strictly top-down orthographic view, flat even diffuse lighting, no cast shadows, no highlights, no perspective, no vignette, no border, no text, uniform density edge to edge with no focal point. Hand-painted stylised game texture with visible soft brush strokes, like a painted storybook illustration, not a photograph. Desaturated warm grey palette, almost monochrome, rich in light and dark values.",
+  "sources": {
+    "rock_strata": "A cliff face of horizontally stratified sedimentary rock: stacked uneven horizontal ledges and bands with chipped painted edges and thin dark cracks between layers.",
+    "rock_facet": "A rock wall of chunky angular faceted boulders and planes, chiselled stylised crags with crisp painted facet edges, tightly packed, no gaps of sky.",
+    "moss": "A dense carpet of small rounded leaves and moss clumps, stylised painted foliage, evenly covering the whole image.",
+    "plaster": "An old lime plaster stucco wall: soft trowel marks, faint blotches, a few fine hairline cracks, subtle painted wear, mostly smooth and plain.",
+    "marble": "A polished pale marble slab with flowing soft darker veins wandering diagonally across the whole surface, painted veining, no tiles or joints.",
+    "woodgrain": "A continuous surface of straight vertical wood grain, long painted grain lines with a few small knots, one uninterrupted board surface with no gaps or plank joints.",
+    "rubble": "A wall of irregular rounded fieldstones of mixed sizes fitted tightly together with dark recessed mortar joints, each stone with a soft painted face.",
+    "cobble": "Street paving of small rounded cobblestones in tight slightly irregular rows, dark joints between them, each stone a soft painted dome.",
+    "flagstone": "Paving of large irregular polygonal flagstones fitted like crazy paving with narrow dark joints, flat painted stone faces with slight wear.",
+    "gravel": "Fine sand and small gravel ground, tiny pebbles scattered evenly in sand, gentle painted speckle.",
+    "painterly": "Abstract overlay of broad overlapping soft brush strokes in mid grey, canvas painting texture, loose strokes in varied directions, no subject."
+  }
+}

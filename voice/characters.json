@@ -1,0 +1,84 @@
+{
+  "_note": "Invented voices only: descriptions are drawn from bible/v3/cast.md (and web/data/wanderer.json voiceSheet). No real person is named or imitated. `ref_scripts` are the words spoken in the candidate reference clips (10 to 15 s each); candidates alternate between them. `chosen_ref` is filled in by hand after listening (path relative to voice/, plus its transcript), see RUN.md step 3. All characters are adults.",
+  "knight": {
+    "name": "Dame Solina Varrow",
+    "age": 29,
+    "voice": "A woman of twenty-nine with a clear, bright, medium-pitched voice, warm and steady, in a neutral southern English accent. Her energy is earnest and composed, polite to a fault, every word carefully placed like someone on duty who means what she says. Her quirk is that sincerity trips her up: when she says something heartfelt the voice goes slightly breathy and she hurries the last few words.",
+    "ref_scripts": [
+      "Good evening. I look after the castle steps, and I take that seriously. If you'd like to stay a while, please do. I polished the armour this morning, and I hoped somebody would notice.",
+      "Thank you for stopping. I'll tell you what happens next, so there are no surprises. First we walk up the steps, then we watch the lights come on, and then, if you agree, I'd like to stand beside you."
+    ],
+    "chosen_ref": null
+  },
+  "roxy": {
+    "name": "Fenna Rask",
+    "age": 26,
+    "voice": "A woman of twenty-six with a bright, slightly husky voice with some grit at the edges, in a quick general American accent. Her energy is loud, fast and competitive, always half a laugh away, pushing the ends of sentences like dares. Her quirk is a short breathy laugh through the nose right before she teases, and she clips her final words hard.",
+    "ref_scripts": [
+      "Okay, listen up. This whole street is mine, the stage, the arcade, all of it. You look lost, which is great, because now you're stuck with me. Try to keep up. Kidding. Mostly.",
+      "Check, check. Is this thing loud enough? Good. I've got the high score on every machine in here, and my hair took an hour. Go on, tell me which one's more impressive."
+    ],
+    "chosen_ref": null
+  },
+  "witch": {
+    "name": "Delyth Glynn",
+    "age": 32,
+    "voice": "A woman of thirty-two with a low, smooth, velvety voice, unhurried and close to the microphone, with a soft Welsh lilt. Her energy is calm and dry, never raised, each sentence delivered as a settled fact with a hint of private amusement. Her quirk is a small pause before the last word of a sentence, as if deciding whether you have earned it.",
+    "ref_scripts": [
+      "Come a little closer, petal. I tell fortunes on the lawn, and most of them are true. Yours says you'll stay longer than you planned. I didn't write that one. Well. I may have helped.",
+      "I don't raise my voice, so you'll have to listen. The wheel stops at the top for a minute. I arranged that. Nobody thanks me for these things, and I've stopped expecting it."
+    ],
+    "chosen_ref": null
+  },
+  "pirate": {
+    "name": "Captain Nima Corsen",
+    "age": 30,
+    "voice": "A woman of thirty with a warm, round, sunny mezzo voice with a little rasp from shouting across water, in a light Irish accent. Her energy is cheerful, quick and shameless, grinning through every line and laughing at her own jokes. Her quirk is that a laugh breaks into the middle of her sentences, and she says please like she already knows the answer is yes.",
+    "ref_scripts": [
+      "Hello there! I run the lagoon, the boats and that big red ship. I'm going to steal you later, just so you know. It's a nice kind of stealing. You'll like it. Everybody does, I promise.",
+      "Right, I'll row and you sit there looking at me. The waterfall's loud, so shout if you need anything. I'm brave about everything except heights. Don't tell the others. Please."
+    ],
+    "chosen_ref": null
+  },
+  "princess": {
+    "name": "Princess Marcella Rosemere",
+    "age": 27,
+    "voice": "A woman of twenty-seven with a bright, sweet, ringing soprano speaking voice, polished and theatrical, in a crisp upper-class English accent. Her energy is bossy and imperious with a pout never far off, then instantly warm and generous once she gets her way. Her quirk is that she leans hard on the word I and stretches the vowel when she wants something.",
+    "ref_scripts": [
+      "Oh, there you are. Finally. I've been waiting for ages, and I don't wait. Come here and let me look at you. Yes. Good. I want you in the front row tonight, looking at me and nobody else.",
+      "I'm the star of the show, so naturally everyone is here for me. Sit up straight. Clap when I finish, loudly. There, well done, you're my favourite already. I'm very generous when people do as I ask."
+    ],
+    "chosen_ref": null
+  },
+  "valkyrie": {
+    "name": "Revna Harth",
+    "age": 28,
+    "voice": "A woman of twenty-eight with a low, cool, level alto voice, dry and close, with a faint Scandinavian accent. Her energy is deadpan and economical, short flat statements with almost no melody, completely serious. Her quirk is a short pause before any word about her own feelings, which she then reports in the same flat tone as a weather reading.",
+    "ref_scripts": [
+      "Hello. I guard these steps. I also run the quest board. You can stay here. I would like that. This is new information for me too. Take a quest. Come back when it is done.",
+      "You're back. Good. I kept a quest for you. It is an easy one. I picked it on purpose. Sit with me after my shift. That is not an order. It is close to one."
+    ],
+    "chosen_ref": null
+  },
+  "wanderer": {
+    "name": "Orla Calder",
+    "age": 31,
+    "voice": "A woman of thirty-one with a soft, warm, slightly smoky mid-low voice, gentle and unhurried, in a mild Scottish accent. Her energy is relaxed and kind, with the tease saved for the second sentence and a smile you can hear. Her quirk is one small shy breath when she notices she is being looked at, followed by a pleased recovery.",
+    "ref_scripts": [
+      "Hello down there. I don't have a post, so I walk every lane and check the lamps. Tonight I'm walking yours. Look up for the red ribbon. I'll wave back, I promise.",
+      "I was posing for nobody, and now there's you. Oh. I've gone a bit shy. Don't stop. I'll kneel down to say hello properly. It's a long way down from up here."
+    ],
+    "chosen_ref": null
+  },
+  "announcer": {
+    "name": "Park PA (pa_*, show_parade_*, show_fireworks_*)",
+    "age": 35,
+    "optional": true,
+    "voice": "A woman in her mid thirties with a smooth, clear, warm mid-pitched voice, in a neutral standard English accent. Her energy is calm, friendly and evenly paced, a late-evening public address announcer who is quietly fond of the place. Her quirk is a slight smile in the voice on the last sentence of each announcement.",
+    "ref_scripts": [
+      "Good evening, and welcome to the park. We're open until the fireworks finish. The parade starts shortly on the ring road, and the food stalls are open. Thank you for coming tonight.",
+      "The wheel is now boarding, and each gondola seats two. Please keep hold of your keepsakes. The best view of the fireworks is from the castle steps. We hope you find a good spot."
+    ],
+    "chosen_ref": null
+  }
+}
