@@ -9,13 +9,15 @@ import { VrmActor } from './vrmActor.js';
 import { createRoam } from './roam.js';
 import { fitHolds } from './vrmFit.js';
 import { pickCorner, pickRide } from './vrmPlaces.js';
+import { createFeel } from './vrmFeel.js';
 import { clamp, dampAngle, flatDist, pick, rand, webURL, wrapAngle, yawTo } from './util.js';
 
 const STROLL = 0.8;       // of the speed at which her walk clip does not skate: an unhurried stride
 const NOTICE = 8;         // metres: she turns her head
 const GREET = 9.5;        // metres: she may call out
-// her face while she has the guest
-const HOLD_MOOD = { hug: 'dreamy', carry: 'happy', drag: 'happy', place: 'smile', pin: 'smile', selfie: 'happy', dance: 'happy' };
+// coming over to the guest of her own accord: one of them at a time, and not one straight after another
+let lastVisit = -99;
+let clock = 0;
 const PAUSE_ACTS = ['look', 'look', 'wave', 'pose', 'giggle', 'curtsy', 'look', 'cheer', 'shy', 'dance', 'blowkiss', 'beckon'];
 
 async function readJSON(path) {
@@ -29,6 +31,9 @@ async function readJSON(path) {
     return {};
   }
 }
+
+/** Of the VRM mascots, the first on the list: whoever keeps the clock they share. */
+const leader = (ctx) => ctx.mascots.list().find((o) => o.wanderer);
 
 /**
  * env comes from modules/mascots.js: { walk, teleport, burst, busy, forward, blobShadow,
@@ -93,6 +98,10 @@ export async function createWanderer(ctx, env, def) {
 
   // holds: what she says in them, where she takes the guest (holds/modes/carry.js, drag.js)
   if (ctx.together) ctx.together.lines[id] = { ...words.moments, ...ctx.together.lines[id] };
+  const feel = createFeel(ctx, m, def);
+  m.feel = feel.update;
+  m.company = 0;     // seconds the guest has been with her (holds/director.js)
+  m.declined = 0;    // seconds left of keeping her hands to herself after a no
   let lastCorner = null;
   m.corner = () => { const c = pickCorner(ctx, m, def, lastCorner); lastCorner = c?.key || null; return c; };
   m.dragTo = () => pickRide(ctx, m, def);
@@ -175,6 +184,7 @@ export async function createWanderer(ctx, env, def) {
   // is "I like you", a shake or a step back is "just passing", standing there listening is "go on".
   const YES = ['yes', 'closer', 'touch', 'wave', 'offer', 'bow'];
   let talk = null; // { token }
+  let liked = false; // the guest's last answer to her was a yes
   let aloof = 0;   // seconds during which a guest standing close does not stop her (she has said goodbye)
   const metKey = def.persona === 'darkness' ? 'wanderer.met' : `wanderer.met.${def.persona}`;
   function beginTalk() {
@@ -187,7 +197,6 @@ export async function createWanderer(ctx, env, def) {
     setState('talk');
     path = [];
     actor.play('wave');
-    actor.setMood('happy');
     ctx.state?.set?.(metKey, true);
     ctx.heart?.note(id, 'met');
     const replies = (greeting.replies || []).filter((r) => lines[r.line]);
@@ -197,6 +206,9 @@ export async function createWanderer(ctx, env, def) {
     }).then((answer) => {
       if (!live() || !answer) return null;
       if (answer === 'leave') { endTalk(true); return null; }
+      if (answer === 'no' || answer === 'back') { m.declined = 75; feel.verb('shake'); }
+      if (answer === 'ignored') { ctx.heart?.note(id, 'ignored'); feel.event('ignored'); }
+      liked = YES.includes(answer);
       const reply = YES.includes(answer) ? replies[0] : answer === 'no' || answer === 'back' ? replies[replies.length - 1] : replies[Math.min(1, replies.length - 1)];
       if (!reply) return null;
       if (reply.anim) actor.play(reply.anim);
@@ -217,17 +229,62 @@ export async function createWanderer(ctx, env, def) {
     talk = null;
     ctx.together?.gestures.cancel();
     if (walkedOff) {
+      feel.event('left');
+      if (!env.riding()) {
+        ctx.heart?.note(id, 'walkedOff');
+        // as for the six (director.js talk:left): mid-line, or not for the first time
+        if (!(m.declined > 0) && (actor.speaking || ctx.heart?.rel(id).walkedOff > 1)) ctx.together?.director.react('walkedOff', id);
+      }
       actor.hush();
       actor.play('wave');
       // a parting word, unless the guest is already on a ride
       if (lines[greeting?.walkoff] && !env.riding()) say(greeting.walkoff);
     } else if (!spoken) actor.play('wave');
-    actor.setMood('smile');
     m.barkCooldown = walkedOff ? 90 : 50;
+    if (!walkedOff && liked && !(m.declined > 0)) { aloof = 12; stroll(rand(14, 24)); return; }
     aloof = 30;
     setState('pause', walkedOff ? 2.6 : 3.2);
     lookPoint = null;
   }
+
+  // ---------------------------------------------------------------- beside the guest
+  const _b = new THREE.Vector3();
+  /** Walk with the guest for a while. */
+  function stroll(seconds) {
+    path = [];
+    lookPoint = null;
+    setState('beside', seconds);
+  }
+  /** Leave the guest be and get on with her own evening. */
+  function partWays() {
+    aloof = 25;
+    m.company = 0;
+    if (!actor.shot) actor.play('wave');
+    setState('pause', 2.2);
+  }
+
+  // whatever the guest does with their body at her gets an answer: her face (people/vrmFeel.js) and a gesture.
+  // What she does about it with her hands is the director's (holds/director.js guest:verb).
+  let warmIn = 0;
+  ctx.bus?.on?.('guest:verb', ({ verb }) => {
+    if (m.state === 'hold') { feel.verb(verb); return; }
+    if (m.state === 'held' || ctx.talk?.active) return;
+    const d = flatDist(m.pos, ctx.player.position);
+    const gaze = ctx.together?.gestures.gaze;
+    if (!(gaze?.id ? gaze.id === id && d < 14 : d < 3.2)) return;
+    feel.verb(verb);
+    if (verb === 'shake') {
+      m.declined = 75;
+      if (!talk && m.state !== 'travel') partWays();
+      return;
+    }
+    if (warmIn <= 0 && verb !== 'nod') { warmIn = 20; ctx.heart?.warm(id, 1); }
+    if (talk) return; // her reply has its own gesture
+    if (m.state === 'travel') setState('notice', 4);
+    const shy = def.temper.shy > 0.5;
+    const act = { wave: 'wave', bow: 'curtsy', offer: shy ? 'shy' : 'beckon', touch: shy ? 'shy' : 'giggle' }[verb];
+    if (act) actor.play(act);
+  });
 
   // a hold takes over from whatever she was saying
   ctx.bus?.on?.('hold:start', (e) => {
@@ -236,7 +293,6 @@ export async function createWanderer(ctx, env, def) {
     path = [];
     talkToken++;
     actor.hush();
-    actor.setMood(HOLD_MOOD[e.kind] || 'smile');
   });
   ctx.bus?.on?.('hold:end', (e) => {
     if (e?.id !== id) return;
@@ -255,6 +311,8 @@ export async function createWanderer(ctx, env, def) {
 
   // ---------------------------------------------------------------- brain (once a frame, from mascots.js)
   let stare = 0;
+  let visitIn = rand(12, 30);
+  let waveIn = 4;
   let stareCooldown = 6;
   let startleCooldown = 0;
   let lastDist = 99;
@@ -273,10 +331,17 @@ export async function createWanderer(ctx, env, def) {
     startleCooldown -= dt;
     aloof -= dt;
     m.moving = 0;
+    visitIn -= dt;
+    waveIn -= dt;
+    warmIn -= dt;
+    m.declined = Math.max(0, m.declined - dt);
+    if (m === leader(ctx)) clock += dt;
     // a land the park is not drawing (core/world.js culling) does not draw her either
     actor.holder.visible = ctx.world.vis?.zoneVisible?.(ctx.world.zoneAt?.(m.pos)) !== false;
 
     const faceP = (rate = 4) => { m.yaw = dampAngle(m.yaw, yawTo(m.pos, p), rate, dt); };
+    const withHer = dist < 4.4 && !env.busy() && ['talk', 'beside', 'notice', 'pause'].includes(m.state);
+    m.company = withHer ? m.company + dt : Math.max(0, m.company - dt * 3);
     const roaming = m.state === 'travel' || m.state === 'pause' || m.state === 'wait' || m.state === 'notice';
 
     // ---- how she takes the guest in
@@ -299,6 +364,22 @@ export async function createWanderer(ctx, env, def) {
         env.burst(m, 5);
         ctx.audio?.sfx?.('heart', { pos: m.pos, volume: 0.4 });
       }
+      // a look from across the way gets a wave
+      const seen = ctx.together?.gestures.gaze;
+      if (seen?.id === id && seen.seconds > 0.7 && dist > 6 && dist < 18 && waveIn <= 0 && !actor.shot && actor.level > 0) {
+        waveIn = rand(18, 30);
+        setState('notice', 3);
+        actor.play('wave');
+        feel.verb('wave');
+      }
+      // now and then she comes over herself; the bold ones more often
+      if (visitIn <= 0 && dist > 4.5 && dist < 17 && env.lingering() > 0.8 && env.quiet() && actor.level > 0 && m.declined <= 0
+        && aloof <= 0 && clock - lastVisit > 25) {
+        visitIn = rand(50, 95) * (1.4 - def.temper.bold * 0.8);
+        lastVisit = clock;
+        path = [];
+        setState('visit', 10);
+      }
       // lingering beside her: she stops for you
       if (m.state === 'travel' && dist < 3.4 && env.lingering() > 1.2 && aloof <= 0) setState('notice', 4);
       // standing with her, or looking at her for a second or two from close by: she says hello
@@ -313,12 +394,10 @@ export async function createWanderer(ctx, env, def) {
       if (stare > 3.2 && stareCooldown <= 0 && !actor.shot && !actor.speaking) {
         stareCooldown = rand(22, 34);
         stare = 0;
-        actor.play('shy');
-        actor.flash('shy', 3.4);
+        if (Math.random() < def.temper.shy) { actor.play('shy'); feel.event('caught'); } else actor.play(pick(['pose', 'blowkiss', 'beckon']));
         if (m.state === 'travel' && aloof <= 0) setState('notice', 4.5);
         else m.timer = Math.max(m.timer, 4);
       }
-      actor.setMood(dist < 3.6 ? 'happy' : dist < NOTICE ? 'smile' : 'relaxed');
     }
 
     switch (m.state) {
@@ -379,7 +458,31 @@ export async function createWanderer(ctx, env, def) {
         }
         break;
 
+      case 'visit': // coming over
+        if (!free || dist > 20 || m.timer <= 0 || m.stuck > 1) { setState('pause', 1.5); break; }
+        if (env.walk(m, p, dist > 6 ? 2.2 : 1.5, dt, 2.3)) {
+          if (!env.riding() && greeting && def.temper.bold > Math.random() * 0.8) beginTalk();
+          if (!talk) { setState('notice', rand(5, 8)); actor.play(pick(['wave', 'beckon', 'curtsy', 'pose'])); }
+        }
+        break;
+
+      case 'beside': { // walking with the guest
+        if (!free || dist > 12 || m.timer <= 0 || m.stuck > 1.6 || env.riding()) {
+          if (free && dist < 6) partWays(); else setState('pause', 1.5);
+          break;
+        }
+        env.beside(_b, 1.35, 0.1);
+        const gap = flatDist(m.pos, _b);
+        if (gap > 1.0) m.catching = true;
+        if (gap < 0.35 || (speed < 0.2 && dist < 2.6 && dist > 1.2)) m.catching = false;
+        if (m.catching) env.walk(m, _b, clamp(gap * 1.5 + speed * 0.6, 1, 5), dt, 0.2);
+        else faceP(4);
+        break;
+      }
+
       case 'talk':
+        // she comes to a talking distance, as the six do (mascots.js beginTalk)
+        if (dist > 2.7 && dist < 7.5 && m.stuck < 0.8) env.walk(m, p, dist > 4 ? 1.9 : 1.3, dt, 2.2);
         faceP(6);
         if (dist > 7.5 || env.riding()) endTalk(true);
         break;

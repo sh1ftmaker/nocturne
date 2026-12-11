@@ -5,7 +5,7 @@
   "hug_wriggle": ["Sorry. Too tight?", "Stay. Please."],
   "hug_end": ["Thank you. I needed that."],
   "carry_start": ["I'm picking you up. Ready?", "Arms up. I know a good spot."],
-  "carry_mid": ["You weigh nothing.", "Nearly there.", "I do like this."],
+  "carry_mid": ["You weigh nothing.", "We're nearly there.", "I do like this."],
   "carry_wriggle": ["I've got you.", "Wriggling won't help."],
   "carry_down": ["Here. Look at that.", "This is the spot."],
   "drag_start": ["Come on. This way."],

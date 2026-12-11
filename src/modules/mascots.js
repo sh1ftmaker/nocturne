@@ -473,7 +473,7 @@ export default {
     // list when she is ready; if her files are missing the park carries on without her.
     // (people/vrmCast.js, each loaded one after the other)
     const wanderEnv = {
-      walk, teleport, burst, busy, forward, blobShadow,
+      walk, teleport, burst, busy, forward, blobShadow, beside: behindPlayer,
       quiet: () => now > quietUntil,
       hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
       playerSpeed: () => playerSpeed,
@@ -539,6 +539,7 @@ export default {
       const m = list[i];
       // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
       const dist = m.state === 'hold' ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
+      m.feel?.(dt, dist); // her face (a VRM: people/vrmFeel.js)
       m.root.rotation.y = m.phys?.on && !m.phys.pending ? m.phys.yaw : m.yaw; // hook: a physical body faces where its pelvis does
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);

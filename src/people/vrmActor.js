@@ -42,11 +42,59 @@ const MOODS = {
   shy: { brow_sad: 0.4, blink_smile: 0.85, happy_mouth_closed: 0.6 },
   wink: { brow_happy: 0.7, blink_smile_L: 1, happy_mouth: 0.55 },
   dreamy: { brow_relaxed: 1, relaxed_eye: 0.8, relaxed_mouth: 0.8 },
+  // the rest are people/vrmFeel.js's
+  noticed: { brow_surprised: 1, surprised_eye: 0.75, surprised_mouth: 0.15 },
+  curious: { brow_surprised: 0.7, surprised_eye: 0.3, happy_mouth_closed: 0.5 },
+  tender: { brow_relaxed: 0.6, relaxed_eye: 0.45, happy_mouth_closed: 0.7 },
+  content: { brow_relaxed: 0.8, blink_smile: 0.9, happy_mouth_closed: 0.5 },
+  smug: { brow_angry: 0.4, relaxed_eye: 0.8, happy_mouth_closed: 1 },
+  flustered: { brow_sad: 1, surprised_eye: 0.6, surprised_mouth: 0.25 },
+  pout: { brow_angry: 0.8, angry_eye: 0.4, angry_mouth: 1 },
+  sad: { brow_sad: 1, sad_eye: 1, sad_mouth: 1 },
+  determined: { brow_angry: 0.9, angry_eye: 0.6, happy_mouth_closed: 0.4 },
 };
+// and how she carries her head with it (radians: [chin down, towards her left shoulder]); half the face is under
+// a fringe, so this is what reads from a few metres away
+const TILT = {
+  curious: [0, 0.2], tender: [0.05, 0.13], content: [0.1, 0.14], smug: [-0.1, -0.08], shy: [0.2, 0.1], flustered: [0.16, -0.1],
+  pout: [0.1, -0.12], sad: [0.22, 0.06], determined: [0.06, 0], noticed: [-0.06, 0], surprised: [-0.1, 0], joy: [-0.08, 0.08], dreamy: [0.04, 0.12],
+};
+
+// A model without the fine shapes above wears the first of these it has all the shapes for: its own whole
+// faces if it brought any, else the presets every VRM has. (Weights stay under 1: whole faces are strong.)
+const PLAIN = {
+  relaxed: [{ content: 0.35 }, { relaxed: 0.5 }],
+  smile: [{ smile: 0.7 }, { happy: 0.35 }],
+  happy: [{ smile: 1 }, { happy: 0.65 }],
+  joy: [{ joy: 1 }, { happy: 1 }],
+  surprised: [{ surprised: 0.9 }],
+  shy: [{ content: 0.7, sad: 0.15 }, { relaxed: 0.6, sad: 0.25 }],
+  wink: [{ wink: 1 }, { blinkLeft: 1, happy: 0.4 }],
+  dreamy: [{ content: 0.7 }, { relaxed: 0.8 }],
+  noticed: [{ surprised: 0.4 }],
+  curious: [{ surprised: 0.2, smile: 0.3 }, { surprised: 0.25 }],
+  tender: [{ content: 0.5, smile: 0.3 }, { relaxed: 0.6, happy: 0.2 }],
+  content: [{ content: 1 }, { relaxed: 0.7, blink: 0.9 }],
+  smug: [{ smug: 1 }, { happy: 0.3, angry: 0.15 }],
+  flustered: [{ sad: 0.35, surprised: 0.2 }],
+  pout: [{ sad: 0.4, angry: 0.35 }],
+  sad: [{ sad: 0.8 }],
+  determined: [{ fierce: 0.6 }, { angry: 0.4 }],
+};
+/** The moods as this model can make them: { mood: { expression: weight } }. */
+function moodsFor(has) {
+  const out = {};
+  for (const [mood, mix] of Object.entries(MOODS)) {
+    const can = (m) => Object.keys(m).every((name) => has[name]);
+    out[mood] = can(mix) ? mix : (PLAIN[mood] || []).find(can) || {};
+  }
+  return out;
+}
+
 // what her face does during a gesture, unless the brain asks for something else
 const ANIM_MOOD = {
   wave: 'happy', beckon: 'smile', blowkiss: 'wink', giggle: 'joy', cheer: 'joy', dance: 'happy',
-  shy: 'shy', curtsy: 'smile', bow: 'dreamy', pose: 'wink', sit: 'relaxed',
+  shy: 'shy', curtsy: 'smile', bow: 'dreamy', pose: 'smug', sit: 'relaxed',
 };
 const MOUTH = /mouth/;
 const VISEMES = ['aa', 'ih', 'ou', 'ee', 'oh'];
@@ -67,6 +115,7 @@ const REST_CURL = 0.22; // hanging at her side
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RIGHT = new THREE.Vector3(1, 0, 0);
+const AHEAD = new THREE.Vector3(0, 0, 1);
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const _q = new THREE.Quaternion();
@@ -198,6 +247,10 @@ export class VrmActor {
     this.gazeSet = false;
     this.watching = false;
     this.glance = { left: 2, yaw: 0, pitch: 0 };
+    this.avert = 0.25;       // 0 to 1: how often, and how far, her eyes leave the guest's face
+    this.away = { left: 2.5, on: 0, x: 0, y: 0 };
+    this.tilt = { down: 0, side: 0 };
+    this.nodding = 0;        // seconds left of a nod
     // face
     this.face = {};          // expression name -> current weight
     this.mood = 'relaxed';   // what the brain wants
@@ -342,6 +395,7 @@ export class VrmActor {
         for (const key of ['overrideBlink', 'overrideLookAt', 'overrideMouth']) if (e[key] === 'block') e[key] = 'blend';
       }
     }
+    this.moods = moodsFor(this.has);
     if (vrm.lookAt) {
       vrm.lookAt.autoUpdate = false;
       vrm.lookAt.target = null;
@@ -480,6 +534,9 @@ export class VrmActor {
     if (MOODS[name]) this.beat = { mood: name, left: seconds };
   }
 
+  /** A nod: she agrees. */
+  nod() { this.nodding = 0.7; }
+
   /** Mouth shapes for a line of text, for as long as it would take to say. hush() ends it early. */
   speak(text, seconds) {
     const letters = String(text || '').toLowerCase().replace(/[^a-z .,!?;:-]/g, '');
@@ -590,13 +647,35 @@ export class VrmActor {
       wantYaw = g.yaw * 0.6;
       wantPitch = g.pitch * 0.5;
     }
+    if (this.watching) {
+      // a small look away now and then: down and aside, mostly with the eyes
+      const a = this.away;
+      if (a.on > 0) a.on -= dt;
+      else if ((a.left -= dt) <= 0) {
+        a.on = 0.35 + Math.random() * 0.5 + this.avert * 0.6;
+        a.left = a.on + 6.5 - this.avert * 4.5 + Math.random() * 2.5;
+        a.x = (Math.random() < 0.5 ? -1 : 1) * (0.18 + this.avert * 0.22);
+        a.y = -0.06 - Math.random() * 0.2 * (0.4 + this.avert);
+      }
+      if (a.on > 0) { wantYaw += a.x * 0.35; wantPitch += a.y * 0.4; }
+    }
     const quiet = this.anim === 'dance' ? 0.35 : this.anim === 'bow' || this.anim === 'curtsy' ? 0.25 : 1;
     this.headYaw = damp(this.headYaw, wantYaw * quiet, this.watching ? 5 : 2.5, dt);
     this.headPitch = damp(this.headPitch, wantPitch * quiet, this.watching ? 5 : 2.5, dt);
+    const [down, side] = TILT[this.beat ? this.beat.mood : this.mood] || [0, 0];
+    this.tilt.down = damp(this.tilt.down, down * quiet, 5, dt);
+    this.tilt.side = damp(this.tilt.side, side * quiet, 4, dt);
+    let nod = this.tilt.down;
+    if (this.nodding > 0) {
+      this.nodding -= dt;
+      const k = 1 - Math.max(0, this.nodding) / 0.7;
+      nod += Math.sin(k * Math.PI * 2) * Math.sin(k * Math.PI) * 0.22 + 0.08 * Math.sin(k * Math.PI);
+    }
     for (const b of this.neck) {
       _q.setFromAxisAngle(UP, this.headYaw * b.share);
-      _q2.setFromAxisAngle(RIGHT, -this.headPitch * b.share);
+      _q2.setFromAxisAngle(RIGHT, (nod - this.headPitch) * b.share);
       b.node.quaternion.premultiply(_q.multiply(_q2));
+      b.node.quaternion.premultiply(_q.setFromAxisAngle(AHEAD, -this.tilt.side * b.share));
     }
 
     vrm.humanoid.update();
@@ -605,7 +684,16 @@ export class VrmActor {
     // ---- eyes
     if (vrm.lookAt) {
       this.headBone.getWorldPosition(_v);
-      if (target) _w.copy(target);
+      if (target) {
+        _w.copy(target);
+        if (this.away.on > 0) {
+          // aside of the guest's face by that angle, at their distance
+          const a = root.rotation.y, d = _v.distanceTo(target);
+          _w.x += Math.cos(a) * this.away.x * d;
+          _w.z -= Math.sin(a) * this.away.x * d;
+          _w.y += this.away.y * d;
+        }
+      }
       else {
         // a point ahead of her face, pushed by the idle glance
         const a = root.rotation.y + this.headYaw + this.glance.yaw * 0.6;
@@ -658,7 +746,7 @@ export class VrmActor {
     if (!em) return;
     const speaking = !!this.speech;
     const moodName = this.beat ? this.beat.mood : (this.shot && ANIM_MOOD[this.shot.name]) || this.mood;
-    const mood = MOODS[moodName] || MOODS.neutral;
+    const mood = this.moods[moodName] || this.moods.neutral;
     const face = this.face;
     for (const name in mood) if (!(name in face)) face[name] = 0;
     let eyesShut = 0;
@@ -666,7 +754,7 @@ export class VrmActor {
       let want = mood[name] || 0;
       // a speaking mouth belongs to the words; the smile stays in the brows and eyes
       if (speaking && MOUTH.test(name)) want *= 0.12;
-      let w = damp(face[name], want, want > face[name] ? 7 : 4.5, dt);
+      let w = damp(face[name], want, want > face[name] ? 10 : 8, dt);
       if (w < 0.004 && want === 0) w = 0;
       face[name] = w;
       if (this.has[name]) em.setValue(name, w);
