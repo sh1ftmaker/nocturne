@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
 
 const packs = new Map(); // url -> { parser, materials, queue, ...what the first body found out }
-const frame = () => new Promise((r) => setTimeout(r, 16));
+export const frame = () => new Promise((r) => setTimeout(r, 16));
 
 function loaderOf() {
   const loader = new GLTFLoader();
@@ -73,6 +73,28 @@ export async function uploadTextures(renderer, root) {
     }
   }
   for (const t of seen) { renderer.initTexture(t); await frame(); }
+}
+
+/** Her shaders are compiled in the background before she steps out (at first sight they would stop the park for
+ *  some 400 ms). root: everything of hers that will ever be drawn, coarse copies included; not in the scene yet. */
+export async function compileShaders({ renderer, scene, camera }, root) {
+  // the park is drawn into a render target (modules/post.js), and that is part of what a shader is compiled for
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  // without this extension nobody can ask whether a shader is done: give them a moment instead
+  const askable = !!renderer.getContext().getExtension('KHR_parallel_shader_compile');
+  const ready = [];
+  for (const mesh of meshes(root)) {
+    const was = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    try {
+      if (askable) ready.push(renderer.compileAsync(mesh, camera, scene));
+      else renderer.compile(mesh, camera, scene);
+    } finally { renderer.setRenderTarget(was); }
+    await frame();
+  }
+  const moment = (ms) => new Promise((r) => setTimeout(r, ms));
+  await (askable ? Promise.race([Promise.all(ready), moment(8000)]) : moment(1500));
+  target.dispose();
 }
 
 // ------------------------------------------------------------------ ordinary glTF materials

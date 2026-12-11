@@ -137,6 +137,7 @@ export async function readyFar(root, breath) {
     await breath();
     if (!o.geometry.morphAttributes.position) { copyOf(o.geometry, longest, GRID_MID); await breath(); }
   }
+  bodies.set(root, build(root, 1));
 }
 
 function build(root, lean) {

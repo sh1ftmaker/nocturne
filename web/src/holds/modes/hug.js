@@ -81,6 +81,7 @@ export default {
         h.say('hug_count', { text: h.ctx.together.lines[m.id].hug_count?.[counted] });
         counted++;
       } else if (!busy && total > nextMid() && left > 3.5) { mid++; h.say('hug_mid'); }
+      if (h.no) return true;
       if (left <= 0 && again > 0) { again--; left = 6; h.say('hug_again'); }
       return left <= 0 || total > 60;
     }, 90);
@@ -96,7 +97,7 @@ export default {
     }
     // out
     h.tick = () => { push = Math.max(0, push - h.dt * 2); h.vignette(style.fleece * push); };
-    h.say('hug_end');
+    h.say(h.no ? 'let_go' : 'hug_end');
     rig.rest();
     h.squash(1, 1, 1);
     guest.setPose(null);
