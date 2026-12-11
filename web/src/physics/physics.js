@@ -212,6 +212,8 @@ export async function createPhysics(opts = {}) {
     reset(id, pos, yaw) { op({ op: 'reset', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     despawn(id) { if (alive.delete(id)) { op({ op: 'despawn', id }); hits.delete(id); } },
     resetStats() { op({ op: 'resetStats' }); },
+    /** Contact tuning (worker.js TRIP, HEAVY; puppet.js DRIVE): { drive, trip, heavy }, each merged in. */
+    tune(t) { op({ op: 'tune', ...t }); },
 
     frame(now) {
       if (now === undefined) return interpolate(1);

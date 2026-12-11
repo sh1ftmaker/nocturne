@@ -3,7 +3,7 @@
 // (Z-up) except the pose records sent back, which are already in the game frame.
 import { extractOnnxMetadata, buildModel } from './model.js';
 import { createWorld, createCharacter, CONTROL_DT, DT, SUBSTEPS, GROUND_GROUPS } from './character.js';
-import { createPuppet } from './puppet.js';
+import { createPuppet, DRIVE } from './puppet.js';
 import { calcHeading } from './model.js';
 
 // Pose record per character: previous and current step, each 15 x (pos3, quat4) + root velocity 3, then flags.
@@ -155,6 +155,7 @@ function applyOp(o) {
     return;
   }
   if (o.op === 'resetStats') { for (const key in stats) stats[key] = 0; return; }
+  if (o.op === 'tune') { Object.assign(DRIVE, o.drive || {}); Object.assign(TRIP, o.trip || {}); Object.assign(HEAVY, o.heavy || {}); return; }
   const c = byId.get(o.id);
   if (!c) return;
   if (c.puppet) {
@@ -228,6 +229,7 @@ async function controlStep() {
   const t3 = performance.now();
   const scene = world.scene;
   for (const c of puppets) c.puppet.clear();
+  const near = nearPuppets();
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const c of byId.values()) {
       if (s === 0 && c.impulses.length) c.applyImpulses();
@@ -240,6 +242,7 @@ async function controlStep() {
     for (const c of puppets) if (c.puppet.inScene) c.puppet.measure();
   }
   for (const c of puppets) if (c.puppet.inScene) hits(c);
+  heavy(near);
   const t4 = performance.now();
   for (const c of byId.values()) {
     if (c.puppet && c.mode !== 'ragdoll') { record(c); continue; }
@@ -279,7 +282,73 @@ function hits(c) {
     c.kick = [jx / p.mass, jy / p.mass];
     c.knocked = true;
     setMode(c, 'ragdoll');
+    return;
   }
+  trip(c, j, sp);
+}
+
+// Mascots are heavier than the guest (110 kg against 70) but the guest's parts follow their pose whatever is
+// in the way, so of what a step near the guest's body changed of a character's velocity, away from the guest,
+// only the share HEAVY[kind] is kept: the rest is taken back at the pelvis and torso the next step.
+const HEAVY = { mascot: 0.4, guest: 1, min: 0.4, range: 2 };
+const nearList = [];
+function nearPuppets() {
+  nearList.length = 0;
+  for (const c of puppets) {
+    if (!c.puppet.inScene) continue;
+    const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
+    for (const o of byId.values()) {
+      if (o.puppet || !o.inScene || (HEAVY[o.kind] ?? 1) >= 1) continue;
+      const q = o.links[0].getGlobalPose().get_p();
+      const dx = q.get_x() - pp.get_x(), dy = q.get_y() - pp.get_y();
+      if (dx * dx + dy * dy > HEAVY.range * HEAVY.range) continue;
+      const v = o.links[0].getLinearVelocity();
+      nearList.push({ o, dx, dy, vx: v.get_x(), vy: v.get_y() });
+    }
+  }
+  return nearList;
+}
+function heavy(list) {
+  for (const n of list) {
+    const o = n.o, v = o.links[0].getLinearVelocity();
+    const ddx = v.get_x() - n.vx, ddy = v.get_y() - n.vy;
+    const d = Math.hypot(n.dx, n.dy) || 1;
+    const away = (ddx * n.dx + ddy * n.dy) / d;
+    if (away < HEAVY.min) continue;
+    // only the part of the change along the line away from the guest
+    const m = kinds[o.kind].model.mass * (1 - HEAVY[o.kind]) * away / 2;
+    const ux = n.dx / d, uy = n.dy / d;
+    for (const name of ['pelvis', 'torso']) {
+      const link = o.linkByName[name];
+      if (link) o.impulses.push({ link, f: [-ux * m, -uy * m, 0] });
+    }
+  }
+}
+
+// The trained controllers catch their balance with a step back from almost any shove, so a body the guest's
+// parts have just hit hard while moving gets its feet taken as well: the torso on along the hit, the feet the
+// other way. The hit is the impulse the parts received; the one hit is the nearest character to the pelvis.
+const TRIP = { min: 40, torso: 0.5, feet: 0.35, guest: 1, mascot: 0.25 }; // N s; shares of the impulse; per kind
+function trip(c, j, sp) {
+  const jl = Math.hypot(j[0], j[1]);
+  if (jl < TRIP.min || sp < 3) return;
+  const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
+  let best = null, bd = 1.4;
+  for (const o of byId.values()) {
+    if (o === c || o.puppet || !o.inScene) continue;
+    const q = o.links[0].getGlobalPose().get_p();
+    const d = Math.hypot(q.get_x() - pp.get_x(), q.get_y() - pp.get_y());
+    if (d < bd) { bd = d; best = o; }
+  }
+  if (!best || best.tripT > simTime) return;
+  best.tripT = simTime + 0.5;
+  // a walk-in (4.2 m/s) about a third of it, a run-in (7 m/s and up) all of it
+  const k = (TRIP[best.kind] ?? 1) * Math.min(1, (sp - 3) / 3.5);
+  if (k <= 0) return;
+  const ux = -j[0] / jl, uy = -j[1] / jl;
+  const torso = best.linkByName.torso, feet = [best.linkByName.left_foot, best.linkByName.right_foot];
+  if (torso) best.impulses.push({ link: torso, f: [ux * jl * TRIP.torso * k, uy * jl * TRIP.torso * k, 0] });
+  for (const f of feet) if (f) best.impulses.push({ link: f, f: [-ux * jl * TRIP.feet * k, -uy * jl * TRIP.feet * k, 0] });
 }
 
 function flags(c) {

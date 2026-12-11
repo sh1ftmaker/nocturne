@@ -556,7 +556,14 @@ function updatePlayer(dt) {
     drivePose(c, dt);
     // smaller hits move the guest along a little (a brush, a stumble), less what they braced against
     if (h) {
-      const jx = h.j[0], jz = h.j[2];
+      let jx = h.j[0], jz = h.j[2];
+      // the share against the guest's own motion is braced for, as in the worker's knock test
+      const sp = pl.speed;
+      if (sp > 0.3) {
+        const ux = Math.sin(pl.heading), uz = Math.cos(pl.heading);
+        const against = -(jx * ux + jz * uz);
+        if (against > 0) { const k = against * BRACE * Math.min(1, sp / 4); jx += ux * k; jz += uz * k; }
+      }
       const jl = Math.hypot(jx, jz);
       if (jl > NUDGE_MIN) {
         const k = Math.min(NUDGE_MAX, (jl * NUDGE) / PLAYER_MASS) / jl;
