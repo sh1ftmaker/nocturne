@@ -12,6 +12,7 @@ import * as THREE from 'three';
 
 const FAR = 14, NEAR = 11; // metres at the walking lens: the copy from FAR on, the body again within NEAR
 const GRID = 40; // cells along the body's longest side
+const UVQ = 48; // texture coordinates closer than about a 48th of the texture may merge
 const SMALLEST = 900; // triangles: a part smaller than this (a label, a blob shadow) is left alone
 const bodies = new WeakMap();
 let builtAt = -1e9;
@@ -39,7 +40,10 @@ function coarse(geo, cell) {
     const ck = `${Math.floor(_v.x / cell)},${Math.floor(_v.y / cell)},${Math.floor(_v.z / cell)}`;
     let c = cells.get(ck);
     if (!c) cells.set(ck, c = [0, 0, 0, 0]);
-    const key = `${ck},${bone(i)},${material}`;
+    // texture seams stay apart: vertices only merge when their texture coordinates are close as well (they
+    // still share the cell's position, so no cracks open), else one cell's texture spot smears over her
+    const key = uv ? `${ck},${bone(i)},${material},${Math.round(uv.getX(i) * UVQ)},${Math.round(uv.getY(i) * UVQ)}`
+      : `${ck},${bone(i)},${material}`;
     let v = made.get(key);
     if (v === undefined) {
       v = cellOf.length;
@@ -67,6 +71,7 @@ function coarse(geo, cell) {
       }
       const [a, b, c] = tri;
       if (a === b || b === c || a === c) continue;
+      if (cellOf[a] === cellOf[b] || cellOf[b] === cellOf[c] || cellOf[a] === cellOf[c]) continue; // no area left
       // one of each, facing each way (two layers that became one sheet stay visible from both sides)
       const key = a < b && a < c ? `${a},${b},${c}` : b < c ? `${b},${c},${a}` : `${c},${a},${b}`;
       if (seen.has(key)) continue;
