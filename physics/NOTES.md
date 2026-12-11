@@ -15,15 +15,26 @@ Expected finish [assumed from budgets]: base ~18:15 on 12-10, guest178 ~22:50 on
 | Policy | Stumbles/min undisturbed | Down under 2 s torso pull 100 / 200 / 300 N | Holds a stand at 0 m/s | Get-up success |
 |---|---|---|---|---|
 | shipped `gpc_robust3` (browser, measured) | 2.65 (branch's figure) | 4.8 / 21.7 / 54.5 % | no: walks at 0.80 m/s | 95 % back / 98 % front (branch's figure) |
-| base | pending | pending | pending | pending |
-| guest178 | pending | pending | pending | pending |
-| mascot | pending | pending | pending | pending |
+| base | 1.06 | 7.2 / 37.0 / 53.4 % | no: walks at 0.90 m/s (browser 0.80) | 100 % back / 100 % front |
+| guest178 | 3.20 | 0.4 / 4.0 / 26.6 % | yes: 0.06 m/s drift (browser 0.00) | 99 % back / 99 % front |
+| mascot | 0.23 (lurch + jolt only, see below) | 0.2 / 0.9 / 1.6 % | yes: 0.07 m/s drift (browser 0.01) | 100 % back / 100 % front |
+
+Filled in on 2026-12-11 [measured]. Evals finished: base 17:54 and guest178 22:10 on 12-10, mascot 02:41 on 12-11 (`logs/chain.log`).
+- **Mascot stumbles are not comparable.** The step detector found no steps for the mascot body (`step_s` nan, misstep and stutter 0):
+  its foot contact height is 0.177 m against 0.065-0.071 m for the human bodies, so the contact threshold never fires. Only
+  lurch (0.22/min) and jolt (0.06/min) count. Fix `stumble_report.py`'s contact test to use the body's own contact height before trusting it.
+- **Torso pull is a fixed force, and the mascot weighs 110 kg** (guest178 67.5 kg, base 50 kg), so 300 N is a smaller shove for it.
+- guest178 stumbles more than base when undisturbed (3.20 vs 1.06/min, mostly misstep and stutter, step_cv 1.18), but it also
+  spends a quarter of its time on the stand command and slow walking, which base never trains. Its `slow` row is the weak spot (9.18/min).
+- Get-up: every policy recovers from the `fall` rollout (913-1017 knock-downs each); mean get-up time is base 1.83 s, guest178 1.53 s and mascot 0.97 s.
+- Browser cost is the same for all three (identical 2x1024 MLP): 16 characters ~2.5 ms per control step, 1.25 ms per 60 Hz frame.
 
 Where each number comes from: stumbles = `clean` row of the stumble report, get-up = `fall` row of the robustness report, stand =
 `stand` row of `eval_stand.py` (all at the end of `logs/<chain>_eval.log`, Isaac Gym). The torso-pull column is a browser measurement:
 `sbg start physweb -- python3 -m http.server 8852 --bind 127.0.0.1 --directory physics/web`, then
 `python scripts/bench_web.py --ns 16 --steps 1800 --extra "&spacing=10&speed=1.5&grab=100&model=./models/gpc_<name>_mlp_batched.onnx"`
-(also 200, 300; `&speed=0` for the stand check). Nobody is scheduled to fill this table: the agent that set this up has finished.
+(also 200, 300; `&speed=0` for the stand check). Live demo: https://sh1ftmaker.github.io/nocturne/physics/multi.html
+(`?model=./models/gpc_mascot_mlp_batched.onnx`, likewise `gpc_guest178_` and `gpc_base_`).
 
 ## 1. Environment (works) [measured]
 
