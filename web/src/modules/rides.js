@@ -7,6 +7,7 @@ import { createBoat } from '../rides/boat.js';
 import { createCarousel } from '../rides/carousel.js';
 import { createSwingShip } from '../rides/swingship.js';
 import { createManor } from '../rides/manor.js';
+import { isTouch } from '../core/touch.js';
 
 const OWNER = 'rides';
 const NAMES = {
@@ -57,7 +58,7 @@ function buildDom() {
   const title = make('nkr-title');
   const hud = make('nkr-hud');
   hud.innerHTML = '<b></b><span></span><div class="nkr-bar"><i></i></div>'
-    + '<button data-a="act"></button><button data-a="exit">Step off the ride (X)</button>';
+    + `<button data-a="act"></button><button data-a="exit">${isTouch() ? 'Step off' : 'Step off the ride (X)'}</button>`;
   const els = {
     fade, flash, title, hud,
     name: hud.querySelector('b'), status: hud.querySelector('span'), bar: hud.querySelector('i'),
@@ -216,7 +217,7 @@ function stepRide(dt, t) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 5);
     cam.updateProjectionMatrix();
   }
-  const label = `${actionLabel()} (E)`;
+  const label = isTouch() ? actionLabel() : `${actionLabel()} (E)`;
   if (dom.act.textContent !== label) dom.act.textContent = label;
   if (done) endRide(true);
 }

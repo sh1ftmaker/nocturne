@@ -1,9 +1,11 @@
 // Shared mini-game cabinet: payment, intro, loop, particles, shake, floating text, prizes, replay.
 //
-// A game definition is { id, title, howto, prizes:[small, medium, grand], create(api) } and create()
+// A game definition is { id, title, howto, howtoTouch?, prizes:[small, medium, grand], create(api) } and create()
 // returns { update(dt), draw(g), down(p)?, move(p)?, up(p)?, key(code)?, dispose()? }.
 import { h, openModal, sfx, toast, give, owns, bump, clamp, rand } from './common.js';
 import { itemCanvas, starPath, heartPath } from './art.js';
+import { isTouch } from '../core/touch.js';
+
 
 export const W = 800;
 export const H = 512;
@@ -185,7 +187,7 @@ export function runGame(ctx, def, park) {
     setCard(
       h('h3', {}, info.name || def.title),
       h('p', { class: 'nk-muted' }, info.blurb || ''),
-      h('p', {}, def.howto),
+      h('p', {}, (isTouch() && def.howtoTouch) || def.howto),
       h('div', { class: 'nk-row' },
         h('button', { class: 'nk-btn primary', onclick: start }, `Play · ${price} gl.`),
         h('button', { class: 'nk-btn', onclick: () => modal.close() }, 'Not now')),

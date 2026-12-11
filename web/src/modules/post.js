@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { GRID } from '../core/lighting.js';
 import { shared as water, WAVES } from '../water/shared.js';
+import { isTouch } from '../core/touch.js';
 
 const QUALITY = {
   high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, label: 'High' },
@@ -19,6 +20,9 @@ const QUALITY = {
   low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, label: 'Low' },
 };
 const DEFAULT = 'medium';
+// a phone or tablet starts on the lightest preset and never draws more than 1.5 pixels per CSS pixel
+const TOUCH_DEFAULT = 'low';
+const TOUCH_RATIO = 1.5;
 const WET_SIZE = 2048;
 const PARK = { x0: GRID.x0, z0: GRID.z0, w: GRID.w * GRID.cell, h: GRID.h * GRID.cell };
 
@@ -290,7 +294,7 @@ function target(w, h, extra = {}) {
 function build() {
   const { renderer } = ctxRef;
   const q = QUALITY[level];
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.ratio));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.ratio, isTouch() ? TOUCH_RATIO : Infinity));
   renderer.setSize(window.innerWidth, window.innerHeight);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
@@ -526,8 +530,9 @@ export default {
   id: 'post',
   async init(ctx) {
     ctxRef = ctx;
-    const saved = ctx.state.get('quality2', DEFAULT);
-    level = QUALITY[saved] ? saved : DEFAULT;
+    const first = isTouch() ? TOUCH_DEFAULT : DEFAULT;
+    const saved = ctx.state.get('quality2', first);
+    level = QUALITY[saved] ? saved : first;
     const gl = ctx.renderer.getContext();
     gpu.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     build();

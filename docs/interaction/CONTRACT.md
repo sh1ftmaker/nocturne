@@ -11,6 +11,7 @@ journal and photo mode keep their own UI.
 | `web/src/core/player.js` | The guest: third person by default (V switches), velocity with acceleration, body turns to travel, over-the-shoulder boom that pulls back for a mascot within about 4 m, `lock/release`, `autopilot`, `boomCamera`, `onLook` |
 | `web/src/people/guestBody.js` | The guest's body (guests.glb + guests_anim): walk / idle / run, named poses (`POSES`), emotes, arm IK, `point(name)` |
 | `web/src/people/mascotRig.js`, `ik.js` | Her body on top of her clips: both arms by IK, bend, lean, twist, crouch, kneel |
+| `web/src/core/touch.js`, `web/touch.css` | Touch screens: stick, look, tap, action button, ✋, Yes / No, ☰ (below) |
 | `web/src/talk/caption.js` | One line at a time by her head, timed by length; nod / shake marks under the first three questions of a session |
 | `web/src/talk/gestures.js` | Reads the guest: nod, shake, wave, offer, bow, touch, gaze; `answer(m)` for a line that waits |
 | `web/src/talk/heart.js` | `ctx.heart`: warmth, times met, deeds, walked off, per mascot, in the save under `heart`; `tier(id)` 0-3; `sentence(id)` for the journal |
@@ -19,6 +20,7 @@ journal and photo mode keep their own UI.
 | `web/src/holds/director.js` | Who starts a hold and when |
 | `web/src/holds/modes/*.js` | The modes (below) |
 | `web/src/holds/views.js` | Per-mascot camera offsets for each hold, so hair and skirts do not hide the pair |
+| `web/src/holds/embrace.js` | Her arms round the guest (hug, rise, cling, an arm round the shoulders): hand and elbow targets in the guest's frame, each hand on its own side; `around()` gives the rig the guest's torso, head and arms to keep her arms out of |
 | `web/src/holds/props.js` | Cape / coat wrap, the giant hat, a tricorn |
 | `web/src/holds/route.js`, `spots.js` | Walking routes; her corner (the DATE nook marks) |
 | `web/src/modules/together.js` | Builds all of the above; publishes `ctx.together`, `ctx.heart`, `ctx.holds`, `ctx.talk` |
@@ -26,16 +28,19 @@ journal and photo mode keep their own UI.
 
 ## The guest's answers
 
-| The guest does | It means |
-|---|---|
-| Nod: mouse down then up, quickly (or Y) | yes |
-| Shake: mouse left, right, left, quickly (or N) | no |
-| Step towards her | yes |
-| Step back | no |
-| Walk away (7 m) | ends it; she says so, and may come after you |
-| Stand and look at her | go on |
-| Q, F, B | wave, offer a hand, bow |
-| Left click within reach | reach out |
+| The guest does | On a touch screen | It means |
+|---|---|---|
+| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks), or the Yes button | yes |
+| Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left, or the No button | no |
+| Step towards her | stick towards her | yes |
+| Step back | stick back | no |
+| Walk away (7 m) | the same | ends it; she says so, and may come after you |
+| Stand and look at her | the same | go on |
+| Q, F, B | ✋, then Wave / Offer / Bow | wave, offer a hand, bow |
+| Left click within reach | tap the right half of the screen | reach out |
+
+Yes and No appear only while one of her lines waits (`gestures.waiting`). Buttons and taps go through
+`gestures.verb(name, how)`, which obeys the same quiet rules as the keys.
 
 Standing within about 3 m of her, or looking at her for a second or two within 6 m, starts a conversation.
 
@@ -43,7 +48,8 @@ Standing within about 3 m of her, or looking at her for a second or two within 6
 
 `ctx.holds.start(kind, id, opts)` resolves to `{ ok, kind, id, ... }`. A mode is `{ kind, warmth, styles,
 can?, run(h) }`; `run` is an async script on game time (it stops while the pause sheet is open). Movement
-keys are "struggling": she reacts, they never free the guest except where a mode says so.
+keys are "struggling": she reacts, they never free the guest except where a mode says so. On a touch screen the
+stick presses W A S D while a hold has the guest, so wiggling it is struggling and pulling it back is a step back.
 
 | Kind | Who | Ends when |
 |---|---|---|
@@ -69,6 +75,29 @@ The director starts one on her initiative (by `heart.tier`), as a reaction (walk
 twice, looked at somebody else, stood on her stage, waved, offered a hand, reached out, her own words
 said she would), or because of where you are (her ride, her bench). Roughly one every minute or two near
 mascots, never within 22 s of the last (walking off on her mid-line is answered after 4 s), never on a ride, in a game, in photo mode or in front of a show.
+
+## Touch screens
+
+`web/src/core/touch.js` and `web/touch.css`. On for `(pointer: coarse)` or the first `touchstart`; `?touch=1`
+forces it on, `?touch=0` off; it marks `<html class="nk-touch">` and nothing changes without that class.
+
+| Touch | What a desktop guest does |
+|---|---|
+| Left 45 % (50 % in portrait): a stick where the thumb lands; past 85 % of its ring runs | W A S D, Shift |
+| Right side: drag | mouse look (`player.look`, the same path, so `gestures.js` reads nods and shakes; tuned for a thumb: strokes of 0.07 rad, reversal 0.02 rad) |
+| Right side: tap | left click: `touch` verb, and a `click` on the canvas (the manor's SKIP doors) |
+| The pink button by the right thumb | E (it is the interact prompt, restyled) |
+| ✋ | Q / F / B |
+| Yes / No (only while a line waits) | Y / N |
+| ☰ | Esc; the sheet adds Map, Journal and Photo (M, J, P); Quality and View are already on it (G, V) |
+| Stick while a hold, ride or photo mode has the guest | W A S D as synthetic key events (struggle; photo camera) |
+
+Photo mode on touch: the left of the screen is the stick, the right looks, and the bar has Zoom, Up, Down,
+Tilt. The map's first tap names a place and the second goes there. Booth games already take pointer events;
+each has a `howtoTouch` line. Touch starts on the Low preset and never renders above 1.5 device pixels per CSS
+pixel; full screen is requested on the first tap where the browser allows it (not iOS; `?fs=0` keeps the
+bars). The stick and the look follow `touchstart`/`touchmove`/`touchend` per identifier, so both thumbs work
+at once.
 
 ## Trying things
 

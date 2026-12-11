@@ -19,6 +19,7 @@ export default {
   id: 'claw',
   title: 'Heart Claw',
   howto: 'Steer with WASD / arrows, or drag on the cabinet floor. The shadow shows where the claw will drop. Press SPACE or the DROP button. Two drops, 20 seconds each. Grab a prize dead centre and it won\'t slip.',
+  howtoTouch: 'Drag on the cabinet floor to steer. The shadow shows where the claw will drop. Tap DROP. Two drops, 20 seconds each. Grab a prize dead centre and it won\'t slip.',
   prizes: [],
   create(api) {
     const { fx, sfx } = api;

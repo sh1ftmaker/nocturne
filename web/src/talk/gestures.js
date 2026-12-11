@@ -4,13 +4,16 @@
 // shake  quick left-right-left: three horizontal strokes that come back to where they began
 // Both are read from the same look deltas that turn the view (pointer-locked or dragged), and both need
 // short, fast strokes that cancel out, which ordinary looking around does not produce. Y and N do the same.
+// On a touch screen the same strokes come from the right thumb (core/touch.js), and buttons call verb().
 // Q wave, F offer a hand, B bow; left click reaches out. Stepping closer, stepping back, walking off and
 // simply standing there looking are read by answer() while a line waits.
 import * as THREE from 'three';
 
-const STROKE_MIN = 0.045;   // radians a stroke must travel (about 20 px locked)
+// Mouse values; a touch screen tunes them (tune(), from core/touch.js): a thumb jitters more than a mouse
+// and swipes further, so its strokes must be longer and only a clearer reversal ends one.
+let STROKE_MIN = 0.045;     // radians a stroke must travel (about 20 px locked)
 const STROKE_MAX_TIME = 0.34; // seconds a stroke may take
-const REVERSE = 0.012;      // travel the other way that ends a stroke
+let REVERSE = 0.012;        // travel the other way that ends a stroke
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
 
@@ -107,6 +110,12 @@ export function createGestures(ctx) {
     if (e.button !== 0 || quiet() || !document.pointerLockElement) return;
     emit('touch', 'click');
   });
+  /** A verb from somewhere other than the keys (the touch buttons, a tap on the view); same rules as a key. */
+  function verb(name, how = 'button') {
+    if (quiet()) return false;
+    emit(name, how);
+    return true;
+  }
 
   // ------------------------------------------------------------ gaze
   /** Angle (radians) between the middle of the view and a world point. */
@@ -126,6 +135,12 @@ export function createGestures(ctx) {
 
   return {
     angleTo,
+    verb,
+    /** Stroke thresholds for another input: { strokeMin, reverse } in radians of view turn. */
+    tune({ strokeMin, reverse } = {}) {
+      if (strokeMin) STROKE_MIN = strokeMin;
+      if (reverse) REVERSE = reverse;
+    },
     /** Which mascot the guest has been looking at, and for how long: { id, seconds }. */
     get gaze() { return gaze; },
     /**

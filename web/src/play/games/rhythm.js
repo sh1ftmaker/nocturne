@@ -95,6 +95,7 @@ export default {
   id: 'rhythm',
   title: 'Downbeat',
   howto: 'Hit D F J K (or arrow keys, or tap the lanes) as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute.',
+  howtoTouch: 'Tap the lanes as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute.',
   prizes: [
     { id: 'prize_rhythm_pick', name: "Fenna's Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
     { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'A shiny front-row pass from Fenna\'s show.' },

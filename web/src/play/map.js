@@ -1,6 +1,7 @@
 // The illuminated park map: drawn from the contract layout and manifest, with fast travel.
 import { h, spot, MASCOTS, SPOTS, toast, sfx } from './common.js';
 import { heartPath, starPath } from './art.js';
+import { isTouch } from '../core/touch.js';
 
 // The map is drawn from data/layout.json (land footprints, portals) and the manifest (lanes, tracks, water,
 // marks), so it follows whatever the land scripts build.
@@ -270,7 +271,7 @@ export function createMap(ctx, park, onTravel) {
     const mx = (e.clientX - r.left - (r.width - MW * k) / 2) / k;
     const my = (e.clientY - r.top - (r.height - MH * k) / 2) / k;
     let best = null;
-    let bd = 18;
+    let bd = isTouch() ? Math.max(18, 22 / k) : 18; // a fingertip, at least 22 px
     for (const p of visible()) {
       const d = Math.hypot(px(p.x) - mx, pz(p.z) - my);
       if (d < bd) { bd = d; best = p; }
@@ -278,18 +279,24 @@ export function createMap(ctx, park, onTravel) {
     return best;
   }
 
-  canvas.addEventListener('mousemove', (e) => {
-    hover = nearest(e);
+  function showTip(e) {
     if (!hover) { tip.style.display = 'none'; return; }
     const r = canvas.parentElement.getBoundingClientRect();
-    tip.textContent = `${hover.name} · click to go there`;
+    tip.textContent = `${hover.name} · ${isTouch() ? 'tap again' : 'click'} to go there`;
     tip.style.display = 'block';
-    tip.style.left = `${Math.min(r.width - 220, e.clientX - r.left + 14)}px`;
+    tip.style.left = `${Math.max(0, Math.min(r.width - 220, e.clientX - r.left + 14))}px`;
     tip.style.top = `${e.clientY - r.top + 10}px`;
+  }
+  canvas.addEventListener('mousemove', (e) => {
+    if (isTouch()) return; // a tap's own mouse events; the click below shows the name
+    hover = nearest(e);
+    showTip(e);
   });
   canvas.addEventListener('mouseleave', () => { hover = null; tip.style.display = 'none'; });
   canvas.addEventListener('click', (e) => {
     const p = nearest(e);
+    // no hover on a touch screen: the first tap names the place, a second tap on it goes there
+    if (isTouch() && p !== hover) { hover = p; showTip(e); return; }
     if (!p) return;
     if (travel(ctx, p.pos, p.yaw)) {
       toast(ctx, `Off to ${p.name}.`);

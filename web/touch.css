@@ -1,0 +1,100 @@
+/* Touch screens (src/core/touch.js marks <html class="nk-touch">). Nothing here applies without that class. */
+.nk-tpad, .nk-stick { display: none; }
+
+html.nk-touch {
+  --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; touch-action: manipulation;
+}
+html.nk-touch body { position: fixed; inset: 0; overscroll-behavior: none; }
+html.nk-touch #gl { cursor: default; }
+html.nk-touch input, html.nk-touch textarea { -webkit-user-select: text; user-select: text; }
+
+/* the layer: hidden until the park is open and no sheet is up */
+html.nk-touch .nk-tpad { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+html.nk-touch .nk-tpad.on { display: block; }
+.nk-tpad button { font-family: var(--body); color: var(--cream); touch-action: manipulation; }
+.nk-t-menu, .nk-t-hand, .nk-t-btn {
+  pointer-events: auto; border: 1px solid rgba(230, 180, 85, 0.5); background: rgba(34, 14, 52, 0.5);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.nk-t-menu:active, .nk-t-hand:active, .nk-t-btn:active { background: rgba(230, 180, 85, 0.4); }
+
+.nk-t-menu { position: absolute; top: calc(10px + var(--st)); right: calc(12px + var(--sr)); width: 42px; height: 42px; border-radius: 50%; font-size: 20px; line-height: 1; display: none; opacity: 0.75; }
+.nk-t-menu.on { display: grid; place-items: center; }
+
+.nk-t-hands { position: absolute; right: calc(14px + var(--sr)); bottom: calc(14px + var(--sb)); display: none; flex-direction: column; align-items: center; gap: 8px; }
+.nk-t-hands.on { display: flex; }
+.nk-t-hand { width: 52px; height: 52px; border-radius: 50%; font-size: 24px; line-height: 1; opacity: 0.75; }
+.nk-tpad.fan .nk-t-hand { opacity: 1; background: rgba(230, 180, 85, 0.35); }
+.nk-t-fan { display: none; flex-direction: column; gap: 8px; align-items: flex-end; }
+.nk-tpad.fan .nk-t-fan { display: flex; animation: nkt-up 0.15s ease; }
+.nk-t-btn { min-width: 70px; height: 42px; padding: 0 16px; border-radius: 999px; font-size: 16px; letter-spacing: 0.03em; }
+@keyframes nkt-up { from { opacity: 0; transform: translateY(8px); } }
+
+.nk-t-answer { position: absolute; left: 50%; bottom: calc(18px + var(--sb)); translate: -50% 0; display: none; gap: 14px; }
+.nk-t-answer.on { display: flex; animation: nkt-up 0.2s ease; }
+.nk-t-answer .nk-t-btn { min-width: 84px; height: 46px; font-size: 17px; }
+.nk-t-yes { border-color: rgba(255, 140, 202, 0.8); }
+
+/* the action button: the interact prompt, by the right thumb */
+html.nk-touch .nk-prompt {
+  left: auto; right: calc(80px + var(--sr)); bottom: calc(18px + var(--sb)); transform: none; height: 48px; max-width: min(46vw, 340px);
+  padding: 0 20px; border-radius: 999px; font-size: 16px; color: #fff; text-shadow: 0 1px 2px rgba(60, 0, 40, 0.6);
+  background: linear-gradient(180deg, rgba(255, 92, 180, 0.82), rgba(179, 22, 111, 0.82)); border: 1px solid #ffd58a;
+  box-shadow: 0 0 16px rgba(255, 63, 164, 0.35); touch-action: manipulation;
+}
+html.nk-touch .nk-prompt.on { animation: nkt-up 0.2s ease; }
+html.nk-touch .nk-prompt span { overflow: hidden; text-overflow: ellipsis; }
+html.nk-touch .nk-prompt:active { filter: brightness(1.25); }
+
+/* the stick: drawn where the left thumb lands */
+html.nk-touch .nk-stick { display: block; position: absolute; left: 0; top: 0; z-index: 75; width: 108px; height: 108px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.15s; border: 2px solid rgba(248, 236, 220, 0.32); background: radial-gradient(circle, rgba(20, 8, 34, 0.1), rgba(20, 8, 34, 0.32)); }
+html.nk-touch .nk-stick.on { opacity: 1; }
+.nk-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(248, 236, 220, 0.5); box-shadow: 0 0 10px rgba(0, 0, 0, 0.4); }
+.nk-stick.run { border-color: rgba(255, 140, 202, 0.75); }
+.nk-stick.run i { background: rgba(255, 92, 180, 0.75); }
+#ui.nk-photo-on > .nk-stick { visibility: visible !important; }
+
+/* the rest of the HUD makes room for the menu button and any notch */
+html.nk-touch .nk-wallet { top: calc(12px + var(--st)); right: calc(64px + var(--sr)); }
+/* a sheet fills most of a phone; the wallet goes under it rather than over its close button (shops and games show the purse) */
+html.nk-touch #ui:has(> .nk-backdrop) .nk-wallet { z-index: 40; }
+html.nk-touch .nk-toasts { top: calc(62px + var(--st)); right: calc(12px + var(--sr)); }
+html.nk-touch #ui .nkp-hud { left: calc(14px + var(--sl)); top: calc(12px + var(--st)); }
+html.nk-touch .nk-hint { bottom: auto; top: calc(60px + var(--st)); padding: 0 calc(70px + var(--sr)) 0 calc(70px + var(--sl)); }
+html.nk-touch .nk-x { width: 44px; height: 44px; top: 2px; right: 4px; }
+html.nk-touch .nkr-hud { top: calc(10px + var(--st)); min-width: 0; max-width: 92vw; }
+html.nk-touch .nkr-hud button { min-height: 36px; padding: 4px 14px; margin-top: 4px; }
+
+/* pause sheet: the map, journal and photo mode */
+.nk-pause-go { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.nk-pause-go .nk-btn { min-width: 84px; }
+
+/* photo mode: the left of the screen is the stick, the right looks */
+html.nk-touch .nk-photo .drag { left: 45%; }
+html.nk-touch .nk-photo .pbar { bottom: calc(6px + var(--sb)); padding: 6px 10px; gap: 5px; }
+html.nk-touch .nk-photo button.nk-btn { min-height: 32px; }
+
+/* sheets and booths on a short (landscape phone) screen */
+@media (max-height: 520px) {
+  html.nk-touch .nk-modal { padding: 12px 18px 10px; max-height: 96vh; max-height: 96dvh; }
+  html.nk-touch .nk-modal h2 { font-size: 21px; margin-bottom: 6px; }
+  html.nk-touch .nk-modal h2::after { margin-top: 4px; }
+  html.nk-touch .nk-actions { margin-top: 8px; }
+  html.nk-touch .nk-arcade { width: min(820px, 94vw, calc(76vh * 1.5625)); }
+  html.nk-touch .nk-card { padding: 10px; gap: 6px; }
+  html.nk-touch .nk-card h3 { font-size: 22px; }
+  html.nk-touch .nk-card p { font-size: 14px; line-height: 1.3; }
+  html.nk-touch .nk-page { height: min(560px, 62vh); }
+  html.nk-touch .nk-pause { gap: 8px; }
+  html.nk-touch .nk-pause-keys { padding-top: 8px; }
+  html.nk-touch .title-card { padding: 12px 22px 10px; }
+  html.nk-touch .controls { grid-template-columns: repeat(3, 1fr); font-size: 12px; margin-top: 8px; }
+}
+@media (orientation: portrait) {
+  html.nk-touch .nk-photo .drag { left: 50%; }
+  html.nk-touch .nk-t-answer { bottom: calc(84px + var(--sb)); }
+  html.nk-touch .nk-prompt { max-width: calc(100vw - 110px); }
+}

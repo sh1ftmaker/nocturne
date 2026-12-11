@@ -1,6 +1,8 @@
 // DOM UI toolkit: panels, modals, toasts, the land title and the prompt. Nothing here stays on screen while
 // the guest just walks, and there is never more than one piece of text up: land titles, toasts and spoken
 // announcements take turns (notice()), and all of them wait while a mascot is speaking or holding the guest.
+import { isTouch, TOUCH_KEYS } from './touch.js';
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -13,6 +15,8 @@ export const KEYS = [
   ['Nod', 'yes (or Y)'], ['Shake head', 'no (or N)'], ['Q', 'wave'], ['F', 'offer a hand'], ['B', 'bow'], ['Click her', 'touch'],
   ['M', 'map'], ['J', 'journal'], ['P', 'photo'], ['G', 'quality'], ['Esc', 'pause'],
 ];
+/** The control list for whatever the guest is holding. */
+export const keyList = () => (isTouch() ? TOUCH_KEYS : KEYS);
 const HINTED = 'nocturne.hinted';
 
 export function createUI({ root, canvas, bus, audio }) {
@@ -28,11 +32,15 @@ export function createUI({ root, canvas, bus, audio }) {
   const toasts = el('div', 'nk-toasts');
   const prompt = el('button', 'nk-prompt');
   const hint = el('div', 'nk-hint');
-  for (const [key, what] of KEYS) {
-    const item = el('span');
-    item.append(el('kbd', null, key), ` ${what}`);
-    hint.append(item);
+  function fillHint() {
+    hint.textContent = '';
+    for (const [key, what] of keyList()) {
+      const item = el('span');
+      item.append(el('kbd', null, key), ` ${what}`);
+      hint.append(item);
+    }
   }
+  fillHint();
   hud.append(wallet, banner, toasts, prompt, hint);
   root.append(hud);
 
@@ -76,6 +84,7 @@ export function createUI({ root, canvas, bus, audio }) {
       if (sessionStorage.getItem(HINTED)) return;
       sessionStorage.setItem(HINTED, '1');
     } catch { /* private mode: show it anyway */ }
+    fillHint();
     notice({ kind: 'hint', seconds, show: () => hint.classList.add('on'), hide: () => hint.classList.remove('on') });
   }
 
@@ -93,7 +102,7 @@ export function createUI({ root, canvas, bus, audio }) {
   });
 
   function captureMouse() {
-    if (modals.length || document.pointerLockElement) return;
+    if (modals.length || document.pointerLockElement || isTouch()) return;
     try {
       const p = canvas.requestPointerLock();
       if (p?.catch) p.catch(() => {});
@@ -255,7 +264,8 @@ export function createUI({ root, canvas, bus, audio }) {
     promptText = text;
     prompt.textContent = '';
     if (text) {
-      prompt.append(el('kbd', null, 'E'), el('span', null, text));
+      if (!isTouch()) prompt.append(el('kbd', null, 'E'));
+      prompt.append(el('span', null, text));
     }
     prompt.classList.toggle('on', !!text);
   }

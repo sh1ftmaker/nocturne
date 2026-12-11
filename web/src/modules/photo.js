@@ -3,6 +3,7 @@
 // Bus: emits photo:start, photo:pose {id, anim}, photo:taken, photo:end; listens to photo:selfie.
 import { h, loadPark, injectStyle, typing, sfx, clamp, rand, pick, MASCOTS } from '../play/common.js';
 import { heartPath, starPath } from '../play/art.js';
+import { isTouch } from '../core/touch.js';
 
 const FILTERS = [
   ['natural', 'Natural', 'none'],
@@ -331,6 +332,7 @@ function render() {
   const row = (...kids) => h('div', { class: 'nk-row' }, ...kids);
   const btn = (label, onclick, cls = '') => h('button', { class: `nk-btn ${cls}`, onclick: (e) => { e.currentTarget.blur(); onclick(); } }, label);
   const m = nearestMascot();
+  const touch = isTouch();
   s.shownMascot = m?.id || null;
   s.bar.replaceChildren(
     row(...FILTERS.map(([, label], i) => btn(label, () => { s.filter = i; render(); }, i === s.filter ? 'on' : ''))),
@@ -342,8 +344,14 @@ function render() {
     m
       ? row(h('span', { class: 'nk-gold' }, `Ask ${MASCOTS[m.id]?.short || m.name} this:`), ...POSES.map(([anim, label]) => btn(label, () => askPose(anim))), btn('Frame the pair', frameUs, 'on'))
       : h('div', { class: 'nk-muted' }, 'Walk up to a mascot first, then ask for a pose.'),
-    row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · P', exit)),
-    h('div', { class: 'nk-muted' }, 'In frame: drag to look · WASD move · Q/E lower/raise · scroll to zoom · R tilt'),
+    touch
+      ? row(btn('Shutter', shutter, 'primary'), btn('Timer', timed), btn('Zoom +', () => { s.fov = clamp(s.fov - 8, 22, 90); }),
+        btn('Zoom −', () => { s.fov = clamp(s.fov + 8, 22, 90); }), btn('Up', () => { s.pos.y += 0.3; }), btn('Down', () => { s.pos.y -= 0.3; }),
+        btn('Tilt', tilt), btn('Close', exit))
+      : row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · P', exit)),
+    h('div', { class: 'nk-muted' }, touch
+      ? 'Left thumb moves the camera · right thumb looks'
+      : 'In frame: drag to look · WASD move · Q/E lower/raise · scroll to zoom · R tilt'),
   );
   ctx.renderer.domElement.style.filter = FILTERS[s.filter][2] === 'none' ? '' : FILTERS[s.filter][2];
 }
@@ -363,9 +371,11 @@ function onKeyDown(e) {
     if (session.preview && e.code === 'Escape') closePreview(); else exit();
   } else if (e.code === 'Space') {
     if (session.preview) closePreview(); else shutter();
-  } else if (e.code === 'KeyR') {
-    session.roll = session.roll >= 0.2 ? -0.24 : session.roll + 0.12;
-  }
+  } else if (e.code === 'KeyR') tilt();
+}
+
+function tilt() {
+  if (session) session.roll = session.roll >= 0.2 ? -0.24 : session.roll + 0.12;
 }
 
 export default {

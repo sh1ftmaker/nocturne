@@ -12,6 +12,7 @@ export default {
   id: 'highstriker',
   title: 'The Swooning Bell',
   howto: 'HOLD to lift the mallet, RELEASE near full power. A pink ring closes on the pad: CLICK (or Space) the moment it meets the gold ring. Three swings. Timing beats strength.',
+  howtoTouch: 'HOLD to lift the mallet, LET GO near full power. A pink ring closes on the pad: TAP the moment it meets the gold ring. Three swings. Timing beats strength.',
   prizes: [
     { id: 'prize_glow_mallet', name: 'Pocket Glow Mallet', icon: '🔨', desc: 'A little glowing mallet that squeaks.' },
     { id: 'prize_bell_charm', name: 'Little Bell Charm', icon: '🔔', desc: 'A tiny gold bell that rings when you shake it.' },
