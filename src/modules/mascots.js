@@ -69,7 +69,7 @@ function say(m, lineId, fallbackText) {
   if (!text) return;
   const seconds = clamp(text.length * 0.065, 2.8, 9);
   quietUntil = now + seconds + 2.5;
-  ctx.together?.caption.say(() => m.actor.headPosition(_v.clone()), text);
+  ctx.together?.caption.say(() => m.actor.headPosition(_v.clone()), text, { who: m.id });
 }
 
 function bark(m, anim) {

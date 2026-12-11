@@ -92,9 +92,9 @@ export async function createWanderer(ctx, env) {
     if (!text) return Promise.resolve();
     const hold = seconds ?? clamp(text.length * 0.065, 2.8, 10);
     env.hushFor(hold + 2.5);
-    ctx.together?.caption.say(() => actor.headPosition(new THREE.Vector3()), text, { seconds: hold });
-    // her mouth moves, and whoever waits for her waits, for the time the words would take to say
-    const spoken = hold * 0.8;
+    ctx.together?.caption.say(() => actor.headPosition(new THREE.Vector3()), text, { seconds: hold, who: 'wanderer' });
+    // her mouth moves, and whoever waits for her waits, for the time the words take to say (the recording's, if any)
+    const spoken = Math.max(hold * 0.8, ctx.voices?.find(text, 'wanderer')?.seconds || 0);
     actor.speak(text, spoken);
     const token = ++talkToken;
     return new Promise((res) => setTimeout(res, spoken * 1000)).then(() => {
