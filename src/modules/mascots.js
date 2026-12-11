@@ -532,7 +532,7 @@ export default {
       const m = list[i];
       // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
       const dist = m.state === 'hold' ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
-      m.root.rotation.y = m.yaw;
+      m.root.rotation.y = m.phys?.on && !m.phys.pending ? m.phys.yaw : m.yaw; // hook: a physical body faces where its pelvis does
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);
       m.root.visible = visible;
