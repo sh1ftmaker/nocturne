@@ -571,6 +571,28 @@ def steel_deck(x0, x1, y0, y1, z, legs=True, leg_step=6.0, mat=GLOSS, edge="neon
                 column(x, y, g, z - 0.4, 0.2, glow="neon_pink" if (i + j) % 2 else None)
 
 
+def under_flight(a, b, width, headroom=2.1, step=0.9):
+    """An open stair leaves a wedge under it that a walker at the foot could enter with the treads at his chest or his
+    head (head-hits, feet 'sunk' under a tread). Colliders for the part with less than `headroom` m under the treads,
+    cut in slices so that each stops just under its lowest tread (a body on the treads, 0.35 m up from its feet, passes over; a body under them does not)."""
+    A, B = V(a), V(b)
+    if B.z < A.z:
+        A, B = B, A
+    d = V((B.x - A.x, B.y - A.y, 0))
+    L = d.length
+    d.normalize()
+    n = max(1, int(L / step))
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        zlow = A.z + (B.z - A.z) * t0
+        c = A + (B - A) * ((t0 + t1) / 2)
+        g = nk.ground(c.x, c.y, zlow - 1.0)
+        if zlow - g >= headroom:
+            continue
+        along_y = abs(d.y) >= abs(d.x)
+        nk.collider_box(c.x, c.y, width if along_y else L / n, L / n if along_y else width, 0.0, z0=g - 1.0, z1=zlow - 0.1)
+
+
 def flight(a, b, width=3.2, mat=GLOSS, rails=True, glow="neon_cyan", solid=False):
     """A steel stair (open treads) from a to b, centre line, with stringers and guard rails both sides."""
     stairs(a, b, width, mat, rise=0.16, solid=solid, side=STEEL)
@@ -584,6 +606,8 @@ def flight(a, b, width=3.2, mat=GLOSS, rails=True, glow="neon_cyan", solid=False
         nk.tube([p - V((0, 0, 0.25)), q - V((0, 0, 0.25))], 0.12, STEEL, sides=4)
         if rails:
             guard([tuple(p), tuple(q)], h=1.05, glow=glow, spacing=1.8)
+    if not solid:
+        under_flight(a, b, width)
     if not solid:                                              # a leg under the head if it floats
         g = nk.ground(B.x, B.y, B.z - 1.5)
         if B.z - g > 1.5:
@@ -1391,3 +1415,126 @@ def cave_flare(path, w0, h0, w1, h1, mats, seg=10, rough=0.3, seed=0):
             nk.add(q, [[0, 1, 2, 3]], mat)
             tris += 2
     return tris
+
+
+# ------------------------------------------------------------------ guest lanes that go round what stands in the way
+_PROP_R = {"lamp": 0.24, "lamp_double": 0.26, "banner": 0.18, "tree_blossom": 0.34, "tree_wisteria": 0.34, "tree_pine": 0.45,
+           "barrel": 0.38, "flower_urn": 0.38, "signpost": 0.22, "candelabra": 0.22, "rope_post": 0.14, "bin": 0.3,
+           "tree_oak": 0.5, "tree_willow": 0.45, "tree_birch": 0.25, "tree_maple": 0.4, "topiary_cone": 0.45,
+           "topiary_ball": 0.4, "rock_large": 1.0}                       # web/src/core/world.js PROP_RADIUS
+
+
+def _blockers():
+    """The land's colliders so far, as the game builds them: (kind, x, y, a, b, c, s, z0, z1) in blender x/y."""
+    out = []
+    for m in nk._manifest:
+        p = m["pos"]
+        if m["kind"] == "COLLIDER":
+            pr = m["props"]
+            z0, z1 = pr.get("y0", -1e9), pr.get("y1", 1e9)
+            if m["id"] == "circle":
+                out.append((0, p[0], -p[2], pr.get("r", 0.5), 0, 1, 0, z0, z1))
+            else:
+                out.append((1, p[0], -p[2], pr.get("w", 1) / 2, pr.get("d", 1) / 2, math.cos(m.get("yaw", 0)), math.sin(m.get("yaw", 0)), z0, z1))
+        elif m["kind"] == "PROP" and m["id"] in _PROP_R:
+            out.append((0, p[0], -p[2], _PROP_R[m["id"]] * m["props"].get("scale", 1.0), 0, 1, 0, p[1] - 0.8, p[1] + 2.6))
+    return out
+
+
+def route(points, z=None, margins=(0.6, 0.5, 0.4), cell=0.5, pad=7.0):
+    """The way along `points` (2D waypoints) that keeps a margin (the first of `margins` that leaves a way) from
+    every collider a walker at level z would meet. Each leg is found on a grid and pulled straight; a leg that is
+    already clear stays as drawn. z = the level (a deck's lane stays on its deck); None = whatever floor is there.
+    Returns 2D points."""
+    import heapq
+    B = _blockers()
+
+    def hit(x, y, feet, rr):
+        for k, cx, cy, a, b, c, s, z0, z1 in B:
+            if not (feet + 0.35 <= z1 and feet + 1.6 >= z0):
+                continue
+            dx, dy = x - cx, y - cy
+            if k == 0:
+                if dx * dx + dy * dy < (a + rr) ** 2:
+                    return True
+            else:
+                lx, ly = c * dx + s * dy, s * dx - c * dy       # (the game's rotation of the point: it works in three's z = -y)
+                if abs(lx) < a + rr and abs(ly) < b + rr:
+                    return True
+        return False
+
+    def clear(p, q, ref, rr):
+        n = max(1, int(math.hypot(q[0] - p[0], q[1] - p[1]) / 0.25))
+        for i in range(n + 1):
+            x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n
+            if hit(x, y, nk.ground(x, y, ref), rr):
+                return False
+        return True
+
+    def find(p, q, ref, rr):
+        x0, y0 = min(p[0], q[0]) - pad, min(p[1], q[1]) - pad
+        nx, ny = int((max(p[0], q[0]) + pad - x0) / cell) + 1, int((max(p[1], q[1]) + pad - y0) / cell) + 1
+        cache = {}
+
+        def free(i, j):
+            if (i, j) not in cache:
+                x, y = x0 + i * cell, y0 + j * cell
+                f = nk.ground(x, y, ref)
+                cache[(i, j)] = not hit(x, y, f, rr) and (z is None or abs(f - z) < 0.6)     # (a deck's lane stays on its deck)
+            return cache[(i, j)]
+
+        def nearest(pt):                                        # a waypoint inside a margin steps out to the nearest free cell
+            i0, j0 = round((pt[0] - x0) / cell), round((pt[1] - y0) / cell)
+            for rad in range(0, 7):
+                for di in range(-rad, rad + 1):
+                    for dj in range(-rad, rad + 1):
+                        if 0 <= i0 + di < nx and 0 <= j0 + dj < ny and free(i0 + di, j0 + dj):
+                            return (i0 + di, j0 + dj)
+            return None
+        s, g = nearest(p), nearest(q)
+        if s is None or g is None:
+            return None
+        openq, came, cost = [(0, s)], {s: None}, {s: 0.0}
+        while openq:
+            _, cur = heapq.heappop(openq)
+            if cur == g:
+                break
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                nb = (cur[0] + di, cur[1] + dj)
+                if not (0 <= nb[0] < nx and 0 <= nb[1] < ny) or not free(*nb):
+                    continue
+                c2 = cost[cur] + math.hypot(di, dj)
+                if c2 < cost.get(nb, 1e9):
+                    cost[nb], came[nb] = c2, cur
+                    heapq.heappush(openq, (c2 + math.hypot(g[0] - nb[0], g[1] - nb[1]), nb))
+        if g not in came:
+            return None
+        path, cur = [], g
+        while cur is not None:
+            path.append((x0 + cur[0] * cell, y0 + cur[1] * cell))
+            cur = came[cur]
+        path.reverse()
+        pts, i = [path[0]], 0                                   # pulled straight: the farthest point seen clear from each one
+        while i < len(path) - 1:
+            j = len(path) - 1
+            while j > i + 1 and not clear(path[i], path[j], ref, rr):
+                j -= 1
+            pts.append(path[j])
+            i = j
+        return pts
+
+    out = [tuple(points[0])]
+    for p, q in zip(points, points[1:]):
+        p, q = tuple(p), tuple(q)
+        ref = z if z is not None else nk.ground(p[0], p[1], None)
+        if clear(p, q, ref, margins[-1]):
+            out.append(q)
+            continue
+        for rr in margins:
+            pts = find(p, q, ref, rr)
+            if pts is not None:
+                out += pts[1:] + ([q] if math.hypot(pts[-1][0] - q[0], pts[-1][1] - q[1]) > 0.05 else [])
+                break
+        else:
+            out.append(q)
+    return out

@@ -372,11 +372,11 @@ def structure():
         retaining(a, b, B, YARD, glow=VIOLET)
     # --- the grand stair: street -> landing -> yard
     cp.stairs((xc, BY1, B), (xc, l0, D8), w, GLOSS, rise=0.16, side=WALL)
-    nk.deck([(x0 - 2.0, l0), (x1, l0), (x1, l1), (x0 - 2.0, l1)], D8, GLOSS, to_ground=True, side=WALL)
+    nk.deck([(GX0, l0), (x1, l0), (x1, l1), (GX0, l1)], D8, GLOSS, to_ground=True, side=WALL)   # (from the gallery's own edge: they met at a corner)
     cp.stairs((xc, l1, D8), (xc, YWALL + 0.4, YARD), w, GLOSS, rise=0.16, side=WALL)
     # the landing is a solid block down to the street and the upper flight a solid stair: nothing kept a walker out
     # of them from the west (the landing's side, the flight's open flank)
-    nk.collider_box((x0 - 2.0 + x1) / 2, (l0 + l1) / 2, x1 - x0 + 2.0, l1 - l0, z0=B - 1.0, z1=D8 - 0.5)
+    nk.collider_box((GX0 + x1) / 2, (l0 + l1) / 2, x1 - GX0, l1 - l0, z0=B - 1.0, z1=D8 - 0.5)
     ny = 4
     for k in range(ny):
         ya, yb = l1 + (YWALL + 0.4 - l1) * k / ny, l1 + (YWALL + 0.4 - l1) * (k + 1) / ny
@@ -1420,8 +1420,9 @@ def lamp_posts():
     put = nk.put
     sp = P["lamp_spacing"]
     for y in kerb_points(BY0 + 4.0, BY1 - 1.0, sp):                               # both kerbs of the canyon
-        put("lamp_double", EX - 0.5, y)
-        if y + sp / 2 < BY1:
+        if nk.ground(EX - 0.5, y) < B + 1.0:                                       # (not where a footbridge crosses: the post stood on its deck)
+            put("lamp_double", EX - 0.5, y)
+        if y + sp / 2 < BY1 and nk.ground(BW + 0.5, y + sp / 2) < B + 1.0:
             put("lamp", BW + 0.5, y + sp / 2)
     for x in kerb_points(HUB[2] + 5.0, GX0 - 3.5, sp):                             # Beat Street (past the gate's apron)
         put("lamp", x, BEAT[0] + 0.3)
@@ -1573,9 +1574,9 @@ def dressing():
     for x, y in ((NEON_X[1] + 2.5, 52.0), (72.0, 55.0)):
         cp.spool(x, y, YARD)
     # --- decks: benches and blossom planters looking over the canyon
-    put("bench", GX0 + 2.9, BEAT[1] + 9.0, EAST, ref=D8)
-    put("bench", GX0 + 2.9, BEAT[1] + 15.0, EAST, ref=D8)
-    put("bench", BALC[0] + 1.4, (BALC[2] + BALC[3]) / 2 + 3.0, WEST, ref=D8)
+    put("bench", GX0 + 3.2, BEAT[1] + 9.0, EAST, ref=D8)      # (on the canyon rail side: mid-deck they left the gallery 1 m wide)
+    put("bench", GX0 + 3.2, BEAT[1] + 15.0, EAST, ref=D8)
+    put("bench", BALC[0] + 0.7, (BALC[2] + BALC[3]) / 2 + 3.0, WEST, ref=D8)
     put("bench", (NDECK[0] + NDECK[1]) / 2 - 4.0, NDECK[3] - 0.6, SOUTH, ref=D8)
     put("bench", STACK[1] - 1.6, STACK[3] - 3.0, EAST, ref=D12)
     put("bench", LANDING[0] + 5.0, LANDING[3] - 3.0, SOUTH, ref=TOP)
@@ -1834,7 +1835,7 @@ def planters():
     """Blossom in planters on the decks, terraces and by the gates (sheet: about 14 trees)."""
     spots = [(GX0 + 1.2, P["gallery_y"][0] + 3.0, D8), (GX0 + 1.2, 20.0, D8), (EGX1 - 1.0, P["east_row_y"][0] + 1.5, D8),
              (STACK[0] + 6.0, STACK[3] - 1.4, D12), (STACK[1] - 1.6, STACK[2] + 1.4, D12),
-             ((NDECK[0] + NDECK[1]) / 2 - 4.0, NDECK[2] + 1.0, D8), (LEDGE[0] + 1.6, LEDGE[3] - 1.6, D12),
+             (LEDGE[0] + 1.6, LEDGE[3] - 1.6, D12),
              (LANDING[0] + 1.5, LANDING[3] - 3.0, TOP), (LANDING[1] - 1.5, LANDING[3] - 3.0, TOP),
              (HUB[2] + 4.5, BEAT[1] - 0.6, B), (SWY + 0.0 + 60.0, SWY + 1.4, B)]
     n = 0
@@ -1852,25 +1853,42 @@ def planters():
 
 
 # ==================================================================================================== 8. LANES, CHECKS
+def yard_row_y1():
+    return P["yard_blocks"][0][3]
+
+
 def lanes():
     xc = (BW + EX) / 2
     nk.lane("lane_circuit_1", [(xc - 2.5, BY0 + 3.0), (xc - 2.5, BY1 - 2.0), (xc + 2.5, BY1 - 2.0), (xc + 2.5, BY0 + 3.0)])
-    nk.lane("lane_circuit_2", [(WWX + 2.0, HUB_Y), (BW, HUB_Y), (xc, BY0 + 9.0), (SMUG[2], BY0 - 1.5), (xc + 1.0, BY0 + 6.0),
-                               (BW + 1.0, HUB_Y - 1.6), (WWX + 2.0, HUB_Y - 1.4)])
-    nk.lane("lane_circuit_3", [(GX0 + 2.0, BEAT[1] + 3.0), (GX0 + 2.0, P["stair_land"][1] - 1.8), (STAIR[1], NDECK[2] + 1.8),
-                               ((BALC[0] + BALC[1]) / 2, NDECK[2] + 1.8), ((BALC[0] + BALC[1]) / 2, BALC[2] + 1.0),
-                               (EX, P["bridge_y"][1]), (BW + 0.5, P["bridge_y"][1])], start_z=D8)
-    nk.lane("lane_circuit_4", [(SQUARE[0] + 1.5, SQUARE[2] + 1.5), (SQUARE[1] - 1.5, SQUARE[2] + 1.5), (SQUARE[1] - 1.5, SQUARE[3] - 2.0),
-                               (SQUARE[0] + 1.5, SQUARE[3] - 2.0)])
+    # the lanes below are drawn as before and then led round whatever stands on them (lamps, planters, benches,
+    # umbrellas, the fire stair's foot): cp.route keeps them 0.6 m from every collider a walker at that level meets
+    nk.lane("lane_circuit_2", cp.route([(WWX + 2.0, HUB_Y), (BW, HUB_Y), (xc, BY0 + 9.0), (SMUG[2], BY0 - 1.5), (xc + 1.0, BY0 + 6.0),
+                                        (BW + 1.0, HUB_Y - 1.6), (WWX + 2.0, HUB_Y - 1.4), (WWX + 2.0, HUB_Y)]), step=1.0)
+    yl = NDECK[2] + 1.6                                                  # the lane over the deck level: gallery, landing, North Deck, balcony, bridge
+    nk.lane("lane_circuit_3", cp.route([(GX0 + 2.6, BEAT[1] + 3.0), (GX0 + 2.6, yl), (STAIR[1], yl), ((BALC[0] + BALC[1]) / 2, yl),
+                                        ((BALC[0] + BALC[1]) / 2, BALC[2] + 1.0), (EX, P["bridge_y"][1]), (BW + 0.5, P["bridge_y"][1]),
+                                        (GX0 + 2.6, P["bridge_y"][1]), (GX0 + 2.6, BEAT[1] + 3.0)], z=D8), start_z=D8, step=1.0)
+    # Soundcheck Square: a loop in front of the stage, clear of the cafe's terrace (umbrellas, fence) and of the fire stair's foot
+    xa, xb = SQUARE[0] + 4.4, SQUARE[1] - 1.4
+    ya, yb = CAFE[3] + P["cafe_terrace"] + 1.4, SQUARE[3] - 3.2
+    xs = BALC[0] - 1.2
+    nk.lane("lane_circuit_4", cp.route([(xa, ya), (xb, ya), (xb, ya + 2.0), (xs, ya + 2.0), (xs, yb), (xa, yb), (xa, ya)]), step=1.0)
     ax, ay = P["amp_sugar"]
-    nk.lane("lane_circuit_5", [((STAIR[0] + STAIR[1]) / 2, YWALL + 2.6), (ax + 6.0, ay - 3.0), (82.0, 56.0), (82.0, 60.0),
-                               (NEON_X[1] + 2.0, 60.0), (NEON_X[1] + 2.0, YWALL + 3.0), (NEON_X[0] - 1.5, YWALL + 2.0),
-                               (NEON_X[0] - 1.5, P["neon_row_y"][1]), ((RAMP[0] + RAMP[1]) / 2, LANDING[2] - 1.0),
-                               ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 6.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 3.0),
-                               (PLATFORM[0] + 18.0, PLATFORM[2] + 3.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 4.0),
-                               ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 4.0), ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0)])
-    nk.lane("lane_circuit_6", [(STACK[1] - 3.0, STACK[2] + 3.0), (STACK[1] - 1.0, P["high_wire_y"]), (LEDGE[0] + 3.0, P["high_wire_y"]),
-                               (LEDGE[0] + 3.0, P["high_wire_y"] + 0.6), (STACK[1] - 1.0, P["high_wire_y"] + 0.6)], start_z=D12)
+    # the yard: out of the stair's head along the gap between the Yard Row and the next block, round that block's east
+    # side and back down the corridor between Neon Row and the stall; then the slot and the ramp as before
+    ys0 = (yard_row_y1() + P["yard_blocks"][1][2]) / 2                   # the middle of that gap
+    nk.lane("lane_circuit_5", cp.route([((STAIR[0] + STAIR[1]) / 2 + 2.5, YWALL + 2.8), ((STAIR[0] + STAIR[1]) / 2 + 3.0, ys0),
+                                        (P["yard_blocks"][1][1] + 0.5, ys0), (P["yard_blocks"][1][1] + 0.5, P["yard_blocks"][1][3] + 1.3),
+                                        (NEON_X[1] + 1.6, P["yard_blocks"][1][3] + 1.3), (NEON_X[1] + 1.6, YWALL + 2.8),
+                                        (NEON_X[0] - 1.5, YWALL + 2.0),
+                                        ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0), ((RAMP[0] + RAMP[1]) / 2, LANDING[2] - 1.0),   # (up the ramp from its foot: its east rail is no gate)
+                                        ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 6.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 3.0),
+                                        (PLATFORM[0] + 18.0, PLATFORM[2] + 3.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 4.0),
+                                        ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 4.0), ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0),
+                                        ((STAIR[0] + STAIR[1]) / 2 + 2.5, YWALL + 2.8)]), step=1.0)
+    nk.lane("lane_circuit_6", cp.route([(STACK[1] - 3.0, STACK[2] + 3.0), (STACK[1] - 1.0, P["high_wire_y"]), (LEDGE[0] + 3.0, P["high_wire_y"]),
+                                        (LEDGE[0] + 3.0, P["high_wire_y"] + 0.6), (STACK[1] - 1.0, P["high_wire_y"] + 0.6),
+                                        (STACK[1] - 3.0, STACK[2] + 3.0)], z=D12), start_z=D12, step=1.0)
     nk.lane("lane_circuit_7", [(WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2), (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2),
                                (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0), (WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0)])
 
