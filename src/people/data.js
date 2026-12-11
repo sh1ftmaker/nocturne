@@ -55,6 +55,16 @@ export const WANDERER = {
   data: 'data/wanderer.json',
 };
 
+// Two more roaming VRMs, the same avatar with two hair builds (hair cards and modelled hair), sharing the
+// wanderer's brain and clips. No lines of their own yet: they walk, pause, look and gesture, and stay quiet.
+export const WANDERERS = [
+  WANDERER,
+  { ...WANDERER, id: 'erza', name: 'Erza', short: 'Erza', title: 'Wanderer', color: '#e0553f',
+    model: 'assets/vrm/erza.vrm', data: null, start: 14 },
+  { ...WANDERER, id: 'erza_sculpted', name: 'Erza', short: 'Erza', title: 'Wanderer', color: '#e0553f',
+    model: 'assets/vrm/erza-sculpted.vrm', data: null, start: 30 },
+];
+
 /** What she has to say if data/dialogue.json did not load: her name, and nothing to answer. */
 function fallbackFor(id) {
   const c = CAST[id];
