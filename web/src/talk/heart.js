@@ -2,6 +2,7 @@
 // often you met, what the two of you did, whether you walked off on her. Nothing here is drawn; it shows
 // in how forward she is, which holds she uses, and as one plain sentence in the journal.
 import { CAST } from '../people/data.js';
+import { personaOf, vrmOf } from '../people/vrmCast.js';
 
 const blank = () => ({ warmth: 0, met: 0, walkedOff: 0, ignored: 0, did: {}, seen: [], last: null });
 
@@ -20,6 +21,7 @@ export function createHeart(ctx, dialogue) {
 
   function write(id, fn) {
     const data = all();
+    id = personaOf(id); // two bodies of one character remember you as one
     const rec = { ...blank(), ...data[id] };
     fn(rec);
     data[id] = rec;
@@ -46,8 +48,8 @@ export function createHeart(ctx, dialogue) {
 
   const heart = {
     tonight,
-    rel(id) { return { ...blank(), ...all()[id] }; },
-    warmth(id) { return all()[id]?.warmth || 0; },
+    rel(id) { return { ...blank(), ...all()[personaOf(id)] }; },
+    warmth(id) { return all()[personaOf(id)]?.warmth || 0; },
     /** 0 strangers, 1 friendly, 2 close, 3 hers. Decides how physical she gets. */
     tier(id) { const w = heart.warmth(id); return w >= 55 ? 3 : w >= 25 ? 2 : w >= 8 ? 1 : 0; },
     warm(id, n) {
@@ -77,7 +79,7 @@ export function createHeart(ctx, dialogue) {
     },
     /** Conversation nodes she has already been through with you. */
     seen(id, node) { write(id, (r) => { if (!r.seen.includes(node)) r.seen.push(node); }); },
-    hasSeen(id, node) { return (all()[id]?.seen || []).includes(node); },
+    hasSeen(id, node) { return (all()[personaOf(id)]?.seen || []).includes(node); },
     favourite() {
       let best = null;
       for (const id of Object.keys(CAST)) if (heart.warmth(id) > (best ? heart.warmth(best) : 0)) best = id;
@@ -86,7 +88,7 @@ export function createHeart(ctx, dialogue) {
     /** One plain sentence for the journal. */
     sentence(id) {
       const r = heart.rel(id);
-      const name = CAST[id]?.short || id;
+      const name = CAST[id]?.short || vrmOf(id)?.short || id;
       if (!r.met) return `You have not met ${name}.`;
       const deeds = [['carry', 'carried you off'], ['hug', 'hugged you'], ['smush', 'sat on you'], ['wrap', 'wrapped you up'], ['drag', 'dragged you onto a ride'],
         ['pin', 'held you in place'], ['place', 'picked you up and moved you'], ['tug', 'fought over you'], ['block', 'stood in your way'],

@@ -1,0 +1,66 @@
+// The VRM mascots: one entry each. To add one, put the file in assets/vrm/ and add
+//   vrm({ id, name, age, model })
+// to VRM_CAST; everything else below has a default. Sizes are not written here: people/vrmActor.js measures
+// her at load and people/vrmFit.js turns that into where her hands, knees and the guest go in each hold.
+// Her words live in data/vrm/<persona>.json (optional; without it she is wordless). Adults only, 21 or over.
+
+const DEFAULTS = {
+  title: 'Wanderer', color: '#f3d98a',
+  motion: 'assets/glb/mascot_knight.glb', // whose baked clips are retargeted onto her
+  armDrop: 0,
+  start: 22,        // metres from the gate she starts the evening at
+  data: null,       // her greeting and call-outs (the wanderer.json format), if not in her words file
+  words: null,      // her words file
+  persona: null,    // two files that are the same character share one: lines, memory and temperament
+  // 0 to 1. bold: how soon she walks up and how long she holds a gaze. shy: how often a look flusters her.
+  // playful: winks, laughs, smug faces.
+  temper: { bold: 0.5, shy: 0.3, playful: 0.5 },
+  hug: 'kneel',     // 'kneel': down on both knees; 'lift': picks you up into it; 'stand': bends to you
+  grip: 'bridal',   // how she carries you: bridal, shoulder, underarm, armpits (holds/modes/carry.js)
+  hurry: 2.6,       // metres a second she carries you at
+  // what she does on her own initiative, and how close you have to be first (heart.tier), as in director.js
+  holds: [['hug', 0], ['place', 0], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 1]],
+  // what she does about it: walkedOff, ignored, jealous, wave, offer, touch
+  react: { walkedOff: 'hug', ignored: 'hug', touch: 'hug', offer: 'drag' },
+  takes: ['view', 'nook'], // where a carry ends: a viewpoint, a quiet corner nobody is using
+  rides: null,      // ride ids she drags you to, favourites first; null: whichever is near
+};
+
+/** An entry with the gaps filled in. */
+export function vrm(def) {
+  if (!def.id || !def.name || !def.model || !(def.age >= 21)) throw new Error(`vrmCast: ${def.id || 'an entry'} needs id, name, model and an age of 21 or over`);
+  return {
+    ...DEFAULTS, short: def.name.split(' ')[0], persona: def.id, ...def,
+    temper: { ...DEFAULTS.temper, ...def.temper }, react: { ...DEFAULTS.react, ...def.react },
+  };
+}
+
+const ERZA = {
+  persona: 'erza', name: 'Erza', title: 'Wanderer', age: 27, color: '#e0553f', words: 'data/vrm/erza.json',
+  temper: { bold: 0.9, shy: 0.25, playful: 0.45 },
+  hug: 'lift', grip: 'underarm', hurry: 3.4,
+  holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
+  react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
+  rides: ['coaster', 'swingship', 'carousel'],
+};
+
+export const VRM_CAST = [
+  vrm({
+    id: 'darkness', name: 'Orla Calder', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
+    model: 'assets/vrm/darkness.vrm', data: 'data/wanderer.json', words: 'data/vrm/orla.json',
+    temper: { bold: 0.35, shy: 0.75, playful: 0.6 },
+    hug: 'kneel', grip: 'bridal', hurry: 2.4,
+    holds: [['hug', 0], ['selfie', 0], ['place', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
+    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', touch: 'hug', wave: 'hug', offer: 'drag' },
+    rides: ['carousel', 'ferris', 'boat'],
+  }),
+  // one character, two hair builds (hair cards and modelled hair)
+  vrm({ ...ERZA, id: 'erza', model: 'assets/vrm/erza.vrm', start: 14 }),
+  vrm({ ...ERZA, id: 'erza_sculpted', model: 'assets/vrm/erza-sculpted.vrm', start: 30 }),
+];
+
+export const VRM_IDS = VRM_CAST.map((c) => c.id);
+const byId = new Map(VRM_CAST.map((c) => [c.id, c]));
+export const vrmOf = (id) => byId.get(id) || null;
+/** The key she is remembered under (talk/heart.js): her persona, or the id itself for everybody else. */
+export const personaOf = (id) => byId.get(id)?.persona || id;

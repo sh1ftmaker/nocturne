@@ -28,7 +28,7 @@ export default {
 
   async run(h) {
     const { m, rig, guest, ctx, style } = h;
-    const grip = carry.GRIPS.armpits;
+    const grip = { ...carry.GRIPS.armpits, ...style.fit };
     if (!await h.approach({ reach: 1.0 })) { h.result.fled = true; return; }
     const goal = h.opts.to ? { pos: h.opts.to.clone(), yaw: h.opts.yaw ?? null } : preferred(ctx, m);
     h.cam = {
@@ -37,7 +37,8 @@ export default {
     };
     h.say('place_start');
     rig.want.bend = 0.4;
-    h.tick = () => { rig.R.to(guest.point(grip.R)); rig.L.to(guest.point(grip.L)); };
+    const held = (what) => (typeof what === 'function' ? what(guest, rig) : guest.point(what)); // (as in carry.js)
+    h.tick = () => { rig.R.to(held(grip.R)); rig.L.to(held(grip.L)); };
     await h.wait(0.6);
     guest.setPose('dangle', null, 0.4);
     h.carry(grip.hips, grip.up, grip.front, 0.5, 0.02);

@@ -1,0 +1,47 @@
+{
+ "moments": {
+  "hug_start": ["Stand still. I'm hugging you.", "Come here."],
+  "hug_mid": ["Quiet. This is nice.", "I'm not done."],
+  "hug_wriggle": ["No.", "Nice try."],
+  "hug_end": ["Good. You can go."],
+  "carry_start": ["You're coming with me.", "Up. No arguing."],
+  "carry_mid": ["Yes, people are looking.", "Stop counting steps.", "Almost there."],
+  "carry_wriggle": ["Kick all you like.", "I won't drop you."],
+  "carry_down": ["Here. I wanted you to see this.", "There. Mine for a minute."],
+  "drag_start": ["Give me your hand."],
+  "drag_mid": ["Faster.", "It's worth it."],
+  "drag_heels": ["I can carry you instead."],
+  "drag_end": ["Here. Get on."],
+  "place_start": ["You're in the wrong place."],
+  "place_end": ["There. Perfect."],
+  "pin_start": ["Stop. Look at me."],
+  "pin_mid": ["That's better.", "You have a nice face. That's all."],
+  "pin_wriggle": ["Keep pushing. It's cute."],
+  "pin_end": ["You can go now."],
+  "selfie": ["Smile. Properly."],
+  "dance": ["You're dancing with me."]
+ },
+ "lines": {
+  "erza_bark_1": "You. Yes, you. Hello.",
+  "erza_bark_2": "Are you lost? I can fix that.",
+  "erza_bark_3": "I saw you looking. Good.",
+  "erza_bark_4": "Walk with me.",
+  "erza_greet_first": "I'm Erza. I'm bored. Are you any fun?",
+  "erza_greet_again": "You again. Good.",
+  "erza_reply_a": "I thought so. Stay close.",
+  "erza_reply_b": "You're staring. I don't mind.",
+  "erza_reply_c": "Fine. Your loss.",
+  "erza_bye": "I'll find you later.",
+  "erza_walkoff": "I wasn't finished."
+ },
+ "barks": ["erza_bark_1", "erza_bark_2", "erza_bark_3", "erza_bark_4"],
+ "greeting": {
+  "first": "erza_greet_first", "again": "erza_greet_again",
+  "replies": [
+   { "line": "erza_reply_a", "anim": "pose", "mood": "smug" },
+   { "line": "erza_reply_b", "anim": "giggle", "mood": "happy" },
+   { "line": "erza_reply_c", "anim": "wave", "mood": "pout", "end": true }
+  ],
+  "farewell": ["erza_bye"], "walkoff": "erza_walkoff"
+ }
+}
