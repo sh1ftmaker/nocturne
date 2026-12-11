@@ -31,7 +31,8 @@ export class Actor {
     this.standin = null;
     this.bones = [];
     this.springs = [];
-    this.layers = []; // poses laid over the clips (arm IK, sitting): { restore(), apply(dt) }
+    this.layers = []; // poses laid over the clips (arm IK, sitting): { restore(), apply(dt), early }
+    // (an early layer, the physics pose, goes on before the head turns to look; the others after it)
     this.lookYaw = 0;
     this.lookPitch = 0;
     this.speed = 0;
@@ -230,11 +231,16 @@ export class Actor {
     }
     for (const b of this.bones) b.bone.quaternion.copy(b.saved);
     restoreSprings(this.springs);
-    for (const l of this.layers) l.restore();
+    for (const l of this.layers) if (!l.early) l.restore();
+    for (const l of this.layers) if (l.early) l.restore();
     if (this.current && this.current === this.actions.walk) this.current.timeScale = clamp(this.speed / 1.15, 0.7, 2.2);
     this.mixer.update(dt);
     if (!this.current) {
       this.holder.position.y = this.holderY + Math.sin(this.time * 2) * 0.015;
+    }
+    if (this.layers.length && this.layers[0].early) {
+      this.root.updateMatrixWorld(true);
+      for (const l of this.layers) if (l.early) l.apply(dt);
     }
     if (this.bones.length) {
       this.root.updateMatrixWorld(true);
@@ -253,7 +259,7 @@ export class Actor {
     }
     if (this.layers.length) {
       this.root.updateMatrixWorld(true);
-      for (const l of this.layers) l.apply(dt);
+      for (const l of this.layers) if (!l.early) l.apply(dt);
     }
     if (this.springs.length) updateSprings(this.springs, dt);
   }

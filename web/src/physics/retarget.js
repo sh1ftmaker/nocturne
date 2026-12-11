@@ -23,7 +23,9 @@
 // taken back on the chest bones (carried by the neck, head and clavicles, not by the arms). Both fade out over
 // 0.3 s while the character is down or getting up, or its torso is tipped more than 35 degrees, so falls and
 // get-ups stay as simulated.
-// `weight` cross-fades between the pose already on the skeleton (the clips) and the physics pose.
+// `weight` cross-fades between the pose already on the skeleton (the clips) and the physics pose; `upper`
+// (upperTo()) hands the spine, neck, head and arms back to the clips on top of that, so a gesture can play
+// over a simulated pelvis and legs.
 //
 // Usage:
 //   const rig = rigActor(actor, 'mascot');      // people/actor.js GLB mascot; actor.layers.push(rig)
@@ -163,6 +165,10 @@ export class PhysRig {
     this.data = null;
     this.offset = 0;
     this.flags = -1;
+    this.runs = 0;          // apply() calls, so a caller can tell a rig nobody is posing
+    this.upper = 0;         // share of the upper body given back to the clips
+    this.upperTarget = 0;
+    this.upperRate = 0;
     this.fix = 1;           // weight of the posture corrections (eased)
     this.Q = BODIES.map(() => new THREE.Quaternion());
     this.applied = false;
@@ -265,6 +271,8 @@ export class PhysRig {
       if (role === 'head') return [0, roles.neck ? 0.5 : 1];
       return [0, 0];
     };
+    // the upper body: the spine bone and everything under it
+    for (const e of this.entries) e.upper = e.role === 'spine' || (e.parent >= 0 && this.entries[e.parent].upper);
     for (const e of this.entries) {
       e.fs = 0; e.fn = 0;
       if (e.type === REST || /(Upper|Lower)(Arm|Leg)$|Hand$|Foot$/.test(e.role)) continue;
@@ -301,6 +309,12 @@ export class PhysRig {
     this.rate = seconds > 0 ? 1 / seconds : Infinity;
   }
 
+  /** Ease the upper body's share of the clips to `to` (0 physics .. 1 clips) over `seconds`. */
+  upperTo(to, seconds = 0.3) {
+    this.upperTarget = to;
+    this.upperRate = seconds > 0 ? 1 / seconds : Infinity;
+  }
+
   /** Actor layer interface: put back what the last apply() changed. */
   restore() {
     if (!this.applied) return;
@@ -311,12 +325,18 @@ export class PhysRig {
 
   /** Pose the bones from the bodies, blended over the current pose by `weight`. */
   apply(dt = 0) {
+    this.runs++;
     if (this.weight !== this.target) {
       const step = dt * this.rate;
       this.weight = this.weight < this.target ? Math.min(this.target, this.weight + step) : Math.max(this.target, this.weight - step);
     }
+    if (this.upper !== this.upperTarget) {
+      const step = dt * this.upperRate;
+      this.upper = this.upper < this.upperTarget ? Math.min(this.upperTarget, this.upper + step) : Math.max(this.upperTarget, this.upper - step);
+    }
     const w = this.weight * this.weight * (3 - 2 * this.weight);
     if (w <= 0 || !this.data) return;
+    const wu = w * (1 - this.upper * this.upper * (3 - 2 * this.upper));
     const d = this.data;
     const o = this.offset;
     const Q = this.Q;
@@ -365,8 +385,9 @@ export class PhysRig {
         }
         _q.copy(pw).invert().multiply(e.W);
       }
-      if (w >= 1) bone.quaternion.copy(_q);
-      else bone.quaternion.slerp(_q, w);
+      const we = e.upper ? wu : w;
+      if (we >= 1) bone.quaternion.copy(_q);
+      else if (we > 0) bone.quaternion.slerp(_q, we);
     }
 
     // hips: pelvis position with its height scaled, plus the bind offset turned with the pelvis
