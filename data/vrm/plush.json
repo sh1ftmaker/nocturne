@@ -1,0 +1,40 @@
+{
+ "moments": {
+  "hug_start": ["Hug! Come here!", "You look huggable."],
+  "hug_mid": ["You're so warm.", "Five more seconds. Maybe ten."],
+  "hug_wriggle": ["Nope, still hugging."],
+  "hug_end": ["Okay! I feel better."],
+  "carry_start": ["I'm taking you with me!", "Up you go!"],
+  "carry_mid": ["You're not even heavy.", "This is the best part.", "Wave at everybody!"],
+  "carry_wriggle": ["Hold on to me!"],
+  "carry_down": ["Here we are!"],
+  "drag_start": ["Give me your hand!"],
+  "drag_mid": ["Come on, come on!"],
+  "drag_heels": ["It's really close, I promise."],
+  "drag_end": ["This one! Get on!"],
+  "selfie": ["Picture! Squish in!"],
+  "dance": ["I love this song!"]
+ },
+ "lines": {
+  "plush_bark_1": "Hi! Hi, over here!",
+  "plush_bark_2": "I need a hug. Are you free?",
+  "plush_bark_3": "You came to the Circuit!",
+  "plush_greet_first": "Hi! I'm Plush. Do you like hugs?",
+  "plush_greet_again": "You're back! Do you want a hug?",
+  "plush_reply_a": "Yes! Good answer!",
+  "plush_reply_b": "Take your time. I'm patient.",
+  "plush_reply_c": "Okay! No hugs. Have fun!",
+  "plush_bye": "Stay near us, okay?",
+  "plush_walkoff": "Bye! Come back later!"
+ },
+ "barks": ["plush_bark_1", "plush_bark_2", "plush_bark_3"],
+ "greeting": {
+  "first": "plush_greet_first", "again": "plush_greet_again",
+  "replies": [
+   { "line": "plush_reply_a", "anim": "cheer", "mood": "joy" },
+   { "line": "plush_reply_b", "anim": "giggle", "mood": "happy" },
+   { "line": "plush_reply_c", "anim": "wave", "mood": "smile", "end": true }
+  ],
+  "farewell": ["plush_bye"], "walkoff": "plush_walkoff"
+ }
+}

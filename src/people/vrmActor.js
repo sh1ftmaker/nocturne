@@ -13,17 +13,24 @@
 // lamp goes through MToon's own toon ramp (lit / shade colour), and the bounce map plus a soft fill go
 // into MToon's indirect term. Nothing in core/lighting.js changes.
 //
+// A model with ordinary glTF materials instead gets the same character light as the six and something to
+// reflect (vrmLoad.js dressPBR).
+//
 // Cost. update() does nothing but timers while she is out of the camera's view; beyond FULL_RANGE she
-// is posed without springs, face or eyes.
+// is posed without springs, face or eyes. One of a crew is cheaper still: see LEAN.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
 import { HEIGHT } from './actor.js';
 import { retargetClips } from './vrmRetarget.js';
+import { dressPBR, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
+import { isTouch } from '../core/touch.js';
 
 const CLIPS = ['idle', 'walk', 'wave', 'blowkiss', 'curtsy', 'beckon', 'giggle', 'dance', 'pose', 'shy', 'bow', 'cheer', 'sit'];
 const FULL_RANGE = 42;   // metres: springs, face and eyes run inside this
+// one of a crew (vrmCast.js count), by metres from the camera: shell fur within `fine`; hair and cloth move
+// every frame within `swing`, every other frame within twice that; face and eyes within `face`
+const LEAN = { fine: 5, swing: 7, face: 20 };
+const LEAN_LOW = { fine: 0, swing: 4, face: 12 }; // low quality, and touch screens
 const LOOK_RANGE = 8.5;  // she notices the guest inside this
 const LOOK_KEEP = 10.5;  // and lets go beyond this
 const WIND = 1.5;        // m/s of her own travel that hair and cloth feel; faster than that they come along
@@ -267,23 +274,28 @@ export class VrmActor {
     this.stats = { level: 2, ms: 0, measured: null };
   }
 
-  /** opts: { url, motion (a mascot GLB with the 13 clips), armDrop } */
-  async load(world, { url, motion, armDrop = 0 }) {
-    const loader = new GLTFLoader();
-    loader.register((parser) => new VRMLoaderPlugin(parser));
-    const [gltf, source] = await Promise.all([loader.loadAsync(url), motion ? world.load(motion) : null]);
-    const vrm = gltf.userData.vrm;
-    if (!vrm?.humanoid) throw new Error('not a VRM with a humanoid rig');
-    VRMUtils.removeUnnecessaryVertices(gltf.scene);
-    VRMUtils.combineSkeletons(gltf.scene);
-    VRMUtils.rotateVRM0(vrm);
+  /** opts: { url, motion (a mascot GLB with the 13 clips), armDrop, crew (one of several bodies of this file),
+   *  fine (names of meshes only worth drawing close up: shell fur) } */
+  async load(world, { url, motion, armDrop = 0, crew = false, fine = [] }) {
+    const [{ vrm, pack }, source] = await Promise.all([openVRM(url, crew), motion ? world.load(motion) : null]);
+    const known = pack?.known; // an earlier body of the same file has been through all this
     this.vrm = vrm;
     const model = vrm.scene;
 
     // ---- clips, while she still stands at the origin, unscaled
     let clips = {};
     let walkLocal = 0;
-    if (source?.scene) {
+    if (known) {
+      // the tracks name the first body's bones: the same keys, for hers
+      const node = (name) => vrm.humanoid.getNormalizedBoneNode(name)?.uuid;
+      for (const [name, clip] of Object.entries(known.clips)) {
+        clips[name] = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.map((t) => {
+          const dot = t.name.indexOf('.');
+          return new t.constructor(`${node(known.bones[t.name.slice(0, dot)])}${t.name.slice(dot)}`, t.times, t.values);
+        }));
+      }
+      walkLocal = known.walkLocal;
+    } else if (source?.scene) {
       try {
         const r = retargetClips(source, vrm, { names: CLIPS, armDrop });
         clips = r.clips;
@@ -308,11 +320,16 @@ export class VrmActor {
     let floor = Infinity;
     let crown = -Infinity;
     let top = -Infinity;
-    model.traverse((o) => {
-      if (!o.isMesh) return;
+    const isFine = (o) => { for (let n = o; n && n !== model; n = n.parent) if (fine.includes(n.name)) return true; return false; };
+    this.fine = [];
+    model.traverse((o) => { if (o.isMesh && isFine(o)) { o.userData.fine = true; this.fine.push(o); } });
+    if (known) ({ floor, crown, top } = known);
+    else model.traverse((o) => {
+      if (!o.isMesh || o.userData.fine) return;
       if (o.isSkinnedMesh) o.skeleton.update();
       const pos = o.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
+      const every = pack && pos.count > 8000 ? 4 : 1; // (a crew arrives while the guest is walking about: be quick)
+      for (let i = 0; i < pos.count; i += every) {
         if (o.isSkinnedMesh) o.getVertexPosition(i, _v); else _v.fromBufferAttribute(pos, i);
         _v.applyMatrix4(o.matrixWorld);
         if (_v.y < floor) floor = _v.y;
@@ -327,6 +344,12 @@ export class VrmActor {
       }
     });
     if (!(crown > floor + 0.3)) crown = top;
+    if (known) Object.assign(out, known.out);
+    if (pack && !known) {
+      const bones = {};
+      for (const name of Object.keys(vrm.humanoid.humanBones)) { const n = vrm.humanoid.getNormalizedBoneNode(name); if (n) bones[n.uuid] = name; }
+      pack.known = { clips, bones, walkLocal, floor, crown, top, out };
+    }
     const k = HEIGHT / (crown - floor);
     this.scale = k;
     if (walkLocal) this.walkSpeed = walkLocal * k;
@@ -381,10 +404,12 @@ export class VrmActor {
       else { o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= 2; }
       for (const m of [].concat(o.material)) {
         materials++;
-        if (patchMToon(m, this.ctx.lights)) patched++;
+        if (patchMToon(m, this.ctx.lights) || dressPBR(m, this.ctx.renderer)) patched++;
       }
     });
     this.stats.materials = { seen: materials, patched };
+    if (pack && !known) await uploadTextures(this.ctx.renderer, model);
+    this.lean = pack ? LEAN : null;
 
     // ---- expressions blend instead of switching (a "block" override pops the blink and the mouth)
     const em = vrm.expressionManager;
@@ -479,6 +504,7 @@ export class VrmActor {
     } else if (once) {
       next.reset().play();
     }
+    if (this.lean && !once && next !== this.current) next.time = Math.random() * next.getClip().duration; // nobody in a crew keeps step
     this.current = next;
   }
 
@@ -562,12 +588,12 @@ export class VrmActor {
     if (!this.root.visible || !this.root.parent || this.holder?.visible === false) return 0;
     const cam = this.ctx.camera;
     const p = this.root.position;
-    const d = Math.hypot(cam.position.x - p.x, cam.position.y - p.y, cam.position.z - p.z);
+    const d = this.camDist = Math.hypot(cam.position.x - p.x, cam.position.y - p.y, cam.position.z - p.z);
     _frustum.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     _sphere.center.set(p.x, p.y + HEIGHT * 0.5, p.z);
     _sphere.radius = HEIGHT * 0.95;
     if (d > 3 && !_frustum.intersectsSphere(_sphere)) return 0;
-    return d < FULL_RANGE ? 2 : 1;
+    return d < (this.lean ? this.lean.face : FULL_RANGE) ? 2 : 1;
   }
 
   update(dt, lookAt) {
@@ -586,7 +612,12 @@ export class VrmActor {
     }
     const vrm = this.vrm;
     if (!vrm) return;
+    if (this.lean) this.lean = isTouch() || this.ctx.post?.quality === 'low' ? LEAN_LOW : LEAN;
     const level = this.detail();
+    if (level && this.fine?.length) {
+      const on = this.camDist < this.lean?.fine + (this.fine[0].visible ? 1 : 0);
+      for (const o of this.fine) o.visible = on || !this.lean;
+    }
     if (level !== this.level) {
       if (level === 2) this.wake = true;
       this.level = level;
@@ -710,7 +741,25 @@ export class VrmActor {
 
     // ---- hair and cloth
     const springs = vrm.springBoneManager;
-    if (springs) {
+    let sdt = dt;
+    let swing = !!springs;
+    if (springs && this.lean) {
+      const near = this.lean.swing;
+      if (this.camDist > near * 2.2) {
+        // back to rest and left there
+        if (!this.hung) { springs.reset(); this.hung = true; }
+        this.wake = true;
+        swing = false;
+      } else {
+        this.hung = false;
+        this.owed = (this.owed || 0) + dt;
+        this.turn = !this.turn;
+        if (this.camDist > near && this.turn && !this.wake) swing = false;
+        else { sdt = Math.min(0.05, this.owed); this.owed = 0; }
+      }
+    }
+    if (swing) {
+      const dt = sdt;
       const p = root.position;
       const jumped = Math.hypot(p.x - this.last.x, p.y - this.last.y, p.z - this.last.z) > Math.max(0.8, 9 * dt)
         || Math.abs(wrapAngle(root.rotation.y - this.lastYaw)) > Math.max(1.2, 14 * dt);
