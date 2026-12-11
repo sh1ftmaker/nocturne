@@ -279,7 +279,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.faceDir = c.task.tarDir;
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
-    c.pushes.length = 0; c.impulses.length = 0;
+    c.pushes.length = 0; c.impulses.length = 0; c.limp = 0;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
   }
@@ -413,6 +413,11 @@ export function createCharacter(w, model, characterCollision) {
     }
   }
 
+  // Go limp for a moment: every joint's target is where it is now, so the drives only damp (bowled over).
+  function relax() {
+    for (let i = 0; i < nDof; i++) dofJoint[i].setDriveTarget(dofAxis[i], dofJoint[i].getJointPosition(dofAxis[i]));
+  }
+
   // External forces for one substep; pushes last whole control steps.
   function applyForces() {
     for (const p of c.pushes) p.link.addForce(setVec(w.tmp.v, p.f[0], p.f[1], p.f[2]), E.F_FORCE, true);
@@ -449,6 +454,6 @@ export function createCharacter(w, model, characterCollision) {
 
   return Object.assign(c, {
     linkByName, setGround, followGround, addToScene, removeFromScene, reset, teleport,
-    buildObservation, applyActions, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+    buildObservation, applyActions, relax, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }
