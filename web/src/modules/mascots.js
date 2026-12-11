@@ -2,7 +2,7 @@
 // Publishes ctx.mascots for the dialogue, guests and show modules.
 import * as THREE from 'three';
 import { Actor } from '../people/actor.js';
-import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
+import { CAST, MASCOT_IDS, WANDERERS, loadDialogue } from '../people/data.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
 
@@ -470,20 +470,26 @@ export default {
 
     // ---- hook: the roaming VRM mascot (people/wanderer.js). She loads in the background and joins the
     // list when she is ready; if her files are missing the park carries on without her.
-    import('../people/wanderer.js')
-      .then(({ createWanderer }) => createWanderer(ctx, {
-        walk, teleport, burst, busy, forward, blobShadow,
-        quiet: () => now > quietUntil,
-        hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
-        playerSpeed: () => playerSpeed,
-        lingering: () => lingering,
-        riding: () => riding,
-      }))
-      .then((m) => {
-        list.push(m);
-        byId.set(m.id, m);
-      })
-      .catch((e) => console.warn('[mascots] the wanderer could not join tonight:', e));
+    // (people/data.js WANDERERS: Orla, then the two Erza builds, each loaded one after the other)
+    const wanderEnv = {
+      walk, teleport, burst, busy, forward, blobShadow,
+      quiet: () => now > quietUntil,
+      hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
+      playerSpeed: () => playerSpeed,
+      lingering: () => lingering,
+      riding: () => riding,
+    };
+    import('../people/wanderer.js').then(async ({ createWanderer }) => {
+      for (const def of WANDERERS) {
+        try {
+          const m = await createWanderer(ctx, wanderEnv, def);
+          list.push(m);
+          byId.set(m.id, m);
+        } catch (e) {
+          console.warn(`[mascots] ${def.id} could not join tonight:`, e);
+        }
+      }
+    });
 
     ctx.bus.on('ride:start', () => {
       riding = true;
