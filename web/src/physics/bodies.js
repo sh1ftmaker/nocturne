@@ -44,6 +44,7 @@ const PLAYER_DRIFT = 0.8;      // metres between the body and the guest's positi
 const PLAYER_LAG = 1.3;        // ... and while the guest walks (and a second after): the body starts slower
 const LEASH = 0.3;             // metres of lag the body may have before it is drawn after the guest
 const LEASH_RATE = 5;          // of the lag beyond LEASH taken up per second
+const FEET_SPEED = 5;          // m/s the guest's feet follow a knocked-about body
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
 const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a show's
 const BUSY = new Set(['hold', 'held']);
@@ -469,10 +470,12 @@ function updateGuest(g, c, dt, p) {
 
   const dx = tx - c.px, dz = tz - c.pz;
   const dist = Math.hypot(dx, dz);
+  // bumped or knocked over: the lane waits for them to find their feet, however far they went
+  c.hit = c.down ? Math.max(c.hit || 0, 1.5) : (c.hit || 0) - dt;
+  if (c.hit > 0) g.pause = Math.max(g.pause, 0.4);
   if (c.down) {
-    if (c.fig) g.pause = Math.max(g.pause, 0.4); // the lane waits for them to get up
     command(c, 0, c.yaw, dt);
-  } else if (dist > 2.5) {
+  } else if (dist > (c.hit > 0 ? 8 : 2.5)) {
     // fell too far behind: start again where the guest is (behind the instance unless shown)
     if (c.fig) c.out = true;
     else { reset(c, _q.set(tx, g.y, tz), g.yaw); c.last.copy(_q); c.warm = 0; return; }
@@ -536,9 +539,14 @@ function updatePlayer(dt) {
   c.ok = want ? c.ok + dt : 0;
   c.slack = pl.speed > 0.3 ? 1 : (c.slack || 0) - dt;
   if (c.id) read(c);
+  // shoved (moving much faster than it was asked to) or down: the body is left to fall or find its feet,
+  // and the guest's feet follow it, until it has stood for a moment
+  if (c.on && c.have && !c.pending && c.speed > Math.max(pl.speed, c.sentSpeed) + 1.8) c.hit = 1.5;
+  c.hit = c.on && c.down ? Math.max(c.hit || 0, 1) : (c.hit || 0) - dt;
+  const shoved = c.on && c.hit > 0 && flat(c.px, c.pz, p.x, p.z) < 6;
 
   const drift = c.slack > 0 ? PLAYER_LAG : PLAYER_DRIFT;
-  if (c.on && !c.down && (!want || (c.have && !c.pending && flat(c.px, c.pz, p.x, p.z) > drift))) {
+  if (c.on && !shoved && (!want || (c.have && !c.pending && flat(c.px, c.pz, p.x, p.z) > drift))) {
     c.on = false;
     c.pending = false;
     c.ok = 0;
@@ -566,11 +574,18 @@ function updatePlayer(dt) {
   c.rig.ground = c.ground;
   const dx = p.x - c.px, dz = p.z - c.pz;
   const dist = Math.hypot(dx, dz);
-  if (c.down) {
+  if (shoved) {
     command(c, 0, c.yaw, dt);
-    // knocked over: the guest gets up where the body fell
+    // knocked about: the guest's feet go where the body is, and the guest gets up where it fell
     if (!pl.autopilot) {
-      piloting = () => _feet.set(c.px, c.ground, c.pz);
+      // after the pelvis no faster than FEET_SPEED, so the camera does not jump with a flung body
+      _feet.copy(p);
+      piloting = (step) => {
+        const fx = c.px - _feet.x, fz = c.pz - _feet.z;
+        const d = Math.hypot(fx, fz);
+        const k = d > 1e-4 ? Math.min(1, (FEET_SPEED * (step || 0)) / d) : 0;
+        return _feet.set(_feet.x + fx * k, c.ground, _feet.z + fz * k);
+      };
       pl.autopilot = piloting;
     }
   } else {
@@ -616,8 +631,9 @@ function bumps(dt) {
     const j = 2.8 * Math.pow(closing, 2.4) * scale;
     phys.impulse(c.id, 'torso', [(dx / d) * j, 0, (dz / d) * j]);
     c.bump = 0.6;
+    c.hit = 3;
   };
-  for (const c of mascots.values()) hit(c, 0.5);
+  for (const c of mascots.values()) hit(c, 0.12);
   for (const c of crowd.values()) if (c.fig && !c.out) hit(c, 1);
 }
 
