@@ -69,11 +69,18 @@ class Deck {
 
   fade(to, seconds) {
     const now = this.kit.ctx.currentTime;
+    // equal-power curve: two songs that are not alike, crossfaded linearly, dip 3 dB in the middle
+    const len = Math.max(0.05, seconds);
     for (const g of [this.fadeDry.gain, this.fadeWet.gain]) {
       const from = g.value;
       g.cancelScheduledValues(now);
       g.setValueAtTime(from, now);
-      g.linearRampToValueAtTime(to, now + Math.max(0.05, seconds));
+      const curve = new Float32Array(33);
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i / (curve.length - 1)) * (Math.PI / 2);
+        curve[i] = to > from ? from + (to - from) * Math.sin(x) : to + (from - to) * Math.cos(x);
+      }
+      g.setValueCurveAtTime(curve, now, len);
     }
     this.retireAt = to === 0 ? now + seconds + TAIL : Infinity;
     this.silentAt = to === 0 ? now + seconds : Infinity;
