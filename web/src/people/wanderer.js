@@ -15,9 +15,10 @@ const NOTICE = 8;         // metres: she turns her head
 const GREET = 9.5;        // metres: she may call out
 const PAUSE_ACTS = ['look', 'look', 'wave', 'pose', 'giggle', 'curtsy', 'look', 'cheer', 'shy', 'dance', 'blowkiss', 'beckon'];
 
-async function loadData() {
+async function loadData(def) {
+  if (!def.data) return {};
   try {
-    const r = await fetch(webURL(WANDERER.data), { cache: 'no-cache' });
+    const r = await fetch(webURL(def.data), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (e) {
@@ -31,19 +32,19 @@ async function loadData() {
  * quiet(), hushFor(s), playerSpeed(), lingering(), riding() }.
  * Resolves to a mascot record (the same shape the other six have) or throws.
  */
-export async function createWanderer(ctx, env) {
-  const data = await loadData();
-  const id = WANDERER.id;
-  const name = data.name || WANDERER.name;
-  const short = data.short || WANDERER.short;
-  const title = data.title || WANDERER.title;
-  const color = data.color || WANDERER.color;
+export async function createWanderer(ctx, env, def = WANDERER) {
+  const data = await loadData(def);
+  const id = def.id;
+  const name = data.name || def.name;
+  const short = data.short || def.short;
+  const title = data.title || def.title;
+  const color = data.color || def.color;
   const lines = data.lines || {};
   const barks = (data.barks || []).filter((k) => lines[k]);
   const greeting = data.greeting || null;
 
   const actor = new VrmActor(id, color, ctx);
-  await actor.load(ctx.world, { url: webURL(WANDERER.model), motion: webURL(WANDERER.motion), armDrop: WANDERER.armDrop });
+  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop });
 
   // the lanes are joined up over a few frames (about 25 ms of work in all) before she steps out
   const roam = createRoam(ctx);
@@ -63,7 +64,7 @@ export async function createWanderer(ctx, env) {
     for (const n of roam.nodes) {
       if (!n.main) continue;
       const d = flatDist(n.p, spawn);
-      const s = Math.abs(d - 22) + (n.ride ? 50 : 0) + Math.random() * 4;
+      const s = Math.abs(d - (def.start ?? 22)) + (n.ride ? 50 : 0) + Math.random() * 4;
       if (s < best) { best = s; start = n; }
     }
   }
@@ -75,7 +76,7 @@ export async function createWanderer(ctx, env) {
 
   const m = {
     id, name, color, actor, root,
-    cast: { name, short, title, age: data.age || WANDERER.age, color, courtAnim: 'curtsy', showAnim: [null, 'cheer'] },
+    cast: { name, short, title, age: data.age || def.age, color, courtAnim: 'curtsy', showAnim: [null, 'cheer'] },
     home, homeYaw: startYaw, yaw: startYaw, pos: root.position,
     target: home.clone(), stage: null,
     state: 'wait', timer: rand(1, 3), stuck: 0, moving: 0,
