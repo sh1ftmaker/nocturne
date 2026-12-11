@@ -16,11 +16,13 @@
 // steering: walkers follow their lane point, the others stand where they were put; their clips (phone,
 // drink, chat, clap) play over the upper body.
 //
-// The guest's body: core/player.js keeps the position, camera and controls. While the guest stands or moves
-// slower than PLAYER_MAX and nothing holds them, the body is a physical guest that walks after the player's
-// position on a short leash; knocked over, the guest's feet stay with the body until it is up again.
-//
-// Bumps: walking into a physical mascot or guest pushes their torso, harder the faster the guest closes in.
+// The guest's body: core/player.js keeps the position, camera and controls, and the clips play on the guest's
+// skeleton. Unless a hold or a ride has the guest, the body is always in the simulation as a puppet
+// (puppet.js): one rigid body per body part, made to follow the skeleton's pose at any speed, so its limbs and
+// torso hit the mascots and the crowd for real, and they hit it. Smaller hits nudge the guest's position
+// (player.nudge); a hit harder than KNOCK (less what the guest braces against running head-on) hands the
+// body to the trained controller, which staggers or falls: the guest's feet follow the pelvis, the controls
+// wait, and once it has stood for UP_HOLD the puppet has the clips' pose again.
 //
 // ?physics=0 turns all of it off, ?physics=1 on (the default). Nothing is fetched before the park is entered.
 import * as THREE from 'three';
@@ -39,11 +41,13 @@ const OVER_TIME = 0.6;
 const CROWD_RANGE = 40;        // metres: a warm body is shown inside this
 const CROWD_WARM = 44;         // ... and simulated (hidden, the instance drawn) inside this
 const CROWD_MAX = 2.3;
-const PLAYER_MAX = 2.3;
-const PLAYER_DRIFT = 0.8;      // metres between the body and the guest's position before the body lets go,
-const PLAYER_LAG = 1.3;        // ... and while the guest walks (and a second after): the body starts slower
-const LEASH = 0.3;             // metres of lag the body may have before it is drawn after the guest
-const LEASH_RATE = 5;          // of the lag beyond LEASH taken up per second
+const KNOCK = 260;             // N s: a hit on the guest's body harder than this knocks the guest about
+const BRACE = 0.85;            // share of a head-on hit the guest braces against when moving at 4 m/s or more
+const PLAYER_MASS = 70;        // kg, for what a hit does to the guest's own motion
+const NUDGE = 0.6;             // share of a smaller hit's velocity change given to the guest's position
+const NUDGE_MIN = 8;           // N s
+const NUDGE_MAX = 2.5;         // m/s
+const UP_HOLD = 0.5;           // seconds the knocked-about body stands before the guest has it back
 const FEET_SPEED = 5;          // m/s the guest's feet follow a knocked-about body
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
 const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a show's
@@ -57,6 +61,7 @@ const LOOP_CLIPS = new Set(['idle', 'walk_f', 'walk_m']);
 const _p = new THREE.Vector3();
 const _q = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
+const _qa = new THREE.Quaternion();
 const _feet = new THREE.Vector3();
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -76,8 +81,6 @@ const crowd = new Map();       // crowd guest -> character
 const pool = new Map();        // figure type -> spare crowd figures (null: the type cannot be built)
 const building = new Set();    // figure types with a figure being built
 let player = null;
-const playerPrev = new THREE.Vector3();
-const playerVel = { x: 0, z: 0 };
 let piloting = null;           // the autopilot function set while the guest's body is down
 
 // ---------------------------------------------------------------- one physical character
@@ -86,7 +89,7 @@ function character(kind, extra) {
   return {
     kind, id: 0, rig: null, buf: new Float32Array(STRIDE), have: false, on: false, pending: false,
     px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
-    ok: 0, onFor: 0, slow: 0, kick: 0, bump: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
+    ok: 0, onFor: 0, slow: 0, kick: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
     ...extra,
   };
 }
@@ -250,7 +253,6 @@ function stopMascot(m, c) {
 function updateMascot(m, dt, p) {
   const c = mascotFor(m);
   c.fast -= dt;
-  c.bump -= dt;
   const want = mascotEligible(m, c, p);
   c.ok = want ? c.ok + dt : 0;
   // a gesture (a wave, a dance, her lines): the clip's upper body over her own legs
@@ -432,7 +434,6 @@ function showFigure(g, c) {
 }
 
 function updateGuest(g, c, dt, p) {
-  c.bump -= dt;
   read(c);
   const fig = c.fig;
   const tx = g.x + g.ox, tz = g.z + g.oz;
@@ -470,7 +471,9 @@ function updateGuest(g, c, dt, p) {
 
   const dx = tx - c.px, dz = tz - c.pz;
   const dist = Math.hypot(dx, dz);
-  // bumped or knocked over: the lane waits for them to find their feet, however far they went
+  // bumped (moving faster than they were asked to) or knocked over: the lane waits for them to find their
+  // feet, however far they went
+  if (c.fig && c.speed > Math.max(0, c.sentSpeed) + 1) c.hit = 3;
   c.hit = c.down ? Math.max(c.hit || 0, 1.5) : (c.hit || 0) - dt;
   if (c.hit > 0) g.pause = Math.max(g.pause, 0.4);
   if (c.down) {
@@ -510,131 +513,114 @@ function updateGuest(g, c, dt, p) {
 function updatePlayer(dt) {
   const pl = ctx.player;
   const body = pl.body;
-  if (!body) return;
+  if (!body || !ctx.started) return;
   if (!player) {
-    player = character('guest', { rig: null });
+    player = character('guest', { rig: null, mode: 'off', pose: new Float32Array(15 * 13), prev: new Float32Array(15 * 13), posed: false, upFor: 0, downFor: 0 });
     try {
       player.rig = rigGuest(body, 'guest178');
       player.rig.set(player.buf, 0, OFF_DOWN);
     } catch (e) {
       player.never = true;
-      console.warn('[physics] the guest keeps the clips:', e.message);
+      console.warn('[physics] the guest has no body:', e.message);
     }
   }
   const c = player;
   if (c.never) return;
+  const p = pl.position;
+  if (!c.id) {
+    if (alive >= maxBodies) return;
+    c.id = phys.spawn('guest', { pos: [p.x, p.y, p.z], yaw: pl.heading, puppet: true, knock: KNOCK, brace: BRACE });
+    alive++;
+    c.mode = 'puppet';
+    c.posed = false;
+  }
+  // what the parts received; a hard enough hit has handed the body to the controller already
+  const h = phys.takeHits(c.id);
+  if (h && h.mode === 'ragdoll' && c.mode === 'puppet') { c.mode = 'ragdoll'; c.downFor = 0; c.upFor = 0; }
   const locked = pl.isLocked() || !!ctx.holds?.active || !!ctx.rides?.active || !!ctx.photo?.active;
   if (locked) {
-    // holds pose the body themselves: no fade
-    if (c.on || c.id) { c.on = false; c.pending = false; drop(c); }
+    // holds and rides pose the body themselves: out of the scene, no fade
+    if (c.mode !== 'off') { phys.mode(c.id, 'off'); c.mode = 'off'; }
     c.rig.weight = 0;
     c.rig.fadeTo(0, 0);
-    c.ok = 0;
+    c.posed = false;
     freeFeet();
     return;
   }
-  const p = pl.position;
-  // the body starts again only while the guest stands still (it starts from standing)
-  const want = ctx.started && pl.speed < (c.on ? PLAYER_MAX + 0.1 : 0.5);
-  c.ok = want ? c.ok + dt : 0;
-  c.slack = pl.speed > 0.3 ? 1 : (c.slack || 0) - dt;
-  if (c.id) read(c);
-  // shoved (moving much faster than it was asked to) or down: the body is left to fall or find its feet,
-  // and the guest's feet follow it, until it has stood for a moment
-  if (c.on && c.have && !c.pending && c.speed > Math.max(pl.speed, c.sentSpeed) + 1.8) c.hit = 1.5;
-  c.hit = c.on && c.down ? Math.max(c.hit || 0, 1) : (c.hit || 0) - dt;
-  const shoved = c.on && c.hit > 0 && flat(c.px, c.pz, p.x, p.z) < 6;
+  if (c.mode === 'off') { phys.mode(c.id, 'puppet'); c.mode = 'puppet'; c.posed = false; }
+  read(c);
 
-  const drift = c.slack > 0 ? PLAYER_LAG : PLAYER_DRIFT;
-  if (c.on && !shoved && (!want || (c.have && !c.pending && flat(c.px, c.pz, p.x, p.z) > drift))) {
-    c.on = false;
-    c.pending = false;
-    c.ok = 0;
-    c.rig.fadeTo(0, FADE);
-  }
-  if (!c.on) {
-    if (c.id && (!c.have || flat(c.px, c.pz, p.x, p.z) > 0.3)) drop(c);
-    if (want && c.ok > 0.5) {
-      if (!c.id) { if (!spawn(c, p, pl.heading)) return; } else reset(c, p, pl.heading);
-      c.on = true;
-      c.pending = true;
+  if (c.mode === 'puppet') {
+    freeFeet();
+    setGround(c, p.y);
+    drivePose(c, dt);
+    // smaller hits move the guest along a little (a brush, a stumble), less what they braced against
+    if (h) {
+      const jx = h.j[0], jz = h.j[2];
+      const jl = Math.hypot(jx, jz);
+      if (jl > NUDGE_MIN) {
+        const k = Math.min(NUDGE_MAX, (jl * NUDGE) / PLAYER_MASS) / jl;
+        pl.nudge?.(jx * k, jz * k);
+      }
     }
     if (c.rig.weight > 0) c.rig.apply(dt);
-    freeFeet();
     return;
   }
-  if (!c.have) return;
-  if (c.pending) {
-    if (flat(c.px, c.pz, p.x, p.z) > 0.5) return;
-    c.pending = false;
-    c.rig.fadeTo(1, FADE);
-  }
+
+  // knocked about: the controller has the body; the guest's feet follow the pelvis, the guest gets up where it fell
   const g = ctx.world.ground ? ctx.world.ground(c.px, c.pz, p.y) : p.y;
   setGround(c, g);
   c.rig.ground = c.ground;
-  const dx = p.x - c.px, dz = p.z - c.pz;
-  const dist = Math.hypot(dx, dz);
-  if (shoved) {
-    command(c, 0, c.yaw, dt);
-    // knocked about: the guest's feet go where the body is, and the guest gets up where it fell
-    if (!pl.autopilot) {
-      // after the pelvis no faster than FEET_SPEED, so the camera does not jump with a flung body
-      _feet.copy(p);
-      piloting = (step) => {
-        const fx = c.px - _feet.x, fz = c.pz - _feet.z;
-        const d = Math.hypot(fx, fz);
-        const k = d > 1e-4 ? Math.min(1, (FEET_SPEED * (step || 0)) / d) : 0;
-        return _feet.set(_feet.x + fx * k, c.ground, _feet.z + fz * k);
-      };
-      pl.autopilot = piloting;
-    }
-  } else {
+  if (c.rig.target < 1) c.rig.fadeTo(1, 0.12);
+  command(c, 0, c.yaw, dt);
+  if (!pl.autopilot) {
+    // after the pelvis no faster than FEET_SPEED, so the camera does not jump with a flung body
+    _feet.copy(p);
+    piloting = (step) => {
+      const fx = c.px - _feet.x, fz = c.pz - _feet.z;
+      const d = Math.hypot(fx, fz);
+      const k = d > 1e-4 ? Math.min(1, (FEET_SPEED * (step || 0)) / d) : 0;
+      return _feet.set(_feet.x + fx * k, c.ground, _feet.z + fz * k);
+    };
+    pl.autopilot = piloting;
+  }
+  c.downFor += dt;
+  c.upFor = !c.down && c.speed < 0.6 && flat(c.px, c.pz, p.x, p.z) < 0.3 ? c.upFor + dt : 0;
+  if (c.upFor > UP_HOLD || c.downFor > 12) {
+    // up again: the parts take the clips' pose where the guest stands
+    phys.mode(c.id, 'puppet');
+    c.mode = 'puppet';
+    c.posed = false;
+    c.rig.fadeTo(0, FADE);
     freeFeet();
-    // a body starting from standing is slower than the guest: draw it along on a short leash
-    if (dist > LEASH) {
-      const k = Math.min(1, LEASH_RATE * dt) * (dist - LEASH) / dist;
-      c.px += dx * k;
-      c.pz += dz * k;
-      phys.teleport(c.id, [c.px, c.ground, c.pz], c.yaw);
-    }
-    // after a point a little ahead of the guest, at the guest's speed plus what closes the gap
-    const lx = dx + playerVel.x * 0.4, lz = dz + playerVel.z * 0.4;
-    const speed = dist < 0.12 && pl.speed < 0.2 ? 0 : Math.min(PLAYER_MAX, pl.speed + dist * 2.5);
-    command(c, speed, Math.hypot(lx, lz) > 0.25 ? Math.atan2(lx, lz) : pl.heading, dt);
   }
   c.rig.apply(dt);
+}
+
+// The pose the guest's skeleton shows (the walk and run clips), with each body's velocity, for the puppet.
+function drivePose(c, dt) {
+  const a = c.pose, b = c.prev;
+  c.rig.readPose(a);
+  const jump = !c.posed || dt <= 0 || flat(a[0], a[2], b[0], b[2]) > 1;
+  for (let i = 0; i < 15; i++) {
+    const o = i * 13;
+    if (jump) { for (let k = 7; k < 13; k++) a[o + k] = 0; continue; }
+    a[o + 7] = (a[o] - b[o]) / dt; a[o + 8] = (a[o + 1] - b[o + 1]) / dt; a[o + 9] = (a[o + 2] - b[o + 2]) / dt;
+    // angular velocity: q * prev^-1 as an axis and angle over dt
+    _quat.set(b[o + 3], b[o + 4], b[o + 5], b[o + 6]).invert().premultiply(_qa.set(a[o + 3], a[o + 4], a[o + 5], a[o + 6]));
+    if (_quat.w < 0) { _quat.x = -_quat.x; _quat.y = -_quat.y; _quat.z = -_quat.z; _quat.w = -_quat.w; }
+    const s = Math.hypot(_quat.x, _quat.y, _quat.z);
+    const k = s > 1e-9 ? (2 * Math.atan2(s, _quat.w)) / s / dt : 0;
+    a[o + 10] = _quat.x * k; a[o + 11] = _quat.y * k; a[o + 12] = _quat.z * k;
+  }
+  b.set(a);
+  c.posed = true;
+  phys.drive(c.id, a);
 }
 
 function freeFeet() {
   if (piloting && ctx.player.autopilot === piloting) ctx.player.autopilot = null;
   piloting = null;
-}
-
-// ---------------------------------------------------------------- bumps
-
-function bumps(dt) {
-  const p = ctx.player.position;
-  if (dt > 0) {
-    playerVel.x = (p.x - playerPrev.x) / dt;
-    playerVel.z = (p.z - playerPrev.z) / dt;
-  }
-  playerPrev.copy(p);
-  if (ctx.player.isLocked()) return;
-  const hit = (c, scale) => {
-    if (!c.on || c.pending || !c.have || c.bump > 0 || !c.id) return;
-    const dx = c.px - p.x, dz = c.pz - p.z;
-    const d = Math.hypot(dx, dz);
-    if (d > 0.8 || d < 1e-3) return;
-    const closing = (playerVel.x * dx + playerVel.z * dz) / d;
-    if (closing < 0.8) return;
-    // a brisk walk-in makes a guest stumble, a run-in can knock them over (impulse at the torso, N s)
-    const j = 2.8 * Math.pow(closing, 2.4) * scale;
-    phys.impulse(c.id, 'torso', [(dx / d) * j, 0, (dz / d) * j]);
-    c.bump = 0.6;
-    c.hit = 3;
-  };
-  for (const c of mascots.values()) hit(c, 0.12);
-  for (const c of crowd.values()) if (c.fig && !c.out) hit(c, 1);
 }
 
 // ---------------------------------------------------------------- loading
@@ -672,7 +658,7 @@ export default {
         mascots: [...mascots.values()].filter((x) => x.on).map((x) => x.m.id),
         crowd: [...crowd.values()].filter((x) => x.on).length,
         warm: crowd.size,
-        player: !!player?.on,
+        player: !!player && player.mode !== 'off',
       }),
       debug: { mascots, crowd, get player() { return player; }, get phys() { return phys; } }, // console debugging
     };
@@ -691,6 +677,5 @@ export default {
     if ((selectTimer -= dt) <= 0) { selectTimer = 0.5; selectCrowd(p); }
     for (const [g, c] of crowd) updateGuest(g, c, dt, p);
     updatePlayer(dt);
-    bumps(dt);
   },
 };
