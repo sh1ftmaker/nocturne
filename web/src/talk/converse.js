@@ -50,7 +50,7 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
     if (!text) return;
     const s = S;
     bus.emit('heart:line', { id: s.id, text });
-    await guard(s, caption.say(head(s.m), text, opts));
+    await guard(s, caption.say(head(s.m), text, { ...opts, who: s.id }));
   }
 
   /** Say a line and wait for the guest's body to answer it. */
@@ -58,7 +58,7 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
     const s = S;
     const timeout = readTime(text) + 4.5;
     bus.emit('heart:line', { id: s.id, text });
-    caption.say(head(s.m), text, { ask: true, seconds: timeout + 0.5 });
+    caption.say(head(s.m), text, { ask: true, seconds: timeout + 0.5, who: s.id });
     const answer = await guard(s, gestures.answer(s.m, { timeout }));
     caption.clear();
     bus.emit('talk:answer', { id: s.id, answer });
@@ -239,7 +239,7 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
       heart.note(s.id, 'walkedOff');
       walkedOff.add(s.id);
       const bark = moment(s.id, 'walked_off');
-      if (bark) caption.say(head(s.m), bark);
+      if (bark) caption.say(head(s.m), bark, { who: s.id });
       bus.emit('talk:left', { id: s.id, mid });
     } else if (reason !== 'done') caption.clear();
     bus.emit('talk:end', { id: s.id, reason });

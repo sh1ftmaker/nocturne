@@ -1,6 +1,7 @@
 # Voice pipeline: run sheet
 
-Staged 2026-12-10 while the GPU was busy. **Nothing below has been run on the GPU yet.** Everything is in
+Staged 2026-12-10 while the GPU was busy; **first run on the GPU 2026-12-11** (RTX 4090, 22.8 GB free). What
+that run measured is under "Run log 2026-12-11" at the end; the steps below are updated with it. Everything is in
 `voice/`; weights, env, caches, takes, output and logs are git-ignored.
 
 ```bash
@@ -56,13 +57,13 @@ re-link it with `ln -sf $(find $PWD/env -name libnccl.so.2) bin/cudart/`.
 
    | Free VRAM | Profile | Expert layers on CPU (of 40) |
    |---|---|---|
-   | 22.5 GB+ | gpu24 | 4 |
+   | 22.5 GB+ | gpu24 | 6 (measured: 4 runs out of memory encoding the reference) |
    | 19 GB+ | gpu20 | 12 |
    | 17 GB+ | gpu18 | 18 (the likely one) |
    | 15 GB+ | gpu16 | 24 |
    | 11 GB+ | gpu12 | 32 |
 
-   These are starting points interpolated from the audio.cpp docs (4 layers for 24 GB, 24 for 16 GB), untested here.
+   gpu24 is measured (see the run log); the others are starting points interpolated from the audio.cpp docs.
    If the first take dies with a CUDA out-of-memory error, go one profile down: `--profile gpu16`.
 3. **RAM.** The 32 GB figure belongs to the ComfyUI port, which pins all experts in RAM. This runtime keeps
    GPU expert layers in VRAM and reads CPU expert layers straight from the file mapping
@@ -72,8 +73,9 @@ re-link it with `ln -sf $(find $PWD/env -name libnccl.so.2) bin/cudart/`.
    CPU layers crawl.
 4. **Disk.** `/bigdata` is a spinning disk: the first load reads 24.6 GB (2 to 4 min) and CPU expert layers
    that fall out of the page cache are re-read from it. If takes are slow and `iostat` shows `sda` busy,
-   copy the GGUF to an SSD (`/tmp` is one, 165 GB free) and put the absolute path in `config.json`
-   `drama3.gguf`. That is outside `voice/`, so ask first.
+   copy the GGUF to an SSD (`/tmp` is one, 165 GB free) and point `DRAMA3_GGUF` at the copy (an absolute path;
+   it overrides `config.json` `drama3.gguf`). Measured: the load reads `/bigdata` at about 150 MB/s, so about
+   3 min per server start; from the SSD copy the first take (load included) took 55 s.
 5. One GPU job at a time: voice design, the Drama 3 server and GPU scoring do not fit together.
 
 ## 2. Voice design (about 15 min, about 6 GB VRAM)
@@ -85,10 +87,16 @@ python design_voices.py --only witch -n 10   # more of one
 Descriptions and the reference transcripts are in `characters.json`. Output is 24 kHz. If `import qwen_tts`
 complains about SoX it is only a warning.
 
-## 3. Choose references (by ear, 20 min)
+## 3. Choose references (by measurement, 2 min; or by ear, 20 min)
 
 Pick one 10 to 15 s clip per character: clean, no music, the accent and energy you want, no clipped ending.
+`score_refs.py` does it by measurement (length, noise floor, ending, Whisper transcript, pitch, pitch range,
+pace and an accent classifier against each description; it needs `models/accent-ecapa`, which is
+`hf download Jzuluaga/accent-id-commonaccent_ecapa --local-dir models/accent-ecapa`) and writes
+`refs/candidates/audition.html` (every candidate by character, the pick marked) to listen and overrule it.
 ```bash
+python score_refs.py --choose            # scores, writes the audition page, records the top pick of each
+python -m http.server 8741 --bind 127.0.0.1 --directory refs   # (with sbg) then open /candidates/audition.html
 python choose_ref.py witch witch_03      # copies it to refs/chosen/witch.wav and records it in characters.json
 python choose_ref.py --list
 ```
@@ -115,13 +123,15 @@ reference between lines of one character; lines are already rendered character b
 
 ## 5. Full render
 
+Start the server once on its own, so the render and any re-renders reuse it (each start loads the weights again):
 ```bash
 cd /bigdata/agent-tom/projects/nocturne
-sbg start voice-render -- bash -c 'cd voice && source env/bin/activate && python render_lines.py 2>&1 | tee -a logs/render.log'
+sbg start voice-server -- bash -c 'cd voice && source env/bin/activate && DRAMA3_GGUF=/path/on/ssd.gguf exec python drama3.py serve'
+sbg start voice-render -- bash -c 'cd voice && source env/bin/activate && python -u render_lines.py 2>&1 | grep --line-buffered -v "TRACE\|SERVER_HTTP\|TIMING" | tee -a logs/render.log'
 sbg logs voice-render -f
 ```
-3 takes x 1244 lines = 3732 takes, about 3.2 h of speech. Nobody has measured this runtime on a 4090 with
-18 layers on the CPU: plan for **4 to 12 hours**, and trust the ETA printed after the first 10 takes.
+3 takes x 1244 lines = 3732 takes. Measured with gpu24: about 1.4 s per take, about 3x faster than real time,
+**about 1.5 h** for everything.
 `--source dialogue --source dates` (684 lines, the conversation and outing lines) is a bit over half of that.
 It resumes: existing takes are skipped, so stopping and restarting is safe. Useful flags: `--only <character>`,
 `--limit N`, `--ids a,b,c`, `--takes K`, `--redo`.
@@ -137,17 +147,20 @@ Listen to the rejects; re-render them with new seeds:
 `config.json` (`pick`) and are first guesses: tune them on the smoke test. Expect short lines and lines with
 names (Solina, Delyth, Fenna) to be flagged more often than they deserve.
 
-## 7. Master (5 min, CPU)
+## 7. Master (5 min, CPU) and copy into the game
 
 ```bash
 python master.py            # out/<character>/<id>.m4a + out/index.json; add --include-rejects to export flagged lines too
+python export_web.py        # -> web/assets/audio/voice/<character>/<id>.m4a + index.json { id: [character, seconds, text] }
 ```
+The game (web/src/talk/voices.js) finds a recording by the exact words of the line, so a line whose text
+changed after rendering stays silent until it is rendered again; `export_web.py` lists those.
 Trim, 10 ms fades, one gain per character to -16 LUFS, -1.5 dBTP ceiling, AAC-LC mono 80 kbps, 44.1 kHz.
 
 ## 8. Clean up
 
-`sbg stop voice-render` if it is still up, check `pgrep -fa audiocpp_server` is empty, then restart the
-training job the way its owner runs it.
+`sbg stop voice-render voice-server` if they are still up, check `pgrep -fa audiocpp_server` is empty, delete
+the SSD copy of the GGUF, then restart the training job the way its owner runs it (if there is one).
 
 ## Plan B and C
 
@@ -193,6 +206,30 @@ the GGUF header reads as architecture `audiocpp`, family `fish_drama3`, source `
 all dry runs; Whisper large-v3 and ECAPA on a sample clip on CPU (transcript correct, self-similarity 1.0);
 trim, gain and AAC export (ffprobe: AAC LC, mono, 44.1 kHz, 80 kbps; -15.8 LUFS on the sample).
 
-Not tested: any Drama 3 generation, the VRAM and RAM of each profile, the speed, whether free-form directions
-work through this port, the `/v1/audio/speech` request with a reference (field names are from the audio.cpp
-v0.9.8 server docs), Qwen3 voice generation, and `pick_takes.py` / `master.py` end to end on real takes.
+Not tested before 2026-12-11: everything on the GPU. The run log below covers it; still untested are the
+gpu20 to gpu12 profiles, `perf_mode cuda_perf` and `reuse_reference_prefill` (not needed at this speed).
+
+## Run log 2026-12-11
+
+- **Voice design**: 48 candidates in about 5 min (about 6 s each, 6.8 GB VRAM). Picks by `score_refs.py`:
+  knight_04, roxy_01, witch_03, pirate_02, princess_02, valkyrie_03, wanderer_04, announcer_03.
+  The accent classifier hears every candidate as US English. That held even with an instruction that leads with the
+  accent ("Welsh woman with a strong lilting Welsh accent ..."), so Qwen3 VoiceDesign does not realise the
+  British, Welsh, Irish or Scottish accents in these descriptions. The picks rest on pitch, range and pace.
+- **Drama 3, gpu24**: with 4 CPU expert layers the first request failed, "failed to allocate Fish DAC codec
+  encode graph" (another 1.14 GB was needed to encode the reference). 6 layers plus
+  `codec_encoder_chunk_samples 131072` works: 17.2 GB of weights on the card, server about 21.2 GB VRAM
+  (23.4 GB on the card in all), RSS 4.3 GB.
+- **Directions are acted, not read aloud**: all 20 smoke takes had Whisper WER 0 against the bare words, and
+  their lengths fit the words alone. Two takes of a line differ. A re-run with the same seed is byte-identical.
+- **Speed**: 1.0 to 1.4 s per take, 2.6 to 3x faster than real time, 46 takes a minute. Loading from `/bigdata`
+  reads about 150 MB/s (about 3 min); from an SSD copy the first take, load included, took 55 s.
+- **Render stopped at 1026 takes** at the user's request (the dialogue is being rewritten): the 64 `dialogue.json`
+  lines (barks, conversation, show lines) of each of knight, roxy, witch, pirate and princess, and 21 of
+  valkyrie's. Nothing yet from `dates.json`, `moments.json` or `wanderer.json`, and no announcer.
+- **Pick**: 341 lines scored (4.4 min on the GPU), 9 flagged. Four of them were accepted by hand in
+  `takes/picks.json` because the transcript was right and only the spelling or a slow, acted pace tripped the
+  check (princess_bold, roxy_evening, roxy_selfie_done, roxy_vow_slow). Five low speaker similarity flags
+  were left out: pirate_bark_2, pirate_return_visit, princess_bark_3, princess_bark_8, roxy_bark_1. Mastered
+  and exported: 336 lines, 13.3 MB. `render_lines.py` resumes where it stopped, but render again from a fresh `lines.json`
+  (`python render_lines.py --collect`) after the rewrite: a changed line keeps its old takes until `--redo`.

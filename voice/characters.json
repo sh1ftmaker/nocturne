@@ -8,7 +8,11 @@
       "Good evening. I look after the castle steps, and I take that seriously. If you'd like to stay a while, please do. I polished the armour this morning, and I hoped somebody would notice.",
       "Thank you for stopping. I'll tell you what happens next, so there are no surprises. First we walk up the steps, then we watch the lights come on, and then, if you agree, I'd like to stand beside you."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/knight.wav",
+      "text": "Thank you for stopping. I'll tell you what happens next, so there are no surprises. First we walk up the steps, then we watch the lights come on, and then, if you agree, I'd like to stand beside you.",
+      "from": "knight_04"
+    }
   },
   "roxy": {
     "name": "Fenna Rask",
@@ -18,7 +22,11 @@
       "Okay, listen up. This whole street is mine, the stage, the arcade, all of it. You look lost, which is great, because now you're stuck with me. Try to keep up. Kidding. Mostly.",
       "Check, check. Is this thing loud enough? Good. I've got the high score on every machine in here, and my hair took an hour. Go on, tell me which one's more impressive."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/roxy.wav",
+      "text": "Okay, listen up. This whole street is mine, the stage, the arcade, all of it. You look lost, which is great, because now you're stuck with me. Try to keep up. Kidding. Mostly.",
+      "from": "roxy_01"
+    }
   },
   "witch": {
     "name": "Delyth Glynn",
@@ -28,7 +36,11 @@
       "Come a little closer, petal. I tell fortunes on the lawn, and most of them are true. Yours says you'll stay longer than you planned. I didn't write that one. Well. I may have helped.",
       "I don't raise my voice, so you'll have to listen. The wheel stops at the top for a minute. I arranged that. Nobody thanks me for these things, and I've stopped expecting it."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/witch.wav",
+      "text": "Come a little closer, petal. I tell fortunes on the lawn, and most of them are true. Yours says you'll stay longer than you planned. I didn't write that one. Well. I may have helped.",
+      "from": "witch_03"
+    }
   },
   "pirate": {
     "name": "Captain Nima Corsen",
@@ -38,7 +50,11 @@
       "Hello there! I run the lagoon, the boats and that big red ship. I'm going to steal you later, just so you know. It's a nice kind of stealing. You'll like it. Everybody does, I promise.",
       "Right, I'll row and you sit there looking at me. The waterfall's loud, so shout if you need anything. I'm brave about everything except heights. Don't tell the others. Please."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/pirate.wav",
+      "text": "Right, I'll row and you sit there looking at me. The waterfall's loud, so shout if you need anything. I'm brave about everything except heights. Don't tell the others. Please.",
+      "from": "pirate_02"
+    }
   },
   "princess": {
     "name": "Princess Marcella Rosemere",
@@ -48,7 +64,11 @@
       "Oh, there you are. Finally. I've been waiting for ages, and I don't wait. Come here and let me look at you. Yes. Good. I want you in the front row tonight, looking at me and nobody else.",
       "I'm the star of the show, so naturally everyone is here for me. Sit up straight. Clap when I finish, loudly. There, well done, you're my favourite already. I'm very generous when people do as I ask."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/princess.wav",
+      "text": "I'm the star of the show, so naturally everyone is here for me. Sit up straight. Clap when I finish, loudly. There, well done, you're my favourite already. I'm very generous when people do as I ask.",
+      "from": "princess_02"
+    }
   },
   "valkyrie": {
     "name": "Revna Harth",
@@ -58,7 +78,11 @@
       "Hello. I guard these steps. I also run the quest board. You can stay here. I would like that. This is new information for me too. Take a quest. Come back when it is done.",
       "You're back. Good. I kept a quest for you. It is an easy one. I picked it on purpose. Sit with me after my shift. That is not an order. It is close to one."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/valkyrie.wav",
+      "text": "Hello. I guard these steps. I also run the quest board. You can stay here. I would like that. This is new information for me too. Take a quest. Come back when it is done.",
+      "from": "valkyrie_03"
+    }
   },
   "wanderer": {
     "name": "Orla Calder",
@@ -68,7 +92,11 @@
       "Hello down there. I don't have a post, so I walk every lane and check the lamps. Tonight I'm walking yours. Look up for the red ribbon. I'll wave back, I promise.",
       "I was posing for nobody, and now there's you. Oh. I've gone a bit shy. Don't stop. I'll kneel down to say hello properly. It's a long way down from up here."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/wanderer.wav",
+      "text": "I was posing for nobody, and now there's you. Oh. I've gone a bit shy. Don't stop. I'll kneel down to say hello properly. It's a long way down from up here.",
+      "from": "wanderer_04"
+    }
   },
   "announcer": {
     "name": "Park PA (pa_*, show_parade_*, show_fireworks_*)",
@@ -79,6 +107,10 @@
       "Good evening, and welcome to the park. We're open until the fireworks finish. The parade starts shortly on the ring road, and the food stalls are open. Thank you for coming tonight.",
       "The wheel is now boarding, and each gondola seats two. Please keep hold of your keepsakes. The best view of the fireworks is from the castle steps. We hope you find a good spot."
     ],
-    "chosen_ref": null
+    "chosen_ref": {
+      "wav": "refs/chosen/announcer.wav",
+      "text": "Good evening, and welcome to the park. We're open until the fireworks finish. The parade starts shortly on the ring road, and the food stalls are open. Thank you for coming tonight.",
+      "from": "announcer_03"
+    }
   }
 }

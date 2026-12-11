@@ -1,11 +1,13 @@
-// NOCTURNE audio engine. Everything is synthesised with WebAudio; there are no audio files.
+// NOCTURNE audio engine. Everything is synthesised with WebAudio except the voice lines in
+// assets/audio/voice/<character>/<lineId>.m4a (fetched one line at a time, when it is first said).
 //
 //   const audio = createAudio();
 //   audio.unlock();                      // from a user gesture (also self-unlocks on first input)
 //   audio.setZone('court');              // zone music + remembers where you are
 //   audio.music('parade', {fade: 2});    // a show/ride/title cue overrides the zone music
 //   audio.music(null);                   // ...and this returns to the zone music
-//   audio.update(dt, camera);            // every frame: positional ambience
+//   audio.voice('witch/witch_hello.m4a', {pos});  // one voiced line, from a point or () => point
+//   audio.update(dt, camera);            // every frame: positional ambience and voices
 //
 // music('<zone id>') also ends an override. music('none') is silence until the next cue.
 // 'title' ends by itself when the zone changes.
@@ -18,14 +20,18 @@ import { Ambience } from '../audio/ambience.js';
 import { makeImpulse, spatialise, toXYZ } from '../audio/util.js';
 
 const ZONES = ['hub', 'court', 'hexwood', 'circuit', 'lagoon', 'revue'];
-const BASE = { master: 0.95, music: 0.72, sfx: 0.85, ambience: 0.45 };
+const VOICE_DIR = new URL('../../assets/audio/voice/', import.meta.url);
+// the voice files are mastered to -16 LUFS; 0.45 puts them where the earlier -23 LUFS set sat at 1.0
+const BASE = { master: 0.95, music: 0.72, sfx: 0.85, voice: 0.45, ambience: 0.45 };
 const DUCK = { music: 0.3, ambience: 0.5 };
+const VOICE_CACHE = 24;
 
 export function createAudio(options = {}) {
   const Context = options.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
-  const volume = { master: 1, music: 1, sfx: 1, ambience: 1 };
+  const volume = { master: 1, music: 1, sfx: 1, voice: 1, ambience: 1 };
   const listener = { x: 0, y: 1.7, z: 0, rx: 1, rz: 0 };
   const lastPlayed = new Map();
+  const voiceCache = new Map();
 
   let ctx = null;
   let kit = null;
@@ -38,6 +44,7 @@ export function createAudio(options = {}) {
   let pendingFade = 2.5;
   let manualDuck = false;
   let ducked = false;
+  let voice = null;             // the one line currently loading or playing
   let disposed = false;
 
   // ------------------------------------------------------------ graph
@@ -72,11 +79,12 @@ export function createAudio(options = {}) {
     const music = gainNode(BASE.music * volume.music, master);
     const sfx = gainNode(BASE.sfx * volume.sfx, master);
     const amb = gainNode(BASE.ambience * volume.ambience, master);
+    const speech = gainNode(BASE.voice * volume.voice, master);
     const musicDuck = gainNode(1, music);
     const ambDuck = gainNode(1, amb);
 
     bus = {
-      master, music, sfx, ambience: amb, musicDuck, ambDuck,
+      master, music, sfx, ambience: amb, voice: speech, musicDuck, ambDuck,
       musicVerb: reverb(2.9, 2.6, 0.5, musicDuck),
       sfxVerb: reverb(1.8, 2.8, 0.45, sfx),
     };
@@ -170,7 +178,7 @@ export function createAudio(options = {}) {
 
   function applyDuck() {
     if (!ctx) return;
-    const on = manualDuck;
+    const on = manualDuck || !!voice?.source;
     if (on === ducked) return;
     ducked = on;
     const now = ctx.currentTime;
@@ -178,7 +186,8 @@ export function createAudio(options = {}) {
       const from = param.value;
       param.cancelScheduledValues(now);
       param.setValueAtTime(from, now);
-      param.setTargetAtTime(value, now, on ? 0.1 : 0.45);
+      // release waits a beat so back-to-back lines do not pump the music
+      param.setTargetAtTime(value, on ? now : now + 0.3, on ? 0.1 : 0.45);
     };
     set(bus.musicDuck.gain, on ? DUCK.music : 1);
     set(bus.ambDuck.gain, on ? DUCK.ambience : 1);
@@ -233,6 +242,114 @@ export function createAudio(options = {}) {
     }
   }
 
+  // ------------------------------------------------------------ voice
+
+  async function loadVoice(file) {
+    if (voiceCache.has(file)) return voiceCache.get(file);
+    const res = await fetch(new URL(file, VOICE_DIR));
+    if (!res.ok) return null;
+    const data = await res.arrayBuffer();
+    const buf = await new Promise((resolve, reject) => {
+      const p = ctx.decodeAudioData(data, resolve, reject);
+      p?.catch?.(() => {});
+    });
+    voiceCache.set(file, buf);
+    if (voiceCache.size > VOICE_CACHE) voiceCache.delete(voiceCache.keys().next().value);
+    return buf;
+  }
+
+  function endVoice(line, fadeOut) {
+    if (!line || line.finished) return;
+    line.finished = true;
+    clearTimeout(line.timeout);
+    const { source, gain, pan, send } = line;
+    if (source) {
+      const cleanup = () => { gain.disconnect(); pan?.disconnect(); send?.disconnect(); };
+      source.onended = cleanup;
+      if (fadeOut) {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.025);
+        try { source.stop(ctx.currentTime + 0.15); } catch { /* already stopped */ }
+      } else {
+        setTimeout(cleanup, 1500);
+      }
+    }
+    if (voice === line) {
+      voice = null;
+      applyDuck();
+    }
+    line.resolve();
+  }
+
+  function placeVoice(line, smooth) {
+    if (!line.pos) return;
+    const p = toXYZ(typeof line.pos === 'function' ? line.pos() : line.pos);
+    if (!p) return;
+    const s = spatialise(listener, p, 6);
+    const level = Math.max(0.3, s.gain);          // stays intelligible at a distance
+    if (smooth) {
+      line.gain.gain.setTargetAtTime(level, ctx.currentTime, 0.12);
+      line.pan?.pan.setTargetAtTime(s.pan * 0.7, ctx.currentTime, 0.1);
+    } else {
+      line.gain.gain.value = level;
+      if (line.pan) line.pan.pan.value = s.pan * 0.7;
+    }
+  }
+
+  function startVoice(line, buf) {
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    const gain = gainNode(1);
+    source.connect(gain);
+    let out = gain;
+    if (line.pos && ctx.createStereoPanner) {
+      out = ctx.createStereoPanner();
+      gain.connect(out);
+      line.pan = out;
+    }
+    out.connect(bus.voice);
+    line.send = gainNode(0.12, bus.sfxVerb);
+    out.connect(line.send);
+    line.source = source;
+    line.gain = gain;
+    placeVoice(line, false);
+    source.onended = () => endVoice(line, false);
+    source.start();
+    // never leave a caller hanging if the context stalls
+    line.timeout = setTimeout(() => endVoice(line, true), (buf.duration + 1.5) * 1000);
+    applyDuck();
+    line.onStart?.(buf.duration);
+  }
+
+  /**
+   * Play one voiced line (a path under assets/audio/voice/). pos: a point or () => point for a positional
+   * line. onStart(seconds) is called when it starts to sound. Resolves when the line ends, is replaced or
+   * stopped, or at once if it cannot be played.
+   */
+  function playVoice(file, { pos, onStart } = {}) {
+    const previous = voice;
+    voice = null;
+    endVoice(previous, true);
+    if (!ctx || ctx.state !== 'running' || !file) {
+      applyDuck();
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const line = { resolve, pos, onStart, finished: false, source: null };
+      voice = line;
+      loadVoice(file).then((buf) => {
+        if (line.finished) return;
+        if (!buf || voice !== line) endVoice(line, false);
+        else startVoice(line, buf);
+      }).catch(() => endVoice(line, false));
+      // un-duck if the replaced line is not followed by sound soon
+      setTimeout(applyDuck, 600);
+    });
+  }
+
+  function stopVoice() {
+    endVoice(voice, true);
+  }
+
   // ------------------------------------------------------------ frame + volume
 
   function update(dt, camera) {
@@ -248,6 +365,7 @@ export function createAudio(options = {}) {
     if (!ctx || ctx.state !== 'running') return;
     try {
       ambience.update(listener, Math.min(0.25, dt || 0));
+      if (voice?.source) placeVoice(voice, true);
     } catch (err) {
       console.warn('[audio] update', err);
     }
@@ -262,6 +380,7 @@ export function createAudio(options = {}) {
 
   function dispose() {
     disposed = true;
+    endVoice(voice, false);
     clearInterval(timer);
     removeGestures();
     globalThis.document?.removeEventListener?.('visibilitychange', onVisibility);
@@ -272,6 +391,8 @@ export function createAudio(options = {}) {
   return {
     unlock,
     sfx,
+    voice: playVoice,
+    stopVoice,
     music,
     setZone,
     duck(on) {
