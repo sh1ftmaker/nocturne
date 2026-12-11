@@ -6,15 +6,22 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
+import { CHARACTER, capTextures, phoneFile } from '../core/phone.js';
 
 const packs = new Map(); // url -> { parser, materials, queue, ...what the first body found out }
 export const frame = () => new Promise((r) => setTimeout(r, 16));
 
 function loaderOf() {
-  const loader = new GLTFLoader();
+  const loader = capTextures(new GLTFLoader(), CHARACTER);
   loader.register((parser) => new VRMLoaderPlugin(parser));
   return loader;
 }
+
+// on a phone the reduced copy (tools/phone_vrm.py); the file itself if there is none yet
+const loadFile = (url) => {
+  const small = phoneFile(url);
+  return small === url ? loaderOf().loadAsync(url) : loaderOf().loadAsync(small).catch(() => loaderOf().loadAsync(url));
+};
 
 const meshes = (root) => {
   const out = [];
@@ -35,7 +42,7 @@ async function another(pack) {
 /** -> { vrm, pack }. shared: more bodies of this file are coming; pack is null without it. */
 export async function openVRM(url, shared = false) {
   if (!shared) {
-    const gltf = await loaderOf().loadAsync(url);
+    const gltf = await loadFile(url);
     const vrm = check(gltf);
     VRMUtils.removeUnnecessaryVertices(gltf.scene);
     VRMUtils.combineSkeletons(gltf.scene);
@@ -47,7 +54,7 @@ export async function openVRM(url, shared = false) {
   // one at a time: they share the parser
   const turn = pack.queue.then(async () => {
     if (pack.parser) return another(pack);
-    const gltf = await loaderOf().loadAsync(url);
+    const gltf = await loadFile(url);
     pack.parser = gltf.parser;
     pack.materials = meshes(gltf.scene).map((o) => o.material);
     return gltf;

@@ -1,5 +1,6 @@
 // SIGN marks drawn to canvas in eight styles, and framed BILLBOARD art.
 import * as THREE from 'three';
+import { SCENERY, smaller } from '../core/phone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DISPLAY = '"Didot", "Cochin", "Baskerville", Georgia, serif';
@@ -499,6 +500,7 @@ function buildBillboards(ctx, holder) {
     holder.add(art);
     loader.load(`assets/art/${m.id}.jpg`, (loaded) => {
       const tex = retitled(loaded.image, m.id) || loaded;
+      tex.image = smaller(tex.image, SCENERY);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       cover(tex, w, h);

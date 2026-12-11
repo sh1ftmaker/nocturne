@@ -8,13 +8,14 @@
 // The change is a per-pixel cross-fade in the shaders. A model without a reduced file stays full.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PHONE, SCENERY, capTextures } from '../core/phone.js';
 import { BASE_FOV } from '../core/player.js';
 import { OUT1, IN1, OUT2, lodVariant, setLod } from '../core/lod.js';
 import { initFar } from './far.js';
 
 const BASE = 'assets/glb/lt/';
 const CELL = 20; // metres: a street block, so buildings behind the camera leave the frustum
-const PARALLEL = 6;
+const PARALLEL = PHONE ? 2 : 6;
 
 const chunks = [];
 const materials = new Map();
@@ -24,7 +25,7 @@ const seen = { preset: '', height: 0, fov: 0 };
 
 function sharedLoader() {
   const images = new Map(); // uri -> Promise<Texture>
-  const loader = new GLTFLoader();
+  const loader = capTextures(new GLTFLoader(), SCENERY);
   loader.register((parser) => {
     const load = parser.loadImageSource.bind(parser);
     parser.loadImageSource = (index, imageLoader) => {

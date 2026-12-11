@@ -30,6 +30,7 @@ import { OFF_DOWN, OFF_UP, OFF_VEL, STRIDE } from './physics.js';
 import { rigActor, rigGuest, rigVrm } from './retarget.js';
 import { createGuestBody } from '../people/guestBody.js';
 import { isTouch } from '../core/touch.js';
+import { SAFE } from '../core/phone.js';
 
 const FADE = 0.3;              // seconds between clips and physics
 const MIN_ON = 2;              // seconds a mascot stays physical before a soft reason (speed) hands her back
@@ -663,7 +664,7 @@ export default {
   init(c) {
     ctx = c;
     const flag = new URLSearchParams(location.search).get('physics');
-    enabled = flag !== '0';
+    enabled = flag !== '0' && !(SAFE && flag !== '1');
     ctx.physics = {
       ready: false,
       get enabled() { return enabled; },
