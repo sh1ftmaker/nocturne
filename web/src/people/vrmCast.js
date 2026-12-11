@@ -69,9 +69,9 @@ export const VRM_CAST = [
     count: 7, land: 'circuit',
     temper: { bold: 1, shy: 0, playful: 0.95 }, eager: 2.5,
     hug: 'lift', grip: 'bridal', hurry: 3.2,
-    // (drag, selfie and dance wait until they fit her: her hair covers the guest)
-    holds: [['hug', 0], ['carry', 0]],
-    react: { walkedOff: null, ignored: 'hug', touch: 'hug', wave: 'hug', offer: 'carry' },
+    // (not drag: her hair streams over the guest; not dance: her knees go through theirs)
+    holds: [['hug', 0], ['carry', 0], ['grouphug', 0], ['groupcarry', 0], ['hands', 0], ['selfie', 0]],
+    react: { walkedOff: null, ignored: 'hug', touch: 'hug', wave: 'hug', offer: 'hands' },
     rides: ['coaster'],
   }),
 ];

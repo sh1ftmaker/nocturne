@@ -22,6 +22,7 @@ const RING = 2.3;       // metres from the guest
 // and there is a gap of more than a metre between any two
 const PLACES = [0.42, -0.42, 1.25, -1.25];
 const BACK = 0.8;       // metres the guest steps back from them: a no
+const HELP = 14;       // metres from which one of them joins in a hold (holds/modes/crew.js)
 const NO_FOR = 75;      // seconds they all keep their hands to themselves after a no
 const PHYSICAL = { desktop: 4, low: 2, touch: 1 }; // how many of them may have a physical body at once
 // places beside and behind the one who leads: [left, ahead] metres
@@ -44,6 +45,7 @@ export function createCrew(ctx, env, def, join) {
   const stood = new THREE.Vector3(); // where the guest stood when they came: the ring keeps to it, not to the guest
   let strayed = 0;
   let wasLow = null;
+  let streets = null;  // people/roam.js
 
   const groups = [];
   for (let left = def.count; left > 0;) { const n = left === 2 || left === 4 ? 2 : Math.min(3, left); groups.push(n); left -= n; }
@@ -103,8 +105,21 @@ export function createCrew(ctx, env, def, join) {
       const a = facing + PLACES[i];
       return out.set(p.x + Math.sin(a) * RING, p.y, p.z + Math.cos(a) * RING);
     },
+    /** Who can join in when `m` takes the guest, nearest first. */
+    helpers(m) {
+      const p = ctx.player.position;
+      return members.filter((o) => o !== m && !['hold', 'held', 'talk'].includes(o.state) && flatDist(o.pos, p) < HELP && Math.abs(o.pos.y - p.y) < 1.5)
+        .sort((a, b) => flatDist(a.pos, p) - flatDist(b.pos, p));
+    },
+    /** A point down their own lanes, twenty to forty metres off, for a walk with the guest. */
+    stroll(m) {
+      const far = (streets?.street(def.land) || []).filter((n) => { const d = flatDist(n.p, m.pos); return !n.ride && d > 20 && d < 40; });
+      return far.length ? far[Math.floor(Math.random() * far.length)].p.clone() : null;
+    },
     /** Those standing with the guest. */
     get round() { return round; },
+    /** They have the guest's attention: two or more stand round, or one is talking. */
+    get engaged() { return round.length > 1 || members.some((m) => m.state === 'talk'); },
     get full() { return round.length >= ROUND; },
 
     /** Every frame, loaded or not. */
@@ -204,7 +219,7 @@ export function createCrew(ctx, env, def, join) {
     if (state !== 'away') return;
     state = 'coming';
     try {
-      const roam = await roamOf(ctx);
+      const roam = streets = await roamOf(ctx);
       const at = starts(roam);
       let g = 0, k = 0;
       for (const body of bodiesOf(def)) {
