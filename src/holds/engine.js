@@ -101,7 +101,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       style: { ...(mode.styles?.default || {}), ...(mode.styles?.[m.id] || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
       t: 0, alive: true, seized: false, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
-      no: false, cam: null, tick: null, others: [], next: null, props: [], look: orbit,
+      no: false, cam: null, tick: null, crowd: null, lines: null, phase: null, others: [], next: null, props: [], look: orbit,
       tr: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), byHips: false },
       _attach: null, _from: null, _blend: 1, _blendTime: 0.5, _vignette: 0, vignetteNow: 0,
 
@@ -122,7 +122,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       // ---- words
       /** Her line for a situation (data/moments.json). ask: it waits on a nod or a shake. */
       say(situation, { who = m, ask = false, text = null } = {}) {
-        const words = text || pickLine(who.id, situation);
+        const words = text || pickLine(who.id, c.lines?.[situation] || situation);
         if (!words) return Promise.resolve();
         bus.emit('heart:line', { id: who.id, text: words });
         // awaited or not, it ends with the hold
@@ -362,7 +362,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       heart.warm(id, mode.warmth ?? 2);
       heart.tonight.held++;
     }
-    const result = { ok: !cancelled && !c.result.fled, kind, id, ...c.result };
+    const result = { ok: !cancelled && !c.result.fled, kind, id, others: c.others.map((o) => o.id), ...c.result };
     bus.emit('hold:end', result);
     if (c.next && !cancelled) return start(c.next.kind, c.next.id || id, c.next.opts || {});
     return result;
@@ -505,6 +505,8 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       }
       if (!c.alive || h !== c) return;
       try { c.tick?.(dt); } catch (e) { console.error('[holds] tick', e); c.tick = null; }
+      // (what the others of a crew do meanwhile: holds/modes/crew.js)
+      try { c.crowd?.(dt); } catch (e) { console.error('[holds] crowd', e); c.crowd = null; }
       placeGuest(c, dt);
       for (const who of [c.m, ...c.others]) who.holdLook = c.seized ? c.guest.point('head', who.holdLook || new THREE.Vector3()) : null;
       placeCamera(c, dt);

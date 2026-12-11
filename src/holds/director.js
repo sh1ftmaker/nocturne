@@ -33,9 +33,14 @@ const REACT = {
 export const RIDE_OF = { knight: 'carousel', roxy: 'coaster', witch: 'ferris', pirate: 'swingship' };
 const LAND_OF = { knight: 'court', valkyrie: 'court', roxy: 'circuit', witch: 'hexwood', pirate: 'lagoon', princess: 'revue' };
 const MIN_GAP = 22;
+const CROWD_GAP = 40; // seconds since the last hold (anybody's) after which a crew standing round the guest has ideas
 // the VRM mascots bring their own (people/vrmCast.js holds, react); everything else about them is the same
 const repertoire = (id) => REPERTOIRE[id] || vrmOf(id)?.holds || [];
 const reaction = (why, id) => REACT[why]?.[id] || vrmOf(id)?.react[why] || null;
+// with others of her crew at hand (holds/modes/crew.js) she asks them to join in, most of the time
+const TOGETHER = { hug: 'grouphug', carry: 'groupcarry' };
+const WITH_OTHERS = 0.8;
+const memoryOf = (id) => vrmOf(id)?.crew || id; // a crew does not repeat itself either
 const EVERYONE = new Set([...MASCOT_IDS, ...VRM_IDS]);
 
 export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
@@ -62,10 +67,10 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   const can = (kind, id, opts) => { const mode = holds.mode(kind); return !!mode && mode.can?.(ctx, id, opts) !== false && !(mode.styles && !mode.styles[id] && mode.only); };
 
   function remember(id, kind) {
-    const list = used.get(id) || [];
+    const list = used.get(memoryOf(id)) || [];
     list.push(kind);
     if (list.length > 3) list.shift();
-    used.set(id, list);
+    used.set(memoryOf(id), list);
   }
 
   /** The VRM mascot the guest is with, if any: they have no conversation of ctx.talk's to go by. */
@@ -91,7 +96,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
 
   /** A reaction: it happens as soon as it decently can, or not at all. */
   function react(why, id, opts = {}) {
-    const kind = opts.kind || reaction(why, id);
+    let kind = opts.kind || reaction(why, id);
+    if (TOGETHER[kind] && can(TOGETHER[kind], id) && Math.random() < WITH_OTHERS) kind = TOGETHER[kind];
     if (!kind || !EVERYONE.has(id) || !can(kind, id, opts)) return false;
     if (queued && queued.until > clock && queued.why !== 'touch') return false;
     // walking off on her is answered even right after a hold: that is the moment it matters
@@ -101,9 +107,11 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
 
   function initiative(id) {
     const tier = heart.tier(id);
-    const recent = used.get(id) || [];
-    const list = repertoire(id).filter(([kind, min]) => tier >= min && !recent.includes(kind) && can(kind, id));
+    const recent = used.get(memoryOf(id)) || [];
+    let list = repertoire(id).filter(([kind, min]) => tier >= min && !recent.includes(kind) && can(kind, id));
     if (!list.length) return null;
+    const together = list.filter(([kind]) => Object.values(TOGETHER).includes(kind));
+    if (together.length && Math.random() < WITH_OTHERS) list = together;
     // the closer you two are, the more she reaches for the big ones
     const top = Math.max(...list.map(([, min]) => min));
     const best = list.filter(([, min]) => min >= top - 1);
@@ -177,7 +185,9 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
           if (react('stage', who)) return;
         }
       }
-      if (clock < nextAt || quiet < MIN_GAP) return;
+      const crowd = !id && company();
+      const crowded = !!crowd?.crew && crowd.crew.round.length > 1 && quiet > CROWD_GAP;
+      if ((clock < nextAt && !crowded) || quiet < MIN_GAP) return;
 
       // two of them and one of you
       if (id && can('tug', id)) {

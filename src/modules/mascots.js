@@ -168,7 +168,8 @@ function think(m, dt) {
   m.talkCooldown -= dt;
   m.moving = 0;
 
-  const free = !busy();
+  // (a crew standing round the guest, or talking to them, has them to itself for as long as that lasts)
+  const free = !busy() && (m.state === 'follow' || !crews.some((c) => c.engaged));
   const faceP = () => { m.yaw = dampAngle(m.yaw, yawTo(m.pos, p), 4, dt); };
   const gaze = ctx.together?.gestures.gaze;
   const looked = gaze && gaze.id === m.id ? gaze.seconds : 0;

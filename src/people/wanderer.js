@@ -318,7 +318,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     actor.hush();
   });
   ctx.bus?.on?.('hold:end', (e) => {
-    if (e?.id !== id) return;
+    if (e?.id !== id && !e?.others?.includes(id)) return;
     aloof = 12; // she has had you to herself: a little room before she says hello again
     if (crew && (e.fled || e.no)) m.declined = 75; // got away, or said no: the others leave it at that too
     m.barkCooldown = Math.max(m.barkCooldown, 30);
