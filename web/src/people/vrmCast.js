@@ -23,6 +23,11 @@ const DEFAULTS = {
   // what she does about it: walkedOff, ignored, jealous, wave, offer, touch
   react: { walkedOff: 'hug', ignored: 'hug', touch: 'hug', offer: 'drag' },
   takes: ['view', 'nook'], // where a carry ends: a viewpoint, a quiet corner nobody is using
+  eager: 5,         // seconds of the guest's company before she has ideas of her own
+  fine: [],         // names of meshes drawn only close up (shell fur)
+  // count: so many bodies of her, as a crew who share one file and one mind (people/crew.js); land: the one they
+  // keep to. Their ids are <id>_1, <id>_2 and so on.
+  count: 0, land: null,
   rides: null,      // ride ids she drags you to, favourites first; null: whichever is near
 };
 
@@ -57,10 +62,25 @@ export const VRM_CAST = [
   // one character, two hair builds (hair cards and modelled hair)
   vrm({ ...ERZA, id: 'erza', model: 'assets/vrm/erza.vrm', start: 14 }),
   vrm({ ...ERZA, id: 'erza_sculpted', model: 'assets/vrm/erza-sculpted.vrm', start: 30 }),
+  // seven of her, in the Circuit. Her materials are ordinary glTF ones, not MToon (people/vrmLoad.js dressPBR)
+  vrm({
+    id: 'plush', name: 'Plush', title: 'Circuit Crew', age: 25, color: '#ff6fb8',
+    model: 'assets/vrm/plush.vrm', words: 'data/vrm/plush.json',
+    count: 7, land: 'circuit',
+    temper: { bold: 1, shy: 0, playful: 0.95 }, eager: 2.5,
+    hug: 'lift', grip: 'bridal', hurry: 3.2,
+    // (drag, selfie and dance wait until they fit her: her hair covers the guest)
+    holds: [['hug', 0], ['carry', 0]],
+    react: { walkedOff: null, ignored: 'hug', touch: 'hug', wave: 'hug', offer: 'carry' },
+    rides: ['coaster'],
+  }),
 ];
 
-export const VRM_IDS = VRM_CAST.map((c) => c.id);
-const byId = new Map(VRM_CAST.map((c) => [c.id, c]));
+/** The bodies an entry stands for: itself, or a crew's. */
+export const bodiesOf = (c) => (c.count ? Array.from({ length: c.count }, (_, i) => ({ ...c, id: `${c.id}_${i + 1}`, crew: c.id, nth: i })) : [c]);
+const BODIES = VRM_CAST.flatMap(bodiesOf);
+export const VRM_IDS = BODIES.map((c) => c.id);
+const byId = new Map([...VRM_CAST, ...BODIES].map((c) => [c.id, c]));
 export const vrmOf = (id) => byId.get(id) || null;
 /** The key she is remembered under (talk/heart.js): her persona, or the id itself for everybody else. */
 export const personaOf = (id) => byId.get(id)?.persona || id;

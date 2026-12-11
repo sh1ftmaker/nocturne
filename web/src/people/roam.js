@@ -179,7 +179,8 @@ export function createRoam(ctx) {
   let settled = null;
 
   // ------------------------------------------------------------ routes
-  function route(from, to) {
+  /** `land`: keep inside that land where there is a way. */
+  function route(from, to, land = null) {
     if (!from || !to) return null;
     if (from === to) return [from];
     const g = new Float32Array(nodes.length).fill(Infinity);
@@ -194,7 +195,7 @@ export function createRoam(ctx) {
       done[i] = 1;
       if (i === to.i) break;
       for (const e of nodes[i].edges) {
-        const cost = g[i] + e.cost;
+        const cost = g[i] + e.cost * (land && nodes[e.to].zone !== land ? 8 : 1);
         if (cost >= g[e.to]) continue;
         g[e.to] = cost;
         back[e.to] = i;
@@ -222,10 +223,24 @@ export function createRoam(ctx) {
     return null;
   }
 
-  /** Somewhere to go next: another land for preference, never beside a ride, with something to look at. */
-  function pick(from, recent = []) {
+  const streets = {};
+  /** The connected nodes at street level in a land (no roofs, decks or platforms). */
+  function street(land) {
+    if (!streets[land]) {
+      const all = nodes.filter((n) => n.main && n.zone === land && n.edges.length);
+      const ys = all.map((n) => n.p.y).sort((a, b) => a - b);
+      const y = ys[ys.length >> 1];
+      const list = all.filter((n) => Math.abs(n.p.y - y) < 2.5);
+      if (!settled) return list;
+      streets[land] = list;
+    }
+    return streets[land];
+  }
+
+  /** Somewhere to go next: another land for preference, never beside a ride, with something to look at. `land`: only there, on the street. */
+  function pick(from, recent = [], land = null) {
     const here = from?.zone;
-    const pool = nodes.filter((n) => n.main && !n.ride && n.edges.length && n !== from && (!from || flat(n.p, from.p) > 25));
+    const pool = (land ? street(land) : nodes).filter((n) => n.main && !n.ride && n.edges.length && n !== from && (!from || flat(n.p, from.p) > (land ? 14 : 25)));
     if (!pool.length) return null;
     const score = (n) => (n.zone !== here ? 2 : 0) + (recent.includes(n.zone) ? 0 : 2) + (n.sight ? 1.5 : 0) + Math.random() * 3 - n.tried * 2;
     let best = null;
@@ -239,7 +254,7 @@ export function createRoam(ctx) {
   }
 
   return {
-    nodes, canWalk, route, nearest, pick,
+    nodes, canWalk, route, nearest, pick, street,
     get ready() { return jobs.length === 0; },
     get progress() { return total ? 1 - jobs.length / total : 1; },
     /** Test joins for up to `ms` milliseconds. Returns true when the graph is finished. */

@@ -13,7 +13,8 @@ const STEP = 1.0;            // the guest is set down this far in front of her
 export function pickCorner(ctx, m, def, last = null) {
   const world = ctx.world;
   const found = [];
-  const reach = (p) => { const d = flatDist(p, m.pos); return d > NEAR && d < FAR && Math.abs(p.y - m.pos.y) < 14 ? d : 0; };
+  const mine = (p) => !def.land || world.zoneAt(p) === def.land; // a crew stays in its own land
+  const reach = (p) => { const d = flatDist(p, m.pos); return d > NEAR && d < FAR && Math.abs(p.y - m.pos.y) < 14 && mine(p) ? d : 0; };
   if (def.takes.includes('view')) {
     for (const s of world.marks('PHOTO') || []) {
       const d = reach(s.pos);

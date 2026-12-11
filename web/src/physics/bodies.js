@@ -233,6 +233,7 @@ function mascotFor(m) {
 function mascotEligible(m, c, p) {
   if (c.never || !ctx.started) return !(c.why = 'never');
   if (c.fast > 0) return !(c.why = 'fast');
+  if (m.crew && !m.crew.physical(m)) return !(c.why = 'crew'); // only so many of a crew at once (people/crew.js)
   const range = c.on ? MASCOT_KEEP : MASCOT_RANGE;
   if (flat(p.x, p.z, m.pos.x, m.pos.z) > range || Math.abs(p.y - m.pos.y) > 8) return !(c.why = 'far');
   if (BUSY.has(m.state)) return !(c.why = 'hold');
@@ -402,7 +403,7 @@ function selectCrowd(p) {
   for (const [g, c] of crowd) if (!chosen.has(g)) c.leaving = true;
   if (ctx.rides?.active) return;
   // the mascots and the guest's own body come first
-  let free = maxBodies - alive - (player?.id ? 0 : 1) - [...mascots.values()].filter((c) => !c.id && !c.never).length;
+  let free = maxBodies - alive - (player?.id ? 0 : 1) - [...mascots.values()].filter((c) => !c.id && !c.never && !(c.m.crew && !c.m.crew.physical(c.m))).length;
   for (const g of chosen) {
     if (crowd.has(g)) { crowd.get(g).leaving = false; continue; }
     if (free <= 0) break;
