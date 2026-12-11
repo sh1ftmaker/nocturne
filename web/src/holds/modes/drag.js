@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { RIDE_OF } from '../director.js';
 
 function target(ctx, id) {
+  const own = ctx.mascots.get(id).dragTo?.(); // a wanderer has no land of her own: somewhere near
+  if (own) return own;
   const ride = RIDE_OF[id] && ctx.world.mark('RIDE', RIDE_OF[id]);
   if (ride) return { pos: ride.pos.clone(), ride: RIDE_OF[id] };
   if (id === 'princess') { const s = ctx.world.mark('SHOW', 'cabaret'); if (s) return { pos: s.pos.clone() }; }
@@ -44,6 +46,7 @@ export default {
     }
     h.say('drag_start');
     guest.setPose('dragged');
+    rig.L.curl = 0.8; // fingers closed on the wrist
     const trail = [m.pos.clone()];
     const behind = new THREE.Vector3().copy(p);
     const grip = new THREE.Vector3();
@@ -52,13 +55,13 @@ export default {
     h.tick = () => {
       // her left hand has the right wrist; the arm between them is straight
       grip.copy(rig.point('shoulderL')).lerp(guest.point('shoulderR'), 0.5);
-      grip.y = guest.root.position.y + 1.12;
+      grip.y = guest.root.position.y + (style.gripY || 1.12);
       rig.L.to(grip);
       guest.arm('R', grip);
       rig.want.twist = 0.25;
       // the guest follows the path she took, a pace and a bit behind
       if (trail[trail.length - 1].distanceTo(m.pos) > 0.25) trail.push(m.pos.clone());
-      let back = 0.8 + slow * 0.3;
+      let back = (style.back || 0.8) + slow * 0.3;
       let i = trail.length - 1;
       behind.copy(m.pos);
       while (i >= 0 && back > 0) {

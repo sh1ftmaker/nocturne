@@ -33,6 +33,7 @@ export default {
     };
     h.say('hug_start');
     rig.want.kneel = style.kneel;
+    rig.want.knees = style.knees || 0;
     rig.want.bend = style.bend;
     rig.want.lean = style.lean || 0;
     rig.want.crouch = style.crouch || 0;
@@ -40,7 +41,7 @@ export default {
     await h.wait(0.5);
 
     // in
-    guest.setPose('hugged');
+    guest.setPose(style.pose || 'hugged');
     const squeeze = { now: 0 };
     const arms = { ...EMBRACE, ...style.arms };
     h.attach((tr) => {
