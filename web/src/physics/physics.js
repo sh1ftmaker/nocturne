@@ -19,6 +19,16 @@
 //   phys.teleport(id, pos, yaw)            keeps pose, height above ground and (turned) velocities
 //   phys.reset(id, pos, yaw)               start standing again at pos
 //   phys.despawn(id)
+//
+//   The guest's own body (puppet.js): spawn('guest', { pos, yaw, puppet: true, knock, brace }) makes a body
+//   whose parts follow a pose instead of the controller:
+//   phys.drive(id, pose)                   Float32Array, per body in BODY_NAMES order: position 3, quaternion 4,
+//                                          velocity 3, angular velocity 3 (game frame), the pose shown now
+//   phys.mode(id, mode)                    'puppet' (follow the pose), 'ragdoll' (the controller has it: command,
+//                                          push, teleport... apply as for any character) or 'off' (out of the scene)
+//   phys.takeHits(id) -> { mode, j: [x, y, z] N s received since the last call, peak, knocked } | null
+//                                          a hit beyond `knock` N s (less the share `brace` against the body's own
+//                                          motion) turns it to 'ragdoll' by itself; knocked says it happened
 //   phys.frame(now) -> state               call once per rendered frame with performance.now(); advances the
 //                                          worker in real time and interpolates between the last two physics steps.
 //                                          frame() without an argument returns the latest step as is.
@@ -84,6 +94,7 @@ export async function createPhysics(opts = {}) {
   let spareBuf = null;
   let tickPending = false;
   const waiters = new Map();         // seq -> resolve, for advance()
+  const hits = new Map();            // puppet id -> what it received since takeHits()
   let clock = 0, lastNow = null, lag = 0;
   const out = { n: 0, ids: new Int32Array(maxBodies), data: new Float32Array(maxBodies * STRIDE), stride: STRIDE, t: 0, row: null };
   const rowOf = new Map();
@@ -98,6 +109,14 @@ export async function createPhysics(opts = {}) {
       latest = m; latestUsed = false;
       api.stats = m.stats;
       tickPending = false;
+      for (const p of m.puppets || []) {
+        const h = hits.get(p.id);
+        if (!h) { hits.set(p.id, p); continue; }
+        h.mode = p.mode;
+        h.j[0] += p.j[0]; h.j[1] += p.j[1]; h.j[2] += p.j[2];
+        h.peak = Math.max(h.peak, p.peak);
+        h.knocked = h.knocked || p.knocked;
+      }
       const w = waiters.get(m.seq);
       if (w) { waiters.delete(m.seq); w(); }
     } else if (m.type === 'idle') tickPending = false;
@@ -160,13 +179,24 @@ export async function createPhysics(opts = {}) {
   }
 
   Object.assign(api, {
-    spawn(kind, { pos = [0, 0, 0], yaw = 0, state = -1 } = {}) {
+    spawn(kind, { pos = [0, 0, 0], yaw = 0, state = -1, puppet = false, knock = 0, brace = 0 } = {}) {
       if (!kinds[kind]) throw new Error(`physics: unknown kind ${kind}`);
       if (alive.size >= maxBodies) throw new Error(`physics: maxBodies (${maxBodies}) reached`);
       const id = nextId++;
       alive.set(id, kind);
-      op({ op: 'spawn', id, kind, ...toP(pos), heading: yaw - HEADING_OFFSET, state });
+      op({ op: 'spawn', id, kind, ...toP(pos), heading: yaw - HEADING_OFFSET, state, puppet, knock, brace });
       return id;
+    },
+    drive(id, pose) {
+      // the pose shown now is where the body should be at the simulation time shown now
+      if (alive.has(id)) op({ op: 'drive', id, d: pose.slice(), t: clock - api.interp.lag });
+    },
+    mode(id, mode) { if (alive.has(id)) op({ op: 'mode', id, mode }); },
+    takeHits(id) {
+      const h = hits.get(id);
+      if (!h) return null;
+      hits.delete(id);
+      return h;
     },
     command(id, { speed = 0, yaw = 0 } = {}) {
       const k = kinds[alive.get(id)];
@@ -180,7 +210,7 @@ export async function createPhysics(opts = {}) {
     setGround(id, height) { op({ op: 'ground', id, h: height }); },
     teleport(id, pos, yaw) { op({ op: 'teleport', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     reset(id, pos, yaw) { op({ op: 'reset', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
-    despawn(id) { if (alive.delete(id)) op({ op: 'despawn', id }); },
+    despawn(id) { if (alive.delete(id)) { op({ op: 'despawn', id }); hits.delete(id); } },
     resetStats() { op({ op: 'resetStats' }); },
 
     frame(now) {
