@@ -11,6 +11,7 @@ import { fitHolds } from './vrmFit.js';
 import { pickCorner, pickRide } from './vrmPlaces.js';
 import { createFeel } from './vrmFeel.js';
 import { readyFar } from './farbody.js';
+import { compileShaders, frame } from './vrmLoad.js';
 import { clamp, dampAngle, flatDist, pick, rand, webURL, wrapAngle, yawTo } from './util.js';
 
 const STROLL = 0.8;       // of the speed at which her walk clip does not skate: an unhurried stride
@@ -69,7 +70,10 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
 
   const actor = new VrmActor(id, color, ctx);
   await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop, crew: !!crew, fine: def.fine });
-  if (crew) await readyFar(actor.root, () => new Promise((r) => setTimeout(r, 16)));
+  if (crew) {
+    await readyFar(actor.root, frame);
+    if (!crew.members.length) await compileShaders(ctx, actor.root);
+  }
 
   const roam = await roamOf(ctx);
   const root = actor.root;
@@ -341,6 +345,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   let age = rand(0, 60);
   let chatIn = rand(1, 8);
   let chatWith = null;
+  let leaveIn = 0;
   const _along = new THREE.Vector3();
   const _place = new THREE.Vector3();
   const _apart = new THREE.Vector3();
@@ -351,12 +356,13 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     m.comeRound = (run) => { path = []; setState('gather'); if (run) { actor.play('cheer'); feel.verb('wave'); } };
     m.giveRoom = (after, friendly = false) => {
       if (talk) endTalk(false, true);
-      if (!['gather', 'visit', 'notice', 'beside', 'talk', 'pause'].includes(m.state) || flatDist(m.pos, ctx.player.position) > 9) return;
+      if (m.state === 'held' || flatDist(m.pos, ctx.player.position) > 9) return;
       aloof = friendly ? 30 : 40;
       m.company = 0;
       path = [];
-      setState('pause', 0.8 + after);
-      if (friendly) setTimeout(() => { if (m.state === 'pause' && !actor.shot) actor.play('wave'); }, after * 600);
+      setState('leave', 6);
+      leaveIn = after;
+      if (friendly) setTimeout(() => { if (m.state === 'leave' && !actor.shot) actor.play('wave'); }, after * 600);
     };
   }
 
@@ -458,6 +464,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         break;
 
       case 'travel': {
+        if (crew && (m.declined > 0 || crew.full) && path.length > 1 && flatDist(path[0].p, p) < 4.5) path.shift(); // round the guest
         const next = path[0];
         if (!next) {
           recent = [dest?.zone, ...recent].filter(Boolean).slice(0, 2);
@@ -566,6 +573,17 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         break;
       }
 
+      case 'leave': { // giving the guest room: a moment, then off, away from them
+        leaveIn -= dt;
+        if (leaveIn > 0) { if (dist < NOTICE) faceP(3); break; }
+        if (dist > 7.5 || m.timer <= 0 || m.stuck > 1.2) { setState('pause', rand(0.5, 2)); break; }
+        // straight away from the guest, fanning out a little
+        const a = yawTo(p, m.pos) + (m.nth % 3 - 1) * 0.45;
+        _place.set(p.x + Math.sin(a) * 9, m.pos.y, p.z + Math.cos(a) * 9);
+        env.walk(m, _place, 1.7, dt, 0.3);
+        break;
+      }
+
       case 'beside': { // walking with the guest
         if (!free || dist > 12 || m.timer <= 0 || m.stuck > 1.6 || env.riding()) {
           if (free && dist < 6) partWays(); else setState('pause', 1.5);
@@ -581,8 +599,9 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
       }
 
       case 'talk':
-        // she comes to a talking distance, as the six do (mascots.js beginTalk)
-        if (dist > 2.7 && dist < 7.5 && m.stuck < 0.8) env.walk(m, p, dist > 4 ? 1.9 : 1.3, dt, 2.2);
+        // she comes to a talking distance, as the six do (mascots.js beginTalk); but not while she waits for an
+        // answer: the guest stepping back or closer is one, and following would undo it
+        if (!ctx.together?.gestures.waiting && dist > 2.7 && dist < 7.5 && m.stuck < 0.8) env.walk(m, p, dist > 4 ? 1.9 : 1.3, dt, 2.2);
         faceP(6);
         if (dist > 7.5 || env.riding()) endTalk(true);
         break;
@@ -597,12 +616,14 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         setState('pause', Math.max(1.2, m.timer));
     }
 
-    if (crew && m.state !== 'held' && !m.phys?.on) {
+    if (crew && m.state !== 'held' && m.state !== 'talk' && !m.phys?.on) {
       const d = crew.apart(m, _apart);
       if (d > 0.01) { const k = Math.min(d, 0.9 * dt) / d; ctx.world.walk?.(m.pos, _apart.x * k, _apart.z * k, 0.45); }
     }
     // she does not crowd a guest, and a guest cannot walk through her
-    if (m.state !== 'held' && dist < 1.15 && dist > 0.01) {
+    // (a crew passes at three metres after a no, and stays out of a ring that is full)
+    const berth = !crew || crew.round.includes(m) ? 1.15 : m.declined > 0 ? 3 : crew.full ? 4.4 : 1.15;
+    if (m.state !== 'held' && dist < berth && dist > 0.01) {
       const d = Math.max(0.05, Math.hypot(m.pos.x - p.x, m.pos.z - p.z));
       const bx = ((m.pos.x - p.x) / d) * 1.1 * dt;
       const bz = ((m.pos.z - p.z) / d) * 1.1 * dt;

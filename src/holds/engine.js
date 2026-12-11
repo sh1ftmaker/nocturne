@@ -65,6 +65,10 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     h.struggle.level = Math.min(1, h.struggle.level + 0.22);
   });
 
+  // A crew (people/crew.js) takes a clear no even while one of them has you: h.no, and the mode lets go as soon as
+  // it decently can. Nobody else does; their holds end on their own condition.
+  bus.on('guest:verb', ({ verb }) => { if (verb === 'shake' && h?.m.crew) h.no = h.result.no = true; });
+
   function rigOf(m) {
     let rig = rigs.get(m.id);
     if (!rig) {
@@ -97,7 +101,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       style: { ...(mode.styles?.default || {}), ...(mode.styles?.[m.id] || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
       t: 0, alive: true, seized: false, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
-      cam: null, tick: null, others: [], next: null, props: [], look: orbit,
+      no: false, cam: null, tick: null, others: [], next: null, props: [], look: orbit,
       tr: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), byHips: false },
       _attach: null, _from: null, _blend: 1, _blendTime: 0.5, _vignette: 0, vignetteNow: 0,
 
@@ -228,7 +232,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
           const stop = Math.max(0.3, path.length - to);
           await c.until(() => {
             const v = typeof speed === 'function' ? speed() : speed;
-            return ctx.mascots.walk(m, goal, Math.min(v, 6), c.dt, stop) || m.stuck > 1.5;
+            return ctx.mascots.walk(m, goal, Math.min(v, 6), c.dt, stop) || m.stuck > 1.5 || c.no;
           }, 60);
           m.moving = 0;
           return;
@@ -242,7 +246,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
           m.pos.set(_v.x, world.ground(_v.x, _v.z, _v.y + 0.5), _v.z);
           if (dir.lengthSq() > 1e-6) m.yaw = dampAngle(m.yaw, Math.atan2(dir.x, dir.z), 7, c.dt);
           m.moving = v;
-          return s >= to - 0.01;
+          return s >= to - 0.01 || c.no;
         }, 240);
         m.moving = 0;
       },
@@ -259,14 +263,14 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
         const p = player.position;
         const dist = () => Math.hypot(p.x - m.pos.x, p.z - m.pos.z);
         const got = await c.until(() => {
-          if (dist() <= reach + 0.1) return true;
+          if (dist() <= reach + 0.1 || c.no) return true;
           const k = c.dt * speed;
           ctx.mascots.walk(m, p, speed, c.dt, reach);
           if (m.stuck > 0.6 && dist() < 4) m.pos.lerp(_v.copy(p).setY(m.pos.y), Math.min(1, k * 0.5));
           return false;
         }, timeout);
         m.moving = 0;
-        if (!got && dist() > 4.5) return false;
+        if (c.no || (!got && dist() > 4.5)) return false;
         c.seize();
         // settle at arm's length, square on
         const yaw = yawTo(m.pos, p);
@@ -353,7 +357,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     }
     cleanup(c, cancelled);
     h = null;
-    if (!cancelled && !c.result.fled) {
+    if (!cancelled && !c.result.fled && !c.result.no) {
       heart.note(id, kind);
       heart.warm(id, mode.warmth ?? 2);
       heart.tonight.held++;
@@ -462,7 +466,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     start,
     rigOf,
     pickLine,
-    get active() { return h ? { kind: h.kind, id: h.id, seized: h.seized, struggle: h.struggle.level } : null; },
+    get active() { return h ? { kind: h.kind, id: h.id, no: !!h.no, seized: h.seized, struggle: h.struggle.level } : null; },
     /** Seconds of game time since the last hold ended. */
     get quiet() { return h ? 0 : clock - ended; },
     get lastKind() { return lastKind; },

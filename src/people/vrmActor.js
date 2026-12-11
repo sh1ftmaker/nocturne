@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { HEIGHT } from './actor.js';
 import { retargetClips } from './vrmRetarget.js';
-import { dressPBR, openVRM, uploadTextures } from './vrmLoad.js';
+import { dressPBR, frame, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { isTouch } from '../core/touch.js';
 
@@ -297,10 +297,14 @@ export class VrmActor {
       walkLocal = known.walkLocal;
     } else if (source?.scene) {
       try {
-        const r = retargetClips(source, vrm, { names: CLIPS, armDrop });
-        clips = r.clips;
-        if (r.walkSpeed > 0.2) walkLocal = r.walkSpeed;
-        this.stats.retarget = r.info;
+        // (a crew arrives while the guest is walking about: one clip a frame, not all at once)
+        for (const names of pack ? CLIPS.map((n) => [n]) : [CLIPS]) {
+          const r = retargetClips(source, vrm, { names, armDrop });
+          Object.assign(clips, r.clips);
+          if (r.walkSpeed > 0.2) walkLocal = r.walkSpeed;
+          this.stats.retarget = r.info;
+          if (pack) await frame();
+        }
       } catch (e) {
         console.warn(`[mascots] ${this.id}: clips could not be retargeted:`, e);
       }

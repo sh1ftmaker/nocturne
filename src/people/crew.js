@@ -3,7 +3,11 @@
 // whose turn it is to talk and who may crowd round the guest. They are one character: one set of lines, one
 // memory of the guest, and one answer. A no to any of them is a no to all.
 //
+// A no is a shake, a step back from the ring or walking off from it; people/wanderer.js adds the ones given to a
+// question, and holds/engine.js a shake while one of them has the guest.
+//
 // The file is fetched only when the guest comes near their land, and read once (people/vrmLoad.js).
+import * as THREE from 'three';
 import { bodiesOf } from './vrmCast.js';
 import { createWanderer, roamOf } from './wanderer.js';
 import { setSheen } from './vrmLoad.js';
@@ -17,6 +21,7 @@ const RING = 2.3;       // metres from the guest
 // where they stand, in radians from straight ahead of the guest: a half circle, so the way out behind is open
 // and there is a gap of more than a metre between any two
 const PLACES = [0.42, -0.42, 1.25, -1.25];
+const BACK = 0.8;       // metres the guest steps back from them: a no
 const NO_FOR = 75;      // seconds they all keep their hands to themselves after a no
 const PHYSICAL = { desktop: 4, low: 2, touch: 1 }; // how many of them may have a physical body at once
 // places beside and behind the one who leads: [left, ahead] metres
@@ -36,6 +41,7 @@ export function createCrew(ctx, env, def, join) {
   let round = [];      // who is crowding round the guest, in the order of PLACES
   let facing = 0;      // the way the guest faced when the first of them came
   let roundFor = 0;
+  const stood = new THREE.Vector3(); // where the guest stood when they came: the ring keeps to it, not to the guest
   let strayed = 0;
   let wasLow = null;
 
@@ -59,7 +65,7 @@ export function createCrew(ctx, env, def, join) {
 
     physical: (m) => physical.has(m),
     /** Only one of them talks to the guest at a time. */
-    mayTalk: (m) => declined <= 0 && !members.some((o) => o !== m && (o.state === 'talk' || o.state === 'hold')),
+    mayTalk: (m) => declined <= 0 && (!crew.full || round.includes(m)) && !members.some((o) => o !== m && (o.state === 'talk' || o.state === 'hold')),
 
     /** Whom she walks with: the first of her group who is free to lead, or null when that is herself. */
     leader(m) {
@@ -93,12 +99,13 @@ export function createCrew(ctx, env, def, join) {
     place(m, out) {
       const i = round.indexOf(m);
       if (i < 0) return null;
-      const p = ctx.player.position;
+      const p = stood;
       const a = facing + PLACES[i];
       return out.set(p.x + Math.sin(a) * RING, p.y, p.z + Math.cos(a) * RING);
     },
     /** Those standing with the guest. */
     get round() { return round; },
+    get full() { return round.length >= ROUND; },
 
     /** Every frame, loaded or not. */
     update(dt) {
@@ -128,7 +135,13 @@ export function createCrew(ctx, env, def, join) {
         const p = ctx.player.position;
         const off = !ctx.holds?.active && round.every((m) => flatDist(m.pos, p) > 4.6) && roundFor > 3;
         strayed = off ? strayed + dt : 0;
-        if (strayed > 0.8) { strayed = 0; crew.no(40); }
+        if (strayed > 0.8) { strayed = 0; crew.no(NO_FOR); }
+        else if (!ctx.holds?.active && round.length) {
+          // a step back from them (the ring is a half circle ahead of `facing`) is a no, whoever asked
+          const back = (stood.x - p.x) * Math.sin(facing) + (stood.z - p.z) * Math.cos(facing);
+          if (back > BACK) crew.no(NO_FOR);
+          else if (env.lingering() > 1.2) stood.copy(p);
+        }
       }
     },
     load,
@@ -152,18 +165,20 @@ export function createCrew(ctx, env, def, join) {
     round = round.filter((m) => m.state === 'gather' || m.state === 'talk');
     const free = !env.busy() && declined <= 0 && !env.riding();
     if (!free) { if (!ctx.holds?.active) round = []; return; }
+    // (one who is already talking to the guest keeps her place)
     const near = members.filter((m) => flatDist(m.pos, p) < 6 && Math.abs(m.pos.y - p.y) < 2 && m.wants?.());
     if (!round.length) {
       if (near.length < 2 || env.lingering() < 0.6) return;
       facing = ctx.player.heading ?? ctx.player.yaw;
       roundFor = 0;
+      stood.copy(p);
     } else if (roundFor > 45) { for (const m of round) m.giveRoom?.(rand(0, 1), true); round = []; return; }
-    const come = members.filter((m) => !round.includes(m) && flatDist(m.pos, p) < COME && Math.abs(m.pos.y - p.y) < 3 && m.wants?.())
+    const come = members.filter((m) => !round.includes(m) && flatDist(m.pos, p) < COME && Math.abs(m.pos.y - p.y) < 3 && (m.wants?.() || m.state === 'talk'))
       .sort((a, b) => flatDist(a.pos, p) - flatDist(b.pos, p));
     while (round.length < ROUND && come.length) {
       const m = come.shift();
       round.push(m);
-      m.comeRound?.(flatDist(m.pos, p) > 8);
+      if (m.state !== 'talk') m.comeRound?.(flatDist(m.pos, p) > 8);
     }
   }
 

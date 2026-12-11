@@ -91,7 +91,7 @@ export default {
     await walking;
 
     // down, at her corner
-    await h.herTurn(yawTo(m.pos, nook.pos) + Math.PI, 0.5);
+    if (!h.no) await h.herTurn(yawTo(m.pos, nook.pos) + Math.PI, 0.5);
     rig.want.bend = 0.5;
     rig.want.crouch = 0.25;
     await h.wait(0.35);
@@ -99,7 +99,7 @@ export default {
     if (grip.neck) { grip.neck = null; guest.arm('R', null); }
     const spot = h.at(0, 0, 1.0);
     h.stand(spot, m.yaw + Math.PI, 0.6);
-    h.say('carry_down');
+    h.say(h.no ? 'let_go' : 'carry_down');
     await h.wait(0.6);
     h.tick = null;
     rig.rest();
