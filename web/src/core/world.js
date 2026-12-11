@@ -1,6 +1,7 @@
 // Manifest, zone geometry, marks, paths and 2D collision.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CHARACTER, capTextures, turns } from './phone.js';
 import { lod, setLod, lodZone, NB } from './lod.js';
 
 export const ZONES = ['hub', 'court', 'hexwood', 'circuit', 'lagoon', 'revue'];
@@ -23,7 +24,8 @@ const PROP_RADIUS = {
 };
 
 export async function createWorld({ scene, onProgress = () => {} }) {
-  const loader = new GLTFLoader();
+  const loader = capTextures(new GLTFLoader(), CHARACTER);
+  const oneByOne = turns(1); // on a phone a land is read before the next one is fetched
   const manifest = [];
   const nodes = new Map();
   const zoneRoots = {};
@@ -110,7 +112,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   const farIndex = lodOff ? null
     : fetch('assets/glb/far/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   await Promise.all(ZONES.map(async (z) => {
-    const [gltf, stamp] = await loadStamped(`assets/glb/${z}.glb`);
+    const [gltf, stamp] = await oneByOne(() => loadStamped(`assets/glb/${z}.glb`));
     if (stamps[z]) stamps[z].glb = stamp;
     step('Building the lands');
     if (!gltf) return;
@@ -141,7 +143,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
       if (!zoneRoots[z]) return;
       if (!(e && same(stamps[z]?.glb, e.source?.glb) && same(stamps[z]?.manifest, e.source?.manifest))) { stale.push(z); return; }
       // loaded here, before anything is built on it: a land either has its far version or is left alone
-      const gltf = await loader.loadAsync(`assets/glb/far/${e.file}?v=${e.built || 0}`).catch(() => null);
+      const gltf = await oneByOne(() => loader.loadAsync(`assets/glb/far/${e.file}?v=${e.built || 0}`)).catch(() => null);
       if (gltf) farZones.set(z, { ...e, gltf });
       else stale.push(z);
     }));

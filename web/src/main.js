@@ -14,6 +14,7 @@ import { createTitle } from './core/title.js';
 import { createPause } from './core/pause.js';
 import { createTouch } from './core/touch.js';
 import { loadPark } from './play/common.js';
+import { keepInMemory } from './core/phone.js';
 
 const MODULES = [
   'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', '../physics/bodies', 'mascots', 'together', 'guests', 'rides', 'shows',
@@ -41,6 +42,7 @@ async function boot() {
     get started() { return started; },
   };
   window.__nk = ctx; // console debugging
+  keepInMemory(ctx);
   ctx.audio = wrapAudio(null);
   ctx.audio = await loadAudio(ctx);
   ctx.ui = createUI({ root: document.getElementById('ui'), canvas, bus, audio: ctx.audio });

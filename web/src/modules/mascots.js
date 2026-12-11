@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Actor } from '../people/actor.js';
 import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
 import { VRM_CAST } from '../people/vrmCast.js';
+import { SAFE } from '../core/phone.js';
 import { createCrew } from '../people/crew.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
@@ -485,7 +486,7 @@ export default {
     };
     import('../people/wanderer.js').then(async ({ createWanderer }) => {
       for (const def of VRM_CAST) {
-        if (def.count) continue;
+        if (def.count || SAFE) continue;
         try {
           const m = await createWanderer(ctx, wanderEnv, def);
           list.push(m);
@@ -498,7 +499,7 @@ export default {
 
     // a crew waits until the guest is near its land (?hold=kind:<one of them> or ?cast=<id> fetches it at once)
     const ask = new URLSearchParams(location.search);
-    for (const def of VRM_CAST.filter((d) => d.count)) {
+    for (const def of VRM_CAST.filter((d) => d.count && !SAFE)) {
       const crew = createCrew(ctx, wanderEnv, def, (m) => { list.push(m); byId.set(m.id, m); });
       crews.push(crew);
       if (ask.get('cast') === def.id || (ask.get('hold') || '').includes(`:${def.id}_`)) ctx.bus.on('park:ready', () => crew.load());

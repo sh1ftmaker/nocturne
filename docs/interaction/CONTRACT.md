@@ -53,6 +53,9 @@ The action, in order:
 | `web/src/holds/route.js`, `spots.js` | Walking routes; her corner (the DATE nook marks) |
 | `web/src/modules/together.js` | Builds all of the above; publishes `ctx.together`, `ctx.heart`, `ctx.holds`, `ctx.talk` |
 | `web/src/people/vrmCast.js` | The VRM mascots, one entry each: file, words, temperament, what she does and how (see Adding a VRM mascot) |
+
+After adding or replacing a file in `web/assets/vrm/`, run `python3 tools/phone_vrm.py <name>`: it writes the
+reduced copy that phones load (`web/assets/vrm/phone/`, see `web/src/core/phone.js`).
 | `web/src/people/vrmLoad.js`, `vrmActor.js` | Reads a .vrm once however many bodies it has, compiles its shaders a mesh a frame; plays the park's clips on it, measures it (`actor.body`), hair springs, blinking, gaze, mouth, fingers |
 | `web/src/people/vrmFeel.js` | What her face and head do about the guest: the moods and when each comes |
 | `web/src/people/vrmFit.js`, `vrmPlaces.js` | Each hold's numbers worked out from her measurements; where she takes the guest |
