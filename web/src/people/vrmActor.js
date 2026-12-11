@@ -170,7 +170,7 @@ export class VrmActor {
     this.actions = {};
     this.mixer = null;
     this.vrm = null;
-    this.layers = [];
+    this.layers = []; // poses laid over the clips on the normalized bones: { restore(), apply(dt) } (physics/retarget.js)
     this.poster = null;
     this.standin = null;
     this.speed = 0;
@@ -457,6 +457,7 @@ export class VrmActor {
     const t0 = performance.now();
 
     if (this.current && this.current === this.actions.walk) this.current.timeScale = clamp(this.speed / this.walkSpeed, 0.55, 2.2);
+    for (const l of this.layers) l.restore();
     this.mixer.update(dt);
 
     if (level === 1) {
@@ -468,6 +469,7 @@ export class VrmActor {
         for (const k in this.face) this.face[k] = 0;
         this.asleep = true;
       }
+      for (const l of this.layers) l.apply(dt);
       vrm.humanoid.update();
       this.stats.ms = performance.now() - t0;
       return;
@@ -514,6 +516,7 @@ export class VrmActor {
       b.node.quaternion.premultiply(_q.multiply(_q2));
     }
 
+    for (const l of this.layers) l.apply(dt);
     vrm.humanoid.update();
     root.updateMatrixWorld(true);
 

@@ -16,7 +16,7 @@ import { createTouch } from './core/touch.js';
 import { loadPark } from './play/common.js';
 
 const MODULES = [
-  'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', 'mascots', 'together', 'guests', 'rides', 'shows',
+  'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', '../physics/bodies', 'mascots', 'together', 'guests', 'rides', 'shows',
   'games', 'shops', 'journal', 'photo', '../light/index', 'post',
 ];
 const params = new URLSearchParams(location.search);

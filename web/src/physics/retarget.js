@@ -15,6 +15,14 @@
 //
 // The hips go where the pelvis is, its height above `ground` scaled by `scale` (the game skeleton's hip
 // height over the MJCF root height), so the feet meet the ground whatever the proportions.
+//
+// Posture. The trained controllers hold the neck flexed 15-19 degrees down from the torso at all times and lean
+// the torso 6-12 degrees further forward when they walk, so a straight copy looks at the ground. Two visual
+// corrections, both about the character's own left-right axis: a constant upward pitch split between the
+// neck and the head (KINDS neckLift), and a share (SPINE_SHARE) of the torso lean beyond the standing lean
+// taken back on the chest bones (carried by the neck, head and clavicles, not by the arms). Both fade out over
+// 0.3 s while the character is down or getting up, or its torso is tipped more than 35 degrees, so falls and
+// get-ups stay as simulated.
 // `weight` cross-fades between the pose already on the skeleton (the clips) and the physics pose.
 //
 // Usage:
@@ -33,10 +41,17 @@ export const STRIDE = 7;
 const B = Object.fromEntries(BODIES.map((n, i) => [n, i]));
 
 // standing height of the pelvis body origin (the hip joints) in each trained body, metres
+// standLean: the torso's forward lean when standing (degrees, measured on the stand clips); neckLift: the
+// upward pitch given back to the neck and head (degrees)
 export const KINDS = {
-  mascot: { rootHeight: 1.14 },
-  guest178: { rootHeight: 0.9739 },
+  mascot: { rootHeight: 1.14, standLean: 2.1, neckLift: 18 },
+  guest178: { rootHeight: 0.9739, standLean: 1.7, neckLift: 19 },
 };
+const DEG = Math.PI / 180;
+const SPINE_SHARE = 0.8;          // of the walking lean beyond standLean taken back on the chest
+const SPINE_MAX = 12 * DEG;
+const UPRIGHT_COS = Math.cos(35 * DEG); // torso tipped further than this: no corrections
+const FIX_FADE = 0.3;             // seconds
 
 // which way a limb body points in the MJCF zero pose, game frame (character facing +X, its left is -Z)
 const LIMB_DIR = {
@@ -88,6 +103,10 @@ const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const _m = new THREE.Matrix4();
+const _fwd = new THREE.Vector3();
+const _left = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _fixT = new THREE.Quaternion();
 
 /** Bones of `root` by role, from a name table (MIXAMO, CC); a "mixamorig" or "prefix:" prefix is ignored. */
 export function findRoles(root, table) {
@@ -143,6 +162,8 @@ export class PhysRig {
     this.ground = 0;
     this.data = null;
     this.offset = 0;
+    this.flags = -1;
+    this.fix = 1;           // weight of the posture corrections (eased)
     this.Q = BODIES.map(() => new THREE.Quaternion());
     this.applied = false;
 
@@ -235,6 +256,27 @@ export class PhysRig {
       return e;
     });
 
+    // posture corrections: the share of the spine and neck lift each bone posed from the bodies carries (its
+    // own share plus its corrected ancestors'); bones kept at rest under a parent inherit it by themselves
+    const lifted = spineChain.slice(-2);
+    const own = (role) => {
+      if (lifted.includes(role)) return [1 / lifted.length, 0];
+      if (role === 'neck') return [0, 0.5];
+      if (role === 'head') return [0, roles.neck ? 0.5 : 1];
+      return [0, 0];
+    };
+    for (const e of this.entries) {
+      e.fs = 0; e.fn = 0;
+      if (e.type === REST || /(Upper|Lower)(Arm|Leg)$|Hand$|Foot$/.test(e.role)) continue;
+      for (let n = e; n; n = n.parent >= 0 ? this.entries[n.parent] : null) {
+        const [s, k] = own(n.role);
+        e.fs += s; e.fn += k;
+        if (n !== e && /(Upper|Lower)(Arm|Leg)$|Hand$|Foot$/.test(n.role)) break;
+      }
+    }
+    this.standLean = KINDS[kind].standLean * DEG;
+    this.neckLift = KINDS[kind].neckLift * DEG;
+
     // hips: where the hip joints' midpoint is (the pelvis body origin), plus the bind offset to the hips bone
     const mid = rest(roles.leftUpperLeg).p.clone().add(rest(roles.rightUpperLeg).p).multiplyScalar(0.5);
     this.hipHeight = mid.y;
@@ -243,10 +285,14 @@ export class PhysRig {
     this.hipsSaved = new THREE.Vector3();
   }
 
-  /** This character's bodies: `data` (Float32Array, STRIDE floats per body from `offset`), kept by reference. */
-  set(data, offset = 0) {
+  /**
+   * This character's bodies: `data` (Float32Array, STRIDE floats per body from `offset`), kept by reference.
+   * `flags`: index in `data` of the down flag, gettingUp after it (physics.js OFF_DOWN), or -1 for none.
+   */
+  set(data, offset = 0, flags = -1) {
     this.data = data;
     this.offset = offset;
+    this.flags = flags;
   }
 
   /** Ease `weight` to `to` (0 animation .. 1 physics) over `seconds`, as apply(dt) runs. */
@@ -282,6 +328,25 @@ export class PhysRig {
     hp.updateWorldMatrix(true, false);
     hp.matrixWorld.decompose(_v, _pq, _s);
 
+    // posture corrections about the character's left (pelvis heading); a positive turn about it pitches down
+    _fwd.set(1, 0, 0).applyQuaternion(Q[0]);
+    _fwd.y = 0;
+    if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, 1);
+    _fwd.normalize();
+    _left.set(_fwd.z, 0, -_fwd.x);
+    _up.set(0, 1, 0).applyQuaternion(Q[1]);
+    const lean = Math.atan2(_up.x * _fwd.x + _up.z * _fwd.z, _up.y);
+    const f = this.flags;
+    const fallen = f >= 0 && (d[f] > 0 || d[f + 1] > 0);
+    const fixTo = fallen || _up.y < UPRIGHT_COS ? 0 : 1;
+    if (this.fix !== fixTo) {
+      const step = dt / FIX_FADE;
+      this.fix = this.fix < fixTo ? Math.min(fixTo, this.fix + step) : Math.max(fixTo, this.fix - step);
+    }
+    const fix = this.fix;
+    const spineFix = fix * Math.min(SPINE_MAX, Math.max(0, (lean - this.standLean) * SPINE_SHARE));
+    const neckFix = fix * this.neckLift;
+
     const entries = this.entries;
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
@@ -294,6 +359,10 @@ export class PhysRig {
       } else {
         if (e.type === BODY) e.W.multiplyQuaternions(Q[e.a], e.C);
         else e.W.slerpQuaternions(Q[e.a], Q[e.b], e.t).multiply(e.C);
+        if ((e.fs || e.fn) && fix > 0) {
+          _fixT.setFromAxisAngle(_left, -(spineFix * e.fs + neckFix * e.fn));
+          e.W.premultiply(_fixT);
+        }
         _q.copy(pw).invert().multiply(e.W);
       }
       if (w >= 1) bone.quaternion.copy(_q);
