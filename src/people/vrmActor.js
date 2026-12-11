@@ -26,6 +26,7 @@ const CLIPS = ['idle', 'walk', 'wave', 'blowkiss', 'curtsy', 'beckon', 'giggle',
 const FULL_RANGE = 42;   // metres: springs, face and eyes run inside this
 const LOOK_RANGE = 8.5;  // she notices the guest inside this
 const LOOK_KEEP = 10.5;  // and lets go beyond this
+const WIND = 1.5;        // m/s of her own travel that hair and cloth feel; faster than that they come along
 const DEG = Math.PI / 180;
 
 // Expression weights per mood. The custom brow / eye / mouth shapes are mixed rather than the presets, so
@@ -50,6 +51,19 @@ const ANIM_MOOD = {
 const MOUTH = /mouth/;
 const VISEMES = ['aa', 'ih', 'ou', 'ee', 'oh'];
 const VOWEL = { a: 'aa', e: 'ee', i: 'ih', o: 'oh', u: 'ou', y: 'ih' };
+
+// the names the hold rig asks for (mascotRig.js: the six's skeletons) -> VRM humanoid bones
+const RIG_BONES = { Hips: 'hips', Spine: 'spine', Spine1: 'chest', Spine2: 'upperChest', Neck: 'neck', Head: 'head' };
+for (const s of ['Left', 'Right']) {
+  const v = s.toLowerCase();
+  Object.assign(RIG_BONES, {
+    [`${s}Arm`]: `${v}UpperArm`, [`${s}ForeArm`]: `${v}LowerArm`, [`${s}Hand`]: `${v}Hand`, [`${s}HandMiddle1`]: `${v}MiddleProximal`,
+    [`${s}UpLeg`]: `${v}UpperLeg`, [`${s}Leg`]: `${v}LowerLeg`, [`${s}Foot`]: `${v}Foot`,
+  });
+}
+// degrees each finger joint bends from flat to a fist
+const FIST = { Proximal: [4, 74], Intermediate: [5, 88], Distal: [4, 52] };
+const REST_CURL = 0.22; // hanging at her side
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RIGHT = new THREE.Vector3(1, 0, 0);
@@ -192,6 +206,7 @@ export class VrmActor {
     this.speech = null;      // { t, duration, env, vowels }
     this.mouth = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
     // level of detail
+    this.hands = null; // { L: { joints, curl }, R }: see fingers()
     this.level = 2;
     this.wake = true;
     this.last = new THREE.Vector3(1e9, 0, 0);
@@ -233,6 +248,10 @@ export class VrmActor {
     model.updateMatrixWorld(true);
     const head = vrm.humanoid.getRawBoneNode('head');
     const hp = head.getWorldPosition(new THREE.Vector3());
+    const joint = (n) => vrm.humanoid.getNormalizedBoneNode(n)?.getWorldPosition(new THREE.Vector3());
+    const sh = joint('leftUpperArm'), hip = joint('leftUpperLeg'), ribs = joint('chest') || joint('spine'), knee = joint('leftLowerLeg');
+    // her outline from the front: how far the chest, the belly and the skirt stand out before her spine
+    const out = { chest: -Infinity, belly: -Infinity, skirt: -Infinity, pad: -Infinity };
     let floor = Infinity;
     let crown = -Infinity;
     let top = -Infinity;
@@ -245,6 +264,12 @@ export class VrmActor {
         _v.applyMatrix4(o.matrixWorld);
         if (_v.y < floor) floor = _v.y;
         if (_v.y > top) top = _v.y;
+        const ax = Math.abs(_v.x - hp.x);
+        if (ax < Math.abs(sh.x - hp.x) * 0.95) {
+          const band = _v.y > sh.y ? null : _v.y > ribs.y ? 'chest' : _v.y > hip.y ? 'belly' : _v.y > knee.y ? 'skirt' : null;
+          if (band && _v.z > out[band]) out[band] = _v.z;
+        }
+        if (Math.abs(ax - Math.abs(sh.x - hp.x)) < 0.05 && Math.abs(_v.z - sh.z) < 0.07 && _v.y > out.pad) out.pad = _v.y;
         if (_v.y > crown && Math.hypot(_v.x - hp.x, _v.z - hp.z) < 0.05) crown = _v.y;
       }
     });
@@ -257,6 +282,19 @@ export class VrmActor {
       crownScaled: +((crown - floor) * k).toFixed(3), topScaled: +((top - floor) * k).toFixed(3),
       walkSpeed: +this.walkSpeed.toFixed(3),
     };
+
+    // what the holds need to know of her, in park metres from the ground under her (people/vrmFit.js)
+    {
+      const d = (a, b) => (joint(a) && joint(b) ? joint(a).distanceTo(joint(b)) * k : 0);
+      const up = (y) => (y - floor) * k;
+      this.body = {
+        shoulder: up(sh.y), half: Math.abs(sh.x - hp.x) * k, hip: up(hip.y), head: up(hp.y), ribs: up(ribs.y),
+        arm: d('leftUpperArm', 'leftLowerArm') + d('leftLowerArm', 'leftHand'), hand: d('leftHand', 'leftMiddleDistal') || 0.2,
+        chest: Math.max(0.1, out.chest * k), belly: Math.max(0.1, out.belly * k), skirt: Math.max(0.1, out.skirt * k),
+        pad: clamp(up(out.pad), up(sh.y) + 0.05, up(sh.y) + 0.13), // the top of her shoulder, armour and all (hair lies higher)
+      };
+      this.stats.body = Object.fromEntries(Object.entries(this.body).map(([n, v]) => [n, +v.toFixed(3)]));
+    }
 
     const holder = new THREE.Group();
     holder.scale.setScalar(k);
@@ -319,10 +357,54 @@ export class VrmActor {
       }
     }
     this.neck = ['upperChest', 'neck', 'head'].map((n, i) => ({ node: vrm.humanoid.getNormalizedBoneNode(n), share: [0.15, 0.35, 0.5][i] })).filter((b) => b.node);
+    this.findHands();
     this.fadeTo('idle', 0);
     this.mixer.update(0);
     vrm.humanoid.update();
     return this;
+  }
+
+  // ---------------------------------------------------------------- hands
+
+  /** The normalized bone for one of the hold rig's names, or null (mascotRig.js). */
+  findBone(name) {
+    return (RIG_BONES[name] && this.vrm?.humanoid.getNormalizedBoneNode(RIG_BONES[name])) || null;
+  }
+
+  findHands() {
+    const h = this.vrm.humanoid;
+    this.hands = {};
+    for (const [key, side, sign] of [['L', 'left', -1], ['R', 'right', 1]]) {
+      const joints = [];
+      for (const finger of ['Index', 'Middle', 'Ring', 'Little']) {
+        for (const seg of ['Proximal', 'Intermediate', 'Distal']) {
+          const node = h.getNormalizedBoneNode(side + finger + seg);
+          const more = finger === 'Little' ? 5 : finger === 'Index' ? -4 : 0; // fingers never bend quite alike
+          if (node) joints.push({ node, axis: new THREE.Vector3(0, 0, sign), from: FIST[seg][0] + more * 0.5, to: FIST[seg][1] + more });
+        }
+      }
+      for (const [seg, from, to] of [['Metacarpal', 10, 34], ['Proximal', 4, 30], ['Distal', 4, 34]]) {
+        const node = h.getNormalizedBoneNode(`${side}Thumb${seg}`);
+        if (node) joints.push({ node, axis: new THREE.Vector3(0, -sign, 0), from, to });
+      }
+      this.hands[key] = { joints, hand: h.getNormalizedBoneNode(`${side}Hand`), curl: -1 };
+    }
+  }
+
+  /** Fingers of one hand ('L' | 'R'): curl 0 flat to 1 a fist, `weight` of it over how they hang at rest. */
+  fingers(key, curl, weight = 1) {
+    const hand = this.hands?.[key];
+    if (!hand) return;
+    const c = REST_CURL + (curl - REST_CURL) * weight;
+    if (Math.abs(c - hand.curl) < 0.002) return;
+    hand.curl = c;
+    for (const j of hand.joints) j.node.quaternion.setFromAxisAngle(j.axis, (j.from + (j.to - j.from) * c) * DEG);
+  }
+
+  /** The way a palm faces, in the world (the normalized hand's palm is down in a T-pose). */
+  palm(key, out) {
+    const hand = this.hands?.[key]?.hand;
+    return hand ? out.set(0, -1, 0).applyQuaternion(hand.getWorldQuaternion(_q)) : null;
   }
 
   // ---------------------------------------------------------------- clips (as in actor.js)
@@ -457,9 +539,9 @@ export class VrmActor {
     const t0 = performance.now();
 
     if (this.current && this.current === this.actions.walk) this.current.timeScale = clamp(this.speed / this.walkSpeed, 0.55, 2.2);
-    for (const l of this.layers) l.restore();
+    for (let i = this.layers.length - 1; i >= 0; i--) this.layers[i].restore();
     this.mixer.update(dt);
-    // the layers (the physics pose) go on before the head turns to look
+    // the layers go on in their order (the physics pose, then the hold rig) before the head turns to look
     for (const l of this.layers) l.apply(dt);
 
     if (level === 1) {
@@ -548,6 +630,19 @@ export class VrmActor {
         springs.reset();
         this.wake = false;
       } else {
+        // running with somebody under her arm would stand her hair on end: the tails are carried along by
+        // whatever she travels beyond WIND (they are kept in world space, or their centre's)
+        _v.copy(p).sub(this.last);
+        const gone = _v.length();
+        const felt = WIND * dt;
+        if (gone > felt) {
+          _v.multiplyScalar(1 - felt / gone);
+          for (const j of springs.joints) {
+            if (j.center || !j._currentTail) continue;
+            j._currentTail.add(_v);
+            j._prevTail.add(_v);
+          }
+        }
         // the solver is per step, not per second: keep the step near 1/60 s whatever the frame rate
         const steps = clamp(Math.round(dt * 60), 1, 3);
         for (let i = 0; i < steps; i++) springs.update(dt / steps);

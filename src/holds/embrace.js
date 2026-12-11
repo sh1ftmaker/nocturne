@@ -118,7 +118,9 @@ export function embrace(rig, guest, o = EMBRACE) {
   for (const [arm, side, dy] of [[rig.R, s, o.high], [rig.L, -s, o.low]]) {
     _t.copy(_c).addScaledVector(_gf, n * o.depth).addScaledVector(_gl, side * o.w).addScaledVector(UP, dy);
     _e.copy(_c).addScaledVector(_gl, side * o.out).addScaledVector(_gf, n * o.behind).addScaledVector(UP, dy - o.drop);
-    arm.wrap(_t, _e);
+    // fingers lie across the back, towards the spine and a little up
+    _s.copy(_gl).multiplyScalar(-side).addScaledVector(UP, 0.25);
+    arm.wrap(_t, _e, _s);
   }
   around(rig, guest, o.thick);
 }

@@ -43,27 +43,7 @@ export const CAST = {
 
 export const MASCOT_IDS = Object.keys(CAST);
 
-// ---- hook: the roaming VRM mascot (people/wanderer.js). She is not in CAST on purpose: no post, no
-// courtship tree, no dates. Her name and lines live in data/wanderer.json; these are the fall-backs.
-export const WANDERER = {
-  id: 'darkness',
-  name: 'Orla Calder', short: 'Orla', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
-  model: 'assets/vrm/darkness.vrm',
-  // the 13 baked clips are borrowed from a plush mascot and retargeted onto her humanoid at load
-  motion: 'assets/glb/mascot_knight.glb',
-  armDrop: 0,
-  data: 'data/wanderer.json',
-};
-
-// Two more roaming VRMs, the same avatar with two hair builds (hair cards and modelled hair), sharing the
-// wanderer's brain and clips. No lines of their own yet: they walk, pause, look and gesture, and stay quiet.
-export const WANDERERS = [
-  WANDERER,
-  { ...WANDERER, id: 'erza', name: 'Erza', short: 'Erza', title: 'Wanderer', color: '#e0553f',
-    model: 'assets/vrm/erza.vrm', data: null, start: 14 },
-  { ...WANDERER, id: 'erza_sculpted', name: 'Erza', short: 'Erza', title: 'Wanderer', color: '#e0553f',
-    model: 'assets/vrm/erza-sculpted.vrm', data: null, start: 30 },
-];
+// The roaming VRM mascots are not in CAST (no post, no dialogue tree, no dates): people/vrmCast.js.
 
 /** What she has to say if data/dialogue.json did not load: her name, and nothing to answer. */
 function fallbackFor(id) {

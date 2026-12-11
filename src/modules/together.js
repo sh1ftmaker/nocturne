@@ -62,6 +62,8 @@ export default {
         if (!n) return null;
         return { pos: n.pos, yaw: n.yaw, local: n.local, stand: (d = 1.2) => n.local(0, 0, d).setY(n.pos.y) };
       },
+      /** Every private corner: [{ key (her id, or a name), pos, yaw, local }]. */
+      nooks: () => [...spots.nooks.values()],
       route: (from, to) => router.find(from.clone(), to.clone()),
       /** The evenings out, for the journal's passport page (stamps date_<her>_<place>). */
       evenings: {
@@ -106,6 +108,11 @@ export default {
       return holds.start(kind, id, opts);
     };
     const want = new URLSearchParams(location.search).get('hold');
-    if (want) ctx.bus.on('park:ready', () => setTimeout(() => ctx.hold(...want.split(':')), 1500));
+    if (want) {
+      const [kind, id] = want.split(':');
+      // the VRM mascots join a while after the gate opens (modules/mascots.js)
+      const go = (tries) => { if (ctx.mascots.get(id || 'knight') || tries <= 0) ctx.hold(kind, id); else setTimeout(go, 500, tries - 1); };
+      ctx.bus.on('park:ready', () => setTimeout(go, 1500, 120));
+    }
   },
 };

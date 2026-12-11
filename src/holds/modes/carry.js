@@ -34,8 +34,8 @@ export default {
 
   async run(h) {
     const { m, rig, guest, style, ctx } = h;
-    const grip = GRIPS[style.grip];
-    const nook = h.opts.to || ctx.together.nookOf(m.id);
+    const grip = { ...GRIPS[style.grip], ...style.fit };
+    const nook = h.opts.to || m.corner?.() || ctx.together.nookOf(m.id);
     if (!nook) return;
     if (!await h.approach({ reach: 1.15, speed: style.speed + 1 })) { h.result.fled = true; return; }
 
@@ -53,9 +53,10 @@ export default {
     // up
     guest.setPose(grip.pose, null, 0.5);
     h.carry(grip.hips, grip.up, grip.front, 0.7, grip.bob);
+    const held = (what) => (typeof what === 'function' ? what(guest, rig) : guest.point(what)); // (a fitted grip works its point out)
     h.tick = () => {
-      if (grip.R) rig.R.to(guest.point(grip.R));
-      if (grip.L) rig.L.to(guest.point(grip.L));
+      if (grip.R) rig.R.to(held(grip.R));
+      if (grip.L) rig.L.to(held(grip.L));
       // her arms go round the guest's body, not through it (by the armpits her hands are meant to be in there)
       if (!grip.into) around(rig, guest);
     };

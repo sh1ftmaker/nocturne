@@ -70,6 +70,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     if (!rig) {
       rig = new MascotRig(m.actor, m.actor.findBone ? (n) => m.actor.findBone(n) : null);
       m.actor.layers?.push(rig);
+      rig.body = player.body; // a hand with fingers lays its palm on the guest
       rigs.set(m.id, rig);
     }
     return rig;
@@ -93,7 +94,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     const waits = new Set();
     const c = {
       kind: mode.kind, id: m.id, m, rig, guest, opts, ctx,
-      style: { ...(mode.styles?.default || {}), ...(mode.styles?.[m.id] || {}), ...(opts.style || {}) },
+      style: { ...(mode.styles?.default || {}), ...(mode.styles?.[m.id] || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
       t: 0, alive: true, seized: false, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
       cam: null, tick: null, others: [], next: null, props: [], look: orbit,
