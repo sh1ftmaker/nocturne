@@ -1,27 +1,31 @@
-// The seventh mascot: a VRM avatar who has no post. She walks the whole park along the guests' lanes,
+// The VRM mascots (people/vrmCast.js), who have no post. Each walks the whole park along the guests' lanes,
 // stops to look at things, waves, poses, notices you, and has a short word if you stand with her or look
 // at her: her lines are captions by her head and the guest answers with a nod, a shake or their feet.
 // Built by modules/mascots.js (which keeps her in ctx.mascots.list()); her body is people/vrmActor.js,
-// her routes people/roam.js, her words data/wanderer.json (written by Grok).
-// Deliberately small: no keepsakes, evenings, holds or dialogue tree.
+// her routes people/roam.js, her words data/vrm/<persona>.json (Orla's greeting: data/wanderer.json), her
+// holds people/vrmFit.js. No keepsakes, evenings or dialogue tree.
 import * as THREE from 'three';
 import { VrmActor } from './vrmActor.js';
 import { createRoam } from './roam.js';
-import { WANDERER } from './data.js';
+import { fitHolds } from './vrmFit.js';
+import { pickCorner, pickRide } from './vrmPlaces.js';
 import { clamp, dampAngle, flatDist, pick, rand, webURL, wrapAngle, yawTo } from './util.js';
 
 const STROLL = 0.8;       // of the speed at which her walk clip does not skate: an unhurried stride
 const NOTICE = 8;         // metres: she turns her head
 const GREET = 9.5;        // metres: she may call out
+// her face while she has the guest
+const HOLD_MOOD = { hug: 'dreamy', carry: 'happy', drag: 'happy', place: 'smile', pin: 'smile', selfie: 'happy', dance: 'happy' };
 const PAUSE_ACTS = ['look', 'look', 'wave', 'pose', 'giggle', 'curtsy', 'look', 'cheer', 'shy', 'dance', 'blowkiss', 'beckon'];
 
-async function loadData() {
+async function readJSON(path) {
+  if (!path) return {};
   try {
-    const r = await fetch(webURL(WANDERER.data), { cache: 'no-cache' });
+    const r = await fetch(webURL(path), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (e) {
-    console.warn('[mascots] wanderer.json unavailable, she will be quiet:', e.message);
+    console.warn(`[mascots] ${path} unavailable, she will be quieter:`, e.message);
     return {};
   }
 }
@@ -31,19 +35,20 @@ async function loadData() {
  * quiet(), hushFor(s), playerSpeed(), lingering(), riding() }.
  * Resolves to a mascot record (the same shape the other six have) or throws.
  */
-export async function createWanderer(ctx, env) {
-  const data = await loadData();
-  const id = WANDERER.id;
-  const name = data.name || WANDERER.name;
-  const short = data.short || WANDERER.short;
-  const title = data.title || WANDERER.title;
-  const color = data.color || WANDERER.color;
+export async function createWanderer(ctx, env, def) {
+  const [words, own] = await Promise.all([readJSON(def.words), readJSON(def.data)]);
+  const data = { ...words, ...own, lines: { ...words.lines, ...own.lines } };
+  const id = def.id;
+  const name = data.name || def.name;
+  const short = data.short || def.short;
+  const title = data.title || def.title;
+  const color = data.color || def.color;
   const lines = data.lines || {};
   const barks = (data.barks || []).filter((k) => lines[k]);
   const greeting = data.greeting || null;
 
   const actor = new VrmActor(id, color, ctx);
-  await actor.load(ctx.world, { url: webURL(WANDERER.model), motion: webURL(WANDERER.motion), armDrop: WANDERER.armDrop });
+  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop });
 
   // the lanes are joined up over a few frames (about 25 ms of work in all) before she steps out
   const roam = createRoam(ctx);
@@ -63,7 +68,7 @@ export async function createWanderer(ctx, env) {
     for (const n of roam.nodes) {
       if (!n.main) continue;
       const d = flatDist(n.p, spawn);
-      const s = Math.abs(d - 22) + (n.ride ? 50 : 0) + Math.random() * 4;
+      const s = Math.abs(d - (def.start ?? 22)) + (n.ride ? 50 : 0) + Math.random() * 4;
       if (s < best) { best = s; start = n; }
     }
   }
@@ -75,15 +80,22 @@ export async function createWanderer(ctx, env) {
 
   const m = {
     id, name, color, actor, root,
-    cast: { name, short, title, age: data.age || WANDERER.age, color, courtAnim: 'curtsy', showAnim: [null, 'cheer'] },
+    cast: { name, short, title, age: data.age || def.age, color, courtAnim: 'curtsy', showAnim: [null, 'cheer'] },
     home, homeYaw: startYaw, yaw: startYaw, pos: root.position,
     target: home.clone(), stage: null,
     state: 'wait', timer: rand(1, 3), stuck: 0, moving: 0,
     barkCooldown: rand(2, 5), courtCooldown: 0, chatter: 30,
     lastBark: null, catching: false, holder: null, wasHeld: false, holdYaw: undefined, lag: 0,
-    roam, wanderer: true,
+    roam, wanderer: true, def,
+    styles: fitHolds(actor.body, def), // the holds, at her size (holds/engine.js)
     get position() { return this.pos; },
   };
+
+  // holds: what she says in them, where she takes the guest (holds/modes/carry.js, drag.js)
+  if (ctx.together) ctx.together.lines[id] = { ...words.moments, ...ctx.together.lines[id] };
+  let lastCorner = null;
+  m.corner = () => { const c = pickCorner(ctx, m, def, lastCorner); lastCorner = c?.key || null; return c; };
+  m.dragTo = () => pickRide(ctx, m, def);
 
   // ---------------------------------------------------------------- her words
   let talkToken = 0;
@@ -163,9 +175,11 @@ export async function createWanderer(ctx, env) {
   // is "I like you", a shake or a step back is "just passing", standing there listening is "go on".
   const YES = ['yes', 'closer', 'touch', 'wave', 'offer', 'bow'];
   let talk = null; // { token }
+  let aloof = 0;   // seconds during which a guest standing close does not stop her (she has said goodbye)
+  const metKey = def.persona === 'darkness' ? 'wanderer.met' : `wanderer.met.${def.persona}`;
   function beginTalk() {
     if (!greeting || talk || m.state === 'held' || !ctx.together || ctx.talk?.active || ctx.holds?.active) return;
-    const met = !!ctx.state?.get?.('wanderer.met', false);
+    const met = !!ctx.state?.get?.(metKey, false);
     const first = (met && lines[greeting.again]) ? greeting.again : greeting.first;
     talk = { token: {} };
     const mine = talk.token;
@@ -174,7 +188,8 @@ export async function createWanderer(ctx, env) {
     path = [];
     actor.play('wave');
     actor.setMood('happy');
-    ctx.state?.set?.('wanderer.met', true);
+    ctx.state?.set?.(metKey, true);
+    ctx.heart?.note(id, 'met');
     const replies = (greeting.replies || []).filter((r) => lines[r.line]);
     say(first).then(() => {
       if (!live()) return null;
@@ -186,6 +201,7 @@ export async function createWanderer(ctx, env) {
       if (!reply) return null;
       if (reply.anim) actor.play(reply.anim);
       if (reply.mood) actor.flash(reply.mood, 3);
+      ctx.heart?.warm(id, YES.includes(answer) ? 5 : answer === 'goon' ? 2 : 0);
       return say(reply.line).then(() => reply);
     }).then((reply) => {
       if (!live()) return null;
@@ -213,6 +229,23 @@ export async function createWanderer(ctx, env) {
     lookPoint = null;
   }
 
+  // a hold takes over from whatever she was saying
+  ctx.bus?.on?.('hold:start', (e) => {
+    if (e?.id !== id) return;
+    talk = null;
+    path = [];
+    talkToken++;
+    actor.hush();
+    actor.setMood(HOLD_MOOD[e.kind] || 'smile');
+  });
+  ctx.bus?.on?.('hold:end', (e) => {
+    if (e?.id !== id) return;
+    aloof = 12; // she has had you to herself: a little room before she says hello again
+    m.barkCooldown = Math.max(m.barkCooldown, 30);
+  });
+  // her mouth moves for the lines the holds say for her
+  ctx.bus?.on?.('heart:line', (e) => { if (e?.id === id && e.text) actor.speak(e.text, clamp(e.text.length * 0.06, 0.9, 6)); });
+
   ctx.bus?.on?.('ride:start', (e) => {
     endTalk(true);
     // keep out of the way: if she is standing by the ride that is starting, she moves on
@@ -221,7 +254,6 @@ export async function createWanderer(ctx, env) {
   });
 
   // ---------------------------------------------------------------- brain (once a frame, from mascots.js)
-  let aloof = 0;         // seconds during which a guest standing close does not stop her (she has said goodbye)
   let stare = 0;
   let stareCooldown = 6;
   let startleCooldown = 0;

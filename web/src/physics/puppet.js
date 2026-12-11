@@ -9,6 +9,9 @@ import { DT, BIT_CHAR, BIT_PUPPET, makeShape, setTf, setVec } from './character.
 
 // m/s^2 a part's velocity may be changed by to get back to its pose, and rad/s^2 for turning (tune())
 export const DRIVE = { accel: 250, spin: 400 };
+// The shins and feet touch nothing: swung at a walk they would kick other characters' legs from under them.
+// (A run-in still takes their feet: worker.js trip.)
+const NO_CONTACT = /shin|foot/;
 const SNAP = 1.0;       // metres off its pose: the part is put there instead of driven
 const LEAD_MAX = 0.15;  // seconds a pose is carried forward (or back) along its velocity at most
 
@@ -16,13 +19,14 @@ export function createPuppet(w, model) {
   const { PhysX, physics, E } = w;
   const shapeFlags = new PhysX.PxShapeFlags(E.SHAPE_FLAGS);
   const filter = new PhysX.PxFilterData(BIT_PUPPET, BIT_CHAR, 0, 0);
+  const none = new PhysX.PxFilterData(BIT_PUPPET, 0, 0, 0);
   const parts = [];
   for (const body of model.bodies) {
     const actor = physics.createRigidDynamic(setTf(w, [0, 0, -100], [0, 0, 0, 1]));
     for (const geom of body.geoms) {
       const shape = makeShape(w, geom, shapeFlags);
       if (!shape) continue;
-      shape.setSimulationFilterData(filter);
+      shape.setSimulationFilterData(NO_CONTACT.test(body.name) ? none : filter);
       actor.attachShape(shape);
     }
     if (body.mass && body.inertia && body.com) {
@@ -49,6 +53,7 @@ export function createPuppet(w, model) {
     inScene: false,
     j: [0, 0, 0],         // impulse received this control step (N s)
     peak: 0,              // largest impulse in one substep this control step
+    sub: 0,               // impulse in the last substep
     vel: [0, 0, 0],       // velocity the drive gave the pelvis
   };
 
@@ -161,6 +166,7 @@ export function createPuppet(w, model) {
       sz += part.mass * (v.get_z() - part.set[2]);
     }
     p.j[0] += sx; p.j[1] += sy; p.j[2] += sz;
+    p.sub = Math.hypot(sx, sy, sz);
     p.peak = Math.max(p.peak, Math.hypot(sx, sy));
   };
   p.clear = () => { p.j[0] = p.j[1] = p.j[2] = 0; p.peak = 0; };

@@ -15,6 +15,7 @@ export function handInHand(h, { back = 0.25, side = 0.62 } = {}) {
   const { m, rig, guest, ctx } = h;
   const at = new THREE.Vector3();
   const grip = new THREE.Vector3();
+  rig.R.curl = 0.8;
   ctx.player.autopilot = () => at;
   h.tick = () => {
     // the guest is on her right, half a pace behind
@@ -75,25 +76,26 @@ async function danceTurn(h, seconds, each) {
     pivot: (out) => out.copy(centre).setY(centre.y + 1.45),
     yaw: () => turn + Math.PI / 2, pitch: -0.08, dist: 4.2, fov: 48, free: 1.0, rate: 5,
   };
+  const { apart = 0.48, claspOut = 0.5, claspY = 1.3 } = h.style; // how close, and where the joined hands are
   const spinner = m.id === 'pirate' || m.id === 'roxy';
   let twirl = 0;
   const out = new THREE.Vector3();
   h.attach((tr) => {
     fwdOf(turn, out);
     const sway = Math.sin(h.t * 3);
-    tr.pos.copy(centre).addScaledVector(out, 0.5).setY(centre.y + Math.abs(sway) * 0.02);
+    tr.pos.copy(centre).addScaledVector(out, apart + 0.02).setY(centre.y + Math.abs(sway) * 0.02);
     tr.quat.setFromAxisAngle(UP, turn + Math.PI + twirl);
   }, 0.4);
   h.tick = (dt) => {
     turn += dt * (spinner ? 0.75 : 0.45);
     fwdOf(turn, out);
-    m.pos.copy(centre).addScaledVector(out, -0.48);
+    m.pos.copy(centre).addScaledVector(out, -apart);
     m.yaw = turn;
     m.moving = 0.6;
     guest.locomote(0.9, dt);
     // one pair of hands out to the side, her other hand on your shoulder
     const side = fwdOf(turn + Math.PI / 2);
-    const clasp = centre.clone().addScaledVector(side, 0.5).setY(centre.y + 1.3);
+    const clasp = centre.clone().addScaledVector(side, claspOut).setY(centre.y + claspY);
     if (twirl === 0) {
       rig.L.to(clasp);
       guest.arm('R', clasp);

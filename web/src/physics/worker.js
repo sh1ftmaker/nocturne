@@ -133,7 +133,7 @@ function applyOp(o) {
     c.groundH = o.h;
     c.ground.cx = o.x; c.ground.cy = o.y; c.ground.group = c.group;
     c.knock = o.knock || 1e9; c.brace = o.brace || 0;
-    c.tickJ = [0, 0, 0]; c.tickPeak = 0; c.knocked = false;
+    c.tickJ = [0, 0, 0]; c.tickPeak = 0; c.knocked = false; c.block = [0, 0];
     c.mode = 'off';
     byId.set(o.id, c);
     puppets.add(c);
@@ -224,7 +224,10 @@ async function controlStep() {
     const k = kl[j];
     if (!outs[j]) continue;
     const act = outs[j][k.outName].data, A = k.model.act_dim;
-    for (let i = 0; i < k.live.length; i++) k.live[i].applyActions(act, i * A);
+    for (let i = 0; i < k.live.length; i++) {
+      const c = k.live[i];
+      if (c.limp > 0) { c.limp--; c.relax(); } else c.applyActions(act, i * A);
+    }
   }
   const t3 = performance.now();
   const scene = world.scene;
@@ -237,12 +240,13 @@ async function controlStep() {
     }
     const ts = simTime - CONTROL_DT + (s + 1) * DT;
     for (const c of puppets) if (c.puppet.inScene) c.puppet.drive(ts);
+    heavyBefore(near);
     scene.simulate(DT);
     scene.fetchResults(true);
     for (const c of puppets) if (c.puppet.inScene) c.puppet.measure();
+    heavyAfter(near);
   }
   for (const c of puppets) if (c.puppet.inScene) hits(c);
-  heavy(near);
   const t4 = performance.now();
   for (const c of byId.values()) {
     if (c.puppet && c.mode !== 'ragdoll') { record(c); continue; }
@@ -287,40 +291,60 @@ function hits(c) {
   trip(c, j, sp);
 }
 
-// Mascots are heavier than the guest (110 kg against 70) but the guest's parts follow their pose whatever is
-// in the way, so of what a step near the guest's body changed of a character's velocity, away from the guest,
-// only the share HEAVY[kind] is kept: the rest is taken back at the pelvis and torso the next step.
-const HEAVY = { mascot: 0.4, guest: 1, min: 0.4, range: 2 };
+// Nobody is as easy to push as the guest's parts make them (they follow their pose whatever is in the way):
+// of what a substep of contact with them changes of a character's pelvis, torso and head velocity away from
+// the guest, only a share is kept, the rest taken straight back. The share grows with the guest's speed, from
+// HEAVY[kind][0] at a walk (4.2 m/s) to [1] at a run (7.8 m/s): a mascot (110 kg) walked into sways, run
+// into she staggers. What is taken back pushes the guest back as hard, so a mascot is not walked through.
+// (Crowd guests keep all of it.)
+const HEAVY = { guest: [1, 1], mascot: [0.2, 0.45], range: 2, min: 0.03, contact: 2 };
+const HEAVY_LINKS = ['pelvis', 'torso', 'head'];
 const nearList = [];
 function nearPuppets() {
   nearList.length = 0;
   for (const c of puppets) {
     if (!c.puppet.inScene) continue;
     const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
+    const v = c.puppet.vel;
+    const t = Math.max(0, Math.min(1, (Math.hypot(v[0], v[1]) - 4.2) / 3.6));
     for (const o of byId.values()) {
-      if (o.puppet || !o.inScene || (HEAVY[o.kind] ?? 1) >= 1) continue;
+      const share = HEAVY[o.kind];
+      if (o.puppet || !o.inScene || !share) continue;
+      const keep = share[0] + (share[1] - share[0]) * t;
+      if (keep >= 1) continue;
       const q = o.links[0].getGlobalPose().get_p();
       const dx = q.get_x() - pp.get_x(), dy = q.get_y() - pp.get_y();
       if (dx * dx + dy * dy > HEAVY.range * HEAVY.range) continue;
-      const v = o.links[0].getLinearVelocity();
-      nearList.push({ o, dx, dy, vx: v.get_x(), vy: v.get_y() });
+      if (!o.heavyLinks) o.heavyLinks = HEAVY_LINKS.map((name) => o.linkByName[name]).filter(Boolean);
+      const d = Math.hypot(dx, dy) || 1;
+      nearList.push({ o, c, keep, ux: dx / d, uy: dy / d, v: new Float64Array(o.heavyLinks.length * 2) });
     }
   }
   return nearList;
 }
-function heavy(list) {
+function heavyBefore(list) {
   for (const n of list) {
-    const o = n.o, v = o.links[0].getLinearVelocity();
-    const ddx = v.get_x() - n.vx, ddy = v.get_y() - n.vy;
-    const d = Math.hypot(n.dx, n.dy) || 1;
-    const away = (ddx * n.dx + ddy * n.dy) / d;
-    if (away < HEAVY.min) continue;
-    // only the part of the change along the line away from the guest
-    const m = kinds[o.kind].model.mass * (1 - HEAVY[o.kind]) * away / 2;
-    const ux = n.dx / d, uy = n.dy / d;
-    for (const name of ['pelvis', 'torso']) {
-      const link = o.linkByName[name];
-      if (link) o.impulses.push({ link, f: [-ux * m, -uy * m, 0] });
+    const links = n.o.heavyLinks;
+    for (let i = 0; i < links.length; i++) {
+      const v = links[i].getLinearVelocity();
+      n.v[2 * i] = v.get_x(); n.v[2 * i + 1] = v.get_y();
+    }
+  }
+}
+function heavyAfter(list) {
+  const E = world.E;
+  for (const n of list) {
+    if (n.c.puppet.sub < HEAVY.contact) continue; // no contact with the guest this substep
+    const links = n.o.heavyLinks;
+    for (let i = 0; i < links.length; i++) {
+      const v = links[i].getLinearVelocity();
+      const away = (v.get_x() - n.v[2 * i]) * n.ux + (v.get_y() - n.v[2 * i + 1]) * n.uy;
+      if (away < HEAVY.min) continue;
+      const j = links[i].getMass() * away * (1 - n.keep);
+      n.c.block[0] -= n.ux * j; n.c.block[1] -= n.uy * j;
+      const f = world.tmp.v2;
+      f.set_x(-n.ux * j); f.set_y(-n.uy * j); f.set_z(0);
+      links[i].addForce(f, E.F_IMPULSE, true);
     }
   }
 }
@@ -328,10 +352,12 @@ function heavy(list) {
 // The trained controllers catch their balance with a step back from almost any shove, so a body the guest's
 // parts have just hit hard while moving gets its feet taken as well: the torso on along the hit, the feet the
 // other way. The hit is the impulse the parts received; the one hit is the nearest character to the pelvis.
-const TRIP = { min: 40, torso: 0.5, feet: 0.35, guest: 1, mascot: 0.25 }; // N s; shares of the impulse; per kind
+// limp: control steps a guest run into goes limp for (the controller lets go, so they go over), and the
+// chance a mascot does too
+const TRIP = { min: 40, torso: 0.5, feet: 0.35, guest: 1, mascot: 0.25, from: 4.6, limp: 12, mascotLimp: 0.35 }; // N s; shares of the impulse; per kind
 function trip(c, j, sp) {
   const jl = Math.hypot(j[0], j[1]);
-  if (jl < TRIP.min || sp < 3) return;
+  if (jl < TRIP.min || sp < TRIP.from) return;
   const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
   let best = null, bd = 1.4;
   for (const o of byId.values()) {
@@ -342,11 +368,13 @@ function trip(c, j, sp) {
   }
   if (!best || best.tripT > simTime) return;
   best.tripT = simTime + 0.5;
-  // a walk-in (4.2 m/s) about a third of it, a run-in (7 m/s and up) all of it
-  const k = (TRIP[best.kind] ?? 1) * Math.min(1, (sp - 3) / 3.5);
+  // none for a walk-in (4.2 m/s: a stumble), all of it for a run-in (7 m/s and up)
+  const k = (TRIP[best.kind] ?? 1) * Math.min(1, (sp - TRIP.from) / (7 - TRIP.from));
   if (k <= 0) return;
   const ux = -j[0] / jl, uy = -j[1] / jl;
   const torso = best.linkByName.torso, feet = [best.linkByName.left_foot, best.linkByName.right_foot];
+  // a run-in (k near 1) bowls a guest over, and now and then a mascot
+  if (k > 0.6 * (TRIP[best.kind] ?? 1) && (best.kind !== 'mascot' || Math.random() < TRIP.mascotLimp)) best.limp = Math.round(TRIP.limp * k / (TRIP[best.kind] ?? 1));
   if (torso) best.impulses.push({ link: torso, f: [ux * jl * TRIP.torso * k, uy * jl * TRIP.torso * k, 0] });
   for (const f of feet) if (f) best.impulses.push({ link: f, f: [-ux * jl * TRIP.feet * k, -uy * jl * TRIP.feet * k, 0] });
 }
@@ -392,8 +420,8 @@ function sendState(m, steps) {
   const pup = [];
   for (const c of puppets) {
     const j = c.tickJ;
-    pup.push({ id: c.id, mode: c.mode, j: [j[0], j[2], -j[1]], peak: c.tickPeak, knocked: c.knocked });
-    j[0] = j[1] = j[2] = 0; c.tickPeak = 0; c.knocked = false;
+    pup.push({ id: c.id, mode: c.mode, j: [j[0], j[2], -j[1]], block: [c.block[0], -c.block[1]], peak: c.tickPeak, knocked: c.knocked });
+    j[0] = j[1] = j[2] = 0; c.tickPeak = 0; c.knocked = false; c.block[0] = c.block[1] = 0;
   }
   post({ type: 'state', seq: m.seq, target: m.target, t: simTime, tPrev: simTime - CONTROL_DT, steps, n, ids, buf, puppets: pup, stats: { ...stats } }, [buf, ids.buffer]);
 }

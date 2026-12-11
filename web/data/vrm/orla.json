@@ -1,0 +1,24 @@
+{
+ "moments": {
+  "hug_start": ["Hold on. Let me get down there.", "Come here. I'll kneel."],
+  "hug_mid": ["You're warm.", "One more minute."],
+  "hug_wriggle": ["Sorry. Too tight?", "Stay. Please."],
+  "hug_end": ["Thank you. I needed that."],
+  "carry_start": ["I'm picking you up. Ready?", "Arms up. I know a good spot."],
+  "carry_mid": ["You weigh nothing.", "Nearly there.", "I do like this."],
+  "carry_wriggle": ["I've got you.", "Wriggling won't help."],
+  "carry_down": ["Here. Look at that.", "This is the spot."],
+  "drag_start": ["Come on. This way."],
+  "drag_mid": ["Not far now.", "Keep hold of me."],
+  "drag_heels": ["Oh, come on. Please?"],
+  "drag_end": ["Here we are."],
+  "place_start": ["You're in the dark there. Up."],
+  "place_end": ["Better. I can see you now."],
+  "pin_start": ["Wait. I wasn't done."],
+  "pin_mid": ["I was working up to something.", "I like it when you stop for me."],
+  "pin_wriggle": ["Just a second."],
+  "pin_end": ["That was it. Off you go."],
+  "selfie": ["Closer. I'm tall."],
+  "dance": ["Dance with me?"]
+ }
+}
