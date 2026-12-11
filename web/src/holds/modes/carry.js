@@ -2,9 +2,11 @@
 // her id in the manifest), talking on the way. The guest can look around and wriggle. It ends when she sets
 // them down there.
 import { yawTo } from '../../people/util.js';
+import { around } from '../embrace.js';
 
 // how each grip holds the body: hips in her frame [left, up, ahead], which way the head and chest point,
-// the guest's pose, and what her hands hold (points on the guest)
+// the guest's pose, and what her hands hold (points on the guest); into: her hands go in between the guest's
+// arms and body, so they are not kept out of it
 const GRIPS = {
   // across both arms, head at her left shoulder
   bridal: { hips: [-0.06, 1.34, 0.5], up: [0.9, 0.42, 0.05], front: [-0.15, 0.75, 0.6], pose: 'cradle', R: 'kneeR', L: 'back', bend: 0.06, bob: 0.03, camSide: 0.75 },
@@ -13,7 +15,7 @@ const GRIPS = {
   // under her right arm like a parcel, face down, head first
   underarm: { hips: [-0.5, 1.2, 0.02], up: [0, 0.1, 1], front: [0.25, -1, 0.1], pose: 'parcel', R: 'chest', L: null, bend: 0.04, bob: 0.05, camSide: -0.9 },
   // by the armpits at arm's length, face to face
-  armpits: { hips: [0, 1.52, 0.8], up: [0, 1, 0], front: [0, 0, -1], pose: 'dangle', R: 'armpitL', L: 'armpitR', bend: 0, bob: 0.02, camSide: 1.25 },
+  armpits: { hips: [0, 1.52, 0.8], up: [0, 1, 0], front: [0, 0, -1], pose: 'dangle', R: 'armpitL', L: 'armpitR', bend: 0, bob: 0.02, camSide: 1.25, into: true },
 };
 
 export default {
@@ -54,6 +56,8 @@ export default {
     h.tick = () => {
       if (grip.R) rig.R.to(guest.point(grip.R));
       if (grip.L) rig.L.to(guest.point(grip.L));
+      // her arms go round the guest's body, not through it (by the armpits her hands are meant to be in there)
+      if (!grip.into) around(rig, guest);
     };
     await h.wait(0.45);
     rig.want.bend = grip.bend;

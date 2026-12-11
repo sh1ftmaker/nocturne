@@ -8,10 +8,14 @@
 import * as THREE from 'three';
 import { carriedQuat } from '../engine.js';
 import { makeHat } from '../props.js';
+import { EMBRACE, embrace } from '../embrace.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const fwdOf = (yaw, out = new THREE.Vector3()) => out.set(Math.sin(yaw), 0, Math.cos(yaw));
-const one = (kind, id, warmth, run) => ({ kind, warmth, only: true, styles: { [id]: {} }, can: (ctx, who) => who === id, run });
+// the knight's stand-up hug and the pirate's cling from behind (see embrace.js)
+const RISE = { ...EMBRACE, y: 0.04 };
+const CLING = { ...EMBRACE, at: 'front', y: -0.02 };
+const one = (kind, id, warmth, run, style = {}) => ({ kind, warmth, only: true, styles: { [id]: style }, can: (ctx, who) => who === id, run });
 
 const rise = one('rise', 'knight', 4, async (h) => {
   const { m, rig, guest } = h;
@@ -23,16 +27,15 @@ const rise = one('rise', 'knight', 4, async (h) => {
   h.say('special_start');
   rig.want.bend = 0.4;
   rig.want.crouch = 0.2;
-  const arms = () => {
-    const back = guest.point('back');
-    rig.R.to(h.at(0.16, 0, 0).sub(m.pos).add(back));
-    rig.L.to(h.at(-0.16, 0, 0).sub(m.pos).add(back).setY(back.y - 0.2));
-  };
+  // round the guest's back, a mitten each side of the spine, elbows out past their shoulders
+  const st = h.style;
+  const hold = { ...RISE, ...st.arms };
+  const arms = () => embrace(rig, guest, hold);
   h.tick = arms;
   await h.wait(0.6);
   guest.setPose('lifted', null, 0.4);
-  h.carry([0, 1.28, 0.44], [0, 1, -0.06], [0, 0, -1], 0.5, 0.01);
-  rig.want.bend = -0.12; // leaning back to take the weight
+  h.carry([0, st.up, st.ahead], [0, 1, -0.06], [0, 0, -1], 0.5, 0.01);
+  rig.want.bend = st.bend; // upright, taking the weight
   rig.want.crouch = 0;
   let squeeze = 0;
   h.tick = (dt) => {
@@ -56,7 +59,7 @@ const rise = one('rise', 'knight', 4, async (h) => {
   h.tick = null;
   rig.rest();
   await h.wait(1.2);
-});
+}, { up: 1.2, ahead: 0.6, bend: 0.05, arms: { y: 0.12 } }); // where your hips are held (her frame), how she leans
 
 const armrest = one('armrest', 'roxy', 3, async (h) => {
   const { m, rig, guest, ctx } = h;
@@ -199,8 +202,10 @@ const cling = one('cling', 'pirate', 3, async (h) => {
     m.yaw = a + Math.PI;
     m.moving = 3;
   });
-  rig.want.crouch = 0.3;
-  rig.want.bend = 0.3;
+  const st = h.style;
+  const arms = { ...CLING, ...st.arms };
+  rig.want.crouch = st.crouch;
+  rig.want.bend = st.bend;
   guest.setPose('hugged');
   let squeeze = 0, said = 0;
   h.attach((tr) => { tr.pos.copy(spot); tr.quat.setFromAxisAngle(UP, gyaw + turn); }, 0.2);
@@ -208,17 +213,15 @@ const cling = one('cling', 'pirate', 3, async (h) => {
     // you are her shield: whichever way you turn, she is behind you
     turn += (THREE.MathUtils.clamp(h.look.yaw, -0.5, 0.5) * 0.8 - turn) * Math.min(1, dt * 3);
     const back = gyaw + turn + Math.PI;
-    m.pos.set(spot.x + Math.sin(back) * 0.5, spot.y, spot.z + Math.cos(back) * 0.5);
+    // (aside: her face over one of your shoulders, not in the back of your head)
+    m.pos.set(spot.x + Math.sin(back) * st.dist + Math.cos(back) * st.aside, spot.y, spot.z + Math.cos(back) * st.dist - Math.sin(back) * st.aside);
     m.yaw = back + Math.PI;
     squeeze = Math.max(0, squeeze - dt);
     if (h.struggled()) squeeze = 1;
-    const chest = guest.point('chest');
-    const f = fwdOf(gyaw + turn);
-    const s = fwdOf(gyaw + turn + Math.PI / 2);
-    rig.R.to(chest.clone().addScaledVector(f, 0.16).addScaledVector(s, 0.1));
-    rig.L.to(chest.clone().addScaledVector(f, 0.16).addScaledVector(s, -0.1).setY(chest.y - 0.14));
+    // both arms round the front of the guest, each mitten on its own side of their chest
+    embrace(rig, guest, arms);
     // she peeks round one side, then thinks better of it
-    rig.want.lean = Math.sin(h.t * 0.9) > 0.6 ? 0.3 : 0;
+    rig.want.lean = Math.sin(h.t * 0.9) > 0.6 ? st.peek : 0;
     h.squash(1 - 0.12 * squeeze - 0.04, 1 + 0.03 * squeeze, 1 - 0.08 * squeeze);
     if (!ctx.together.caption.busy && h.t > 3.2 + said * 3.6 && said < 3) { said++; h.say('special_mid'); }
   };
@@ -229,7 +232,7 @@ const cling = one('cling', 'pirate', 3, async (h) => {
   guest.setPose(null);
   h.squash(1, 1, 1);
   await h.wait(1.6);
-});
+}, { dist: 0.58, aside: 0, crouch: 0.25, bend: 0, peek: 0.3, arms: { y: -0.02, thick: 0.09 } }); // how far behind you she is, and how low
 
 const preen = one('preen', 'princess', 3, async (h) => {
   const { m, rig, guest, ctx } = h;
