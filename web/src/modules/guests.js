@@ -559,7 +559,18 @@ function draw() {
     sphere.center.set(x, g.y + 0.9, z);
     if (!frustum.intersectsSphere(sphere)) continue;
     if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
-    if (g.phys) continue; // drawn as a physical body (physics/bodies.js)
+    if (g.phys) { // drawn as a physical body (physics/bodies.js): its contact shadow, and a cup or phone in its hand
+      shadowM.makeTranslation(g.phys.px, g.phys.ground + 0.07, g.phys.pz);
+      shadows.setMatrixAt(shadowCount++, shadowM);
+      const hand = g.phys.fig?.hand;
+      const prop = g.clip === 'drink' || (g.role === 'queue' && g.front) ? cups : g.clip === 'phone' ? phones : null;
+      if (hand && prop && d2 < 40 * 40) {
+        const at = prop === cups ? CUP_AT : PHONE_AT;
+        partM.makeTranslation(at.x, at.y, at.z).premultiply(hand.matrixWorld);
+        prop.setMatrixAt(prop.count++, partM);
+      }
+      continue;
+    }
 
     const { mesh, anim } = meshes[g.type];
     const type = types[g.type];
