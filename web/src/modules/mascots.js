@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Actor } from '../people/actor.js';
 import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
 import { VRM_CAST } from '../people/vrmCast.js';
+import { createCrew } from '../people/crew.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
 
@@ -12,6 +13,7 @@ let data = null;
 let hearts = null;
 const list = [];
 const byId = new Map();
+const crews = []; // people/crew.js: several bodies of one VRM character
 let follower = null;
 let riding = false;
 let quietUntil = 0; // one speaker at a time
@@ -482,6 +484,7 @@ export default {
     };
     import('../people/wanderer.js').then(async ({ createWanderer }) => {
       for (const def of VRM_CAST) {
+        if (def.count) continue;
         try {
           const m = await createWanderer(ctx, wanderEnv, def);
           list.push(m);
@@ -491,6 +494,14 @@ export default {
         }
       }
     });
+
+    // a crew waits until the guest is near its land (?hold=kind:<one of them> or ?cast=<id> fetches it at once)
+    const ask = new URLSearchParams(location.search);
+    for (const def of VRM_CAST.filter((d) => d.count)) {
+      const crew = createCrew(ctx, wanderEnv, def, (m) => { list.push(m); byId.set(m.id, m); });
+      crews.push(crew);
+      if (ask.get('cast') === def.id || (ask.get('hold') || '').includes(`:${def.id}_`)) ctx.bus.on('park:ready', () => crew.load());
+    }
 
     ctx.bus.on('ride:start', () => {
       riding = true;
@@ -534,6 +545,7 @@ export default {
     if (dt > 0) playerSpeed += (Math.min(8, moved / dt) - playerSpeed) * Math.min(1, dt * 8);
     lingering = playerSpeed < 0.6 ? lingering + dt : 0;
 
+    for (const crew of crews) crew.update(dt);
     let nearest = null, nearestDist = 5.5;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
@@ -544,7 +556,7 @@ export default {
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);
       m.root.visible = visible;
-      farBody(m.root, camDist, ctx.world.vis.lod?.scale); // from 14 m on a coarse copy: a seventh of her triangles
+      farBody(m.root, camDist, ctx.world.vis.lod?.scale, m.crew ? m.crew.lean : 0); // from 14 m on a coarse copy: a seventh of her triangles
       if (visible && dist < nearestDist && Math.abs(m.pos.y - p.y) < 3) { nearest = m; nearestDist = dist; }
       if (m.moving) m.actor.setBase('walk', m.moving);
       else if (m.actor.base === 'walk') m.actor.setBase('idle');
@@ -552,6 +564,7 @@ export default {
       // far away mascots animate at a quarter rate
       m.lag += dt;
       if (camDist > 55 && (frame + i) % 4) continue;
+      if (m.crew && camDist > 16 && (frame + i) % (camDist > 32 ? 3 : 2)) continue;
       let look = null;
       if (m.state === 'hold') look = m.holdLook;
       else if (dist < 14 && !riding) look = _look.set(p.x, p.y + 1.65, p.z);

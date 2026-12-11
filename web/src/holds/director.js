@@ -194,7 +194,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
       // a VRM mascot's own idea, once the guest has kept her company a while and has not said no to her
       if (!id && !gestures.waiting) {
         const m = company();
-        if (m && m.company > 5 && !(m.declined > 0)) {
+        if (m && m.company > m.def.eager && !(m.declined > 0)) {
           const kind = initiative(m.id);
           if (kind) { run(kind, m.id); return; }
         }

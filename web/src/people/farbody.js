@@ -8,13 +8,18 @@
 // apart), which leaves about a seventh of the triangles. The copy
 // has no morph targets (no face is read from there) and moves with the same bones, so nothing else has to
 // know of it.
+//
+// One of a crew (people/vrmCast.js count: a heavy file, several bodies) also has a middle version from MID metres
+// on, with a finer grid and for the parts without a face; all bodies of one file share the copies' geometry.
 import * as THREE from 'three';
 
 const FAR = 14, NEAR = 11; // metres at the walking lens: the copy from FAR on, the body again within NEAR
 const GRID = 40; // cells along the body's longest side
+const MID = 6, MID_IN = 4.8, GRID_MID = 120;
 const UVQ = 48; // texture coordinates closer than about a 48th of the texture may merge
 const SMALLEST = 900; // triangles: a part smaller than this (a label, a blob shadow) is left alone
 const bodies = new WeakMap();
+const copies = new WeakMap(); // geometry -> { grid: its coarse copy }
 let builtAt = -1e9;
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _size = new THREE.Vector3();
 
@@ -105,13 +110,37 @@ function coarse(geo, cell) {
   return g;
 }
 
-function build(root) {
+function copyOf(geo, longest, grid) {
+  let made = copies.get(geo);
+  if (!made) copies.set(geo, (made = {}));
+  return (made[grid] ||= coarse(geo, longest / grid));
+}
+
+function partsOf(root) {
   const parts = [];
   root.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.position) return;
+    if (!o.isMesh || o.isInstancedMesh || o.userData.fine || !o.geometry?.attributes.position) return;
     const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
     if (tris >= SMALLEST) parts.push(o);
   });
+  return parts;
+}
+
+/** For a crew, before the first of them steps out: every copy made ahead, with a breath between (they take some
+ *  50 ms each). */
+export async function readyFar(root, breath) {
+  const parts = partsOf(root);
+  let longest = 0;
+  for (const o of parts) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); longest = Math.max(longest, ...o.geometry.boundingBox.getSize(_size).toArray()); }
+  for (const o of parts) {
+    copyOf(o.geometry, longest, GRID);
+    await breath();
+    if (!o.geometry.morphAttributes.position) { copyOf(o.geometry, longest, GRID_MID); await breath(); }
+  }
+}
+
+function build(root, lean) {
+  const parts = partsOf(root);
   const pairs = [];
   for (const full of parts) {
     const geo = full.geometry;
@@ -121,63 +150,71 @@ function build(root) {
     pairs.push({ full, far: null, side });
   }
   const longest = Math.max(0, ...pairs.map((p) => p.side));
-  for (const p of pairs) {
-    const { full } = p;
-    let far;
+  const twin = (full, grid) => {
+    let copy;
+    const material = full.material.userData?.far || full.material; // (vrmLoad.js dressPBR)
     try {
-      const geo = coarse(full.geometry, longest / GRID);
+      const geo = copyOf(full.geometry, longest, grid);
       if (full.isSkinnedMesh) {
-        far = new THREE.SkinnedMesh(geo, full.material);
-        far.bindMode = full.bindMode;
-        far.bind(full.skeleton, full.bindMatrix);
-        if (full.boundingSphere) far.boundingSphere = full.boundingSphere.clone();
-        if (full.boundingBox) far.boundingBox = full.boundingBox.clone();
-      } else far = new THREE.Mesh(geo, full.material);
+        copy = new THREE.SkinnedMesh(geo, material);
+        copy.bindMode = full.bindMode;
+        copy.bind(full.skeleton, full.bindMatrix);
+        if (full.boundingSphere) copy.boundingSphere = full.boundingSphere.clone();
+        if (full.boundingBox) copy.boundingBox = full.boundingBox.clone();
+      } else copy = new THREE.Mesh(geo, material);
     } catch (e) {
       console.warn('[mascots] no far version of', full.name, e);
-      continue;
+      return null;
     }
-    far.name = `${full.name}_farbody`;
-    far.position.copy(full.position);
-    far.quaternion.copy(full.quaternion);
-    far.scale.copy(full.scale);
-    far.castShadow = full.castShadow;
-    far.receiveShadow = full.receiveShadow;
-    far.frustumCulled = full.frustumCulled;
-    far.renderOrder = full.renderOrder;
-    far.layers.mask = full.layers.mask;
-    far.visible = false;
-    full.parent.add(far);
-    p.far = far;
+    copy.name = `${full.name}_farbody`;
+    copy.position.copy(full.position);
+    copy.quaternion.copy(full.quaternion);
+    copy.scale.copy(full.scale);
+    copy.castShadow = full.castShadow;
+    copy.receiveShadow = full.receiveShadow;
+    copy.frustumCulled = full.frustumCulled;
+    copy.renderOrder = full.renderOrder;
+    copy.layers.mask = full.layers.mask;
+    copy.visible = false;
+    full.parent.add(copy);
+    return copy;
+  };
+  for (const p of pairs) {
+    p.far = twin(p.full, GRID);
+    p.mid = lean && !p.full.geometry.morphAttributes.position ? twin(p.full, GRID_MID) : null;
   }
-  return { pairs: pairs.filter((p) => p.far), far: false };
+  return { pairs: pairs.filter((p) => p.far), level: 0 };
 }
 
 /** Call every frame for every mascot: `dist` metres from the camera (anything when she is not drawn), `scale`
- *  the lens (1 = walking). The copies are made in the first frames, one body at a time (some 50 ms each). */
-export function farBody(root, dist, scale = 1) {
+ *  the lens (1 = walking), `lean` for one of a crew (a number: her distances are multiplied by it). The copies
+ *  are made in the first frames, one body at a time (some 50 ms each). */
+export function farBody(root, dist, scale = 1, lean = 0) {
   let body = bodies.get(root);
-  const k = Math.max(1, scale || 1);
+  const k = Math.max(1, scale || 1) * (lean || 1);
   if (!body) {
     const now = performance.now();
     if (now - builtAt < 150) return;
-    bodies.set(root, body = build(root));
+    bodies.set(root, body = build(root, lean));
     builtAt = performance.now();
   }
-  const far = dist > (body.far ? NEAR : FAR) * k;
-  if (far === body.far) return;
-  body.far = far;
+  const level = dist > (body.level === 2 ? NEAR : FAR) * k ? 2 : lean && dist > (body.level ? MID_IN : MID) * k ? 1 : 0;
+  if (level === body.level) return;
   for (const p of body.pairs) {
-    if (far) p.shown = p.full.visible;
-    p.far.visible = far && p.shown;
-    p.full.visible = !far && p.shown;
+    if (body.level === 0) p.shown = p.full.visible;
+    const mid = level === 1 && p.mid;
+    p.far.visible = level === 2 && p.shown;
+    if (p.mid) p.mid.visible = !!mid && p.shown;
+    p.full.visible = level < 2 && !mid && p.shown;
   }
+  body.level = level;
 }
 
-/** For the triangle report: [full, far] triangles of a body that has its far version. */
+/** For the triangle report: [full, far, middle] triangles of a body that has its far version. */
 export function farBodyCost(root) {
   const body = bodies.get(root);
   if (!body) return null;
   const tris = (m) => (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
-  return [body.pairs.reduce((s, p) => s + tris(p.full), 0), body.pairs.reduce((s, p) => s + tris(p.far), 0)];
+  return [body.pairs.reduce((s, p) => s + tris(p.full), 0), body.pairs.reduce((s, p) => s + tris(p.far), 0),
+    body.pairs.reduce((s, p) => s + tris(p.mid || p.full), 0)];
 }
