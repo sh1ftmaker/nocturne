@@ -1,0 +1,446 @@
+// PhysX scene and one physics character (articulation, start state, observations, PD targets). Ported from
+// physics/web/multi.html (makeCharacter / initPhysX); the observation and action math is unchanged. Runs in the
+// physics worker. Physics frame: Z-up, metres.
+import {
+  quatRotateVec, quatMul, axisAngleToQuat, expMapToQuat, calcHeading, calcHeadingQuatInv, quatToTanNorm, quatFromTwoVec,
+} from './model.js';
+
+export const DT = 1 / 120, CONTROL_DT = 1 / 30, SUBSTEPS = 4;
+
+// Collision filter bits (word0 = own bits, word1 = bits it collides with; a pair collides when each side's
+// word0 meets the other's word1). Bit 0: character links. Bit 1: props. Bits 2..31: ground groups, one per
+// character up to 30 characters, shared above that.
+export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 30;
+export const groundBit = g => (1 << (2 + g)) >>> 0;
+
+// Ground box: half extents, and how far the root may drift from its centre before it is moved under it again.
+const GROUND_HALF = 4, GROUND_RECENTRE = 1.5;
+// Ground height changes above this (m) in one call move the character along.
+const GROUND_JUMP = 0.05;
+
+export function createWorld(PhysX) {
+  const E = {
+    TWIST: PhysX.PxArticulationAxisEnum.eTWIST,
+    SWING1: PhysX.PxArticulationAxisEnum.eSWING1,
+    SWING2: PhysX.PxArticulationAxisEnum.eSWING2,
+    LIMITED: PhysX.PxArticulationMotionEnum.eLIMITED,
+    LOCKED: PhysX.PxArticulationMotionEnum.eLOCKED,
+    SPHERICAL: PhysX.PxArticulationJointTypeEnum.eSPHERICAL,
+    REVOLUTE: PhysX.PxArticulationJointTypeEnum.eREVOLUTE,
+    FIX: PhysX.PxArticulationJointTypeEnum.eFIX,
+    FORCE: PhysX.PxArticulationDriveTypeEnum.eFORCE,
+    F_FORCE: PhysX.PxForceModeEnum.eFORCE,
+    F_IMPULSE: PhysX.PxForceModeEnum.eIMPULSE,
+    SHAPE_FLAGS: PhysX.PxShapeFlagEnum.eSCENE_QUERY_SHAPE | PhysX.PxShapeFlagEnum.eSIMULATION_SHAPE,
+  };
+  E.AXES = [E.TWIST, E.SWING1, E.SWING2];
+  const tlf = PhysX.PxTopLevelFunctions.prototype;
+  const foundation = tlf.CreateFoundation(PhysX.PHYSICS_VERSION, new PhysX.PxDefaultAllocator(), new PhysX.PxDefaultErrorCallback());
+  const tolerances = new PhysX.PxTolerancesScale();
+  const physics = tlf.CreatePhysics(PhysX.PHYSICS_VERSION, foundation, tolerances);
+  const sceneDesc = new PhysX.PxSceneDesc(tolerances);
+  sceneDesc.set_gravity(new PhysX.PxVec3(0, 0, -9.81));
+  sceneDesc.set_cpuDispatcher(tlf.DefaultCpuDispatcherCreate(0));
+  sceneDesc.set_filterShader(tlf.DefaultFilterShader());
+  sceneDesc.set_bounceThresholdVelocity(0.2);
+  // TGS as in Isaac Lab's defaults
+  if (PhysX.PxSolverTypeEnum && PhysX.PxSolverTypeEnum.eTGS !== undefined) sceneDesc.set_solverType(PhysX.PxSolverTypeEnum.eTGS);
+  if (typeof sceneDesc.set_frictionType === 'function') sceneDesc.set_frictionType(PhysX.PxFrictionTypeEnum.ePATCH);
+  if (typeof sceneDesc.set_frictionCorrelationDistance === 'function') sceneDesc.set_frictionCorrelationDistance(0.025);
+  if (typeof sceneDesc.set_frictionOffsetThreshold === 'function') sceneDesc.set_frictionOffsetThreshold(0.04);
+  if (typeof sceneDesc.set_maxBiasCoefficient === 'function') sceneDesc.set_maxBiasCoefficient(100);
+  const scene = physics.createScene(sceneDesc);
+  const material = physics.createMaterial(1.0, 1.0, 0.0);
+  // scratch objects, reused instead of allocating on the wasm heap every call
+  const tmp = {
+    v: new PhysX.PxVec3(0, 0, 0), v2: new PhysX.PxVec3(0, 0, 0),
+    q: new PhysX.PxQuat(0, 0, 0, 1), tf: new PhysX.PxTransform(new PhysX.PxVec3(0, 0, 0), new PhysX.PxQuat(0, 0, 0, 1)),
+  };
+  return { PhysX, E, physics, scene, material, tmp };
+}
+
+function setVec(v, x, y, z) { v.set_x(x); v.set_y(y); v.set_z(z); return v; }
+function setTf(w, p, q) {
+  const tf = w.tmp.tf;
+  setVec(w.tmp.v, p[0], p[1], p[2]);
+  const tq = w.tmp.q; tq.set_x(q[0]); tq.set_y(q[1]); tq.set_z(q[2]); tq.set_w(q[3]);
+  tf.set_p(w.tmp.v); tf.set_q(tq);
+  return tf;
+}
+function rotZ(v, c, s) { return [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]]; }
+
+// The per-character ground: a static box whose top is at the ground height, moved along under the character.
+function createGround(w) {
+  const { PhysX, physics, material, E } = w;
+  const shape = physics.createShape(new PhysX.PxBoxGeometry(GROUND_HALF, GROUND_HALF, 0.5), material, true, new PhysX.PxShapeFlags(E.SHAPE_FLAGS));
+  const actor = physics.createRigidStatic(setTf(w, [0, 0, -0.5], [0, 0, 0, 1]));
+  actor.attachShape(shape);
+  return { actor, shape, filter: new PhysX.PxFilterData(0, 0, 0, 0), h: 0, cx: 0, cy: 0, group: -1, inScene: false };
+}
+
+// One character of a model. `model` comes from buildModel(). The articulation is built once and reused through
+// reset() (pooled by the worker after despawn).
+export function createCharacter(w, model, characterCollision) {
+  const { PhysX, physics, scene, material, E } = w;
+  const hd = model;
+  const shapeFlags = new PhysX.PxShapeFlags(E.SHAPE_FLAGS);
+  const articulation = physics.createArticulationReducedCoordinate();
+  articulation.setSolverIterationCounts(4, 0);
+  if (typeof articulation.setSleepThreshold === 'function') articulation.setSleepThreshold(5e-5);
+  if (typeof articulation.setStabilizationThreshold === 'function') articulation.setStabilizationThreshold(1e-5);
+  articulation.setArticulationFlag(PhysX.PxArticulationFlagEnum.eDISABLE_SELF_COLLISION, false);
+
+  const linkByName = {};
+  const links = [];
+  const shapes = [];
+  const zOff = hd.tpose_pelvis_z;
+  for (const body of hd.bodies) {
+    const wp = body.pos;
+    const link = articulation.createLink(body.parent ? linkByName[body.parent] : null, setTf(w, [wp[0], wp[1], wp[2] + zOff], [0, 0, 0, 1]));
+    for (const geom of body.geoms) {
+      let shape = null;
+      if (geom.type === 'sphere') {
+        shape = physics.createShape(new PhysX.PxSphereGeometry(geom.radius), material, true, shapeFlags);
+        shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
+      } else if (geom.type === 'capsule' && geom.fromto) {
+        const ft = geom.fromto;
+        const dx = ft[3] - ft[0], dy = ft[4] - ft[1], dz = ft[5] - ft[2];
+        const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        shape = physics.createShape(new PhysX.PxCapsuleGeometry(geom.radius, Math.max(len / 2, 0.001)), material, true, shapeFlags);
+        const dir = len > 0.001 ? [dx / len, dy / len, dz / len] : [1, 0, 0];
+        shape.setLocalPose(setTf(w, [(ft[0] + ft[3]) / 2, (ft[1] + ft[4]) / 2, (ft[2] + ft[5]) / 2], quatFromTwoVec([1, 0, 0], dir)));
+      } else if (geom.type === 'box') {
+        const he = geom.halfExtents;
+        shape = physics.createShape(new PhysX.PxBoxGeometry(he[0], he[1], he[2]), material, true, shapeFlags);
+        shape.setLocalPose(setTf(w, geom.pos, [0, 0, 0, 1]));
+      }
+      if (shape) { link.attachShape(shape); shapes.push(shape); }
+    }
+    if (body.mass && body.inertia && body.com) {
+      link.setMass(body.mass);
+      link.setMassSpaceInertiaTensor(new PhysX.PxVec3(body.inertia[0], body.inertia[1], body.inertia[2]));
+      link.setCMassLocalPose(setTf(w, body.com, [0, 0, 0, 1]));
+    } else PhysX.PxRigidBodyExt.prototype.updateMassAndInertia(link, 1000);
+    link.setAngularDamping(0.01);
+    link.setLinearDamping(0.0);
+    link.setMaxDepenetrationVelocity(10.0);
+    link.setMaxLinearVelocity(1000.0);
+    link.setMaxAngularVelocity(1000.0);
+    if (typeof link.setSleepThreshold === 'function') link.setSleepThreshold(5e-5);
+    if (typeof link.setStabilizationThreshold === 'function') link.setStabilizationThreshold(1e-5);
+    if (typeof link.setCfmScale === 'function') link.setCfmScale(0.025);
+    if (typeof link.setRigidBodyFlag === 'function') {
+      try { link.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eENABLE_GYROSCOPIC_FORCES, true); } catch (e) { /* older builds */ }
+    }
+    linkByName[body.name] = link;
+    links.push(link);
+  }
+  for (const jdata of hd.joints) {
+    const joint = linkByName[jdata.child_body].getInboundJoint();
+    joint.setJointType(jdata.jointType === 'spherical' ? E.SPHERICAL : E.REVOLUTE);
+    joint.setFrictionCoefficient(0);
+    if (typeof joint.setMaxJointVelocity === 'function') joint.setMaxJointVelocity(1000000);
+    const lp = jdata.localPos0, lr = jdata.localRot;
+    joint.setParentPose(setTf(w, lp, [lr[1], lr[2], lr[3], lr[0]]));
+    joint.setChildPose(setTf(w, [0, 0, 0], [lr[1], lr[2], lr[3], lr[0]]));
+    if (jdata.jointType === 'spherical') {
+      for (let i = 0; i < jdata.axes.length; i++) {
+        const axE = E.AXES[jdata.axisMap[i]];
+        const ax = jdata.axes[i];
+        joint.setMotion(axE, E.LIMITED);
+        joint.setLimitParams(axE, new PhysX.PxArticulationLimit(ax.range[0], ax.range[1]));
+        joint.setDriveParams(axE, new PhysX.PxArticulationDrive(ax.stiffness, ax.damping, ax.maxForce, E.FORCE));
+        joint.setArmature(axE, ax.armature);
+      }
+      for (let i = jdata.axes.length; i < 3; i++) joint.setMotion(E.AXES[i], E.LOCKED);
+    } else {
+      const ax = jdata.axes[0];
+      joint.setMotion(E.TWIST, E.LIMITED);
+      joint.setLimitParams(E.TWIST, new PhysX.PxArticulationLimit(ax.range[0], ax.range[1]));
+      joint.setDriveParams(E.TWIST, new PhysX.PxArticulationDrive(ax.stiffness, ax.damping, ax.maxForce, E.FORCE));
+      joint.setArmature(E.TWIST, ax.armature);
+      joint.setMotion(E.SWING1, E.LOCKED);
+      joint.setMotion(E.SWING2, E.LOCKED);
+    }
+  }
+  for (const fj of hd.fixedJoints) {
+    const joint = linkByName[fj.child_body].getInboundJoint();
+    joint.setJointType(E.FIX);
+    joint.setParentPose(setTf(w, fj.localPos0, [0, 0, 0, 1]));
+    joint.setChildPose(setTf(w, [0, 0, 0], [0, 0, 0, 1]));
+  }
+  // per DOF: the inbound joint and its PhysX axis, in action order
+  const dofJoint = hd.dofInfo.map(d => linkByName[d.child_body].getInboundJoint());
+  const dofAxis = hd.dofInfo.map(d => E.AXES[d.physx_axis]);
+  const nDof = dofJoint.length;
+  const cacheFlags = new PhysX.PxArticulationCacheFlags(PhysX.PxArticulationCacheFlagEnum.eALL);
+  let cache = null;   // created once the articulation is in a scene
+  const filter = new PhysX.PxFilterData(0, 0, 0, 0);
+  const ground = createGround(w);
+
+  const c = {
+    model: hd, articulation, links, ground, inScene: false,
+    task: { tarDir: [1, 0], faceDir: [1, 0], tarSpeed: 0 },
+    gpc: null,
+    pushes: [],           // { link, f: [x, y, z], steps }
+    impulses: [],         // { link, f }
+    fallen: false, upTime: 0, down: false, gettingUp: false,
+    fresh: true,          // no previous pose to interpolate from
+  };
+
+  function setFilter(group) {
+    const gb = groundBit(group);
+    const own = (BIT_CHAR | gb) >>> 0;
+    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR : 0)) >>> 0;
+    // self collision goes through the same mask, so it is on only together with character collision
+    filter.set_word0(own); filter.set_word1(mask);
+    for (const s of shapes) s.setSimulationFilterData(filter);
+    ground.filter.set_word0(gb); ground.filter.set_word1(gb);
+    ground.shape.setSimulationFilterData(ground.filter);
+    ground.group = group;
+  }
+
+  function placeGround(h, x, y) {
+    ground.h = h; ground.cx = x; ground.cy = y;
+    ground.actor.setGlobalPose(setTf(w, [x, y, h - 0.5], [0, 0, 0, 1]), true);
+  }
+  // Small changes (walking over terrain) only move the box and the feet follow it; a jump of more than
+  // GROUND_JUMP (a step, a platform) carries the character with it, as a teleport.
+  function setGround(h) {
+    const pose = links[0].getGlobalPose();
+    const p = pose.get_p();
+    if (Math.abs(h - ground.h) > GROUND_JUMP) {
+      const q = pose.get_q();
+      teleport(p.get_x(), p.get_y(), h, calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]));
+    } else placeGround(h, p.get_x(), p.get_y());
+  }
+  function followGround() {
+    const p = links[0].getGlobalPose().get_p();
+    const x = p.get_x(), y = p.get_y();
+    if (Math.abs(x - ground.cx) > GROUND_RECENTRE || Math.abs(y - ground.cy) > GROUND_RECENTRE) placeGround(ground.h, x, y);
+  }
+
+  function addToScene(group) {
+    setFilter(group);
+    scene.addActor(ground.actor);
+    scene.addArticulation(articulation);
+    if (!cache) cache = articulation.createCache();
+    c.inScene = true;
+  }
+  function removeFromScene() {
+    if (!c.inScene) return;
+    scene.removeArticulation(articulation);
+    scene.removeActor(ground.actor);
+    c.inScene = false;
+  }
+
+  // Root pose, velocities and joint state, then the drive targets (multi.html applyInitPose). pos is the root
+  // xy, h the ground height; the state is turned about z to the given heading.
+  function setState(st, x, y, h, heading) {
+    const rq0 = expMapToQuat(st.pose[3], st.pose[4], st.pose[5]);
+    const dh = heading - calcHeading(rq0);
+    const cz = Math.cos(dh), sz = Math.sin(dh);
+    const rq = quatMul(axisAngleToQuat([0, 0, 1], dh), rq0);
+    const dof = st.pose.slice(6);
+    const vel = st.vel;
+    placeGround(h, x, y);
+    articulation.setRootGlobalPose(setTf(w, [x, y, h + st.pose[2]], rq), true);
+    for (let i = 0; i < nDof; i++) {
+      dofJoint[i].setJointPosition(dofAxis[i], dof[i]);
+      dofJoint[i].setJointVelocity(dofAxis[i], vel ? vel[6 + i] : 0);
+    }
+    const lv = vel ? rotZ([vel[0], vel[1], vel[2]], cz, sz) : [0, 0, 0];
+    const av = vel ? rotZ([vel[3], vel[4], vel[5]], cz, sz) : [0, 0, 0];
+    articulation.setRootLinearVelocity(setVec(w.tmp.v2, lv[0], lv[1], lv[2]), true);
+    articulation.setRootAngularVelocity(setVec(w.tmp.v2, av[0], av[1], av[2]), true);
+    articulation.copyInternalStateToCache(cache, cacheFlags);
+    articulation.applyCache(cache, cacheFlags, true);
+    // applying the cache can discard the velocities that were set above
+    for (let i = 0; i < nDof; i++) dofJoint[i].setJointVelocity(dofAxis[i], vel ? vel[6 + i] : 0);
+    articulation.setRootLinearVelocity(setVec(w.tmp.v2, lv[0], lv[1], lv[2]), true);
+    articulation.setRootAngularVelocity(setVec(w.tmp.v2, av[0], av[1], av[2]), true);
+    for (let i = 0; i < nDof; i++) dofJoint[i].setDriveTarget(dofAxis[i], dof[i]);
+  }
+
+  // Start (or restart) standing at (x, y) on ground height h, facing heading (physics yaw about +z).
+  function reset(x, y, h, heading, state) {
+    const ss = hd.stand_states;
+    const st = ss[state >= 0 && state < ss.length ? state : Math.floor(Math.random() * ss.length)];
+    setState(st, x, y, h, heading);
+    c.task.tarDir = [Math.cos(heading), Math.sin(heading)];
+    c.task.faceDir = c.task.tarDir;
+    c.task.tarSpeed = 0;
+    c.gpc = { hist: null, phase: null };
+    c.pushes.length = 0; c.impulses.length = 0;
+    c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
+    c.fresh = true;
+  }
+
+  // Move to (x, y) on ground h and turn to heading; keeps the pose, the height above ground and the
+  // (rotated) velocities.
+  function teleport(x, y, h, heading) {
+    const rp = links[0].getGlobalPose();
+    const p = rp.get_p(), q = rp.get_q();
+    const rq0 = [q.get_x(), q.get_y(), q.get_z(), q.get_w()];
+    const relZ = p.get_z() - ground.h;
+    const dh = heading - calcHeading(rq0);
+    const cz = Math.cos(dh), sz = Math.sin(dh);
+    const rq = quatMul(axisAngleToQuat([0, 0, 1], dh), rq0);
+    const lv0 = articulation.getRootLinearVelocity(); const lv = rotZ([lv0.get_x(), lv0.get_y(), lv0.get_z()], cz, sz);
+    const av0 = articulation.getRootAngularVelocity(); const av = rotZ([av0.get_x(), av0.get_y(), av0.get_z()], cz, sz);
+    placeGround(h, x, y);
+    articulation.setRootGlobalPose(setTf(w, [x, y, h + relZ], rq), true);
+    articulation.setRootLinearVelocity(setVec(w.tmp.v2, lv[0], lv[1], lv[2]), true);
+    articulation.setRootAngularVelocity(setVec(w.tmp.v2, av[0], av[1], av[2]), true);
+    articulation.copyInternalStateToCache(cache, cacheFlags);
+    articulation.applyCache(cache, cacheFlags, true);
+    articulation.setRootLinearVelocity(setVec(w.tmp.v2, lv[0], lv[1], lv[2]), true);
+    articulation.setRootAngularVelocity(setVec(w.tmp.v2, av[0], av[1], av[2]), true);
+    // the command direction turns with the character
+    const td = rotZ([c.task.tarDir[0], c.task.tarDir[1], 0], cz, sz);
+    c.task.tarDir = [td[0], td[1]]; c.task.faceDir = c.task.tarDir;
+    c.fresh = true;
+  }
+
+  // --- observations (multi.html readCharState / buildBaseObs / buildTaskObs / buildObservation) ---
+  // Heights are measured from this character's ground.
+  const dofPositions = new Float32Array(nDof);
+  function buildObservation(out, off) {
+    const rootPose = links[0].getGlobalPose();
+    const rpx = rootPose.get_p(), rqx = rootPose.get_q();
+    const rootPos = [rpx.get_x(), rpx.get_y(), rpx.get_z()];
+    const rootRot = [rqx.get_x(), rqx.get_y(), rqx.get_z(), rqx.get_w()];
+    const rv = links[0].getLinearVelocity();
+    const rootVel = [rv.get_x(), rv.get_y(), rv.get_z()];
+    const ra = links[0].getAngularVelocity();
+    const rootAngVel = [ra.get_x(), ra.get_y(), ra.get_z()];
+
+    const headingInv = hd.global_obs ? [0, 0, 0, 1] : calcHeadingQuatInv(rootRot);
+    const baseDim = hd.base_obs_dim;
+    const base = out.subarray(off, off + baseDim);
+    let idx = 0;
+    base[idx++] = rootPos[2] - ground.h;
+    const rt = quatToTanNorm(quatMul(headingInv, rootRot));
+    for (let i = 0; i < 6; i++) base[idx++] = rt[i];
+    const lv = quatRotateVec(headingInv, rootVel);
+    base[idx++] = lv[0]; base[idx++] = lv[1]; base[idx++] = lv[2];
+    const lav = quatRotateVec(headingInv, rootAngVel);
+    base[idx++] = lav[0]; base[idx++] = lav[1]; base[idx++] = lav[2];
+    for (let i = 0; i < nDof; i++) dofPositions[i] = dofJoint[i].getJointPosition(dofAxis[i]);
+    for (const kj of hd.kinematicJoints) {
+      let quat;
+      if (kj.type === 'SPHERICAL') quat = expMapToQuat(dofPositions[kj.dof_idx], dofPositions[kj.dof_idx + 1], dofPositions[kj.dof_idx + 2]);
+      else if (kj.type === 'HINGE') quat = axisAngleToQuat(kj.axis, dofPositions[kj.dof_idx]);
+      else quat = [0, 0, 0, 1];
+      const tn = quatToTanNorm(quat);
+      for (let k = 0; k < 6; k++) base[idx++] = tn[k];
+    }
+    for (let i = 0; i < nDof; i++) base[idx++] = dofJoint[i].getJointVelocity(dofAxis[i]);
+    for (const bid of hd.key_body_ids) {
+      const bp = links[bid].getGlobalPose().get_p();
+      const lr = quatRotateVec(headingInv, [bp.get_x() - rootPos[0], bp.get_y() - rootPos[1], bp.get_z() - rootPos[2]]);
+      base[idx++] = lr[0]; base[idx++] = lr[1]; base[idx++] = lr[2];
+    }
+    if (idx !== baseDim) throw new Error(`base obs size ${idx}, expected ${baseDim}`);
+
+    idx = off + baseDim;
+    if (hd.model_kind === 'gpc') {
+      const numHist = hd.char_obs_history;
+      if (numHist > 0) {
+        // most recent frame first; at the start the history is filled with the current frame
+        const g = c.gpc;
+        if (g.hist === null) {
+          g.hist = new Float32Array(numHist * baseDim);
+          for (let h = 0; h < numHist; h++) g.hist.set(base, h * baseDim);
+        }
+        out.set(g.hist, idx);
+        idx += numHist * baseDim;
+        g.hist.copyWithin(baseDim, 0, (numHist - 1) * baseDim);
+        g.hist.set(base, 0);
+      }
+      if (hd.foot_body_ids.length > 0) {
+        updateContactPhase();
+        out.set(c.gpc.phase, idx);
+        idx += c.gpc.phase.length;
+      }
+    }
+    // steering task: [local_tar_dir.xy, tar_speed, local_face_dir.xy]
+    if (hd.task_obs_dim > 0) {
+      const hi = calcHeadingQuatInv(rootRot);
+      const ltd = quatRotateVec(hi, [c.task.tarDir[0], c.task.tarDir[1], 0]);
+      const lfd = quatRotateVec(hi, [c.task.faceDir[0], c.task.faceDir[1], 0]);
+      out[idx] = ltd[0]; out[idx + 1] = ltd[1]; out[idx + 2] = c.task.tarSpeed; out[idx + 3] = lfd[0]; out[idx + 4] = lfd[1];
+      idx += hd.task_obs_dim;
+    }
+    if (idx - off !== hd.obs_dim) throw new Error(`obs size ${idx - off}, expected ${hd.obs_dim}`);
+  }
+
+  function updateContactPhase() {
+    const feet = hd.foot_body_ids;
+    const n = feet.length;
+    const step = CONTROL_DT / hd.contact_phase_max_time;
+    const g = c.gpc;
+    const first = g.phase === null;
+    if (first) g.phase = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) {
+      const contact = links[feet[i]].getGlobalPose().get_p().get_z() - ground.h < hd.contact_height;
+      if (first) {
+        // the times are not known at the start of an episode, so they start at the max time
+        g.phase[n + i] = 1.0;
+        g.phase[2 * n + i] = 1.0;
+      } else {
+        const prev = g.phase[i] > 0.5;
+        g.phase[n + i] = (contact && !prev) ? 0.0 : Math.min(g.phase[n + i] + step, 1.0);
+        g.phase[2 * n + i] = (!contact && prev) ? 0.0 : Math.min(g.phase[2 * n + i] + step, 1.0);
+      }
+      g.phase[i] = contact ? 1.0 : 0.0;
+    }
+  }
+
+  function applyActions(act, off) {
+    const lo = hd.action_low, hi = hd.action_high;
+    for (let i = 0; i < nDof; i++) {
+      const a = Math.max(lo[i], Math.min(hi[i], act[off + i]));
+      dofJoint[i].setDriveTarget(dofAxis[i], a);
+    }
+  }
+
+  // External forces for one substep; pushes last whole control steps.
+  function applyForces() {
+    for (const p of c.pushes) p.link.addForce(setVec(w.tmp.v, p.f[0], p.f[1], p.f[2]), E.F_FORCE, true);
+  }
+  function applyImpulses() {
+    for (const p of c.impulses) p.link.addForce(setVec(w.tmp.v, p.f[0], p.f[1], p.f[2]), E.F_IMPULSE, true);
+    c.impulses.length = 0;
+  }
+  function endStep() {
+    for (let i = c.pushes.length - 1; i >= 0; i--) if (--c.pushes[i].steps <= 0) c.pushes.splice(i, 1);
+  }
+
+  // Writes the 15 body poses (game frame: p_g = (x, z, -y), q_g = (qx, qz, -qy, qw)) and the root velocity.
+  function readPoses(out, off) {
+    for (let b = 0; b < links.length; b++) {
+      const pose = links[b].getGlobalPose();
+      const p = pose.get_p(), q = pose.get_q();
+      const o = off + b * 7;
+      out[o] = p.get_x(); out[o + 1] = p.get_z(); out[o + 2] = -p.get_y();
+      out[o + 3] = q.get_x(); out[o + 4] = q.get_z(); out[o + 5] = -q.get_y(); out[o + 6] = q.get_w();
+    }
+    const v = links[0].getLinearVelocity();
+    const o = off + links.length * 7;
+    out[o] = v.get_x(); out[o + 1] = v.get_z(); out[o + 2] = -v.get_y();
+  }
+
+  // Root height above ground and whether the torso is upright.
+  function rootHeight() { return links[0].getGlobalPose().get_p().get_z() - ground.h; }
+  function torsoUp() {
+    const q = links[1].getGlobalPose().get_q();
+    const x = q.get_x(), y = q.get_y();
+    return 1 - 2 * (x * x + y * y);   // z of the torso's local z axis
+  }
+
+  return Object.assign(c, {
+    linkByName, setGround, followGround, addToScene, removeFromScene, reset, teleport,
+    buildObservation, applyActions, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+  });
+}
