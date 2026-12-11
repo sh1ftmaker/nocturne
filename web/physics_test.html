@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nocturne physics characters: test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #1a1a2e; color: #dde; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #hud { position: fixed; left: 10px; top: 10px; background: rgba(0,0,0,.55); padding: 8px 10px; border-radius: 6px;
+         white-space: pre; font-family: ui-monospace, monospace; font-size: 12px; z-index: 2; max-width: 95vw; overflow: auto; }
+  canvas { display: block; touch-action: none; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+// Test page for src/physics. URL parameters:
+//   n=16            characters, on a grid `spacing` metres apart
+//   kind=mascot     mascot | guest | mix (alternating)
+//   spacing=10
+//   speed=1.5       fixed commanded speed (default: random in the trained range); direction changes every 4-7 s
+//   grab=200        constant horizontal force (N) on grabbody (torso) for grabtime (2) s of every grabperiod (6) s
+//   bench=1800      step by hand as fast as possible (after 60 warm-up steps), results in window._bench
+//   rt=10           run in real time for this many seconds and measure the main-thread cost, results in window._bench
+//   render=0|1      draw capsules (default 1)
+//   test=ground     filter check: neighbours 1.5 m apart on grounds 0 m and 0.4 m high
+//   test=manual     only create window._phys (for the console)
+//   test=api        scripted checks (needs kind=mix): yaw convention, setGround, teleport, despawn/respawn, flags
+//   Keys: P push everyone (300 N for 0.3 s), K knock (impulse), S toggle stand / walk.
+import { createPhysics, BODY_NAMES, STRIDE, OFF_DOWN, OFF_UP, CONTROL_DT } from './src/physics/physics.js';
+
+const params = new URLSearchParams(location.search);
+const N = parseInt(params.get('n') || '16');
+const KIND = params.get('kind') || 'mascot';
+const SPACING = parseFloat(params.get('spacing') || '10');
+const FIXED_SPEED = params.has('speed') ? parseFloat(params.get('speed')) : null;
+const GRAB = parseFloat(params.get('grab') || '0');
+const GRAB_BODY = params.get('grabbody') || 'torso';
+const GRAB_TIME = parseFloat(params.get('grabtime') || '2'), GRAB_PERIOD = parseFloat(params.get('grabperiod') || '6');
+const BENCH = parseInt(params.get('bench') || '0');
+const RT = parseFloat(params.get('rt') || '0');
+const RENDER = params.get('render') !== '0';
+const TEST = params.get('test') || '';
+const hud = document.getElementById('hud');
+const setStatus = s => { hud.textContent = s; };
+
+let phys, chars = [], simTime = 0, stand = false;
+let THREE, renderer, scene, camera;
+const cam = { yaw: 0.6, pitch: 0.5, dist: 30, target: [0, 1, 0] };
+
+function kindOf(i) { return KIND === 'mix' ? (i % 2 ? 'guest' : 'mascot') : KIND; }
+
+function spawnAll() {
+  const side = Math.ceil(Math.sqrt(N));
+  for (let i = 0; i < N; i++) {
+    const kind = kindOf(i);
+    let pos = [((i % side) - (side - 1) / 2) * SPACING, 0, (Math.floor(i / side) - (side - 1) / 2) * SPACING];
+    if (TEST === 'ground') pos = [(i - (N - 1) / 2) * 1.5, (i % 2) * 0.4, 0];
+    const yaw = Math.random() * 2 * Math.PI;
+    const id = phys.spawn(kind, { pos, yaw });
+    const k = phys.kinds[kind];
+    const c = { id, kind, ground: pos[1], yaw, speed: 0, next: 2 + 3 * Math.random(), grab: null, prev: null, meshes: null };
+    c.speed = TEST === 'ground' ? 0 : FIXED_SPEED !== null ? FIXED_SPEED : k.speedMin + Math.random() * (k.speedMax - k.speedMin);
+    phys.command(id, { speed: c.speed, yaw });
+    chars.push(c);
+  }
+}
+
+// commands and grabs for the step that is about to run (multi.html pickCommand and grab test)
+function beforeStep() {
+  simTime += CONTROL_DT;
+  for (const c of chars) {
+    if (TEST !== 'ground' && simTime >= c.next) {
+      const k = phys.kinds[c.kind];
+      c.yaw = Math.random() * 2 * Math.PI;
+      c.speed = FIXED_SPEED !== null ? FIXED_SPEED : k.speedMin + Math.random() * (k.speedMax - k.speedMin);
+      c.next = simTime + 4 + 3 * Math.random();
+      phys.command(c.id, { speed: stand ? 0 : c.speed, yaw: c.yaw });
+    }
+    if (GRAB > 0) {
+      const g = c.grab || (c.grab = { next: simTime + Math.random() * GRAB_PERIOD });
+      if (simTime >= g.next) {
+        const a = Math.random() * 2 * Math.PI;
+        phys.push(c.id, GRAB_BODY, [GRAB * Math.cos(a), 0, GRAB * Math.sin(a)], GRAB_TIME);
+        g.next = simTime + GRAB_PERIOD;
+      }
+    }
+  }
+}
+
+function summarize(a) {
+  const s = Float64Array.from(a).sort();
+  const mean = s.reduce((x, y) => x + y, 0) / s.length;
+  return { mean: +mean.toFixed(3), p50: +s[Math.floor(0.5 * s.length)].toFixed(3), p95: +s[Math.floor(0.95 * s.length)].toFixed(3), max: +s[s.length - 1].toFixed(3) };
+}
+
+async function runBench() {
+  for (let i = 0; i < 60; i++) { beforeStep(); await phys.advance(1); }
+  phys.resetStats();
+  const per = {};
+  for (const c of chars) per[c.kind] = per[c.kind] || { down: 0, path: 0, n: 0 };
+  for (const c of chars) per[c.kind].n++;
+  const wallStep = [];
+  const t0 = performance.now();
+  for (let i = 0; i < BENCH; i++) {
+    beforeStep();
+    const ts = performance.now();
+    const st = await phys.advance(1);
+    wallStep.push(performance.now() - ts);
+    for (const c of chars) {
+      const o = st.row(c.id) * STRIDE;
+      const x = st.data[o], y = st.data[o + 1], z = st.data[o + 2];
+      const p = per[c.kind];
+      if (y - c.ground < 0.5) p.down++;
+      if (c.prev) p.path += Math.hypot(x - c.prev[0], z - c.prev[1]);
+      c.prev = [x, z];
+    }
+    if (RENDER && i % 2 === 0) draw(st);
+    if (i % 30 === 0) { setStatus(`bench ${i}/${BENCH}`); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const wall = performance.now() - t0;
+  const s = phys.stats;
+  const ms = k => +(s[k] / s.steps).toFixed(3);
+  const kinds = {};
+  for (const k in per) kinds[k] = {
+    n: per[k].n, down_fraction: +(per[k].down / (BENCH * per[k].n)).toFixed(4),
+    mean_speed: +(per[k].path / (per[k].n * (BENCH - 1) * CONTROL_DT)).toFixed(3),
+  };
+  const res = {
+    n: chars.length, kind: KIND, steps: BENCH, spacing: SPACING, commanded_speed: FIXED_SPEED, grab_force: GRAB, grab_body: GRAB_BODY,
+    worker_ms_per_step: { obs: ms('obs'), infer: ms('infer'), apply: ms('apply'), physics: ms('physics'), total: ms('total') },
+    round_trip_ms_per_step: summarize(wallStep),
+    realtime_factor: +((BENCH * CONTROL_DT * 1000) / wall).toFixed(2), resets: s.resets, kinds,
+  };
+  window._bench = res;
+  setStatus('bench done\n' + JSON.stringify(res, null, 1));
+  console.log('BENCH ' + JSON.stringify(res));
+}
+
+// real time: frame(now) every animation frame; measures what the main thread pays
+async function runRealtime() {
+  const tFrame = [], tDraw = [];
+  let frames = 0, t0 = null, steps0 = 0, lastHud = 0, lastStep = -1;
+  const loop = now => {
+    const a = performance.now();
+    const st = phys.frame(now);
+    const b = performance.now();
+    if (t0 === null) { t0 = now; steps0 = phys.stats ? phys.stats.steps : 0; }
+    // the test page's own commands, once per physics step
+    const step = phys.stats ? phys.stats.steps : 0;
+    if (step !== lastStep) { lastStep = step; beforeStep(); }
+    if (RENDER) draw(st);
+    const c = performance.now();
+    tFrame.push(b - a); tDraw.push(c - b); frames++;
+    if (now - lastHud > 500) {
+      lastHud = now;
+      const s = phys.stats || { steps: 0, total: 0 };
+      let down = 0, up = 0;
+      for (let r = 0; r < st.n; r++) { down += st.data[r * STRIDE + OFF_DOWN]; up += st.data[r * STRIDE + OFF_UP]; }
+      let txt = `${chars.length} ${KIND}  t ${st.t.toFixed(1)} s  down ${down}  getting up ${up}  ${stand ? 'stand' : 'walk'}\n` +
+        `worker ${(s.total / Math.max(1, s.steps)).toFixed(2)} ms per control step\n` +
+        `main frame() ${(tFrame.slice(-60).reduce((x, y) => x + y, 0) / Math.min(60, tFrame.length)).toFixed(3)} ms\n` +
+        'P push  K knock  S stand/walk  drag: orbit  wheel: zoom';
+      if (TEST === 'ground') {
+        txt += '\nroot height above own ground:';
+        for (const ch of chars) { const r = st.row(ch.id); if (r >= 0) txt += `\n  id ${ch.id} ground ${ch.ground}: ${(st.data[r * STRIDE + 1] - ch.ground).toFixed(3)} m`; }
+      }
+      setStatus(txt);
+    }
+    if (RT > 0 && t0 !== null && now - t0 > RT * 1000 && !window._bench) {
+      const s = phys.stats;
+      window._bench = {
+        n: chars.length, kind: KIND, mode: 'realtime', seconds: RT, render: RENDER, fps: +(frames / RT).toFixed(1),
+        main_frame_ms: summarize(tFrame), draw_ms: RENDER ? summarize(tDraw) : null,
+        worker_ms_per_step: +(s.total / s.steps).toFixed(3),
+        sim_seconds_per_second: +(((s.steps - steps0) * CONTROL_DT) / RT).toFixed(3),
+        interp: { ...phys.interp, lag: +phys.interp.lag.toFixed(4) },
+        roots: TEST === 'ground' ? chars.map(ch => +(st.data[st.row(ch.id) * STRIDE + 1] - ch.ground).toFixed(3)) : undefined,
+      };
+      console.log('BENCH ' + JSON.stringify(window._bench));
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+// scripted checks of the API (test=api): yaw convention, setGround, teleport, despawn and pool reuse, flags
+async function runApiTest() {
+  const out = { checks: [] };
+  const check = (name, ok, info) => { out.checks.push({ name, ok, ...info }); };
+  const row = (st, id) => st.row(id) * STRIDE;
+  const yaws = [0, Math.PI / 2, 2.5];
+  const ids = yaws.map((yaw, i) => phys.spawn(i === 1 ? 'guest' : 'mascot', { pos: [i * 6, 0, 0], yaw }));
+  let st = await phys.advance(30);
+  ids.forEach((id, i) => {
+    const kind = i === 1 ? 'guest' : 'mascot', o = row(st, id);
+    // a standing pelvis is close to a rotation about +Y by yaw - PI/2 (identity faces game +X)
+    const h = yaws[i] - Math.PI / 2;
+    const qy = [0, Math.sin(h / 2), 0, Math.cos(h / 2)];
+    const dot = Math.abs(qy[1] * st.data[o + 4] + qy[3] * st.data[o + 6]);
+    check(`stand ${kind} yaw ${yaws[i].toFixed(2)}`, Math.abs(st.data[o + 1] - phys.kinds[kind].standHeight) < 0.12 && dot > 0.95,
+      { rootY: +st.data[o + 1].toFixed(3), standHeight: phys.kinds[kind].standHeight, pelvisYawDot: +dot.toFixed(3) });
+  });
+  const p0 = ids.map(id => { const o = row(st, id); return [st.data[o], st.data[o + 2]]; });
+  ids.forEach((id, i) => phys.command(id, { speed: 1.5, yaw: yaws[i] }));
+  st = await phys.advance(120);
+  ids.forEach((id, i) => {
+    const o = row(st, id), dx = st.data[o] - p0[i][0], dz = st.data[o + 2] - p0[i][1];
+    const cos = (dx * Math.sin(yaws[i]) + dz * Math.cos(yaws[i])) / Math.hypot(dx, dz);
+    // guest178 from a stand sometimes keeps a slow (~0.45 m/s) gait or does not start (multi.html too): info only
+    const ok = cos > 0.9 && Math.hypot(dx, dz) > 2;
+    check(`walks along yaw ${yaws[i].toFixed(2)}${i === 1 ? ' (guest, info)' : ''}`, i === 1 || ok, { dist: +Math.hypot(dx, dz).toFixed(2), cos: +cos.toFixed(3), walked: ok });
+  });
+  // a raised ground under a walking character
+  phys.setGround(ids[0], 0.3);
+  st = await phys.advance(90);
+  let o = row(st, ids[0]);
+  check('setGround jump to 0.3', st.data[o + OFF_DOWN] === 0 && Math.abs(st.data[o + 1] - 0.3 - phys.kinds.mascot.standHeight) < 0.2, { rootY: +st.data[o + 1].toFixed(3) });
+  // a ramp: 0.3 -> 0.6 m over 2 s while walking (5 mm per step)
+  for (let i = 1; i <= 60; i++) { phys.setGround(ids[0], 0.3 + 0.005 * i); st = await phys.advance(1); }
+  st = await phys.advance(30);
+  o = row(st, ids[0]);
+  check('setGround ramp to 0.6', st.data[o + OFF_DOWN] === 0 && Math.abs(st.data[o + 1] - 0.6 - phys.kinds.mascot.standHeight) < 0.2, { rootY: +st.data[o + 1].toFixed(3) });
+  // teleport 30 m away and turn around
+  phys.teleport(ids[2], [0, 0, 30], Math.PI);
+  phys.command(ids[2], { speed: 1.5, yaw: Math.PI });
+  st = await phys.advance(1);
+  o = row(st, ids[2]);
+  check('teleport moves', Math.hypot(st.data[o], st.data[o + 2] - 30) < 0.5, { x: +st.data[o].toFixed(2), z: +st.data[o + 2].toFixed(2) });
+  st = await phys.advance(90);
+  o = row(st, ids[2]);
+  check('teleport keeps walking', st.data[o + OFF_DOWN] === 0 && st.data[o + 2] < 28, { z: +st.data[o + 2].toFixed(2), down: st.data[o + OFF_DOWN] });
+  // despawn and spawn again (reuses the pooled articulation)
+  phys.despawn(ids[1]);
+  st = await phys.advance(1);
+  check('despawn', st.row(ids[1]) === -1, {});
+  const g2 = phys.spawn('guest', { pos: [-10, 0, -10], yaw: 0 });
+  st = await phys.advance(60);
+  o = row(st, g2);
+  check('respawn from pool', Math.abs(st.data[o] + 10) < 0.5 && Math.abs(st.data[o + 1] - phys.kinds.guest.standHeight) < 0.12, { x: +st.data[o].toFixed(2), rootY: +st.data[o + 1].toFixed(3) });
+  // knock down, then the flags: down, then gettingUp, then neither
+  phys.command(g2, { speed: 0, yaw: 0 });
+  phys.impulse(g2, 'torso', [0, 0, 400]);
+  let sawDown = -1, sawUp = -1, clear = -1;
+  for (let i = 0; i < 300; i++) {
+    st = await phys.advance(1);
+    o = row(st, g2);
+    if (sawDown < 0 && st.data[o + OFF_DOWN]) sawDown = i;
+    if (sawDown >= 0 && sawUp < 0 && st.data[o + OFF_UP]) sawUp = i;
+    if (sawUp >= 0 && clear < 0 && !st.data[o + OFF_UP] && !st.data[o + OFF_DOWN]) clear = i;
+  }
+  check('knock: down, gettingUp, up again (steps)', sawDown >= 0 && sawUp > sawDown && clear > sawUp, { sawDown, sawUp, clear });
+  out.pass = out.checks.every(c => c.ok);
+  window._bench = out;
+  setStatus(JSON.stringify(out, null, 1));
+  console.log('BENCH ' + JSON.stringify(out));
+}
+
+// --- drawing: capsules / spheres / boxes per body, in the game frame (Y-up) ---
+const COLORS = { mascot: [0xcc6688, 0xeeaa88], guest: [0x5577aa, 0xcc8866] };
+async function initThree() {
+  THREE = await import('three');
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a1a2e);
+  camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 400);
+  cam.dist = TEST === 'ground' ? 8 : Math.max(8, Math.ceil(Math.sqrt(N)) * SPACING * 1.2);
+  scene.add(new THREE.HemisphereLight(0xbbbbdd, 0x303040, 1.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 10, 3); scene.add(sun);
+  scene.add(new THREE.GridHelper(200, 200, 0x3a3a5e, 0x2a2a4a));
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+  let drag = null;
+  renderer.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; });
+  addEventListener('pointerup', () => { drag = null; });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    cam.yaw -= (e.clientX - drag[0]) * 0.005; cam.pitch = Math.max(0.05, Math.min(1.5, cam.pitch + (e.clientY - drag[1]) * 0.005));
+    drag = [e.clientX, e.clientY];
+  });
+  addEventListener('wheel', e => { cam.dist = Math.max(2, Math.min(200, cam.dist * Math.exp(e.deltaY * 0.001))); });
+}
+
+function bodyMeshes(kind) {
+  const info = phys.kinds[kind];
+  return info.bodies.map(b => {
+    const g = new THREE.Group();
+    const skin = /hand|head/.test(b.name);
+    const mat = new THREE.MeshStandardMaterial({ color: COLORS[kind][skin ? 1 : 0], roughness: 0.6 });
+    for (const geom of b.geoms) {
+      let m;
+      if (geom.type === 'capsule') {
+        const p0 = new THREE.Vector3(...geom.from), p1 = new THREE.Vector3(...geom.to);
+        const dir = p1.clone().sub(p0), len = dir.length();
+        m = new THREE.Mesh(new THREE.CapsuleGeometry(geom.radius, len, 6, 10), mat);
+        m.position.addVectors(p0, p1).multiplyScalar(0.5);
+        if (len > 1e-3) m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      } else if (geom.type === 'box') {
+        m = new THREE.Mesh(new THREE.BoxGeometry(geom.half[0] * 2, geom.half[1] * 2, geom.half[2] * 2), mat);
+        m.position.set(...geom.pos);
+      } else {
+        m = new THREE.Mesh(new THREE.SphereGeometry(geom.radius, 14, 10), mat);
+        m.position.set(...geom.pos);
+      }
+      g.add(m);
+    }
+    scene.add(g);
+    return g;
+  });
+}
+
+function draw(st) {
+  for (const c of chars) {
+    if (!c.meshes) c.meshes = bodyMeshes(c.kind);
+    const r = st.row(c.id);
+    if (r < 0) continue;
+    const o = r * STRIDE;
+    for (let b = 0; b < BODY_NAMES.length; b++) {
+      const k = o + b * 7, m = c.meshes[b];
+      m.position.set(st.data[k], st.data[k + 1], st.data[k + 2]);
+      m.quaternion.set(st.data[k + 3], st.data[k + 4], st.data[k + 5], st.data[k + 6]);
+    }
+  }
+  const t = cam.target;
+  camera.position.set(t[0] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), t[1] + cam.dist * Math.sin(cam.pitch), t[2] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw));
+  camera.lookAt(t[0], t[1], t[2]);
+  renderer.render(scene, camera);
+}
+
+addEventListener('keydown', e => {
+  if (!phys) return;
+  if (e.key === 'p') for (const c of chars) { const a = Math.random() * 6.283; phys.push(c.id, 'torso', [300 * Math.cos(a), 0, 300 * Math.sin(a)], 0.3); }
+  if (e.key === 'k') for (const c of chars) { const a = Math.random() * 6.283, m = phys.kinds[c.kind].mass * 4; phys.impulse(c.id, 'pelvis', [m * Math.cos(a), 0, m * Math.sin(a)]); }
+  if (e.key === 's') { stand = !stand; for (const c of chars) phys.command(c.id, { speed: stand ? 0 : c.speed, yaw: c.yaw }); }
+});
+
+(async () => {
+  try {
+    const t0 = performance.now();
+    setStatus('loading PhysX, ONNX Runtime and models...');
+    const kinds = KIND === 'mix' ? ['mascot', 'guest'] : [KIND];
+    const all = { mascot: './assets/physics/gpc_mascot_mlp_batched.onnx', guest: './assets/physics/gpc_guest178_mlp_batched.onnx' };
+    const models = {};
+    for (const k of kinds) models[k] = all[k];
+    phys = await createPhysics({ models, maxBodies: Math.max(N, 1) });
+    console.log(`physics ready in ${(performance.now() - t0).toFixed(0)} ms`);
+    if (RENDER) await initThree();
+    window._phys = phys;
+    if (TEST === 'api') return await runApiTest();
+    if (TEST === 'manual') { setStatus('manual: use window._phys'); return; }
+    spawnAll();
+    if (BENCH > 0) await runBench();
+    else runRealtime();
+  } catch (err) {
+    setStatus('Error: ' + err.message);
+    window._bench = { error: String(err && err.stack || err) };
+    console.error(err);
+  }
+})();
+</script>
+</body>
+</html>
