@@ -462,7 +462,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     start,
     rigOf,
     pickLine,
-    get active() { return h ? { kind: h.kind, id: h.id, seized: h.seized } : null; },
+    get active() { return h ? { kind: h.kind, id: h.id, seized: h.seized, struggle: h.struggle.level } : null; },
     /** Seconds of game time since the last hold ended. */
     get quiet() { return h ? 0 : clock - ended; },
     get lastKind() { return lastKind; },

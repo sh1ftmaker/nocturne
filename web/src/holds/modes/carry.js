@@ -55,8 +55,10 @@ export default {
     h.carry(grip.hips, grip.up, grip.front, 0.7, grip.bob);
     const held = (what) => (typeof what === 'function' ? what(guest, rig) : guest.point(what)); // (a fitted grip works its point out)
     h.tick = () => {
-      if (grip.R) rig.R.to(held(grip.R));
+      if (grip.hold) grip.hold(rig, guest);
+      else if (grip.R) rig.R.to(held(grip.R));
       if (grip.L) rig.L.to(held(grip.L));
+      if (grip.neck) guest.arm('R', h.at(grip.neck[0], grip.neck[1] - rig.drop, grip.neck[2])); // an arm round her neck
       // her arms go round the guest's body, not through it (by the armpits her hands are meant to be in there)
       if (!grip.into) around(rig, guest);
     };
@@ -94,6 +96,7 @@ export default {
     rig.want.crouch = 0.25;
     await h.wait(0.35);
     guest.setPose(null, null, 0.5);
+    if (grip.neck) { grip.neck = null; guest.arm('R', null); }
     const spot = h.at(0, 0, 1.0);
     h.stand(spot, m.yaw + Math.PI, 0.6);
     h.say('carry_down');

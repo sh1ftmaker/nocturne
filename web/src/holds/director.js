@@ -6,6 +6,7 @@
 // Holds are the point of the game, so one comes along every minute or two while you are near mascots, but
 // never back to back and never during a ride, a game, a shop, a show you are watching or the photo mode.
 import { CAST, MASCOT_IDS } from '../people/data.js';
+import { VRM_IDS, vrmOf } from '../people/vrmCast.js';
 import { flatDist, pick, rand } from '../people/util.js';
 
 // what each of them does on her own initiative, and how close you have to be first (heart.tier)
@@ -32,6 +33,10 @@ const REACT = {
 export const RIDE_OF = { knight: 'carousel', roxy: 'coaster', witch: 'ferris', pirate: 'swingship' };
 const LAND_OF = { knight: 'court', valkyrie: 'court', roxy: 'circuit', witch: 'hexwood', pirate: 'lagoon', princess: 'revue' };
 const MIN_GAP = 22;
+// the VRM mascots bring their own (people/vrmCast.js holds, react); everything else about them is the same
+const repertoire = (id) => REPERTOIRE[id] || vrmOf(id)?.holds || [];
+const reaction = (why, id) => REACT[why]?.[id] || vrmOf(id)?.react[why] || null;
+const EVERYONE = new Set([...MASCOT_IDS, ...VRM_IDS]);
 
 export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   const { bus, player } = ctx;
@@ -63,6 +68,16 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     used.set(id, list);
   }
 
+  /** The VRM mascot the guest is with, if any: they have no conversation of ctx.talk's to go by. */
+  function company() {
+    let best = null;
+    for (const id of VRM_IDS) {
+      const m = ctx.mascots.get(id);
+      if (m && m.company > 0 && near(id, 5) && (!best || m.company > best.company)) best = m;
+    }
+    return best;
+  }
+
   async function run(kind, id, opts = {}) {
     if (holds.active || blocked() || !can(kind, id, opts)) return null;
     talk.interrupt();
@@ -76,8 +91,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
 
   /** A reaction: it happens as soon as it decently can, or not at all. */
   function react(why, id, opts = {}) {
-    const kind = opts.kind || REACT[why]?.[id];
-    if (!kind || !MASCOT_IDS.includes(id) || !can(kind, id, opts)) return false;
+    const kind = opts.kind || reaction(why, id);
+    if (!kind || !EVERYONE.has(id) || !can(kind, id, opts)) return false;
     if (queued && queued.until > clock && queued.why !== 'touch') return false;
     // walking off on her is answered even right after a hold: that is the moment it matters
     queued = { kind, id, opts, why, until: clock + (why === 'walkedOff' ? 14 : 9) };
@@ -87,7 +102,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   function initiative(id) {
     const tier = heart.tier(id);
     const recent = used.get(id) || [];
-    const list = (REPERTOIRE[id] || []).filter(([kind, min]) => tier >= min && !recent.includes(kind) && can(kind, id));
+    const list = repertoire(id).filter(([kind, min]) => tier >= min && !recent.includes(kind) && can(kind, id));
     if (!list.length) return null;
     // the closer you two are, the more she reaches for the big ones
     const top = Math.max(...list.map(([, min]) => min));
@@ -113,8 +128,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     if (clock >= nextAt - 25 && holds.quiet > MIN_GAP) { const kind = initiative(id); if (kind) queued = { kind, id, opts: {}, why: 'closing', until: clock + 4 }; }
   });
   bus.on('guest:verb', ({ verb }) => {
-    const id = talk.active || (gestures.gaze.seconds > 0.3 ? gestures.gaze.id : null);
-    if (!id || !near(id, 9) || !REACT[verb]?.[id]) return;
+    const id = talk.active || (gestures.gaze.seconds > 0.3 ? gestures.gaze.id : null) || company()?.id;
+    if (!id || !near(id, 9) || !reaction(verb, id)) return;
     if (verb === 'touch' && !near(id, 2.6)) return;
     if (heart.tier(id) >= (verb === 'offer' ? 1 : 0)) react(verb, id);
   });
@@ -175,6 +190,14 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
         const ride = RIDE_OF[who] && ctx.world.mark('RIDE', RIDE_OF[who]);
         if (ride && flatDist(ride.pos, player.position) < 11 && !(used.get(who) || []).includes('drag') && can('drag', who)) { run('drag', who); return; }
         if (still > 1.5 && near(who, 9) && byHerBench(who) && can('smush', who) && REPERTOIRE[who].some(([k]) => k === 'smush')) { run('smush', who); return; }
+      }
+      // a VRM mascot's own idea, once the guest has kept her company a while and has not said no to her
+      if (!id && !gestures.waiting) {
+        const m = company();
+        if (m && m.company > 5 && !(m.declined > 0)) {
+          const kind = initiative(m.id);
+          if (kind) { run(kind, m.id); return; }
+        }
       }
       // her own idea, mid-conversation
       if (id && talk.session.age > 5 && !gestures.waiting) {

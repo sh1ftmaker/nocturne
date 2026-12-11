@@ -49,6 +49,25 @@ export const POSES = {
     },
     rot: { [SPINE]: [0.25, 0, 0], [CHEST]: [0.2, 0, 0], [HEAD]: [0.25, 0, 0] },
   }),
+  // the same, lying back with the knees over her forearm (a VRM's arms: people/vrmFit.js); the right arm is
+  // IK'd round her neck by the hold, the left one lies in the lap
+  cradled: (t, g) => ({
+    hips: 'rest',
+    dirs: {
+      11: [0.07, -0.48, 0.76], 12: mix([0, -0.7, 0.3], [g.x, g.y, g.z], 0.8), 14: [-0.07, -0.42, 0.8], 15: mix([0, -0.7, 0.3], [g.x, g.y, g.z], 0.8),
+      5: [0.2, -0.85, 0.35], 6: [-0.78, -0.35, 0.5], 8: [-0.3, 0.2, 0.6], 9: [0, 0.6, 0.5],
+    },
+    rot: { [SPINE]: [0.16, 0, 0], [CHEST]: [0.14, 0, 0], [HEAD]: [0.2, -0.25, 0] },
+  }),
+  // over a shoulder with the legs hanging down her front
+  slung: (t, g) => ({
+    hips: 'rest',
+    dirs: {
+      11: [0, 0.5, 0.85], 12: hang(g, 0, 0.04, t, 4), 14: [0, 0.46, 0.88], 15: hang(g, 0, 0.04, t, 5),
+      5: hang(g, 0.12, 0.07, t, 0), 6: hang(g, 0.06, 0.1, t, 1), 8: hang(g, -0.12, 0.07, t, 2), 9: hang(g, -0.06, 0.1, t, 3),
+    },
+    rot: { [SPINE]: [0.2, 0, 0], [CHEST]: [0.15, 0, 0], [HEAD]: [-0.3, 0, 0] },
+  }),
   // folded over a shoulder: hips at the bend, everything else hangs
   fold: (t, g) => ({
     hips: 'rest',
