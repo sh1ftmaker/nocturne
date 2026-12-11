@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOCTURNE · physics retarget test</title>
+<style>
+  body { margin: 0; background: #15131d; color: #dde; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #hud { position: fixed; left: 8px; top: 8px; background: rgba(0,0,0,.6); padding: 8px 10px; border-radius: 6px; white-space: pre;
+         font-family: ui-monospace, monospace; font-size: 12px; z-index: 2; }
+  #bar { position: fixed; left: 8px; bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+  #bar button { background: #2c2840; color: #dde; border: 1px solid #555; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+  #bar button.on { background: #6a4fb0; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/",
+                 "three-vrm": "./vendor/three-vrm.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<div id="bar"></div>
+<script type="module">
+// Plays recorded physics clips (15 MJCF bodies, game frame) on the game's real skeletons through
+// src/physics/retarget.js, next to the bodies drawn as simple shapes.
+// URL: ?ref=<dir with ref_mascot.json, ref_guest178.json>  &clip=walk  &t=2.5  &pause=1  &slots=knight,guest
+//      &cam=front|side|back|top|three  &overlay=1 (shapes over every character)  &w=1 (physics weight)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Actor } from './src/people/actor.js';
+import { VrmActor } from './src/people/vrmActor.js';
+import { createGuestBody } from './src/people/guestBody.js';
+import { WANDERER, MASCOT_IDS } from './src/people/data.js';
+import { BODIES, STRIDE, heading, rigActor, rigVrm, rigGuest } from './src/physics/retarget.js';
+
+const params = new URLSearchParams(location.search);
+const REF = params.get('ref') || 'retarget_ref/';
+const OVERLAY = params.get('overlay') === '1';
+const SPACING = 2.6;
+const hud = document.getElementById('hud');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1d1a28');
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 200);
+// drag to orbit, wheel to zoom (no OrbitControls in vendor/)
+const controls = {
+  target: new THREE.Vector3(),
+  update() { camera.lookAt(this.target); },
+};
+{
+  let drag = null;
+  const sph = new THREE.Spherical();
+  renderer.domElement.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; });
+  addEventListener('pointerup', () => { drag = null; });
+  addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    sph.setFromVector3(camera.position.clone().sub(controls.target));
+    sph.theta -= (e.clientX - drag[0]) * 0.008;
+    sph.phi = Math.min(3.1, Math.max(0.05, sph.phi - (e.clientY - drag[1]) * 0.008));
+    camera.position.setFromSpherical(sph).add(controls.target);
+    drag = [e.clientX, e.clientY];
+  });
+  renderer.domElement.addEventListener('wheel', (e) => {
+    camera.position.sub(controls.target).multiplyScalar(Math.exp(e.deltaY * 0.001)).add(controls.target);
+  });
+}
+scene.add(new THREE.HemisphereLight('#c9c4ff', '#3a3040', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+sun.position.set(4, 8, 6);
+scene.add(sun);
+const grid = new THREE.GridHelper(80, 80, '#5a5478', '#34304a');
+scene.add(grid);
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+const loader = new GLTFLoader();
+const world = { load: (url) => loader.loadAsync(url).catch((e) => { console.warn('load failed', url, e); return null; }) };
+const ctx = { camera, world, lights: null };
+
+// ---------------------------------------------------------------- the bodies as shapes
+const PARENT_BODY = { torso: 'pelvis', head: 'torso', right_upper_arm: 'torso', right_lower_arm: 'right_upper_arm', right_hand: 'right_lower_arm',
+  left_upper_arm: 'torso', left_lower_arm: 'left_upper_arm', left_hand: 'left_lower_arm', right_thigh: 'pelvis', right_shin: 'right_thigh',
+  right_foot: 'right_shin', left_thigh: 'pelvis', left_shin: 'left_thigh', left_foot: 'left_shin' };
+// head centre above the neck, foot box (centre, half size) in the body frame (game axes), per body kind
+const SHAPE = {
+  mascot: { head: 0.4, headR: 0.3, foot: [[0.07, -0.09, 0], [0.18, 0.07, 0.085]] },
+  guest178: { head: 0.193, headR: 0.105, foot: [[0.05, -0.025, 0], [0.098, 0.03, 0.05]] },
+};
+function colorOf(name) {
+  if (name.startsWith('left')) return '#4fd07a';
+  if (name.startsWith('right')) return '#e0564f';
+  return '#8aa0e0';
+}
+function makeShapes(kind) {
+  const s = SHAPE[kind];
+  const g = new THREE.Group();
+  const parts = BODIES.map((name) => {
+    const mat = new THREE.MeshStandardMaterial({ color: colorOf(name), roughness: 0.6, transparent: OVERLAY, opacity: OVERLAY ? 0.45 : 1, depthWrite: !OVERLAY });
+    const body = new THREE.Group();
+    if (name === 'head') {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(s.headR, 16, 12), mat);
+      m.position.y = s.head;
+      body.add(m);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(s.headR * 0.25, s.headR * 0.6, 8), mat);
+      nose.rotation.z = -Math.PI / 2;
+      nose.position.set(s.headR * 1.1, s.head, 0);
+      body.add(nose);
+    } else if (name.endsWith('foot')) {
+      const [c, h] = s.foot;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2), mat);
+      m.position.fromArray(c);
+      body.add(m);
+    } else {
+      body.add(new THREE.Mesh(new THREE.SphereGeometry(name === 'pelvis' ? 0.06 : 0.035, 10, 8), mat));
+    }
+    g.add(body);
+    // a bone from the parent's origin to this one's
+    let link = null;
+    if (PARENT_BODY[name]) {
+      link = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 6).translate(0, 0.5, 0), mat);
+      g.add(link);
+    }
+    return { name, body, link, parent: PARENT_BODY[name] ? BODIES.indexOf(PARENT_BODY[name]) : -1 };
+  });
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  return {
+    group: g,
+    update(d) {
+      parts.forEach((p, i) => {
+        p.body.position.fromArray(d, i * STRIDE);
+        p.body.quaternion.fromArray(d, i * STRIDE + 3);
+        if (p.link) {
+          a.fromArray(d, p.parent * STRIDE);
+          b.fromArray(d, i * STRIDE).sub(a);
+          p.link.position.copy(a);
+          p.link.scale.set(1, b.length(), 1);
+          p.link.quaternion.setFromUnitVectors(up, b.normalize());
+        }
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- characters
+const refs = {};
+for (const kind of ['mascot', 'guest178']) {
+  refs[kind] = await fetch(`${REF}ref_${kind}.json`).then((r) => r.json());
+  for (const c of Object.values(refs[kind].clips)) c.data = Float32Array.from(c.data);
+}
+const clipNames = Object.keys(refs.mascot.clips);
+let clip = params.get('clip') || 'walk';
+let time = parseFloat(params.get('t') || '0');
+let paused = params.get('pause') === '1';
+let weight = params.has('w') ? parseFloat(params.get('w')) : 1;
+
+const wanted = params.get('slots') ? params.get('slots').split(',') : ['shapes', ...MASCOT_IDS, 'wanderer', 'guestshapes', 'guest'];
+const slots = [];
+let lane = 0;
+const label = (text) => {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 48;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.font = '28px system-ui'; g.textAlign = 'center'; g.fillText(text, 128, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.scale.set(1.2, 0.22, 1);
+  return s;
+};
+
+async function addSlot(name) {
+  const kind = name.startsWith('guest') ? 'guest178' : 'mascot';
+  const slot = { name, kind, lane, off: new THREE.Vector3(0, 0, -lane * SPACING), data: new Float32Array(BODIES.length * STRIDE), rig: null, ms: 0, n: 0 };
+  lane++;
+  if (name === 'shapes' || name === 'guestshapes') {
+    slot.shapes = makeShapes(kind);
+    scene.add(slot.shapes.group);
+  } else if (name === 'guest') {
+    const root = new THREE.Group();
+    slot.body = await createGuestBody(world, root);
+    slot.root = root;
+    scene.add(root);
+    slot.body.update(0);
+    slot.rig = rigGuest(slot.body, kind);
+  } else if (name === 'wanderer') {
+    const actor = new VrmActor(WANDERER.id, WANDERER.color, ctx);
+    await actor.load(world, { url: WANDERER.model, motion: WANDERER.motion, armDrop: WANDERER.armDrop });
+    slot.actor = actor;
+    slot.root = actor.root;
+    scene.add(actor.root);
+    plain(actor.root);
+    slot.rig = rigVrm(actor, kind);
+    // the rig goes on the normalized bones, just before three-vrm copies them onto the raw ones
+    const h = actor.vrm.humanoid;
+    const update = h.update.bind(h);
+    h.update = () => { timed(slot, () => slot.rig.apply(slot.dt)); slot.dt = 0; update(); };
+  } else {
+    const actor = new Actor(name, '#fff');
+    await actor.load(world);
+    slot.actor = actor;
+    slot.root = actor.root;
+    scene.add(actor.root);
+    plain(actor.root);
+    slot.rig = rigActor(actor, kind);
+    // an Actor layer: restore() before the clips, apply(dt) after them
+    actor.layers.push({ restore: () => slot.rig.restore(), apply: (dt) => timed(slot, () => slot.rig.apply(dt)) });
+  }
+  if (slot.rig) {
+    slot.rig.set(slot.data, 0);
+    slot.rig.weight = slot.rig.target = weight;
+    if (OVERLAY) { slot.shapes = makeShapes(kind); scene.add(slot.shapes.group); }
+  }
+  slot.label = label(name);
+  scene.add(slot.label);
+  slots.push(slot);
+  return slot;
+}
+// ?tex=0: plain colours instead of the textured materials (a nearly full GPU)
+function plain(root) {
+  if (params.get('tex') !== '0') return;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = [].concat(o.material).map((m) => {
+      const c = m.color?.clone?.() || new THREE.Color('#bbb');
+      m.dispose();
+      return new THREE.MeshLambertMaterial({ color: c, transparent: m.transparent, opacity: m.opacity ?? 1, side: m.side, alphaTest: m.alphaTest || 0 });
+    });
+    o.material = Array.isArray(o.material) ? mats : mats[0];
+  });
+}
+function timed(slot, fn) {
+  const t0 = performance.now();
+  fn();
+  slot.ms += performance.now() - t0;
+  slot.n++;
+}
+
+for (const name of wanted) {
+  try { await addSlot(name); } catch (e) { console.error('slot', name, e); hud.textContent = `slot ${name} failed: ${e.message}`; }
+}
+
+// ---------------------------------------------------------------- playback
+const _a = new THREE.Quaternion(), _b = new THREE.Quaternion();
+function sample(kind, name, t, out, off) {
+  const c = refs[kind].clips[name] || refs[kind].clips.walk;
+  const fps = refs[kind].fps;
+  const f = Math.min(c.frames - 1.001, Math.max(0, t * fps));
+  const f0 = Math.floor(f), k = f - f0;
+  const A = f0 * BODIES.length * STRIDE, Bn = A + BODIES.length * STRIDE;
+  for (let i = 0; i < BODIES.length; i++) {
+    const o = i * STRIDE;
+    for (let j = 0; j < 3; j++) out[o + j] = c.data[A + o + j] + (c.data[Bn + o + j] - c.data[A + o + j]) * k;
+    _a.fromArray(c.data, A + o + 3);
+    _b.fromArray(c.data, Bn + o + 3);
+    _a.slerp(_b, k).toArray(out, o + 3);
+    out[o] += off.x;
+    out[o + 2] += off.z;
+  }
+  return c.frames / fps;
+}
+function duration() { return refs.mascot.clips[clip].frames / refs.mascot.fps; }
+
+function step(dt) {
+  if (!paused) time += dt;
+  if (time > duration()) time = 0;
+  let cx = 0, cz = 0;
+  for (const s of slots) {
+    sample(s.kind, clip, time, s.data, s.off);
+    cx += s.data[0] - s.off.x;
+    cz += s.data[2] - s.off.z;
+    if (s.root) {
+      // the character's frame follows the pelvis, as the game would move it
+      s.root.position.set(s.data[0], 0, s.data[2]);
+      s.root.rotation.y = heading(s.data, 0);
+      s.dt = dt;
+      if (s.body) { s.body.update(dt); timed(s, () => s.rig.apply(dt)); }
+      else s.actor.update(dt, null);
+    }
+    if (s.shapes) s.shapes.update(s.data);
+    s.label.position.set(s.data[0], s.kind === 'mascot' ? 2.75 : 2.0, s.data[2]);
+  }
+  return [cx / slots.length, cz / slots.length];
+}
+
+// camera: relative to the way the first character faces when the clip starts; the characters stand in a
+// row across the view
+const camMode = params.get('cam') || 'three';
+const view = { fwd: new THREE.Vector3(), right: new THREE.Vector3() };
+function layout() {
+  const tmp = new Float32Array(BODIES.length * STRIDE);
+  sample(slots[0].kind, clip, time, tmp, new THREE.Vector3());
+  const h = heading(tmp, 0);
+  const fwd = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));
+  const left = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h));
+  const look = { front: fwd, back: fwd.clone().negate(), left, right: left.clone().negate(), three: fwd.clone().multiplyScalar(0.8).addScaledVector(left, 0.6).normalize(), top: fwd }[camMode] || fwd;
+  view.fwd.copy(look);
+  view.right.set(look.z, 0, -look.x).negate(); // to the right as seen from the camera
+  const mid = (slots.length - 1) / 2;
+  for (const s of slots) s.off.copy(view.right).multiplyScalar((s.lane - mid) * SPACING);
+}
+function placeCamera(cx, cz, init) {
+  const span = Math.max(3, slots.length * SPACING);
+  const dist = (span * 0.95 + 2.5) * parseFloat(params.get('zoom') || '1');
+  const tgt = new THREE.Vector3(cx, 1.05, cz);
+  if (init) {
+    camera.position.copy(tgt).addScaledVector(view.fwd, dist);
+    camera.position.y += camMode === 'top' ? dist : camMode === 'three' ? dist * 0.3 : 0.3;
+    controls.target.copy(tgt);
+  } else {
+    camera.position.x += cx - controls.target.x;
+    camera.position.z += cz - controls.target.z;
+    controls.target.set(cx, 1.05, cz);
+  }
+  controls.update();
+}
+
+// ui
+const bar = document.getElementById('bar');
+const buttons = {};
+for (const n of clipNames) {
+  const b = document.createElement('button');
+  b.textContent = n;
+  b.onclick = () => { clip = n; time = 0; layout(); placeCamera(...step(0), true); syncUi(); };
+  bar.appendChild(b);
+  buttons[n] = b;
+}
+const pauseBtn = document.createElement('button');
+pauseBtn.onclick = () => { paused = !paused; syncUi(); };
+bar.appendChild(pauseBtn);
+const fadeBtn = document.createElement('button');
+fadeBtn.onclick = () => { weight = weight > 0.5 ? 0 : 1; for (const s of slots) s.rig?.fadeTo(weight, 0.3); syncUi(); };
+bar.appendChild(fadeBtn);
+function syncUi() {
+  for (const n of clipNames) buttons[n].classList.toggle('on', n === clip);
+  pauseBtn.textContent = paused ? 'play' : 'pause';
+  fadeBtn.textContent = weight > 0.5 ? 'fade to clips' : 'fade to physics';
+}
+syncUi();
+addEventListener('keydown', (e) => {
+  if (e.key === ' ') { paused = !paused; syncUi(); }
+  if (e.key === '.') time += 1 / 60;
+  if (e.key === ',') time = Math.max(0, time - 1 / 60);
+});
+
+// first frame, then run
+layout();
+placeCamera(...step(0), true);
+let last = performance.now();
+let hudAt = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  placeCamera(...step(dt), false);
+  renderer.render(scene, camera);
+  if (now - hudAt > 500) {
+    hudAt = now;
+    const cost = slots.filter((s) => s.rig && s.n).map((s) => `${s.name.padEnd(10)} ${(s.ms / s.n * 1000).toFixed(1).padStart(6)} us  scale ${s.rig.scale.toFixed(3)}  bones ${s.rig.entries.length}`);
+    hud.textContent = `${clip}  t ${time.toFixed(2)} / ${duration().toFixed(1)} s   weight ${slots.find((s) => s.rig)?.rig.weight.toFixed(2)}\napply() per character:\n${cost.join('\n')}`;
+    window._stats = Object.fromEntries(slots.filter((s) => s.rig && s.n).map((s) => [s.name, { us: s.ms / s.n * 1000, scale: s.rig.scale, bones: s.rig.entries.length }]));
+    for (const s of slots) { s.ms = 0; s.n = 0; }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// for screenshots: show one moment of a clip
+window._seek = (name, t, keep) => { clip = name; time = t; paused = true; syncUi(); if (!keep) layout(); let c = null; for (let i = 0; i < 3; i++) c = step(1 / 60); placeCamera(...c, true); renderer.render(scene, camera); return true; };
+// numbers: angle between each game limb segment and the same physics segment over a whole clip, and how far
+// the feet sit from the physics feet in height
+const SEGMENTS = [['leftUpperArm', 'leftLowerArm', 'left_upper_arm', 'left_lower_arm'], ['leftLowerArm', 'leftHand', 'left_lower_arm', 'left_hand'],
+  ['rightUpperArm', 'rightLowerArm', 'right_upper_arm', 'right_lower_arm'], ['rightLowerArm', 'rightHand', 'right_lower_arm', 'right_hand'],
+  ['leftUpperLeg', 'leftLowerLeg', 'left_thigh', 'left_shin'], ['leftLowerLeg', 'leftFoot', 'left_shin', 'left_foot'],
+  ['rightUpperLeg', 'rightLowerLeg', 'right_thigh', 'right_shin'], ['rightLowerLeg', 'rightFoot', 'right_shin', 'right_foot'],
+  ['hips', 'head', 'pelvis', 'head']];
+window._check = (name) => {
+  const out = {};
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const s of slots) {
+    if (!s.rig) continue;
+    const r = s.rig;
+    const err = SEGMENTS.map(() => ({ sum: 0, max: 0 }));
+    let n = 0, footMin = Infinity, footMax = -Infinity;
+    const frames = refs[s.kind].clips[name].frames;
+    for (let f = 0; f < frames; f += 2) {
+      sample(s.kind, name, f / 60, s.data, s.off);
+      s.root.position.set(s.data[0], 0, s.data[2]);
+      s.root.rotation.y = heading(s.data, 0);
+      r.weight = r.target = 1;
+      r.apply(0);
+      s.root.updateMatrixWorld(true);
+      SEGMENTS.forEach(([g0, g1, p0, p1], i) => {
+        const r0 = r.roles[g0], r1 = r.roles[g1];
+        if (!r0 || !r1) return;
+        r1.getWorldPosition(a).sub(r0.getWorldPosition(b)).normalize();
+        c.fromArray(s.data, BODIES.indexOf(p1) * STRIDE).sub(b.fromArray(s.data, BODIES.indexOf(p0) * STRIDE)).normalize();
+        const ang = Math.acos(Math.min(1, a.dot(c))) * 180 / Math.PI;
+        err[i].sum += ang; err[i].max = Math.max(err[i].max, ang);
+      });
+      for (const side of ['left', 'right']) {
+        const d = r.roles[side + 'Foot'].getWorldPosition(a).y - s.data[BODIES.indexOf(side + '_foot') * STRIDE + 1];
+        footMin = Math.min(footMin, d); footMax = Math.max(footMax, d);
+      }
+      n++;
+    }
+    out[s.name] = { seg: Object.fromEntries(SEGMENTS.map((g, i) => [g[0] + '>' + g[1], [+(err[i].sum / n).toFixed(1), +err[i].max.toFixed(1)]])), foot: [+footMin.toFixed(3), +footMax.toFixed(3)] };
+  }
+  return out;
+};
+window._probe = () => slots.filter((s) => s.rig).map((s) => {
+  const r = s.rig, v = new THREE.Vector3(), y = (o) => +o.getWorldPosition(v).y.toFixed(3);
+  const raw = s.actor?.vrm ? (n) => s.actor.vrm.humanoid.getRawBoneNode(n) : (n) => r.roles[n];
+  return { name: s.name, hipHeight: +r.hipHeight.toFixed(3), scale: +r.scale.toFixed(3), off: r.hipsOffset.toArray().map((x) => +x.toFixed(3)),
+    pelvisY: +s.data[1].toFixed(3), footPhysY: +s.data[BODIES.indexOf('left_foot') * STRIDE + 1].toFixed(3),
+    hips: y(raw('hips')), upLeg: y(raw('leftUpperLeg')), knee: y(raw('leftLowerLeg')), foot: y(raw('leftFoot')), normFoot: y(r.roles.leftFoot) };
+});
+// apply() cost per character, microseconds (weight 1 and 0.5)
+window._bench = (n = 20000) => Object.fromEntries(slots.filter((s) => s.rig).map((s) => {
+  const r = s.rig, out = {};
+  for (const w of [1, 0.5]) {
+    r.weight = r.target = w;
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) r.apply(0);
+    out['w' + w] = +((performance.now() - t0) / n * 1000).toFixed(2);
+  }
+  r.weight = r.target = weight;
+  return [s.name, out];
+}));
+window._ready = true;
+</script>
+</body>
+</html>
