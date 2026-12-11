@@ -7,13 +7,21 @@ import * as THREE from 'three';
 
 const _h = new THREE.Vector3();
 // points on the guest her hands take hold of, worked out each frame
-const underThighs = (guest) => guest.point('kneeR').add(guest.point('kneeL', _h)).multiplyScalar(0.5).lerp(guest.point('hips', _h), 0.5).add(_h.set(0, -0.09, 0));
-const roundWaist = (guest, rig) => {
+// under both legs, just short of the knees
+const underKnees = (guest) => guest.point('kneeR').add(guest.point('kneeL', _h)).multiplyScalar(0.5).lerp(guest.point('hips', _h), 0.22).add(_h.set(0, -0.1, 0));
+// across the back to the far side of it
+const acrossBack = (guest) => guest.point('back').lerp(guest.point('shoulderL', _h), 0.35).add(_h.set(0, -0.05, 0));
+// the legs of somebody on her right shoulder: the elbow goes out past them and the forearm crosses in front,
+// just above the knees, so they stay there
+const _t = new THREE.Vector3(), _e = new THREE.Vector3(), _l = new THREE.Vector3();
+const roundLegs = (rig, guest) => {
   const yaw = rig.actor.root.rotation.y;
-  // the far side of the guest's middle, and a little under it
-  return guest.point('chest').lerp(guest.point('hips', _h), 0.45).add(_h.set(-Math.cos(yaw) * 0.16, -0.07, Math.sin(yaw) * 0.16));
+  const fx = Math.sin(yaw), fz = Math.cos(yaw); // ahead; her right is (-fz, fx)
+  guest.point('kneeR', _t).add(guest.point('kneeL', _h)).multiplyScalar(0.5).lerp(guest.point('hips', _h), 0.12);
+  _t.add(_h.set(fx * 0.1, 0.02, fz * 0.1));
+  rig.point('shoulderR', _e).add(_h.set(-fz * 0.4 + fx * 0.12, -0.2, fx * 0.4 + fz * 0.12));
+  rig.R.wrap(_t, _e, _l.set(fz, -0.1, -fx));
 };
-
 // the flanks under the guest's arms, from outside (her right hand has their left side when face to face)
 const flank = (side) => (guest, rig) => {
   const yaw = rig.actor.root.rotation.y;
@@ -30,7 +38,7 @@ export function fitHolds(b, def) {
   // two bodies touching: her front, the guest's half depth, and a little give
   const gap = Math.max(b.chest, b.belly) + GUEST.half - 0.01;
   // her arms are slimmer than a plush sleeve, and shorter for her size: the elbows stay closer in
-  const arms = { out: Math.min(0.36, b.half + b.arm * 0.27), thick: 0.03, depth: 0.125, w: 0.075, drop: 0.06 };
+  const arms = { out: Math.min(0.36, b.half + b.arm * 0.27), thick: 0.03, depth: 0.12, w: 0.105, drop: 0.06, press: 0.3 };
   const hug = {
     kneel: { knees: 1, bend: 0.04, gap: gap + 0.02, aside: 0.1, arms: { ...arms, y: 0.04 } },
     lift: { bend: 0.08, gap, aside: 0.09, lift: b.shoulder - 0.16 - GUEST.shoulder, pose: 'lifted', arms: { ...arms, y: 0.06 } },
@@ -39,9 +47,13 @@ export function fitHolds(b, def) {
 
   // where the guest's hips go in her frame: [left, up, ahead]
   const grips = {
-    bridal: { hips: [-0.06, b.shoulder - 0.52, b.chest + 0.16], R: underThighs },
-    shoulder: { hips: [-b.half - 0.02, b.pad + 0.1, 0.04] },
-    underarm: { hips: [-b.half - 0.2, b.shoulder - 0.5, 0.0], R: roundWaist },
+    bridal: {
+      hips: [-0.1, b.shoulder - 0.46, b.chest + 0.13], pose: 'cradled', R: underKnees, L: acrossBack,
+      neck: [b.half * 0.8, b.shoulder + 0.04, 0.06], // the guest's right hand, on her far shoulder
+    },
+    shoulder: { hips: [-b.half - 0.12, b.shoulder + 0.16, 0], pose: 'slung', hold: roundLegs, into: true },
+    // (underarm suits short wide arms: a person's do not go round a grown guest)
+    underarm: { hips: [-b.half - 0.24, b.shoulder - 0.5, 0] },
     armpits: { hips: [0, b.shoulder - 0.12 - GUEST.armpit, Math.min(reach - 0.12, b.chest + 0.34)], R: flank('R'), L: flank('L') },
   };
   return {

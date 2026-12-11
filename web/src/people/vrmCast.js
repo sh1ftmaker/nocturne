@@ -16,7 +16,7 @@ const DEFAULTS = {
   // playful: winks, laughs, smug faces.
   temper: { bold: 0.5, shy: 0.3, playful: 0.5 },
   hug: 'kneel',     // 'kneel': down on both knees; 'lift': picks you up into it; 'stand': bends to you
-  grip: 'bridal',   // how she carries you: bridal, shoulder, underarm, armpits (holds/modes/carry.js)
+  grip: 'bridal',   // how she carries you: bridal, shoulder or armpits (holds/modes/carry.js)
   hurry: 2.6,       // metres a second she carries you at
   // what she does on her own initiative, and how close you have to be first (heart.tier), as in director.js
   holds: [['hug', 0], ['place', 0], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 1]],
@@ -38,7 +38,7 @@ export function vrm(def) {
 const ERZA = {
   persona: 'erza', name: 'Erza', title: 'Wanderer', age: 27, color: '#e0553f', words: 'data/vrm/erza.json',
   temper: { bold: 0.9, shy: 0.25, playful: 0.45 },
-  hug: 'lift', grip: 'underarm', hurry: 3.4,
+  hug: 'lift', grip: 'shoulder', hurry: 3.4,
   holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
   react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
   rides: ['coaster', 'swingship', 'carousel'],
