@@ -173,6 +173,9 @@ def main():
             rows.append((judge(m, l["text"]), m))
         rows.sort(key=lambda r: (len(r[0]), r[1]["wer"], -r[1]["sim"]))
         why, best = rows[0]
+        # config.json pick.accept: lines whose flags were checked and overruled (the words were right)
+        if why and id_ in P.get("accept", []):
+            why = []
         picks[id_] = {"character": l["character"], "wav": best["wav"], "wer": best["wer"], "sim": best["sim"],
                       "seconds": best["seconds"], "ok": not why, "passing_takes": sum(1 for r in rows if not r[0])}
         if why:

@@ -63,7 +63,7 @@ const free = () => !inDialogue && !ctx.holds?.active && !ctx.together?.caption.b
 
 function announce(id) {
   if (!id || !free() || riding === 'boat' || riding === 'manor') return false;
-  safe('pa', () => ctx.voices?.play(id));
+  safe('pa', () => ctx.voices?.play(id, announcements.find((a) => a.id === id)?.text));
   quiet = 12;
   return true;
 }
@@ -87,7 +87,7 @@ function speakShowLine(show, state, elapsed, duration) {
   if (state.line >= ids.length || elapsed < at) return;
   const id = ids[state.line++];
   if (elapsed - at > 6 || riding || distanceTo(show) > show.hear || !free()) return;
-  safe('line', () => ctx.voices?.play(id, show.hear < 200 ? show.center : undefined));
+  safe('line', () => ctx.voices?.play(id, lines[id], show.hear < 200 ? show.center : undefined));
   quiet = Math.max(quiet, 8);
 }
 

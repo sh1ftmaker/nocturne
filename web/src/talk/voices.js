@@ -1,7 +1,6 @@
 // The recorded voices: which spoken lines have a file in assets/audio/voice/ and how to play one.
 // assets/audio/voice/index.json maps a line id to [character, seconds, text]; lines are found by their
-// exact words (and the speaker, where two of them share the words), so a line whose text has changed
-// since it was recorded stays silent. Only the index is fetched up front; each file is fetched when its
+// exact words and the speaker, so a line whose text has changed since it was recorded stays silent. Only the index is fetched up front; each file is fetched when its
 // line is first said (core/audio.js keeps the last few decoded).
 import { webURL } from '../people/util.js';
 
@@ -11,7 +10,7 @@ export function createVoices(ctx) {
 
   fetch(webURL('assets/audio/voice/index.json')).then((r) => (r.ok ? r.json() : null)).then((index) => {
     for (const [id, [who, seconds, text]] of Object.entries(index || {})) {
-      const v = { id, who, file: `${who}/${id}.m4a`, seconds };
+      const v = { id, who, file: `${who}/${id}.m4a`, seconds, text };
       byId.set(id, v);
       if (!byText.has(text)) byText.set(text, []);
       byText.get(text).push(v);
@@ -21,7 +20,8 @@ export function createVoices(ctx) {
   function find(text, who) {
     const list = byText.get(text);
     if (!list) return null;
-    return list.find((v) => v.who === who) || list[0];
+    // never in someone else's voice
+    return who ? list.find((v) => v.who === who) || null : list[0];
   }
 
   /**
@@ -44,7 +44,7 @@ export function createVoices(ctx) {
     find,
     /** A mascot's (or Orla's) line by its words; pos: () => her head. */
     say: (text, { who, pos } = {}) => start(find(text, who), pos),
-    /** A show or announcer line by its id, from a point (or everywhere, without one). */
-    play: (id, pos) => start(byId.get(id), pos),
+    /** A show or announcer line by its id and current words, from a point (or everywhere, without one). */
+    play: (id, text, pos) => { const v = byId.get(id); return v && v.text === text ? start(v, pos) : null; },
   };
 }
