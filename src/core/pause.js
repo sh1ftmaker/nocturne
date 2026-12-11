@@ -1,5 +1,7 @@
-// The pause sheet: Esc while nothing else is open. Resume, picture quality, view, keys, reset.
-import { KEYS } from './ui.js';
+// The pause sheet: Esc while nothing else is open (☰ on a touch screen). Resume, picture quality, view, keys,
+// reset; on a touch screen also the map, the journal and photo mode, which have no keys there.
+import { keyList } from './ui.js';
+import { isTouch } from './touch.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -37,6 +39,22 @@ export function createPause(ctx) {
     if (sheet || busy()) return;
     const body = el('div', 'nk-pause');
 
+    if (isTouch()) {
+      // the sheet closes first, so whatever opens next is the only thing up
+      const go = (label, fn) => {
+        const b = el('button', 'nk-btn', label);
+        b.addEventListener('click', () => { ctx.audio.sfx('click', { volume: 0.6 }); sheet?.close(); setTimeout(fn, 0); });
+        return b;
+      };
+      const row = el('div', 'nk-pause-go');
+      row.append(
+        go('Map', () => ctx.journal?.open('map')),
+        go('Journal', () => ctx.journal?.open('passport')),
+        go('Photo', () => ctx.photo?.toggle()),
+      );
+      body.append(row);
+    }
+
     const presets = ctx.post?.presets;
     if (presets) {
       body.append(choice('Quality', ['low', 'medium', 'high'].filter((id) => presets[id]).map((id) => [id, presets[id].label || id]),
@@ -46,7 +64,7 @@ export function createPause(ctx) {
       () => ctx.player.view, (v) => { ctx.player.view = v; state.set('view', v); }));
 
     const keys = el('dl', 'nk-pause-keys');
-    for (const [key, what] of KEYS) {
+    for (const [key, what] of keyList()) {
       const item = el('div');
       item.append(el('dt', null, key), el('dd', null, what));
       keys.append(item);
@@ -59,7 +77,7 @@ export function createPause(ctx) {
     reset.addEventListener('click', () => {
       if (!armed) {
         armed = true;
-        reset.textContent = 'Erase every stamp, heart and glimmer? Click again to confirm.';
+        reset.textContent = `Erase every stamp, heart and glimmer? ${isTouch() ? 'Tap' : 'Click'} again to confirm.`;
         reset.classList.add('armed');
         return;
       }

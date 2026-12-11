@@ -5,6 +5,7 @@ import { h, loadPark, openModal, injectStyle, typing, spot, toast, sfx, give, ra
 import { itemCanvas } from '../play/art.js';
 import { createMap, travel } from '../play/map.js';
 import { GROUPS, FINALE_AT, progress, questDone, checkQuests } from '../play/quests.js';
+import { isTouch } from '../core/touch.js';
 
 let ctx = null;
 let park = null;
@@ -228,7 +229,9 @@ function settingsPage(rerender) {
       onclick() { setQuality(q); rerender(); },
     }, q[0].toUpperCase() + q.slice(1)))),
     h('div', { class: 'nk-section' }, 'Controls'),
-    h('p', {}, 'WASD walk · Shift run · mouse look · E interact · V view · M map · J journal · P photo · Esc close'));
+    h('p', {}, isTouch()
+      ? 'Left thumb walk (push far to run) · right thumb look · tap to touch · the button by the thumb to use things · ☰ map, journal, photo, view'
+      : 'WASD walk · Shift run · mouse look · E interact · V view · M map · J journal · P photo · Esc close'));
 }
 
 // ---------------------------------------------------------------- journal window

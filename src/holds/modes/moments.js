@@ -3,6 +3,7 @@
 // photograph, with the scene's lines from data/dates.json answered by nod and shake, and its keepsake.
 import * as THREE from 'three';
 import { yawTo } from '../../people/util.js';
+import { SHOULDERS, shoulders } from '../embrace.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const fwdOf = (yaw, out = new THREE.Vector3()) => out.set(Math.sin(yaw), 0, Math.cos(yaw));
@@ -34,7 +35,8 @@ async function selfieShot(h) {
   const spot = guest.root.position.clone();
   ctx.camera.getWorldDirection(_dir).setY(0).normalize();
   const yaw = Math.atan2(-_dir.x, -_dir.z); // facing the lens
-  const hers = spot.clone().addScaledVector(fwdOf(yaw + Math.PI / 2), 0.62);
+  // close enough for her arm to go round your shoulders
+  const hers = spot.clone().addScaledVector(fwdOf(yaw + Math.PI / 2), h.style.beside ?? 0.62);
   const lens = spot.clone().lerp(hers, 0.5);
   h.cam = {
     pivot: (out) => out.copy(lens).setY(spot.y + 1.55),
@@ -45,7 +47,9 @@ async function selfieShot(h) {
   const y0 = m.yaw;
   await h.over(0.6, (k) => { m.pos.lerpVectors(from, hers, k); m.yaw = y0 + (yaw - y0) * k; });
   m.yaw = yaw;
-  h.tick = () => { rig.R.to(guest.point('shoulderR')); rig.want.lean = -0.16; m.holdLook = null; };
+  // her arm round the guest's shoulders: behind their neck, the mitten on the far shoulder
+  const arm = { ...SHOULDERS, top: 0.17, front: -0.04, thick: 0.1, ...h.style.arm }; // the mitten on top of the shoulder
+  h.tick = () => { shoulders(rig, rig.R, guest, 'R', arm); rig.want.lean = -0.16; m.holdLook = null; };
   m.actor.play('pose', { seconds: 4 });
   await h.say('selfie');
   guest.emote('wave');

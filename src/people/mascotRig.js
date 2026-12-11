@@ -12,6 +12,13 @@ const _pole = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _right = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
+const _el = new THREE.Vector3();
+const _e = new THREE.Vector3();
+const _w = new THREE.Vector3();
+const _tip = new THREE.Vector3();
+const _p = new THREE.Vector3();
+const _n = new THREE.Vector3();
+const _push = new THREE.Vector3();
 
 const OTHER_NAMES = {
   Arm: '*_Upperarm', ForeArm: '*_Forearm', Hand: '*_Hand', HandMiddle1: '*_Mid1', UpLeg: '*_Thigh', Leg: '*_Calf', Foot: '*_Foot',
@@ -40,6 +47,8 @@ class Arm {
     this.want = 0;
     this.weight = 0;
     this.elbow = null; // optional world direction for the elbow; default down, back and out
+    this.elbowAt = new THREE.Vector3(); // wrap(): the world point the elbow goes out towards
+    this.wrapping = false;
     this.rate = 6;
   }
 
@@ -48,6 +57,20 @@ class Arm {
     this.target.copy(target);
     this.want = 1;
     this.elbow = elbow;
+    this.wrapping = false;
+  }
+
+  /**
+   * Reach round something for a world point: the elbow bends out towards `elbowAt` (a world point beside
+   * what is being held) and the hand comes in from there, along the forearm, rather than straight from the
+   * shoulder through whatever is in between.
+   */
+  wrap(target, elbowAt) {
+    this.target.copy(target);
+    this.elbowAt.copy(elbowAt);
+    this.want = 1;
+    this.elbow = null;
+    this.wrapping = true;
   }
 
   drop() { this.want = 0; }
@@ -77,10 +100,12 @@ export class MascotRig {
     this.now = { bend: 0, lean: 0, twist: 0, crouch: 0, kneel: 0 };
     this.rate = 4;
     this.drop = 0; // metres her hips are down right now
+    this.keepOut = null; // the body her reaching arms must keep out of, while a hold has set one (see clear())
   }
 
   /** Stand up straight and let go. */
   rest() {
+    this.keepOut = null;
     this.R.drop();
     this.L.drop();
     Object.assign(this.want, { bend: 0, lean: 0, twist: 0, crouch: 0, kneel: 0 });
@@ -108,6 +133,35 @@ export class MascotRig {
   local(x, y, z, out = new THREE.Vector3()) {
     const r = this.actor.root;
     return out.set(x, y, z).applyAxisAngle(THREE.Object3D.DEFAULT_UP, r.rotation.y).add(r.position);
+  }
+
+  /**
+   * Holding something she must not reach through (keepOut, set by the hold, e.g. embrace.js around(); cleared
+   * by rest(): prepare() once a frame, then depth(point, normalOut) -> metres inside, already padded by her
+   * arm's thickness): wherever the arm is in it, move the elbow, or the wrist and the elbow, out
+   * by that much and solve again. A few passes; what is left is her plush pressing on the guest.
+   */
+  clear(arm, shoulder, wrist, palm) {
+    if (arm.wrapping) _el.copy(arm.elbowAt);
+    else arm.fore.getWorldPosition(_el);
+    for (let pass = 0; pass < 6; pass++) {
+      arm.fore.getWorldPosition(_e);
+      arm.hand.getWorldPosition(_w);
+      _tip.copy(_w).sub(_e).normalize().multiplyScalar(palm).add(_w);
+      let worst = 0, upper = false;
+      for (const [a, b, isUpper] of [[shoulder, _e, true], [_e, _w, false], [_w, _tip, false]]) {
+        for (let i = 1; i <= 6; i++) {
+          _p.lerpVectors(a, b, i / 6);
+          const d = this.keepOut.depth(_p, _n);
+          if (d > worst) { worst = d; upper = isUpper; _push.copy(_n).multiplyScalar(d * 1.15); }
+        }
+      }
+      if (worst < 0.004) break;
+      _el.add(_push);
+      if (!upper) wrist.add(_push);
+      _pole.copy(_el).sub(shoulder);
+      twoBone(arm.upper, arm.fore, arm.hand, wrist, _pole);
+    }
   }
 
   restore() {
@@ -172,18 +226,21 @@ export class MascotRig {
       }
     }
 
+    if (this.keepOut) this.keepOut.prepare();
     for (const arm of [this.R, this.L]) {
       if (arm.weight < 0.005) continue;
       const before = [arm.upper.quaternion.clone(), arm.fore.quaternion.clone(), arm.hand.quaternion.clone()];
       arm.upper.updateWorldMatrix(true, true);
       arm.upper.getWorldPosition(_a);
       const palm = arm.finger ? arm.hand.getWorldPosition(_b).distanceTo(arm.finger.getWorldPosition(_c)) * 0.8 : 0.09;
-      // the wrist stops a palm short of the point, coming at it from the shoulder
-      _f.copy(arm.target).sub(_a).normalize();
+      // the wrist stops a palm short of the point, coming at it from the shoulder (wrapping: from the elbow)
+      _f.copy(arm.target).sub(arm.wrapping ? arm.elbowAt : _a).normalize();
       _c.copy(arm.target).addScaledVector(_f, -palm);
-      if (arm.elbow) _pole.copy(arm.elbow);
+      if (arm.wrapping) _pole.copy(arm.elbowAt).sub(_a);
+      else if (arm.elbow) _pole.copy(arm.elbow);
       else _pole.copy(_fwd).multiplyScalar(-0.6).addScaledVector(_right, arm.sign * 0.5).setY(-0.8);
       twoBone(arm.upper, arm.fore, arm.hand, _c, _pole);
+      if (this.keepOut) this.clear(arm, _a, _c, palm);
       if (arm.finger) {
         arm.hand.getWorldPosition(_b);
         arm.finger.getWorldPosition(_c);
