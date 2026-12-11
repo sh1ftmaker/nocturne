@@ -2,19 +2,23 @@
 // trained controllers (physics.js), how the game's own logic steers them, and the hand-back to the clips.
 // Loaded by main.js as a module that updates before the mascots and the crowd; publishes ctx.physics.
 //
-// Mascots (the six and the wanderer) inside MASCOT_RANGE of the guest are physical while they stand or walk
-// (the brain states in WALK_STATES, at most MASCOT_MAX m/s): modules/mascots.js walk() hands the direction and
-// speed to steer() instead of moving her, and her position follows the pelvis, checked against world.walk so
-// she cannot go through walls or off ledges. Gestures, conversation, holds, rides, fast following and steps
-// (the controllers learned on flat ground) hand her back to the clips over FADE seconds.
+// Mascots (the six and the wanderer) inside MASCOT_RANGE of the guest are physical whenever they are on the
+// ground: standing, walking, talking, gesturing, in view or not. modules/mascots.js walk() hands the direction
+// and speed to steer() instead of moving her, and her position follows the pelvis, checked against
+// world.walk so she cannot go through walls or off ledges; steps and slopes move her ground plane with her.
+// A gesture plays over her upper body (retarget.js upperTo) while the simulated legs keep her standing.
+// Holds, rides, shows, sitting and walking faster than MASCOT_MAX for a while hand her back to the clips;
+// MIN_ON and SETTLE keep her from switching back and forth.
 //
-// Crowd: the nearest lane walkers (CROWD_MAX, fewer on touch screens) within CROWD_RANGE swap their instance
-// for a CPU-skinned figure of the same type (people/guestBody.js, pooled) on a physical body that follows the
-// point the crowd logic walks along the lane.
+// Crowd: the nearest guests (lane walkers and those standing about, not the seated) get a physical body inside
+// CROWD_WARM, up to crowdMax; inside CROWD_RANGE, once that body is walking with them, the instance is swapped
+// for a CPU-skinned figure of the same type (people/guestBody.js, pooled) on the body. The crowd logic keeps
+// steering: walkers follow their lane point, the others stand where they were put; their clips (phone,
+// drink, chat, clap) play over the upper body.
 //
 // The guest's body: core/player.js keeps the position, camera and controls. While the guest stands or moves
 // slower than PLAYER_MAX and nothing holds them, the body is a physical guest that walks after the player's
-// position; knocked over, the guest's feet stay with the body until it is up again.
+// position on a short leash; knocked over, the guest's feet stay with the body until it is up again.
 //
 // Bumps: walking into a physical mascot or guest pushes their torso, harder the faster the guest closes in.
 //
@@ -26,22 +30,33 @@ import { createGuestBody } from '../people/guestBody.js';
 import { isTouch } from '../core/touch.js';
 
 const FADE = 0.3;              // seconds between clips and physics
-const MASCOT_RANGE = 35;       // metres from the guest
-const MASCOT_MAX = 2.2;        // m/s: faster walks go back to the clips
-const CROWD_RANGE = 20;
+const MIN_ON = 2;              // seconds a mascot stays physical before a soft reason (speed) hands her back
+const SETTLE = 1;              // seconds a character must stay eligible before it becomes physical again
+const MASCOT_RANGE = 60;       // metres from the guest (she lets go at MASCOT_KEEP)
+const MASCOT_KEEP = 66;
+const MASCOT_MAX = 2.9;        // m/s the mascot controller reaches upright (about 2.85 measured); faster for OVER_TIME: clips
+const OVER_TIME = 0.6;
+const CROWD_RANGE = 40;        // metres: a warm body is shown inside this
+const CROWD_WARM = 44;         // ... and simulated (hidden, the instance drawn) inside this
 const CROWD_MAX = 2.3;
 const PLAYER_MAX = 2.3;
 const PLAYER_DRIFT = 0.8;      // metres between the body and the guest's position before the body lets go,
 const PLAYER_LAG = 1.3;        // ... and while the guest walks (and a second after): the body starts slower
-const SETTLE = 0.5;            // seconds a character must stay eligible before it becomes physical again
-const STEP = 0.06;             // metres of ground change in one frame that count as a step
-const LEVEL = 0.1;             // metres of ground change within REACH that count as not flat
-const REACH = 0.7;
-const WALK_STATES = new Set(['idle', 'stroll', 'approach', 'return', 'follow', 'travel', 'pause', 'wait', 'notice']);
+const LEASH = 0.3;             // metres of lag the body may have before it is drawn after the guest
+const LEASH_RATE = 5;          // of the lag beyond LEASH taken up per second
+const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
+const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a show's
+const BUSY = new Set(['hold', 'held']);
 const RADIUS = 0.45;           // walker radius for world.walk (as modules/mascots.js)
+// crowd: per device, how many guests and how many bodies in all (mascots and the guest's own included)
+const CAPS = { desktop: [22, 32], low: [10, 32], touch: [6, 14] };
+const STAND_ROLES = new Set(['chat', 'queue', 'fan', 'audience']);
+const LOOP_CLIPS = new Set(['idle', 'walk_f', 'walk_m']);
 
 const _p = new THREE.Vector3();
 const _q = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+const _feet = new THREE.Vector3();
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const flat = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
@@ -50,18 +65,18 @@ let ctx = null;
 let phys = null;
 let loading = false;
 let enabled = true;
-let maxBodies = 16;
-let crowdMax = 8;
+let maxBodies = 32;
+let crowdMax = 22;
 let alive = 0;
 let state = null;
 let selectTimer = 0;
 const mascots = new Map();     // mascot record -> character
 const crowd = new Map();       // crowd guest -> character
-const pool = new Map();        // figure type -> spare crowd bodies
-const building = new Set();    // figure types with a body being built
+const pool = new Map();        // figure type -> spare crowd figures (null: the type cannot be built)
+const building = new Set();    // figure types with a figure being built
 let player = null;
 const playerPrev = new THREE.Vector3();
-let playerVel = { x: 0, z: 0 };
+const playerVel = { x: 0, z: 0 };
 let piloting = null;           // the autopilot function set while the guest's body is down
 
 // ---------------------------------------------------------------- one physical character
@@ -70,7 +85,7 @@ function character(kind, extra) {
   return {
     kind, id: 0, rig: null, buf: new Float32Array(STRIDE), have: false, on: false, pending: false,
     px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
-    ok: 0, slow: 0, kick: 0, bump: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
+    ok: 0, onFor: 0, slow: 0, kick: 0, bump: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
     ...extra,
   };
 }
@@ -120,7 +135,6 @@ function read(c) {
   c.have = true;
   return true;
 }
-const _quat = new THREE.Quaternion();
 
 function command(c, speed, yaw, dt) {
   // about one in seven guests started from standing keeps a slow shuffle or does not start: a short hurry fixes it
@@ -133,6 +147,7 @@ function command(c, speed, yaw, dt) {
   c.sentYaw = yaw;
 }
 
+/** The character's ground plane; a change of more than 5 cm (a step) carries it up or down with it. */
 function setGround(c, h) {
   c.ground = h;
   if (Math.abs(h - c.sentGround) < 0.01) return;
@@ -141,37 +156,16 @@ function setGround(c, h) {
 }
 
 /**
- * Where the pelvis went, as a walker would get there from c.last (walls, ledges, water): moves `out` there.
- * Returns how far the pelvis is from it.
+ * Where the pelvis went, as a walker would get there from c.last (walls, ledges, water, steps up and down):
+ * moves `safe` there (y on the ground) and nudges a body that went where a walker cannot back to it.
+ * False when it is too far off to nudge.
  */
-function walkable(c, out) {
-  out.copy(c.last);
-  const w = ctx.world;
-  if (w.walk) w.walk(out, c.px - out.x, c.pz - out.z, RADIUS);
-  else { out.x = c.px; out.z = c.pz; }
-  return flat(out.x, out.z, c.px, c.pz);
-}
-
-/** Flat ground (no steps or banks) around x, z at height y. */
-function level(x, z, y) {
-  const g = ctx.world.ground;
-  if (!g) return true;
-  for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2;
-    if (Math.abs(g(x + Math.sin(a) * REACH, z + Math.cos(a) * REACH, y) - y) > LEVEL) return false;
-  }
-  return true;
-}
-
-/** Ground ahead along yaw is level with y. */
-function levelAhead(x, z, y, yaw) {
-  const g = ctx.world.ground;
-  return !g || Math.abs(g(x + Math.sin(yaw) * REACH, z + Math.cos(yaw) * REACH, y) - y) <= LEVEL;
-}
-
-/** Correct a body that went where a walker cannot: a nudge back, or false when it is too far off. */
 function keepOut(c, safe) {
-  const err = walkable(c, safe);
+  safe.copy(c.last);
+  const w = ctx.world;
+  if (w.walk) w.walk(safe, c.px - safe.x, c.pz - safe.z, RADIUS);
+  else { safe.x = c.px; safe.z = c.pz; }
+  const err = flat(safe.x, safe.z, c.px, c.pz);
   if (err > 0.6) return false;
   if (err > 0.04) {
     phys.teleport(c.id, [safe.x, safe.y, safe.z], c.yaw);
@@ -190,8 +184,8 @@ function mascotRig(m, c) {
     else if (a.holder && !a.standin) c.rig = rigActor(a, 'mascot');
     else throw new Error('no skeleton');
     const rig = c.rig;
-    // first, so the hold layers (holds/engine.js) go on top
-    a.layers.unshift({ restore: () => rig.restore(), apply: (dt) => rig.apply(dt) });
+    // first and early: before her head turns to look (people/actor.js), and under the hold layers
+    a.layers.unshift({ early: true, restore: () => rig.restore(), apply: (dt) => rig.apply(dt) });
     rig.set(c.buf, 0, OFF_DOWN);
   } catch (e) {
     c.never = true;
@@ -203,11 +197,13 @@ function mascotRig(m, c) {
 function mascotFor(m) {
   let c = mascots.get(m);
   if (!c) {
-    c = character('mascot', { m, fast: 0 });
+    c = character('mascot', { m, fast: 0, over: 0 });
     // called by modules/mascots.js walk(): true when the body takes the step
     c.steer = (ux, uz, len, speed, dt) => {
       if (!c.on) return false;
-      if (speed > MASCOT_MAX) { c.fast = 0.8; return false; }
+      // a little faster than the controller walks well is fine for a moment; longer, the clips catch up
+      c.over = speed > MASCOT_MAX ? c.over + dt : 0;
+      if (c.over > OVER_TIME && c.onFor > MIN_ON) { c.fast = 1.2; return false; }
       if (c.pending) { m.stuck = 0; return true; }
       // round whatever is in the way, as world.walk would slide her
       _q.copy(m.pos);
@@ -216,10 +212,10 @@ function mascotFor(m) {
         ctx.world.walk(_q, ux * 0.6, uz * 0.6, RADIUS);
         if (flat(_q.x, _q.z, m.pos.x, m.pos.z) > 0.2) yaw = Math.atan2(_q.x - m.pos.x, _q.z - m.pos.z);
       }
-      c.wantSpeed = Math.min(speed, 0.45 + len * 1.2);
+      c.wantSpeed = Math.min(speed, MASCOT_MAX, 0.45 + len * 1.2);
       c.wantYaw = yaw;
       if (c.down) m.stuck = 0;
-      else m.stuck = c.moved < speed * dt * 0.35 ? m.stuck + dt : Math.max(0, m.stuck - dt);
+      else m.stuck = c.moved < Math.min(speed, MASCOT_MAX) * dt * 0.35 ? m.stuck + dt : Math.max(0, m.stuck - dt);
       return true;
     };
     m.phys = c;
@@ -232,12 +228,13 @@ function mascotFor(m) {
 function mascotEligible(m, c, p) {
   if (c.never || !ctx.started) return !(c.why = 'never');
   if (c.fast > 0) return !(c.why = 'fast');
-  const range = c.on ? MASCOT_RANGE + 3 : MASCOT_RANGE;
-  if (flat(p.x, p.z, m.pos.x, m.pos.z) > range || Math.abs(p.y - m.pos.y) > 6) return !(c.why = 'far');
-  if (!WALK_STATES.has(m.state) || m.actor.shot || m.actor.anim === 'sit') return !(c.why = 'busy');
-  if (ctx.rides?.active || !m.root.visible) return !(c.why = 'hidden');
+  const range = c.on ? MASCOT_KEEP : MASCOT_RANGE;
+  if (flat(p.x, p.z, m.pos.x, m.pos.z) > range || Math.abs(p.y - m.pos.y) > 8) return !(c.why = 'far');
+  if (BUSY.has(m.state)) return !(c.why = 'hold');
+  if (m.actor.anim === 'sit') return !(c.why = 'sit');
+  if (m.actor.shot && m.actor.shot.left > SHOW_SHOT) return !(c.why = 'show');
+  if (ctx.rides?.active) return !(c.why = 'ride');
   if (!m.actor.vrm && !m.actor.holder) return !(c.why = 'unloaded');
-  if (!c.on && !level(m.pos.x, m.pos.z, m.pos.y)) return !(c.why = 'not level');
   return true;
 }
 
@@ -255,24 +252,33 @@ function updateMascot(m, dt, p) {
   c.bump -= dt;
   const want = mascotEligible(m, c, p);
   c.ok = want ? c.ok + dt : 0;
+  // a gesture (a wave, a dance, her lines): the clip's upper body over her own legs
+  if (c.rig) {
+    c.rig.upperTo(m.actor.shot ? 1 : 0, 0.3);
+    // out of view her actor is not posed, so nothing eases the rig: it is where it is going
+    if (c.rig.runs === c.runs) { c.rig.weight = c.rig.target; c.rig.upper = c.rig.upperTarget; }
+    c.runs = c.rig.runs;
+  }
   if (c.id) read(c);
 
   if (!c.on) {
     if (c.id) {
       // a body left behind (she walks on her clips, a hold took her): let it go; standing still, it waits for her
-      const holdLike = m.state === 'hold' || m.state === 'held' || m.state === 'talk';
-      if (holdLike || !c.have || flat(c.px, c.pz, m.pos.x, m.pos.z) > 0.5 || flat(p.x, p.z, m.pos.x, m.pos.z) > MASCOT_RANGE + 8) drop(c);
+      if (BUSY.has(m.state) || !c.have || flat(c.px, c.pz, m.pos.x, m.pos.z) > 0.5 || flat(p.x, p.z, m.pos.x, m.pos.z) > MASCOT_KEEP + 6) drop(c);
       else { command(c, 0, m.yaw, dt); setGround(c, m.pos.y); }
     }
     if (want && c.ok > SETTLE && mascotRig(m, c)) {
       if (!c.id) { if (!spawn(c, m.pos, m.yaw)) return; } else if (!c.have || flat(c.px, c.pz, m.pos.x, m.pos.z) > 0.3) reset(c, m.pos, m.yaw);
       c.on = true;
       c.pending = true;
+      c.onFor = 0;
+      c.over = 0;
       c.last.copy(m.pos);
     }
     return;
   }
   if (!want) { stopMascot(m, c); return; }
+  c.onFor += dt;
   if (!c.have) { c.pending = true; return; }
 
   if (c.pending) {
@@ -282,7 +288,7 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     c.rig.fadeTo(1, FADE);
   }
-  // something else moved her (teleport, rescue): the body starts again there
+  // something else moved her (teleport, rescue, a show's mark): the body starts again there
   if (flat(m.pos.x, m.pos.z, c.last.x, c.last.z) > 0.5) {
     reset(c, m.pos, m.yaw);
     c.rig.weight = 0;
@@ -291,63 +297,86 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     return;
   }
-  // her position follows the pelvis, where a walker could be
+  // her position follows the pelvis, where a walker could be; her ground goes up and down steps with her
   if (!keepOut(c, _p)) { m.pos.copy(_p); c.why = 'wall'; stopMascot(m, c); return; }
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
-  if (Math.abs(_p.y - c.last.y) > STEP) { c.why = 'step'; stopMascot(m, c); return; }
+  if (Math.abs(_p.y - c.last.y) > STEP_MAX) { c.why = 'drop'; stopMascot(m, c); return; }
   m.pos.copy(_p);
   c.last.copy(_p);
   setGround(c, _p.y);
-  if (c.rig) c.rig.ground = c.ground;
+  c.rig.ground = c.ground;
 
   // steering asked for by last frame's walk(), else stand and face the way the brain wants
-  if (c.wantYaw !== null) {
-    if (!levelAhead(m.pos.x, m.pos.z, m.pos.y, c.wantYaw)) { c.why = 'step ahead'; stopMascot(m, c); return; }
-    command(c, c.wantSpeed, c.wantYaw, dt);
-  } else command(c, 0, m.yaw, dt);
+  if (c.wantYaw !== null) command(c, c.wantSpeed, c.wantYaw, dt);
+  else command(c, 0, m.yaw, dt);
   c.wantYaw = null;
   c.wantSpeed = 0;
 }
 
 // ---------------------------------------------------------------- crowd
 
-function bodyFor(type) {
+function buildFigure(type) {
+  if (building.has(type) || pool.get(type) === null) return;
+  building.add(type);
+  const root = new THREE.Group();
+  root.name = 'physics_guest';
+  createGuestBody(ctx.world, root, { type, paint: false }).then((body) => {
+    // the crowd's own material (modules/guests.js figureMaterial), tinted per guest
+    const material = body.mesh.material;
+    material.defines = {};
+    material.roughness = 0.82;
+    material.emissive.set('#140c1e');
+    material.needsUpdate = true;
+    body.mesh.castShadow = false; // the crowd has contact shadows (modules/guests.js), not shadow-map ones
+    body.update(0);
+    const rig = rigGuest(body, 'guest178');
+    root.visible = false;
+    ctx.scene.add(root);
+    if (!pool.has(type)) pool.set(type, []);
+    pool.get(type)?.push({ type, root, body, rig, scale0: rig.scale, hand: body.bones[10] });
+  }).catch((e) => {
+    console.warn('[physics] no crowd figure:', e.message);
+    pool.set(type, null);
+  }).finally(() => building.delete(type));
+}
+
+/** A spare figure of this type, or null (one is being built for next time). */
+function figureFor(type) {
   const spare = pool.get(type);
-  if (spare === null) return null; // this figure could not be built
   if (spare?.length) return spare.pop();
-  if (!building.has(type)) {
-    building.add(type);
-    const root = new THREE.Group();
-    root.name = 'physics_guest';
-    createGuestBody(ctx.world, root, { type, paint: false }).then((body) => {
-      const material = body.mesh.material;
-      material.defines = {};
-      material.roughness = 0.82;
-      material.emissive.set('#140c1e');
-      material.needsUpdate = true;
-      body.update(0);
-      const rig = rigGuest(body, 'guest178');
-      root.visible = false;
-      ctx.scene.add(root);
-      if (!pool.has(type)) pool.set(type, []);
-      pool.get(type).push({ type, root, body, rig });
-    }).catch((e) => {
-      console.warn('[physics] no crowd body:', e.message);
-      pool.set(type, null);
-    }).finally(() => building.delete(type));
-  }
+  buildFigure(type);
   return null;
 }
 
-function release(g, c) {
-  drop(c);
-  if (c.fig) {
-    c.fig.root.visible = false;
-    c.fig.rig.weight = 0;
-    c.fig.rig.fadeTo(0, 0);
-    pool.get(c.fig.type)?.push(c.fig);
-    c.fig = null;
+/** A few figures of every type the crowd has, ahead of need, one at a time. */
+async function warmFigures() {
+  const types = new Map();
+  for (const g of ctx.guests?.list || []) types.set(g.type, (types.get(g.type) || 0) + 1);
+  const total = [...types.values()].reduce((a, b) => a + b, 0) || 1;
+  for (const [type, n] of types) {
+    const want = Math.min(crowdMax, Math.ceil((crowdMax * n) / total) + 1);
+    while ((pool.get(type)?.length || 0) < want && pool.get(type) !== null) {
+      buildFigure(type);
+      while (building.has(type)) await new Promise((r) => setTimeout(r, 30));
+    }
   }
+}
+
+function hideFigure(c) {
+  const fig = c.fig;
+  if (!fig) return;
+  fig.root.visible = false;
+  fig.rig.weight = 0;
+  fig.rig.fadeTo(0, 0);
+  pool.get(fig.type)?.push(fig);
+  c.fig = null;
+  c.g.phys = null;
+  c.on = false;
+}
+
+function release(g, c) {
+  hideFigure(c);
+  drop(c);
   g.phys = null;
   crowd.delete(g);
 }
@@ -355,94 +384,122 @@ function release(g, c) {
 function selectCrowd(p) {
   const list = ctx.guests?.list;
   if (!list) return;
+  const caps = isTouch() ? CAPS.touch : ctx.post?.quality === 'low' ? CAPS.low : CAPS.desktop;
+  crowdMax = caps[0];
   const near = [];
   for (const g of list) {
-    if (g.kind !== 'walk') continue;
+    if (g.kind !== 'walk' && !STAND_ROLES.has(g.role)) continue;
     const d = flat(g.x + g.ox, g.z + g.oz, p.x, p.z);
-    const keep = crowd.has(g) ? CROWD_RANGE + 3 : CROWD_RANGE;
-    if (d < keep && Math.abs(g.y - p.y) < 1.5) near.push([d, g]);
+    const keep = crowd.has(g) ? CROWD_WARM + 4 : CROWD_WARM;
+    if (d < keep && Math.abs(g.y - p.y) < 2) near.push([d, g]);
   }
   near.sort((a, b) => a[0] - b[0]);
   const chosen = new Set(near.slice(0, crowdMax).map((n) => n[1]));
-  for (const [g, c] of crowd) if (!chosen.has(g) && !c.leaving) { c.leaving = true; c.fig?.rig.fadeTo(0, FADE); }
+  for (const [g, c] of crowd) if (!chosen.has(g)) c.leaving = true;
+  if (ctx.rides?.active) return;
+  // the mascots and the guest's own body come first
+  let free = maxBodies - alive - (player?.id ? 0 : 1) - [...mascots.values()].filter((c) => !c.id && !c.never).length;
   for (const g of chosen) {
-    if (crowd.has(g) || ctx.rides?.active) continue;
-    if (alive >= maxBodies - (player?.id ? 0 : 1)) break; // one kept for the guest's own body
+    if (crowd.has(g)) { crowd.get(g).leaving = false; continue; }
+    if (free <= 0) break;
     _p.set(g.x + g.ox, g.y, g.z + g.oz);
-    if (!level(_p.x, _p.z, _p.y)) continue;
-    const fig = bodyFor(g.type);
-    if (!fig) continue;
-    const c = character('guest', { g, fig, leaving: false });
-    if (!spawn(c, _p, g.yaw)) { pool.get(fig.type)?.push(fig); continue; }
-    c.on = true;
-    c.pending = true;
+    const c = character('guest', { g, fig: null, leaving: false, warm: 0 });
+    if (!spawn(c, _p, g.yaw)) break;
+    free--;
     c.last.copy(_p);
-    fig.rig.set(c.buf, 0, OFF_DOWN);
-    fig.body.mesh.material.color.copy(g.tint);
-    fig.rig.weight = 0;
-    fig.rig.fadeTo(0, 0);
     crowd.set(g, c);
   }
 }
 
-function updateGuest(g, c, dt) {
+/** Show the figure on the body, starting from the instance's own clip and place so nothing jumps. */
+function showFigure(g, c) {
+  const fig = figureFor(g.type);
+  if (!fig) return;
+  c.fig = fig;
+  c.on = true;
+  g.phys = c;
+  fig.rig.set(c.buf, 0, OFF_DOWN);
+  fig.body.mesh.material.color.copy(g.tint);
+  fig.root.scale.setScalar(g.scale);
+  fig.rig.scale = fig.scale0 * g.scale;
+  fig.root.position.set(g.x + g.ox, g.y + 0.02, g.z + g.oz);
+  fig.root.rotation.y = g.yaw;
+  fig.body.play(g.clip, { fade: 0, restart: true, time: g.t });
+  fig.rig.weight = 0;
+  fig.rig.fadeTo(1, 0.4);
+  fig.root.visible = true;
+}
+
+function updateGuest(g, c, dt, p) {
   c.bump -= dt;
   read(c);
   const fig = c.fig;
   const tx = g.x + g.ox, tz = g.z + g.oz;
-  if (c.leaving) {
-    // fade back to the clip, then to the instance
-    if (fig.rig.weight <= 0) { release(g, c); return; }
-    fig.root.position.x += (tx - fig.root.position.x) * Math.min(1, dt * 4);
-    fig.root.position.z += (tz - fig.root.position.z) * Math.min(1, dt * 4);
-    fig.body.locomote(g.kind === 'walk' && g.pause <= 0 ? g.speed : 0, dt);
-    fig.body.update(dt);
-    fig.rig.apply(dt);
+  const gesture = !LOOP_CLIPS.has(g.clip) && g.clip !== 'shift';
+  const near = flat(tx, tz, p.x, p.z) < CROWD_RANGE && !c.leaving;
+
+  if (fig && (!near || c.out)) {
+    // back to the instance: fade to its clip, at its place, then swap
+    c.out = true;
+    fig.rig.fadeTo(0, 0.4);
+    if (fig.rig.weight <= 0) { hideFigure(c); c.out = false; } else {
+      const k = Math.min(1, dt * 6);
+      fig.root.position.x += (tx - fig.root.position.x) * k;
+      fig.root.position.z += (tz - fig.root.position.z) * k;
+      fig.root.rotation.y += wrap(g.yaw - fig.root.rotation.y) * k;
+      fig.body.play(g.clip, { fade: 0, restart: true, time: g.t });
+      fig.body.update(dt);
+      fig.rig.apply(dt);
+    }
+  }
+  if (c.leaving && !c.fig) { release(g, c); return; }
+  if (!c.have) return;
+
+  // the body follows where the crowd logic puts the guest, over steps and round walls
+  if (!keepOut(c, _p) || Math.abs(_p.y - c.last.y) > STEP_MAX) {
+    reset(c, _q.set(tx, g.y, tz), g.yaw);
+    c.last.copy(_q);
+    c.warm = 0;
+    if (c.fig) c.out = true;
     return;
   }
-  if (!c.have) return;
-  if (c.pending) {
-    c.pending = false;
-    g.phys = c;
-    fig.root.position.set(c.px, g.y, c.pz);
-    fig.root.rotation.y = c.yaw;
-    fig.root.visible = true;
-    fig.rig.fadeTo(1, FADE);
-    c.last.set(c.px, g.y, c.pz);
-  }
-  const leave = () => { c.leaving = true; fig.rig.fadeTo(0, FADE); };
-  if (!keepOut(c, _p) || Math.abs(_p.y - c.last.y) > STEP) { leave(); return; }
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
   c.last.copy(_p);
   setGround(c, _p.y);
-  fig.rig.ground = c.ground;
 
-  // the crowd logic walks the lane point; the body follows it
   const dx = tx - c.px, dz = tz - c.pz;
   const dist = Math.hypot(dx, dz);
   if (c.down) {
-    g.pause = Math.max(g.pause, 0.4); // the lane waits for them to get up
+    if (c.fig) g.pause = Math.max(g.pause, 0.4); // the lane waits for them to get up
     command(c, 0, c.yaw, dt);
   } else if (dist > 2.5) {
-    leave();
-    return;
+    // fell too far behind: start again where the guest is (behind the instance unless shown)
+    if (c.fig) c.out = true;
+    else { reset(c, _q.set(tx, g.y, tz), g.yaw); c.last.copy(_q); c.warm = 0; return; }
   } else {
-    const lane = g.pause > 0 ? 0 : g.speed;
+    const lane = g.kind === 'walk' && g.pause <= 0 ? g.speed : 0;
     const fx = Math.sin(g.yaw), fz = Math.cos(g.yaw);
     if (lane > 0.1) {
       const along = dx * fx + dz * fz;
-      const speed = Math.max(0, Math.min(CROWD_MAX, lane + along * 1.2));
-      const yaw = Math.atan2(dx + fx * 0.8, dz + fz * 0.8);
-      if (!levelAhead(c.px, c.pz, _p.y, yaw)) { leave(); return; }
-      command(c, speed, yaw, dt);
+      command(c, Math.max(0, Math.min(CROWD_MAX, lane + along * 1.2)), Math.atan2(dx + fx * 0.8, dz + fz * 0.8), dt);
     } else if (dist > 0.4) command(c, Math.min(1, dist), Math.atan2(dx, dz), dt);
     else command(c, 0, g.yaw, dt);
   }
-  fig.root.position.set(c.px, c.ground, c.pz);
-  fig.root.rotation.y = c.yaw;
-  fig.body.locomote(c.speed, dt);
-  fig.body.update(dt);
-  fig.rig.apply(dt);
+  // warm: walking with the guest, close to where the instance is drawn
+  c.warm = dist < 0.6 && !c.down ? c.warm + dt : 0;
+  if (!c.fig && near && c.warm > 0.8) showFigure(g, c);
+  if (!c.fig || c.out) return;
+
+  const f = c.fig;
+  f.rig.ground = c.ground;
+  f.rig.upperTo(gesture ? 1 : 0, 0.3);
+  f.root.position.set(c.px, c.ground, c.pz);
+  f.root.rotation.y = c.yaw;
+  if (gesture || LOOP_CLIPS.has(g.clip) && g.kind !== 'walk') f.body.play(g.clip, { fade: 0.3 });
+  else f.body.locomote(c.speed, dt);
+  f.body.update(dt);
+  f.rig.apply(dt);
+  f.root.updateMatrixWorld(true); // the hand, for a cup or a phone (modules/guests.js)
 }
 
 // ---------------------------------------------------------------- the guest's own body
@@ -475,7 +532,7 @@ function updatePlayer(dt) {
   }
   const p = pl.position;
   // the body starts again only while the guest stands still (it starts from standing)
-  const want = ctx.started && pl.speed < (c.on ? PLAYER_MAX + 0.1 : 0.5) && (c.on || level(p.x, p.z, p.y));
+  const want = ctx.started && pl.speed < (c.on ? PLAYER_MAX + 0.1 : 0.5);
   c.ok = want ? c.ok + dt : 0;
   c.slack = pl.speed > 0.3 ? 1 : (c.slack || 0) - dt;
   if (c.id) read(c);
@@ -489,7 +546,7 @@ function updatePlayer(dt) {
   }
   if (!c.on) {
     if (c.id && (!c.have || flat(c.px, c.pz, p.x, p.z) > 0.3)) drop(c);
-    if (want && c.ok > SETTLE) {
+    if (want && c.ok > 0.5) {
       if (!c.id) { if (!spawn(c, p, pl.heading)) return; } else reset(c, p, pl.heading);
       c.on = true;
       c.pending = true;
@@ -518,6 +575,13 @@ function updatePlayer(dt) {
     }
   } else {
     freeFeet();
+    // a body starting from standing is slower than the guest: draw it along on a short leash
+    if (dist > LEASH) {
+      const k = Math.min(1, LEASH_RATE * dt) * (dist - LEASH) / dist;
+      c.px += dx * k;
+      c.pz += dz * k;
+      phys.teleport(c.id, [c.px, c.ground, c.pz], c.yaw);
+    }
     // after a point a little ahead of the guest, at the guest's speed plus what closes the gap
     const lx = dx + playerVel.x * 0.4, lz = dz + playerVel.z * 0.4;
     const speed = dist < 0.12 && pl.speed < 0.2 ? 0 : Math.min(PLAYER_MAX, pl.speed + dist * 2.5);
@@ -525,7 +589,6 @@ function updatePlayer(dt) {
   }
   c.rig.apply(dt);
 }
-const _feet = new THREE.Vector3();
 
 function freeFeet() {
   if (piloting && ctx.player.autopilot === piloting) ctx.player.autopilot = null;
@@ -550,12 +613,12 @@ function bumps(dt) {
     const closing = (playerVel.x * dx + playerVel.z * dz) / d;
     if (closing < 0.8) return;
     // a brisk walk-in makes a guest stumble, a run-in can knock them over (impulse at the torso, N s)
-    const j = 9 * Math.pow(closing, 1.9) * scale;
+    const j = 2.8 * Math.pow(closing, 2.4) * scale;
     phys.impulse(c.id, 'torso', [(dx / d) * j, 0, (dz / d) * j]);
     c.bump = 0.6;
   };
   for (const c of mascots.values()) hit(c, 0.5);
-  for (const c of crowd.values()) if (!c.leaving) hit(c, 1);
+  for (const c of crowd.values()) if (c.fig && !c.out) hit(c, 1);
 }
 
 // ---------------------------------------------------------------- loading
@@ -563,13 +626,14 @@ function bumps(dt) {
 async function start() {
   if (loading || phys) return;
   loading = true;
-  const touch = isTouch();
-  maxBodies = touch ? 11 : 16;
-  crowdMax = touch ? 3 : 8;
+  const caps = isTouch() ? CAPS.touch : CAPS.desktop;
+  maxBodies = caps[1];
+  crowdMax = isTouch() ? caps[0] : ctx.post?.quality === 'low' ? CAPS.low[0] : caps[0];
   try {
     const { createPhysics } = await import('./physics.js');
     phys = await createPhysics({ maxBodies });
     ctx.physics.ready = true;
+    warmFigures();
   } catch (e) {
     console.warn('[physics] characters stay on their clips:', e?.message || e);
     enabled = false;
@@ -590,10 +654,11 @@ export default {
       get stats() { return phys?.stats || null; },
       list: () => ({
         mascots: [...mascots.values()].filter((x) => x.on).map((x) => x.m.id),
-        crowd: crowd.size,
+        crowd: [...crowd.values()].filter((x) => x.on).length,
+        warm: crowd.size,
         player: !!player?.on,
       }),
-      debug: { mascots, crowd, get player() { return player; } }, // console debugging
+      debug: { mascots, crowd, get player() { return player; }, get phys() { return phys; } }, // console debugging
     };
     if (!enabled) return;
     ctx.bus.on('park:ready', () => { start(); });
@@ -608,7 +673,7 @@ export default {
     const list = ctx.mascots?.list?.() || [];
     for (let i = 0; i < list.length; i++) updateMascot(list[i], dt, p);
     if ((selectTimer -= dt) <= 0) { selectTimer = 0.5; selectCrowd(p); }
-    for (const [g, c] of crowd) updateGuest(g, c, dt);
+    for (const [g, c] of crowd) updateGuest(g, c, dt, p);
     updatePlayer(dt);
     bumps(dt);
   },

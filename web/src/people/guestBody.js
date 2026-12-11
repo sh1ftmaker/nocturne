@@ -299,13 +299,13 @@ export async function createGuestBody(world, root = new THREE.Group(), { type = 
     get pose() { return pose; },
     get clip() { return base.name; },
 
-    /** Loop a clip as the base motion: idle, walk_m, sit, talk, dance... */
-    play(name, { fade = 0.25, rate = 1, restart = false } = {}) {
+    /** Loop a clip as the base motion: idle, walk_m, sit, talk, dance... (`time`: where in it to start) */
+    play(name, { fade = 0.25, rate = 1, restart = false, time = 0 } = {}) {
       if (!clips[name]) name = 'idle';
       base.rate = rate;
       if (base.name === name && !restart) return;
       startBlend(fade);
-      base = { name, time: 0, rate, loop: true };
+      base = { name, time, rate, loop: true };
     },
     /** Walk or run on the spot at this ground speed (m/s); 0 goes back to idle. */
     locomote(speed, dt, running = false) {
