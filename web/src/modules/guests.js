@@ -175,18 +175,34 @@ function placeWalkers() {
   return made;
 }
 
-/** A standing guest, nudged out of colliders; dropped if the spot is solid. */
+/** True when a standing or seated guest is already on this spot (walkers move on, so they do not count). */
+function crowded(x, z, y) {
+  for (const o of guests) {
+    if (o.kind === 'walk' || Math.abs(o.y - y) > 1) continue;
+    if ((o.x - x) ** 2 + (o.z - z) ** 2 < 0.5 * 0.5) return true;
+  }
+  return false;
+}
+
+/** A standing guest, nudged out of colliders; dropped if the spot is solid. Never on top of another guest. */
 function stander(x, z, extra, y) {
   // y = the level they should stand on (a mark's height); without it, the topmost ground there
   const level = (px, pz) => (ctx.world.ground ? ctx.world.ground(px, pz, y ?? 1e6) : y ?? 0);
-  probe.set(x, level(x, z), z);
-  ctx.world.collide?.(probe, 0.35);
-  if (Math.hypot(probe.x - x, probe.z - z) > 1.5) return null;
-  if (Math.hypot(probe.x, probe.z) < 8) return null; // the fountain
-  const gy = level(probe.x, probe.z);
-  if (y !== undefined && Math.abs(gy - y) > 0.8) return null; // off the edge of that level
-  if (ctx.world.inWater?.(probe.x, probe.z, gy)) return null;
-  return make({ x: probe.x, y: gy, z: probe.z, ...extra });
+  // the spot asked for, then a ring of nearby ones when it is taken (a counter's edge, a pinched alley)
+  for (let k = 0; k < 9; k++) {
+    const a = k * 2.4, r = k ? 0.55 + 0.1 * k : 0;
+    probe.set(x + Math.sin(a) * r, 0, z + Math.cos(a) * r);
+    probe.y = level(probe.x, probe.z);
+    ctx.world.collide?.(probe, 0.35);
+    if (Math.hypot(probe.x - x, probe.z - z) > 1.5 + r) continue;
+    if (Math.hypot(probe.x, probe.z) < 8) continue; // the fountain
+    const gy = level(probe.x, probe.z);
+    if (y !== undefined && Math.abs(gy - y) > (k ? 0.25 : 0.8)) continue; // off the edge of that level (no stepping onto a stage to find room)
+    if (ctx.world.inWater?.(probe.x, probe.z, gy)) continue;
+    if (crowded(probe.x, probe.z, gy)) continue;
+    return make({ x: probe.x, y: gy, z: probe.z, ...extra });
+  }
+  return null;
 }
 
 const yawToward = (x, z, target) => Math.atan2(target.x - x, target.z - z);
@@ -223,7 +239,17 @@ function placeChats() {
 }
 
 function placeQueues() {
-  const stalls = [...(ctx.world.marks?.('STALL') || [])].sort(() => Math.random() - 0.5).slice(0, 8);
+  // eight stalls with a line, taken round the lands in turn so that no land is left without one
+  const byLand = new Map();
+  for (const m of [...(ctx.world.marks?.('STALL') || [])].sort(() => Math.random() - 0.5)) {
+    const land = ctx.world.zoneAt?.(m.pos);
+    if (!byLand.has(land)) byLand.set(land, []);
+    byLand.get(land).push(m);
+  }
+  const stalls = [];
+  for (let round = 0; stalls.length < 8 && round < 8; round++) {
+    for (const list of byLand.values()) if (list[round] && stalls.length < 8) stalls.push(list[round]);
+  }
   const rides = ctx.world.marks?.('RIDE') || [];
   for (const mark of [...stalls, ...rides]) {
     const fx = Math.sin(mark.yaw);
@@ -293,16 +319,28 @@ function placeAudiences() {
 
 /** People actually using the furniture: benches and cafe chairs. */
 function placeSitters() {
-  const seats = (ctx.world.marks?.('PROP') || []).filter((m) => m.id === 'bench' || m.id === 'cafe_chair');
+  const props = ctx.world.marks?.('PROP') || [];
+  const seats = props.filter((m) => m.id === 'bench' || m.id === 'cafe_chair');
+  const tables = props.filter((m) => m.id === 'cafe_table');
   for (const mark of seats) {
     if (Math.random() > (mark.id === 'bench' ? 0.55 : 0.5)) continue;
-    const fx = Math.sin(mark.yaw);
-    const fz = Math.cos(mark.yaw);
+    let yaw = mark.yaw;
+    if (mark.id === 'cafe_chair') {
+      // at a cafe table one sits facing it, whichever way the chair was set down
+      let near = null, best = 1.6 * 1.6;
+      for (const t of tables) {
+        const d = (t.pos.x - mark.pos.x) ** 2 + (t.pos.z - mark.pos.z) ** 2;
+        if (d < best && Math.abs(t.pos.y - mark.pos.y) < 0.6) { best = d; near = t; }
+      }
+      if (near) yaw = yawToward(mark.pos.x, mark.pos.z, near.pos);
+    }
+    const fx = Math.sin(yaw);
+    const fz = Math.cos(yaw);
     const places = mark.id === 'bench' ? pick([[-0.42], [0.42], [-0.42, 0.42]]) : [0];
     for (const side of places) {
       // the sit clip drops the hips behind the feet's spot, so stand the figure just forward of the seat
       make({
-        kind: 'sit', role: 'sit', clip: 'sit', yaw: mark.yaw, y: mark.pos.y,
+        kind: 'sit', role: 'sit', clip: 'sit', yaw, y: mark.pos.y,
         x: mark.pos.x + fx * 0.12 + fz * side, z: mark.pos.z + fz * 0.12 - fx * side,
       });
     }
