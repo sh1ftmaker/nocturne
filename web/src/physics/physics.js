@@ -26,7 +26,8 @@
 //                                          velocity 3, angular velocity 3 (game frame), the pose shown now
 //   phys.mode(id, mode)                    'puppet' (follow the pose), 'ragdoll' (the controller has it: command,
 //                                          push, teleport... apply as for any character) or 'off' (out of the scene)
-//   phys.takeHits(id) -> { mode, j: [x, y, z] N s received since the last call, peak, knocked } | null
+//   phys.takeHits(id) -> { mode, j: [x, y, z] N s received since the last call, block: [x, z] N s a heavier
+//                          character pushed back with, peak, knocked } | null
 //                                          a hit beyond `knock` N s (less the share `brace` against the body's own
 //                                          motion) turns it to 'ragdoll' by itself; knocked says it happened
 //   phys.frame(now) -> state               call once per rendered frame with performance.now(); advances the
@@ -114,6 +115,7 @@ export async function createPhysics(opts = {}) {
         if (!h) { hits.set(p.id, p); continue; }
         h.mode = p.mode;
         h.j[0] += p.j[0]; h.j[1] += p.j[1]; h.j[2] += p.j[2];
+        h.block[0] += p.block[0]; h.block[1] += p.block[1];
         h.peak = Math.max(h.peak, p.peak);
         h.knocked = h.knocked || p.knocked;
       }
