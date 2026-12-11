@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { MOON_DIR } from '../core/lighting.js';
 
 export { MOON_DIR };
+// Where the moon DISC hangs: low in the north, just east of it (9 degrees east of north, 20 degrees up, 12 degrees across), so that
+// from the park gate looking north it stands right of the castle, as on docs/maps/codex/park.png, and from
+// every land it is over the northern skyline. (MOON_DIR, the direction its LIGHT comes from, stays higher so
+// shadows keep a sensible length.) uMoonLook: x angular radius, y halo strength, z brightness of the disc.
+export const SKY_MOON = new THREE.Vector3(Math.sin(0.15) * Math.cos(0.35), Math.sin(0.35), -Math.cos(0.15) * Math.cos(0.35)).normalize();
 
 const vert = /* glsl */`
 varying vec3 vDir;
@@ -17,6 +22,7 @@ const frag = /* glsl */`
 uniform float uTime;
 uniform float uStars;
 uniform vec3 uMoon;
+uniform vec3 uMoonLook;
 varying vec3 vDir;
 
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -45,17 +51,28 @@ void main() {
   float west = max(0.0, dot(normalize(vec2(d.x, d.z) + 1e-5), vec2(-0.93, 0.36)));
   col += vec3(0.85, 0.30, 0.12) * pow(west, 3.0) * exp(-h * 9.0);
 
-  // moon: a crescent with a soft halo
+  // moon: a huge full disc low in the north-north-east, rose-white with grey seas, in a wide violet halo
   float m = dot(d, uMoon);
-  col += vec3(0.42, 0.34, 0.62) * (pow(max(m, 0.0), 320.0) * 0.4 + pow(max(m, 0.0), 40.0) * 0.07);
+  float ang = acos(clamp(m, -1.0, 1.0));
+  float mr = uMoonLook.x;
+  col += vec3(0.80, 0.50, 0.86) * (0.50 * exp(-ang * ang / (mr * mr * 5.0)) + 0.20 * exp(-ang / (mr * 4.5)) + 0.05 * exp(-ang / 0.9)) * uMoonLook.y;
   vec3 side = normalize(cross(uMoon, vec3(0.0, 1.0, 0.0)));
   vec3 up = cross(side, uMoon);
-  vec2 q = vec2(dot(d, side), dot(d, up)) / 0.036;
-  float disc = m > 0.0 ? smoothstep(1.0, 0.94, length(q)) : 0.0;
-  float bite = smoothstep(0.80, 0.90, length(q - vec2(0.46, 0.20)));
-  float crater = 0.85 + 0.3 * fbm(q * 3.0);
-  float moon = disc * bite;
-  col = mix(col, vec3(2.6, 2.25, 1.9) * crater, moon);
+  vec2 q = vec2(dot(d, side), dot(d, up)) / mr;
+  float qr = length(q);
+  float disc = m > 0.0 ? smoothstep(1.0, 0.975, qr) : 0.0;
+  float seas = smoothstep(0.42, 0.62, fbm(q * 1.9 + 3.7)) * 0.7 + smoothstep(0.5, 0.7, fbm(q * 4.6 + 9.1)) * 0.3;
+  float pits = 0.0;
+  for (int i = 0; i < 6; i++) {
+    vec2 c = vec2(hash(vec3(float(i), 1.3, 7.7)), hash(vec3(float(i), 4.1, 2.9))) * 1.5 - 0.75;
+    float cr = 0.06 + 0.1 * hash(vec3(float(i), 9.2, 5.5));
+    float dc = length(q - c) / cr;
+    pits += smoothstep(1.0, 0.8, dc) * 0.16 - smoothstep(1.25, 1.0, dc) * smoothstep(0.8, 1.0, dc) * 0.12;
+  }
+  vec3 face = mix(vec3(1.0, 0.90, 0.95), vec3(0.72, 0.56, 0.78), seas * 0.85) * (0.93 + 0.14 * fbm(q * 9.0)) * (1.0 - pits);
+  face *= mix(1.0, 0.7, qr * qr * qr);
+  float moon = disc;
+  col = mix(col, face * uMoonLook.z, moon);
 
   // stars
   if (uStars > 0.0 && d.y > 0.02) {
@@ -79,8 +96,22 @@ void main() {
     float cover = smoothstep(0.50, 0.80, n) * smoothstep(0.015, 0.14, d.y) * (1.0 - smoothstep(0.5, 0.85, d.y));
     float lit = smoothstep(0.52, 0.78, fbm(uv * 1.9 + 3.0));
     vec3 cloud = mix(vec3(0.075, 0.04, 0.16), vec3(0.62, 0.23, 0.40), lit * (1.0 - h * 1.3));
-    cloud += vec3(0.5, 0.42, 0.7) * pow(max(m, 0.0), 12.0) * 0.35;
-    col = mix(col, cloud, cover * 0.85 * (1.0 - moon * 0.8));
+    cloud += vec3(0.75, 0.5, 0.8) * pow(max(m, 0.0), 10.0) * 0.5 * uMoonLook.y;
+    col = mix(col, cloud, cover * 0.85 * (1.0 - moon * 0.72));
+  }
+
+  // far mountains all round, two ranges deep, standing in haze: outward views end in country, not a void
+  {
+    float az = atan(d.x, -d.z);
+    float r1 = 0.050 + 0.060 * fbm(vec2(cos(az), sin(az)) * 2.4 + 11.0) + 0.018 * noise2(vec2(cos(az), sin(az)) * 9.0 + 2.0);
+    float r2 = 0.022 + 0.045 * fbm(vec2(cos(az), sin(az)) * 3.6 + 3.0) + 0.012 * noise2(vec2(cos(az), sin(az)) * 15.0 + 5.0);
+    vec3 hazeC = vec3(0.30, 0.17, 0.42) + vec3(0.30, 0.18, 0.30) * pow(max(m, 0.0), 6.0) * uMoonLook.y;
+    vec3 far1 = mix(hazeC, vec3(0.10, 0.065, 0.22), smoothstep(0.0, r1, d.y) * 0.75);
+    col = mix(col, far1, smoothstep(r1 + 0.004, r1 - 0.002, d.y));
+    vec3 far2 = mix(hazeC * 0.9, vec3(0.055, 0.035, 0.14), smoothstep(-0.01, r2, d.y) * 0.85);
+    col = mix(col, far2, smoothstep(r2 + 0.003, r2 - 0.002, d.y));
+    // mist lying along the foot of them
+    col = mix(col, hazeC * 1.15, smoothstep(0.035, -0.01, d.y) * 0.8);
   }
 
   // below the horizon (only the environment map really sees this)
@@ -95,7 +126,7 @@ function skyMaterial(stars) {
   return new THREE.ShaderMaterial({
     vertexShader: vert,
     fragmentShader: frag,
-    uniforms: { uTime: { value: 0 }, uStars: { value: stars }, uMoon: { value: MOON_DIR } },
+    uniforms: { uTime: { value: 0 }, uStars: { value: stars }, uMoon: { value: SKY_MOON }, uMoonLook: { value: new THREE.Vector3(0.105, 1, 1.3) } },
     side: THREE.BackSide,
     depthWrite: false,
   });

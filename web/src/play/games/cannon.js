@@ -10,11 +10,11 @@ const MOUTH = { x: 96, y: 372 };
 export default {
   id: 'cannon',
   title: 'Broadside of Roses',
-  howto: 'Aim with the mouse, stranger. HOLD to pack the charge, RELEASE to fire (or W/S to aim and Space). Seven rose shells. Barrels 15, balloons 25, the golden swan 60. Chain hits for bonuses. The wind likes to lean in. Hold fast.',
+  howto: 'Aim with the mouse. HOLD to charge, RELEASE to fire (or W/S to aim and Space). Seven rose shells. Barrels 15, balloons 25, the golden swan 60. Hits in a row score a bonus. Watch the wind.',
   prizes: [
-    { id: 'prize_rose', name: 'Cannon Rose', icon: '🌹', desc: 'Soft as a fair tide.' },
-    { id: 'prize_toy_spyglass', name: 'Brass Spyglass Charm', icon: '🔭', desc: 'For eyes that catch swans.' },
-    { id: 'prize_plush_pirate', name: 'Mini Nima Plush', icon: '🧸', desc: 'Off-duty captain, your pillow.', color: '#2fc4c9' },
+    { id: 'prize_rose', name: 'Cannon Rose', icon: '🌹', desc: 'A soft fabric rose from the cannon.' },
+    { id: 'prize_toy_spyglass', name: 'Brass Spyglass Charm', icon: '🔭', desc: 'A tiny brass spyglass on a chain.' },
+    { id: 'prize_plush_pirate', name: 'Mini Nima Plush', icon: '🧸', desc: 'A small plush Captain Nima.', color: '#2fc4c9' },
   ],
   create(api) {
     const { fx, sfx } = api;
@@ -63,7 +63,7 @@ export default {
         over = true;
         api.finish({
           score, tier: score >= 150 ? 3 : score >= 90 ? 2 : score >= 40 ? 1 : 0, glimmers: Math.floor(score / 18),
-          text: hits ? `${hits} targets swooned hard.` : 'Rose from bow to stern, stranger. Thoroughly.',
+          text: hits ? `${hits} targets hit.` : 'No hits this time. Try again.',
         });
       }
     }

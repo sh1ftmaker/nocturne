@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, rand, v3, UP, mesh, box, cyl, ball, stdMat, glowSprite, glowPool, glowPoints, goldMat,
-  markOf, nodeOf, pathOf, pathOr, sampleCurve, cloneDyn, localBox, modelQuat, stow, waters, waterAt, afloat, landmark,
+  markOf, nodeOf, pathOf, pathOr, sampleCurve, cloneDynMany, localBox, modelQuat, stow, waters, waterAt, afloat, safe,
 } from './kit.js';
 
 // The boat rides this far above the water, lanterns float this far above it.
@@ -10,40 +10,36 @@ const FREEBOARD = 0.06;
 const LANTERN = 0.22;
 
 const NARRATION = [
-  'Step in. I have the oars, the gossip, and a shameless sense of timing.',
-  'Lanterns to port. Left, if you insist on land words. Look, if you like.',
-  'This tide was stolen from an opera. We kept it. They still have not asked nicely.',
-  'Gold buttons, polished daily. Not for the sea. For the one looking.',
-  'The long way round. I take it when someone is carrying a shy sentence.',
-  'No answer required. The lagoon does quiet more beautifully than I do.',
-  'Dock ahead. Step off, or wish you had lingered. Both count as fair weather.',
+  'Step in. I row, you look.',
+  'Lanterns on your left. Port side, if you want to sound like a sailor.',
+  'This is the Stolen Tide. Best ride in the park. I\'m biased.',
+  'I polish these gold buttons every night, in case someone\'s looking.',
+  'I\'m taking the long way round. You don\'t mind.',
+  'You don\'t have to talk. I like the quiet out here too.',
+  'Dock ahead. Mind your step getting off.',
 ];
 
 /**
- * Where the land's waterfall meets the water the boat is on: the vertices of the fall at the surface that lie
- * closest to the course. Null when the land has no waterfall (the fountains use the same material, so a fall
- * that does not come down to this water does not count).
+ * Where the land's waterfall meets the water the boat is on, from the water system's WATERFALL marks
+ * (docs/water/AUTHORING.md: pos = the middle of the lip, yaw = the way it falls, props.drop and props.out).
+ * Of the falls in this land that come down to this water (drains that fall away below it do not count), the
+ * widest. Null when there is none.
  */
-function fallFoot(ctx, zone, course, sea) {
-  const fall = landmark(ctx, zone, /^static_waterfall/);
-  if (!fall) return null;
-  const foot = [];
-  const p = v3();
-  for (const m of fall.meshes) {
-    const pos = m.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-      if (Math.abs(p.y - sea) < 0.8) foot.push(p.clone());
-    }
+function fallFoot(ctx, zone, sea) {
+  let best = null, size = 0;
+  for (const m of safe('falls', () => ctx.world.marks('WATERFALL'), []) || []) {
+    const p = m.props || {};
+    const drop = Number(p.drop) || 0;
+    if (m.zone !== zone || Math.abs(m.pos.y - drop - sea) > 1.5) continue;
+    const top = p.top;
+    const width = Array.isArray(top) && top.length === 2 ? Math.hypot(top[0][0] - top[1][0], top[0][2] - top[1][2]) : Number(p.width) || 1;
+    const s = width * (Number(p.amount) || 1);
+    if (s <= size) continue;
+    size = s;
+    const out = Number(p.out) || clamp(drop * 0.3, 0.4, 2.5);
+    best = v3(m.pos.x + Math.sin(m.yaw) * out, sea, m.pos.z + Math.cos(m.yaw) * out);
   }
-  if (!foot.length) return null;
-  const off = (q) => { let d = Infinity; for (const c of course.pts) d = Math.min(d, Math.hypot(c.x - q.x, c.z - q.z)); return d; };
-  let first = foot[0], best = Infinity;
-  for (const q of foot) { const d = off(q); if (d < best) { best = d; first = q; } }
-  const out = v3();
-  let n = 0;
-  for (const q of foot) if (q.distanceTo(first) < 4) { out.add(q); n++; }
-  return out.divideScalar(n).setY(sea);
+  return best;
 }
 
 export function createBoat(ctx) {
@@ -82,13 +78,13 @@ export function createBoat(ctx) {
   const zone = berth?.zone || pivot?.zone || ctx.world.zoneAt(course.pts[0]);
   const sea = level(course.point(s0));
 
-  // What the captain points out. The Kiss has a mark; the falls and the moored ship have none, so they are
-  // found in the land's model (the ship by her sails). A beat whose landmark is not there is left out.
+  // What the captain points out, each found by its mark: the falls (WATERFALL), the Crimson Excuse (the swing
+  // ship's DYN pivot, else its RIDE mark) and the Kiss (STALL). A beat whose mark is not there is left out.
   const reach = clamp(L / 11, 6, 20);
   const beats = [
-    ['falls', fallFoot(ctx, zone, course, sea), 'The falls applaud themselves. Their noise will cover any sentence you would rather keep.'],
-    ['ship', landmark(ctx, zone, /^static_\w*sail/)?.centre, 'The Crimson Excuse. She never sails. Her reasons are better than most alibis.'],
-    ['kiss', markOf(ctx, 'STALL', 'sirens_kiss')?.pos, 'The Siren\'s Kiss, off the bow. That grilled peach could start a loyal mutiny.'],
+    ['falls', fallFoot(ctx, zone, sea), 'The waterfall. It\'s loud, so if you want to tell me something, now\'s your chance.'],
+    ['ship', (markOf(ctx, 'DYN', 'swing_ship') || markOf(ctx, 'RIDE', 'swingship'))?.pos, 'That\'s my ship, The Crimson Excuse. She\'s never left this lagoon.'],
+    ['kiss', markOf(ctx, 'STALL', 'sirens_kiss')?.pos, 'The Siren\'s Kiss, off the bow. Get the grilled peach.'],
   ].filter(([key, at]) => {
     if (!at) console.warn(`[boat] nothing in the ${zone} data to find the "${key}" by: the captain skips that line`);
     return !!at;
@@ -122,9 +118,10 @@ export function createBoat(ctx) {
     return g;
   };
 
+  const copies = source ? cloneDynMany(source, 4, root) : null; // one draw per material for the fleet
   const boats = [];
   for (let i = 0; i < 4; i++) {
-    const b = source ? cloneDyn(source) : standIn();
+    const b = copies ? copies[i] : standIn();
     // the modelled rowboat carries its own bow lantern
     if (!source) cyl(0.03, 0.03, 1.2, gold, 0, 0.9, len * 0.42, b, 6);
     const lamp = glowSprite(0xffcf8a, 0.9, 0.95);
@@ -175,10 +172,10 @@ export function createBoat(ctx) {
   return {
     id: 'boat',
     pos: dock,
-    ask: 'A slow boat past the waterfall and the crimson ship. Two may board, or one with a parasol. Come aboard is a question, stranger.',
+    ask: 'A slow rowing boat for two, past the waterfall and the ship. Captain Nima rows.',
     choices: [
-      { label: 'Aboard. I\'ll do the talking.', value: 'talk' },
-      { label: 'Aboard. Hush it is.', value: 'quiet' },
+      { label: 'Get in. Nima gives the tour', value: 'talk' },
+      { label: 'Get in. A quiet ride', value: 'quiet' },
     ],
 
     ambient(dt, t) {
@@ -195,7 +192,7 @@ export function createBoat(ctx) {
       const v = clamp(L / 85, 1.5, 4);
       ride = { s: s0, d: 0, t: 0, v, line: 0, next: 1.5, quiet: session.choice === 'quiet', near: new Set(), splash: 0 };
       flies.visible = true;
-      session.say('Captain Nima Corsen', ride.quiet ? 'Quiet, then. I will row the way a secret crosses a room.' : 'Cast off. Try to look as if you meant to be lucky.', 3);
+      session.say('Captain Nima Corsen', ride.quiet ? 'Quiet it is. Just the oars, then.' : 'Off we go. Sit back.', 3);
       session.sfx('splash');
     },
 
@@ -237,16 +234,16 @@ export function createBoat(ctx) {
         r.splash -= dt;
         if (r.splash <= 0) { r.splash = rand(1.2, 2.2); session.sfx('splash', { volume: 0.45 }); }
       }
-      session.hud(r.quiet ? 'Hushed water' : 'Captain\'s own tour', r.d / total);
+      session.hud(r.quiet ? 'Quiet ride' : 'Captain\'s tour', r.d / total);
       return r.d >= total - 0.05;
     },
 
     action: {
-      label: () => (ride?.quiet ? 'Ask the captain to speak' : 'Keep the water quiet'),
+      label: () => (ride?.quiet ? 'Ask Nima to talk' : 'Ask for quiet'),
       use(session) {
         if (!ride) return;
         ride.quiet = !ride.quiet;
-        session.say('Captain Nima Corsen', ride.quiet ? 'Understood. Not a word from me until you want the weather again.' : 'Gladly. Where was I? Somewhere charming, and aimed at you.', 3);
+        session.say('Captain Nima Corsen', ride.quiet ? 'Sure. I\'ll stop talking.' : 'Happy to. Where was I?', 3);
       },
     },
 

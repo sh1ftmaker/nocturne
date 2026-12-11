@@ -177,7 +177,7 @@ function endRide(completed) {
   safe('release', () => ctx.player.release(OWNER));
   safe('music', () => ctx.audio.music(null, { fade: 1.5 }));
   if (completed || a.progress > 0.6) stamp(ctx, ride.id, nameOf(ride.id));
-  else safe('toast', () => ctx.ui.toast('An early exit, and it still reads as style.'));
+  else safe('toast', () => ctx.ui.toast('You got off early, so no stamp this time.'));
   ctx.bus.emit('ride:end', { id: ride.id, completed });
 }
 
@@ -232,7 +232,7 @@ function offer(ride) {
   ask.innerHTML = ride.ask || '';
   const rules = document.createElement('p');
   rules.style.cssText = 'opacity:.7;font-size:.85em';
-  rules.textContent = 'Rides live in your wrist ribbon. Press X to step off at any time. Move the mouse (or drag) to look around. Make it a good stare.';
+  rules.textContent = 'Press X to get off at any time. Move the mouse (or drag) to look around.';
   body.append(blurb, ask, rules);
 
   const actions = (ride.choices || [{ label: 'Step aboard', value: 'go' }]).map((c, i) => ({
@@ -240,7 +240,7 @@ function offer(ride) {
     primary: i === 0,
     onClick: () => { startRide(ride, c.value); },
   }));
-  actions.push({ label: 'Not this ride' });
+  actions.push({ label: 'Not now' });
   safe('modal', () => ctx.ui.modal({ title: nameOf(ride.id), body, actions, className: 'nk-ride' }));
 }
 
@@ -283,8 +283,17 @@ export default {
       }));
     }
 
-    // modules/dates.js borrows a ride for two through its `companion`
-    ctx.rides = { get: (id) => rides.find((r) => r.id === id) || null, get active() { return !!active; } };
+    ctx.rides = {
+      get: (id) => rides.find((r) => r.id === id) || null,
+      get active() { return !!active; },
+      /** Straight onto a ride, no asking (a mascot dragged the guest here). */
+      board(id) {
+        const ride = rides.find((r) => r.id === id);
+        if (!ride || ride.broken || active) return false;
+        startRide(ride, ride.choices?.[0]?.value ?? 'go');
+        return true;
+      },
+    };
 
     // generic spinning and swaying scenery
     for (const m of ctx.manifest || []) {

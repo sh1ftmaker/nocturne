@@ -17,7 +17,8 @@ function merge(base, over) {
 
 export function loadPark() {
   if (!parkPromise) {
-    parkPromise = fetch(new URL('../../data/park.json', import.meta.url))
+    // no-cache: revalidate, so an edit to the data is never hidden behind a stale copy
+    parkPromise = fetch(new URL('../../data/park.json', import.meta.url), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null)
       .then((d) => {

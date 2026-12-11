@@ -140,7 +140,7 @@ function buildManor() {
   }
 
   // archways between rooms with names
-  const arches = [...ROOMS.map((r) => ({ z: r.from + 1, name: r.name })), { z: END + 8, name: 'You Chose. We Applaud.' }];
+  const arches = [...ROOMS.map((r) => ({ z: r.from + 1, name: r.name })), { z: END + 8, name: 'Way Out' }];
   for (const a of arches) {
     for (const s of [-1, 1]) box(1.5, H, 0.4, wood, s * (W / 2 - 0.75), H / 2, a.z, root);
     box(W, 1.3, 0.4, wood, 0, H - 0.65, a.z, root);
@@ -240,7 +240,7 @@ function buildManor() {
   for (let i = 0; i < 80; i++) {
     flames.push(sprite(i % 2 ? 0xb06bff : 0xff8fd0, rand(0.15, 0.4), 0.8, root, rand(-3.8, 3.8), rand(0.6, 5.4), rand(END - 4, END + 7)));
   }
-  const thanks = textTexture('Every yes was yours. The rest stayed theatre.', { w: 1024, h: 128, size: 60 });
+  const thanks = textTexture('Thank you for visiting. Come back soon.', { w: 1024, h: 128, size: 60 });
   mesh(new THREE.PlaneGeometry(7, 0.9), flat(0xffffff, { map: thanks, transparent: true }), 0, 3.4, END - 5.9, root);
   const host = ghost(1.25);
   host.position.set(0, 0, END - 3);
@@ -356,8 +356,8 @@ export function createManor(ctx) {
   return {
     id: 'manor',
     pos: door.pos.clone(),
-    ask: 'Three theatrical frights, each with a gold door marked <b>SKIP</b>. Click the door, or press E. The ghost curtseys if you use it. Truly.',
-    choices: [{ label: 'Enter. We set the lights.', value: 'go' }],
+    ask: 'A haunted ride with three frights. Each room has a gold door marked <b>SKIP</b>: click it, or press E, to skip that fright.',
+    choices: [{ label: 'Go in', value: 'go' }],
 
     ambient() {},
 
@@ -368,7 +368,7 @@ export function createManor(ctx) {
       ride = { t: 0, z: 3, at: null, holdT: 0, passed: new Set(), skipped: new Set(), done: [false, false, false], skipping: -1, skipT: 0, fired: new Set(), end: 0, session };
       window.addEventListener('click', onClick);
       session.fade(1, true);
-      session.say('The Manor of Maybe', 'Do come in. Nothing here may touch you. Several things want your opinion. They queued.', 4.5);
+      session.say('The Manor of Maybe', 'Come in. Nothing in here will touch you. Something might make you jump.', 4.5);
       session.sfx('bell');
     },
 
@@ -392,7 +392,7 @@ export function createManor(ctx) {
           r.skipping = -1;
           r.unfade = 1;
           session.sfx('magic');
-          session.say('The Ghost', 'Thank you for using that door. Clarity is a stunning costume.', 4.5);
+          session.say('The Ghost', 'Skipped. No hard feelings.', 4.5);
         }
       } else if (r.at) {
         r.holdT += dt;
@@ -402,15 +402,15 @@ export function createManor(ctx) {
             if (r.at === 'gallery') {
               session.sfx('drumroll', { volume: 0.5 });
               session.sfx('horn');
-              session.say('The Portrait', 'DID YOU DROP YOUR COMPOSURE? ...No? Splendid. The bust weeps. As you were.', 4.5);
+              session.say('The Portrait', 'GOTCHA! ...Sorry. I don\'t get many visitors.', 4.5);
             } else if (r.at === 'ballroom') {
               session.sfx('whoosh');
               session.sfx('bell');
-              session.say('A voice from the chandelier', 'Caught it! I came dressed for a dance. The scare was surplus.', 4.5);
+              session.say('A voice from the chandelier', 'Caught you looking up! I only wanted a dance.', 4.5);
             } else {
               session.sfx('horn');
               session.sfx('cheer', { volume: 0.4 });
-              session.say('The Ghost', 'BOO! ...How was that? Too much? There\'s a caramel. Leaving it is perfectly stylish.', 5);
+              session.say('The Ghost', 'BOO! Too much? There\'s a caramel on the way out.', 5);
             }
           });
         }
@@ -431,7 +431,7 @@ export function createManor(ctx) {
             r.end += dt;
             once('end', () => {
               session.sfx('applause');
-              session.say('The Ghost', r.skipped.size ? 'Out you go. The doors you chose send outrageous regards.' : 'All three. The chandelier is writing you a reference.', 4.5);
+              session.say('The Ghost', r.skipped.size ? 'That\'s the way out. Come back for the rooms you skipped.' : 'All three! You were very brave.', 4.5);
             });
           }
         }
@@ -458,10 +458,10 @@ export function createManor(ctx) {
     },
 
     action: {
-      label: () => (room() >= 0 ? 'SKIP by gold door. Elegant.' : 'Wave at the house ghost'),
+      label: () => (room() >= 0 ? 'Skip this room (gold door)' : 'Wave at the ghost'),
       use(session) {
         if (!ride) return;
-        if (!skip(session)) { session.sfx('heart'); session.say('The Ghost', 'Oh! A wave. I shall frame it in the hall.', 2.5); }
+        if (!skip(session)) { session.sfx('heart'); session.say('The Ghost', 'Oh! A wave. Hello to you too.', 2.5); }
       },
     },
 

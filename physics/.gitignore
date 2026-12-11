@@ -1,0 +1,19 @@
+# heavy or reproducible artefacts (see NOTES.md for how to recreate each)
+env/
+logs/
+data/
+output/
+MimicKit/
+isaacgym_pkg/
+web/vendor/
+web/models/gpc_smoke*
+__pycache__/
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.tar.gz
+*.npz
+*.npy
+*.pkl
+# kept: scripts/ configs/ patches/ assets/ web/multi.html web/models/*.onnx NOTES.md activate.sh

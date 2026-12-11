@@ -26,7 +26,7 @@ for d in sorted({os.path.dirname(r) for r in refs}):
     cmd += ["--add-dir", d]
 res = subprocess.run(cmd, capture_output=True, text=True, timeout=540)
 text = res.stdout + res.stderr
-paths = [p for p in re.findall(r"(/Users/[^\s\]\)`'\"]+\.(?:png|jpe?g|webp))", text)
+paths = [p for p in re.findall(r"(/(?:Users|home)/[^\s\]\)`'\"]+\.(?:png|jpe?g|webp))", text)
          if "/.gemini/" in p and os.path.exists(p)]
 if not paths:
     print("NO IMAGE for", out, "\n", text[-800:], file=sys.stderr)

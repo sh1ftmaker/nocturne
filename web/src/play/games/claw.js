@@ -10,15 +10,15 @@ const project = (x, y, z) => {
 const CHUTE = { x: -0.8, z: 0.12 };
 
 const PLUSH = [
-  ...Object.entries(MASCOTS).map(([id, m]) => ({ id: `prize_plush_${id}`, name: `Mini ${m.short} Plush`, icon: '🧸', desc: `${m.name} fits a wicked palm.`, color: m.color, weight: 0.12, art: 'plush' })),
+  ...Object.entries(MASCOTS).map(([id, m]) => ({ id: `prize_plush_${id}`, name: `Mini ${m.short} Plush`, icon: '🧸', desc: `A small plush ${m.name}.`, color: m.color, weight: 0.12, art: 'plush' })),
   { id: 'prize_plush_heart', name: 'Plush Neon Heart', icon: '💗', desc: 'Squishy, bright, trouble.', color: '#ff4fb4', weight: 0, art: 'heart' },
-  { id: 'prize_gold_duck', name: 'Gilded Lucky Star', icon: '⭐', desc: 'Heavy with luck that flirts.', color: '#ffcf5a', weight: 0.25, art: 'star', bonus: 20 },
+  { id: 'prize_gold_duck', name: 'Gilded Lucky Star', icon: '⭐', desc: 'A heavy gold star. Worth 20 Glimmers.', color: '#ffcf5a', weight: 0.25, art: 'star', bonus: 20 },
 ];
 
 export default {
   id: 'claw',
   title: 'Heart Claw',
-  howto: 'Steer with WASD / arrows, or drag on the cabinet floor. The shadow marks where the claw falls. Press SPACE or the DROP button. Two drops, 20 seconds each. Dead-centre grips never slip. Management trusts a steady hand.',
+  howto: 'Steer with WASD / arrows, or drag on the cabinet floor. The shadow shows where the claw will drop. Press SPACE or the DROP button. Two drops, 20 seconds each. Grab a prize dead centre and it won\'t slip.',
   prizes: [],
   create(api) {
     const { fx, sfx } = api;
@@ -77,10 +77,10 @@ export default {
         // weak grips usually let go somewhere on the way
         if (bd > 0.045 && Math.random() > grip + 0.2) slipAt = rand(0.15, 0.85);
         const pt = project(best.x, 0.1, best.z);
-        fx.float(slipAt === null ? 'That\'s a grip.' : 'Grip\'s flirting.', pt.x, pt.y - 40, '#ff9ad2');
+        fx.float(slipAt === null ? 'That\'s a grip.' : 'Loose grip...', pt.x, pt.y - 40, '#ff9ad2');
       } else {
         const pt = project(claw.x, 0.1, claw.z);
-        fx.float('Empty. Poised.', pt.x, pt.y - 40, '#cbb8e0');
+        fx.float('Nothing.', pt.x, pt.y - 40, '#cbb8e0');
       }
     }
 
@@ -90,8 +90,8 @@ export default {
       if (drops > 0 && !won) { state = 'aim'; timer = 20; return; }
       state = 'done';
       api.finish(won
-        ? { score: 1, scoreLabel: 'Plushies', tier: 3, prize: { ...won }, glimmers: won.bonus || 0, title: 'Yours. Take the bow.', text: `${won.name} makes the chute a runway.` }
-        : { score: 0, scoreLabel: 'Plushies', tier: 0, text: 'The pile curtseys. Barely.' });
+        ? { score: 1, scoreLabel: 'Plushies', tier: 3, prize: { ...won }, glimmers: won.bonus || 0, title: 'You won!', text: `${won.name} is yours.` }
+        : { score: 0, scoreLabel: 'Plushies', tier: 0, text: 'No prize this time.' });
     }
 
     return {
@@ -135,7 +135,7 @@ export default {
             held = null;
             open = 1;
             sfx('lose');
-            fx.float('Oh, it slipped. Scoundrel.', 400, 200, '#ff9ad2', 30);
+            fx.float('Oh no, it slipped.', 400, 200, '#ff9ad2', 30);
             fx.shake(5);
           }
           if (t >= 1) {

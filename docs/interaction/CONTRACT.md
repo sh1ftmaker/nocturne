@@ -1,87 +1,106 @@
-# Interaction rewrite: who owns what, and the seam between the two halves
+# The guest and the mascots: what exists
 
-Goal (the user's words): "add more immersive interactivity features, moments, and scenarios between the
-player and the mascots." Today the mascots are a proximity state machine plus a menu-driven
-visual-novel box with one 0-100 affection number. That is being replaced from scratch by two layers.
+No dialogue box, no hearts meter, no "E · Meet". She talks by her head, the guest answers with the body,
+and at intervals she takes the guest's body away from them (a hold). Shops, stalls, games, rides, map,
+journal and photo mode keep their own UI.
 
-| Layer | Owner | Lives in | Is responsible for |
-|---|---|---|---|
-| **Heart** | Fable agent "Heart" | `web/src/heart/**`, `web/data/story/**`, then `modules/mascots.js`, `modules/dialogue.js`, `people/dialogueUI.js`, `people/data.js` | Who she is to you: relationship state and memory, what she notices, the director that makes mascots start things, the moment runner (scripted interactive scenes), conversation, the night's five acts, the content and voice pipeline |
-| **Touch** | Fable agent "Touch" | `web/src/together/**`, `core/player.js`, `people/actor.js`, `dates/**` and `modules/dates.js` (after hand-over), `modules/photo.js`, companion hooks in `rides/*.js` and `play/games/*.js`, clip lists in `blender/scripts/build_mascots.py` and `bake_guest_anim.py` | Bodies: what the guest can physically do, what the two bodies do together, companion on rides and games, cameras for those |
-| Park remodel | Fable lead + land agents | `blender/scripts/**` (not the clip lists above), `web/data/manifest/**`, `web/data/layout.json`, `core/world.js`, scenery modules | The place. Rides and nooks are found through manifest marks, never fixed coordinates |
+## Files
 
-Rule of thumb: **Touch never decides, Heart never animates.** Touch exposes verbs and paired actions and
-reports what the guest did. Heart decides whether, when and why, and scripts moments out of Touch's
-primitives. Touch asks `ctx.heart.allows(id, kind)` before any contact it would start on its own.
+| File | What it is |
+|---|---|
+| `web/src/core/player.js` | The guest: third person by default (V switches), velocity with acceleration, body turns to travel, over-the-shoulder boom that pulls back for a mascot within about 4 m, `lock/release`, `autopilot`, `boomCamera`, `onLook` |
+| `web/src/people/guestBody.js` | The guest's body (guests.glb + guests_anim): walk / idle / run, named poses (`POSES`), emotes, arm IK, `point(name)` |
+| `web/src/people/mascotRig.js`, `ik.js` | Her body on top of her clips: both arms by IK, bend, lean, twist, crouch, kneel |
+| `web/src/talk/caption.js` | One line at a time by her head, timed by length; nod / shake marks under the first three questions of a session |
+| `web/src/talk/gestures.js` | Reads the guest: nod, shake, wave, offer, bow, touch, gaze; `answer(m)` for a line that waits |
+| `web/src/talk/heart.js` | `ctx.heart`: warmth, times met, deeds, walked off, per mascot, in the save under `heart`; `tier(id)` 0-3; `sentence(id)` for the journal |
+| `web/src/talk/converse.js` | `ctx.talk`: plays `data/dialogue.json` as yes / no beats; she picks the topic |
+| `web/src/holds/engine.js` | `ctx.holds`: runs a mode on a mascot; guest attach, her movement, camera, struggle, lines |
+| `web/src/holds/director.js` | Who starts a hold and when |
+| `web/src/holds/modes/*.js` | The modes (below) |
+| `web/src/holds/views.js` | Per-mascot camera offsets for each hold, so hair and skirts do not hide the pair |
+| `web/src/holds/props.js` | Cape / coat wrap, the giant hat, a tricorn |
+| `web/src/holds/route.js`, `spots.js` | Walking routes; her corner (the DATE nook marks) |
+| `web/src/modules/together.js` | Builds all of the above; publishes `ctx.together`, `ctx.heart`, `ctx.holds`, `ctx.talk` |
+| `web/data/moments.json` | Her lines for holds and reactions: `{ mascot: { situation: [lines] } }`, linted with `bible/v3/lint_lines.py` |
 
-Content line for both: everyone is an adult; flirtatious, heated, romantic, consent-forward; never
-explicit (no nudity, no sex acts, no anatomy talk). A "no" always works and is always taken with style.
+## The guest's answers
 
-## `ctx.together` (Touch publishes)
+| The guest does | It means |
+|---|---|
+| Nod: mouse down then up, quickly (or Y) | yes |
+| Shake: mouse left, right, left, quickly (or N) | no |
+| Step towards her | yes |
+| Step back | no |
+| Walk away (7 m) | ends it; she says so, and may come after you |
+| Stand and look at her | go on |
+| Q, F, B | wave, offer a hand, bow |
+| Left click within reach | reach out |
 
-Everything asynchronous returns a Promise of `{ ok, reason }` and takes `{ signal }` (AbortSignal) so a
-moment can cancel it. Unsupported things resolve `{ ok:false, reason:'unsupported' }`, never throw.
+Standing within about 3 m of her, or looking at her for a second or two within 6 m, starts a conversation.
 
-```js
-// What the guest does (bus events, also readable as state)
-bus 'guest:verb'  { verb, target, pos }     // verb: wave bow offerHand blowKiss clap cheer point nod shake
-                                            //       shrug heart sit stand; target = mascot id or null
-bus 'guest:gaze'  { id, kind, seconds }     // fired at 1 s, 3 s, 6 s of steady looking; kind: mascot|prop|ride|sign
-bus 'guest:space' { id, band, was }         // band: far(>8 m) social(8-3) close(3-1.2) touch(<1.2)
-bus 'guest:pace'  { state }                 // still | strolling | running | spinning
-together.gaze()            -> { id, kind, seconds } | null
-together.band(id)          -> 'far' | 'social' | 'close' | 'touch'
-together.waitVerb(verbs, { target, timeout, signal }) -> { ok, verb }   // lets a moment wait for a real gesture
-together.prompt(verbs, { target, text })  // shows the verb hints for the gestures a moment is waiting for
+## Holds
 
-// What the two of you do (paired, IK-fitted to a 2.45 m mascot and a 1.78 m guest)
-together.can(kind, id)     -> boolean
-together.pair(id, kind, opts) -> Promise    // holdHands armInArm hug headPat handKiss cheekKiss highFive
-                                            // slowDance sitBeside lean shelter(cape|hat|coat) feed toast
-                                            // selfie carry twirl kneel(she kneels to your height) pinkyPromise
-together.release(id)                         // end whatever pair is active, gracefully
-together.active()          -> { id, kind } | null
-together.lead(id, dest, opts) -> Promise    // she takes your hand and leads you; dest = mark id or Vector3
-together.companion(id, on)                  // walks at your side until released; boards rides and joins games with you
-together.companionOf()     -> id | null
-together.camera(shot, opts)                 // twoShot over-shoulder closeUp wide orbit seat; restore with 'free'
+`ctx.holds.start(kind, id, opts)` resolves to `{ ok, kind, id, ... }`. A mode is `{ kind, warmth, styles,
+can?, run(h) }`; `run` is an async script on game time (it stops while the pause sheet is open). Movement
+keys are "struggling": she reacts, they never free the guest except where a mode says so.
 
-// Rides and games with her beside you
-bus 'together:ride' { ride, id, beat }      // beat: board lift drop top dark splash unload (ride-specific)
-bus 'together:game' { game, id, beat, score }  // beat: start miss hit win lose
-together.react(id, beat)                    // physical reaction on the seat/at the booth; Heart supplies the line
-```
+| Kind | Who | Ends when |
+|---|---|---|
+| `carry` | all six, four grips | she sets you down in her corner |
+| `hug` | all six | her count is up; struggling restarts or extends it for some |
+| `smush` | valkyrie, pirate, princess on the bench in their corner; anyone, standing | she gets up |
+| `pin` | all (valkyrie, knight, witch have their own) | she has finished talking; valkyrie also waits for you to stop walking |
+| `place` | all | she has put you where she wants you |
+| `wrap` | knight, witch, pirate | the walk is over; knight lets you out after two steps back |
+| `drag` | all | you are at her ride (and on it), her show or her board |
+| `block` | roxy, witch, princess | you answer; yes and no each lead to another hold |
+| `tug` | any two | one of them has you over the line; she then hugs you |
+| `rise` | knight | she has turned once and counted to five |
+| `armrest` | roxy | three remarks and a headlock |
+| `hat` | witch | about ten seconds; step out and it comes down again |
+| `cling` | pirate | she has stopped being scared |
+| `preen` | princess | you have looked at her for long enough |
+| `inspect` | valkyrie | she has turned you round once |
+| `selfie`, `dance` | all | the picture is taken; the dance is over |
+| `evening` | all | the scene from `data/dates.json` has played; grants its keepsake and the `date_<id>_<place>` stamp |
 
-## `ctx.heart` (Heart publishes)
+The director starts one on her initiative (by `heart.tier`), as a reaction (walked off mid-line, ignored
+twice, looked at somebody else, stood on her stage, waved, offered a hand, reached out, her own words
+said she would), or because of where you are (her ride, her bench). Roughly one every minute or two near
+mascots, never within 22 s of the last (walking off on her mid-line is answered after 4 s), never on a ride, in a game, in photo mode or in front of a show.
 
-```js
-heart.rel(id)        -> { stage, stageName, warmth, spark, trust, mood, flags, memory }
-heart.allows(id, kind) -> boolean           // consent and stage gate for a paired action
-heart.note(event)                           // anyone may report a deed: { type, id?, ... }
-heart.play(momentId, { id }) -> Promise     // run a scripted moment
-heart.busy()         -> boolean             // a moment or conversation holds the guest
-heart.favourite()    -> id | null
-bus 'heart:stage' { id, stage, was }   bus 'heart:mood' { id, mood }
-bus 'heart:moment' { id, moment, phase }    // phase: start | end | cancelled
-bus 'heart:line' { id, text, voice }        // every spoken line, for subtitles and lip-flap
-```
+## Trying things
 
-Existing `ctx.affection`, `ctx.dialogue`, `ctx.mascots` and `ctx.dates` keep working (as thin adapters
-if need be) until every caller has moved, so shows, shops, journal, quests and photo never break.
+`__nk.hold(kind, id, opts)` in the console, or `?hold=kind:id` in the address, puts any hold on any
+mascot. `__nk.together.director.next = seconds` moves her next idea.
 
-## Working rules
+## One piece of text at a time
 
-- The demo must load and run at every moment: build beside the old code, switch over when the new path
-  works, delete the old path last.
-- Requests to the other layer go at the bottom of this file under "Requests" (date, from, what, why).
-  Check that section whenever you start a new piece of work.
-- `docs/interaction/STATUS.md` says which older agents have finished and handed their files over.
-- Text is written by Grok (`grok --prompt-file <file> --disable-web-search > out`) from the bible in
-  `bible/v2/`, voices are Kokoro through `tools/make_voices.mjs`. Never ship a line you wrote yourself
-  as a placeholder without marking it `"draft": true`.
-- Mixamo source clips live in `animations/mixamo_raw/`. New ones are downloaded by the main session on
-  request: list what you need under "Requests".
+`core/ui.js` queues land titles, toasts and spoken lines from shows, rides and the announcer
+(`ui.subtitle`), shows them one at a time, and holds them all back while a mascot's caption is up, a
+conversation is on or a hold is active; anything that has waited 20 s is dropped. Spoken lines use the
+caption style and sit by the speaker's head when the speaker is a mascot. There is no name plate and no
+subtitle strip. Receipts inside a shop or game sheet show at once.
 
-## Requests
+## Where a physics body plugs in
 
-(none yet)
+All contact is procedural today. A physics-driven body would replace three things and nothing else:
+
+| Seam | Today | What the body would have to drive |
+|---|---|---|
+| Where the guest is | `h.attach(fn)`, `h.carry(offset, up, front)`, `h.stand(pos, yaw)` in `holds/engine.js` write `tr.pos` / `tr.quat` each frame; `placeGuest` copies them onto `guest.root` and puts `player.position` under the hips | the same call sites, read as targets: `tr` is the pose the guest should be held at; the body reports back hips position so `player.position` still follows |
+| What her hands hold | `rig.R.to(point)`, `rig.L.to(point)`, `rig.want.{bend,lean,twist,crouch,kneel}` in `people/mascotRig.js`; grips are named points on the guest from `guest.point(name)` (`GRIPS` in `modes/carry.js`: hips offset, up, front, pose, R, L) | the same grip table as constraints: hand to named guest point, hips at offset in her frame |
+| The guest's limbs | `guest.setPose(name)` (`POSES` in `people/guestBody.js`), `guest.arm(side, target)`, `guest.squash` | pose names as limp / braced / seated targets; `squash` goes away |
+
+Release conditions stay in the modes (`run(h)` ends on her timer, her route, an answer, or
+`h.struggle`): the body only needs to tell the engine when a grip has actually closed or let go, which
+would replace the fixed waits after `rig.R.to(...)`. `h.struggle.level` (movement keys) is the input a
+physics guest would turn into forces. Camera, lines and the director do not touch bodies.
+
+## Not used yet
+## Not used yet
+
+`animations/mixamo_raw/xbot/` holds about 60 Mixamo clips (carrying, kneeling, sitting, partner dances) that
+nothing plays. The holds use the thirteen baked clips plus IK. The wanderer (VRM) talks by caption and
+gesture but has no holds: her skeleton is not mapped in `mascotRig.js`. Both are left for the physics body.

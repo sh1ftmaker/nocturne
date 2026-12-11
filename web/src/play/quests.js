@@ -32,10 +32,10 @@ export function progress(ctx, park, q) {
       value = Object.keys(bought).filter((id) => target === 'any' || food.has(id)).length;
     } else value = bought[target] || (ctx.inventory.has(target) ? 1 : 0);
   } else if (q.type === 'affection') {
-    const all = Object.keys(MASCOTS).map((id) => ctx.affection.get(id));
+    const all = Object.keys(MASCOTS).map((id) => ctx.heart.warmth(id));
     if (target === 'any') value = Math.max(...all);
     else if (target === 'all') value = Math.min(...all);
-    else value = ctx.affection.get(target);
+    else value = ctx.heart.warmth(target);
   }
   return { value: Math.min(value, need), need, done: value >= need };
 }
@@ -53,7 +53,7 @@ export function checkQuests(ctx, park) {
     const reward = typeof q.reward === 'number' ? q.reward : q.reward?.glimmers || 10;
     ctx.state.set('quests.done', done);
     ctx.wallet.earn(reward);
-    toast(ctx, `Quest complete: ${q.title} · +${reward} glimmers. Preen.`);
+    toast(ctx, `Quest complete: ${q.title} · +${reward} Glimmers.`);
     sfx(ctx, 'win');
   }
   return changed;

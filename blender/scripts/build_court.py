@@ -1,15 +1,22 @@
-"""THE GILDED COURT (zone "court"): a walled citadel in four tiers behind the Promise.
+"""THE GILDED COURT (zone "court"): white marble and gold stacked up the hill like a wedding cake.
+Built from docs/maps/codex/court.png inside the footprint park.ZONES["court"].
 
-  +5   the gate apron, the PINCH ARCH and the LOWER STREET (Varrow & Vow, the Marble Kiosk, the Board, Cape Rank),
-       a walled garden at either end and the OATH GALLERY under the carousel
-  +7   the landing of the VOW STAIR with the Swan Step
-  +9   the UPPER COURT: Charm Court with the stage and the PAIRED STEPS, the Oath Carousel on its terrace,
-       the throne, the Guild Dais, the Armoury, the two posterns, the POSTERN POCKET (nook)
-  +12  the RAMPART under the keep, with THE UNLIT BOX (nook, +13.6) over the paired steps
+  low   the GATE (battlemented arch between domed towers) and the LOWER TERRACE: reflecting pools ending in round
+        fountains, colonnaded domed pavilions (Armoury Atelier, Varrow & Vow), the Marble Kiosk, quest board
+  mid   the MIDDLE TERRACE up the twin stairs beside the WATER STAIR: gilt lions, round fountains, Swan Step,
+        the knight; the OATH CAROUSEL in its domed rotunda on a stepped plinth (east); the Guild Dais (west)
+  post  the WEST TIER level with the posterns, the POSTERN POCKET (valkyrie's nook) in its corner; the diagonal
+        stair crossing it from the middle terrace up to the upper one
+  up    the UPPER TERRACE: the ceremonial stage in its gold proscenium over banked red seating, the throne, the
+        gazebo garden and its fountain, the rose pergolas, Fountain Cups; THE UNLIT BOX (knight's nook, box)
+  ramp  the RAMPARTS and the keep walk, closed by the ivory gatehouse; beyond a low balustrade the pale crag
+        rises with its falls, and the castle stands on it
 
-The ground is designed in 1 m cells of constant level (cell()); wherever a cell stands higher than a
-neighbour it becomes a solid block with a walkable top, so every terrace edge is a true vertical wall.
-Run: Blender -b --factory-startup --python-exit-code 1 -P build_court.py [-- --no-preview]
+PARAMETRIC (docs/maps/PARAMETRIC.md): everything that defines the land is in PARAMS below. The code reads only
+PARAMS (and park.py for the seams) and derives the rest: the 1 m ground cells, every retaining face with its
+trim, occluder and balustrade (found from the cells), stair lengths (from the levels), colliders, walk
+surfaces, lanes and marks.
+Run: blender -b --factory-startup --python-exit-code 1 -P build_court.py [-- --no-preview]
 """
 import math
 import os
@@ -20,45 +27,313 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nk  # noqa: E402
 import park  # noqa: E402
 import court_parts as parts  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
 
 PI, TAU = math.pi, math.tau
 EAST, WEST, NORTH, SOUTH = PI / 2, -PI / 2, PI, 0.0   # yaw of something FACING that way
-R = random.Random(11)
 
-LOW, LAND, MID, TOP, BANK, BOX = 5.0, 7.0, 9.0, 12.0, 13.0, 13.6
-FY = 51.6            # front line of the south row (the lower street runs from here to TY)
-TY = 59.0            # the terrace face above the lower street
-CAR = (27.0, 68.5)   # the Oath Carousel
-WALL = "stone_castle"
+# ================================================================================================ PARAMS
+PARAMS = {
+    # ---- levels (metres). "low" and "post" are the park's seams (park.portal), the rest are this land's
+    "mid": 13.0,                    # middle terrace
+    "up": 18.0,                     # upper terrace (stage, throne, gardens)
+    "box": 21.5,                    # the Unlit Box bastion
+    "ramp": 24.0,                   # ramparts and keep walk
+    "crag": 42.0,                   # plateau of the fallback crag (only when asset_castle is missing)
+    # ---- terrace lines (y of the faces)
+    "f1": 62.0,                     # low | mid
+    "f2": 76.0,                     # mid (and west tier) | up, west of the bastion
+    "f3": 94.0,                     # up | ramp
+    "fe": 86.0,                     # mid | up east of the bastion
+    "tier": (-41.0, -12.0, 70.0),   # west tier at the posterns' level: x0, x1, y0 (runs to f2)
+    "pocket": (-41.0, -35.0),       # the Postern Pocket: x0, x1 (from f1 to the tier)
+    "bastion": (13.0, 17.5, 81.0),  # the Unlit Box: x0, x1, y0 (runs to fe); x0 is also where the east side begins
+    # ---- walls
+    "inner_x": 41.0,                # inner face of the west and east walls
+    "south_y": 42.0,                # inner face of the south curtain
+    "north_y": 102.0,               # north edge of the keep walk
+    "wall_t": 3.2,                  # side wall thickness
+    "wall_seg": 4.0,                # side walls step with the hill every this many metres (a turret at each step)
+    "wall_h": 7.0,                  # side wall height over the ground inside
+    "curtain_h": 8.0,               # south curtain height over the lower terrace
+    "turret_r": 1.4,
+    "turret_lod": 2,                # wall turrets: 16 of them, seen from 20 m and more
+    "gazebo_cols": 6,               # columns of the small gazebos
+    "fountain_lod_r": 3.0,          # round fountains smaller than this are built at lod 1
+    "bake_refine": 0.02,           # share of extra triangles the contact-shade bake may add (nkbake refine_budget)
+    "gate_tower_x": 7.2,            # half-width of the opening left for the hub's court gate (curtain starts 2 m further out)
+    "gate_h": 13.5,
+    # ---- stairs
+    "rise": 0.17,
+    "tread": 0.28,
+    "stair_x": 5.5,                 # the twin stairs either side of the water stair
+    "stair_w": 4.0,
+    "side_stair_w": 3.4,            # the side flights between the pavilions (x = middle of the gap)
+    "water_w": 5.0,
+    "diag_foot": (-21.6, 68.8),     # the diagonal stair: foot on the middle terrace, rising north-east
+    "diag_w": 4.0,
+    "diag_tread": 0.4,
+    "diag_landing": 0.0,
+    "diag_e": (9.0, 78.0, 14.0, 68.0),  # the east diagonal: head on the upper terrace, the way down (x, y), mirror of the west
+    "post_stair_w": 3.0,
+    "cut_coping": 1.15,             # width of the coping / cheek along a flight cut diagonally through the terraces
+    "ramp_stair_w": 3.4,
+    "east_tier": True,              # the upper terrace's east shelf (east of the bastion, fe..f3) stands at the box's level:
+                                    # the sheet's second tier under the rampart (False: one flat shelf at "up")
+    "box_stair": (90.0, 3.4),       # the flight from the upper terrace east up to that shelf and the box: y, width
+    # ---- the lower terrace
+    "pool": (10.0, 26.4, 44.6, 49.4),          # reflecting pools: |x| from..to, y from..to (mirrored)
+    "pool_jets": 2,
+    "pool_fountain_r": 3.2,                    # round fountain at the outer end of each pool
+    "pavilions": (                             # |x| from, to, dome radius, height, accent (mirrored)
+        (10.5, 20.5, 2.7, 7.4, "velvet_purple"),
+        (26.0, 40.6, 3.1, 7.6, "velvet_red"),
+    ),
+    "pavilion_y": 53.6,                        # front (loggia) line of the pavilions; they back onto f1
+    # ---- the middle terrace
+    "lions": (9.8, 64.6, 1.0, 2.5),            # |x|, y, scale (1 = 4 m lion), plinth height
+    "mid_fountains": ((18.5, 64.6, 2.5), (-18.5, 64.6, 2.5)),
+    "knight": (8.0, 50.8),                     # the knight's post, the valkyrie's mirror on the lower terrace
+    "dais": (-36.9, 85.7, "up"),               # the Guild Dais (valkyrie's greatsword): x, y, the level it stands on
+    "rotunda": (29.2, 75.3, 9.0, 8.6, 14),     # x, y, column radius, column height, columns
+    "rotunda_steps": (0.2, 0.8, 2),            # riser, tread, steps of its plinth
+    # ---- the upper terrace
+    "stage_y": 93.55,                          # curtain line of the stage (against the rampart face)
+    "stage_w": 16.0,
+    "stage_h": 10.0,
+    "seating": (7.7, 5, 0.9, 0.08, 130.0, 3.5),  # low red steps rising TO the stage: first radius, rows, depth, rise,
+                                                 # arc (round the stage centre), the open aisle on the axis
+    "head_pool": 2.0,                          # depth of the pool at the head of the water stair
+    "head_pool_jets": 1.8,                     # its two jets stand this far either side of the axis (PHOTO court looks between them)
+    "throne": (-19.0, 88.4),
+    "up_fountain": (-30.0, 86.0, 2.2),
+    "east_fountain": (25.4, 91.9, 2.0),
+    "pergolas": ((-26.4, 79.6, 10, 2.2), (29.4, 88.2, 7, 3.0)),  # centre x, y, bays, bay: free-standing rose tunnels
+    "pergola_roses": 2.0,
+    # ---- gazebos (x, y, level name, radius, facing of the open bay)
+    "gazebos": ((39.0, 84.0, "mid", 1.5, WEST), (30.6, 92.0, "up", 1.3, SOUTH),
+                (-33.0, 99.6, "ramp", 1.6, SOUTH), (33.0, 99.6, "ramp", 1.6, SOUTH),
+                (-24.5, 99.6, "ramp", 1.5, SOUTH), (-16.0, 99.6, "ramp", 1.5, SOUTH), (26.0, 99.6, "ramp", 1.5, SOUTH),
+                (37.5, 46.5, "low", 1.5, WEST), (-37.5, 46.5, "low", 1.5, EAST)),
+    "kiosk": (2.7, 51.7),                      # the Marble Kiosk: distance from the west wall, y (on the lower promenade)
+    "walk_dress": ((14.0, 24.0), (19.0, 28.5)),  # keep walk: |x| of the braziers, of the benches (skipped beside a gazebo)
+    # ---- the keep walk and beyond
+    "gatehouse": (22.0, 14.0, 6.0, 9.0, 8.5),  # width, height, door width, door height, depth
+    "gatehouse_y": 101.2,                      # its front
+    "statues": (8.6, 97.6, 2.0),               # |x|, y, scale (the land's own fallback statue)
+    "knight_h": 5.0,                           # marble knights flanking the gatehouse steps (asset_garden)
+    "angel_h": 3.6,                            # gilt angels on the proscenium shoulders, to the crown
+    "crag_front": 105.0,
+    "falls": ((-34.0, 7.0), (-24.0, 5.0), (-16.0, 4.0), (16.0, 4.0), (24.0, 5.0), (34.0, 7.0)),  # x, width
+    "castle": (0.0, 130.0),           # centre of the crag (asset_castle.build_summit: sizes and lips come from it)
+    # ---- dressing
+    "banner_step": 7.0,             # banners along faces and walls
+    "lamp_step": 9.0,               # lamp posts along the walks
+    "planting": True,               # cypress, rose masses and the parterre (asset_garden)
+    "garden_lod": 1,                # planting detail (stamped into merged meshes: cost is triangles)
+    "cypress": (70, 6.0, 5.5),      # how many, spacing along faces and walls, height
+    "roses": (40, 4),               # bushes, per mass
+    "parterre": (-34.6, 62.4, -25.6, 69.6),        # the knot garden west of the middle terrace: x0, y0, x1, y1 (the whole bed)
+    "parterre_style": ("knot", 2, 0.4, 0.3, "tiered"),   # pattern, rings, border hedge width, inner hedge width, centre feature
+    "plant_keepout": ((-9.0, 9.0, 88.0, 95.0),),   # no planting here (the stage floor): x0, x1, y0, y1
+    "plant_walk": 7.0,              # no cypress on a level narrower than this (the west tier, the pocket: walks, not gardens)
+    "plant_gap": 3.0,               # a plant must leave this much clear on the side away from whatever it stands against
+    "carpet": (3.0, 1.6, 0.14),     # the crimson carpet on the axis: width, width of its branches to the twin stairs, gold edge
+    "post_r": 1.6,                  # the mascots' medallions on the lower terrace
+    "low_light": 0.6,               # the land's own lights on the lower terrace, times this (the floor clipped to white)
+    "low_lamps": 13.0,              # lamp spacing along the lower promenade
+    "terrace_lamps": ((-12.5, 63.0), (-33.0, 83.0), (21.0, 93.0)),
+    "crag_pines": 40,
+    "crag_lod": 0,                  # the crag's faceting (the castle on it stays at full detail)
+    "crag_lamps": 12,
+    "fall_niche_light": (0.55, 2.5, "#bfe4ff", 0.6),   # a niche light on the wet rock behind every leap of the crag's
+                                    # falls: intensity (0 = none), metres under the lip (at most), colour, glow size
+    "pilaster": 4.2,
+    "arcade": (3.0, 2.0),           # lit blind arcade on every face: bay, minimum face height
+    "accent": "velvet_red",
+    "seed": 11,
+}
+P = PARAMS
+R = random.Random(P["seed"])
+
+# ---- derived from the park and PARAMS (nothing below is a free design number)
+LOW = park.portal("court_gate")["z"]
+POST = park.portal("west_postern")["z"]
+MID, UP, BOX, RAMP, CRAG = P["mid"], P["up"], P["box"], P["ramp"], P["crag"]
+LEVEL = {"low": LOW, "mid": MID, "post": POST, "up": UP, "box": BOX, "ramp": RAMP}
+F1, F2, F3, FE = P["f1"], P["f2"], P["f3"], P["fe"]
+X0, X1, Y0, Y1 = park.ZONES["court"][0]
+XI, YS, YN = P["inner_x"], P["south_y"], P["north_y"]
+GATE = park.portal("court_gate")
+POSTERN_Y = park.portal("west_postern")["y"]
+POSTERN_W = park.portal("west_postern")["width"]
+TX0, TX1, TY0 = P["tier"]
+PX0, PX1 = P["pocket"]
+BX0, BX1, BY0 = P["bastion"]
+EUP = BOX if P["east_tier"] else UP          # floor of the upper terrace's east shelf
+ROT = P["rotunda"][:2]
+ROT_STEP = P["rotunda_steps"]
+ROT_FLOOR = MID + ROT_STEP[0] * ROT_STEP[2]
+ROT_R = P["rotunda"][2] + 0.6 + ROT_STEP[1] * ROT_STEP[2]       # outer radius of the stepped plinth
+STAGE_C = (0.0, P["stage_y"] - 2.0)                              # centre of the seating rings
+SHARDS = ("leaf", "blossom_pink", "cloth_white", "wisteria")     # the old bush() shards: read as broken crystal
+WALL = parts.IVORY
 
 nk.begin("court")
-nk.CHUNK = 48.0      # this land is small and seen whole from its upper tiers: fewer, larger static meshes (draw calls)
+nk.CHUNK = 48.0      # this land is seen whole from its upper tiers: fewer, larger static meshes (draw calls)
 L = parts.legacy()
 V = L.V
+GARDEN = parts.asset("asset_garden")   # planting and statuary (shared kit); the land's own primitives without it
+
+
+def run(dz, tread=None):
+    """Horizontal length of a flight climbing dz."""
+    return max(1, round(abs(dz) / P["rise"])) * (tread or P["tread"])
+
+
+# ================================================================ 0. STAIR SPECS (everything else is planned around them)
+def unit(dx, dy):
+    d = math.hypot(dx, dy)
+    return dx / d, dy / d
+
+
+DIAG_D = unit(1.0, 1.0)
+
+
+def diag_flights():
+    """The diagonal stair, two flights: middle terrace -> west tier -> upper terrace (west), along one line."""
+    fx, fy = P["diag_foot"]
+    dx, dy = DIAG_D
+    l2 = run(POST - MID, P["diag_tread"])
+    h2 = (fx + dx * l2, fy + dy * l2)
+    f1 = (h2[0] + dx * P["diag_landing"], h2[1] + dy * P["diag_landing"])
+    l1 = run(UP - POST, P["diag_tread"])
+    h1 = (f1[0] + dx * l1, f1[1] + dy * l1)
+    return [((fx, fy, MID), (h2[0], h2[1], POST)), ((f1[0], f1[1], POST), (h1[0], h1[1], UP))]
+
+
+def stair_specs():
+    """Every straight flight: dict(a=foot, b=head, w=width, kind)."""
+    S = []
+    sx_, w = P["stair_x"], P["stair_w"]
+    for sx in (-1, 1):
+        S.append(dict(a=(sx * sx_, F1 - run(MID - LOW), LOW), b=(sx * sx_, F1, MID), w=w, kind="grand"))
+        S.append(dict(a=(sx * sx_, F2 - run(UP - MID), MID), b=(sx * sx_, F2, UP), w=w, kind="grand"))
+    # the side flights in the gap between the two pavilions of each side
+    (a0, a1, *_), (b0, b1, *_) = P["pavilions"]
+    gx = (a1 + b0) / 2
+    for sx in (-1, 1):
+        S.append(dict(a=(sx * gx, F1 - run(MID - LOW), LOW), b=(sx * gx, F1, MID), w=P["side_stair_w"], kind="side"))
+    # west postern: from the tier up to the upper terrace, against the west wall
+    pw = P["post_stair_w"]
+    S.append(dict(a=(-XI + pw / 2 + 0.05, F2, POST), b=(-XI + pw / 2 + 0.05, F2 + run(UP - POST), UP), w=pw, kind="postern"))
+    # east postern: from the middle terrace up to its landing
+    S.append(dict(a=(XI - 1.5, POSTERN_Y - 3.0 - run(POST - MID), MID), b=(XI - 1.5, POSTERN_Y - 3.0, POST), w=pw, kind="postern"))
+    # up to the rampart, leaning on its face (both sides), heads on small decks at the corners
+    rw = P["ramp_stair_w"]
+    yr = F3 - rw / 2 - 0.05
+    for sx in (-1, 1):
+        xh = sx * (XI - 1.6)
+        zf = EUP if sx > 0 else UP
+        S.append(dict(a=(xh - sx * run(RAMP - zf), yr, zf), b=(xh, yr, RAMP), w=rw, kind="rampart"))
+    by, bw = P["box_stair"]
+    if P["east_tier"]:   # one flight east from the upper terrace, cut into the shelf: it serves the shelf and the Unlit Box
+        S.append(dict(a=(BX0 - 0.4, by, UP), b=(BX0 - 0.4 + run(BOX - UP), by, BOX), w=bw, kind="tier"))
+    else:                # the Unlit Box's own stair, from the upper terrace south up to the bastion
+        bx = (BX0 + BX1) / 2 + 0.25
+        S.append(dict(a=(bx, FE + run(BOX - UP), UP), b=(bx, FE, BOX), w=min(bw, BX1 - BX0 - 1.5), kind="box"))
+    # the gatehouse steps
+    gw = P["gatehouse"][0] * 0.5
+    gy = P["gatehouse_y"] - 1.0
+    S.append(dict(a=(0, gy - run(1.2), RAMP), b=(0, gy, RAMP + 1.2), w=gw, kind="gatehouse"))
+    for a, b in diag_flights():
+        S.append(dict(a=a, b=b, w=P["diag_w"], kind="diag"))
+    # the east diagonal: one flight from the upper terrace down past the lions towards the carousel
+    hx, hy, tx, ty = P["diag_e"]
+    ux, uy = unit(tx - hx, ty - hy)
+    le = run(UP - MID, P["diag_tread"])
+    S.append(dict(a=(hx + ux * le, hy + uy * le, MID), b=(hx, hy, UP), w=P["diag_w"], kind="diag"))
+    return S
+
+
+STAIRS = stair_specs()
+
+
+def rect_of(s, grow=0.0):
+    """Axis-aligned bounds of a straight (axis-parallel) flight."""
+    (ax, ay, _), (bx, by, _) = s["a"], s["b"]
+    h = s["w"] / 2 + grow
+    if abs(ax - bx) < 1e-6:
+        return (ax - h, ax + h, min(ay, by) - grow, max(ay, by) + grow)
+    return (min(ax, bx) - grow, max(ax, bx) + grow, ay - h, ay + h)
+
+
+def in_rect(x, y, r):
+    return r[0] <= x <= r[1] and r[2] <= y <= r[3]
+
+
+def in_flight(x, y, s, grow=0.0):
+    """Is (x, y) over flight s (any direction)?"""
+    (ax, ay, _), (bx, by, _) = s["a"], s["b"]
+    L_ = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / L_, (by - ay) / L_
+    t = (x - ax) * ux + (y - ay) * uy
+    n = -(x - ax) * uy + (y - ay) * ux
+    return -grow <= t <= L_ + grow and abs(n) <= s["w"] / 2 + grow
+
+
+def flight_z(x, y, s):
+    """Height of flight s's walk surface over (x, y) (clamped to its ends): the ground cut under a flight follows it."""
+    (ax, ay, az), (bx, by, bz) = s["a"], s["b"]
+    L_ = math.hypot(bx - ax, by - ay)
+    t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L_ * L_)
+    return round(az + (bz - az) * max(0.0, min(1.0, t)) - 0.25, 2)
 
 
 # ================================================================ 1. GROUND
-def cell(x, y):
+def landing(x, y):
+    return XI - 3 <= abs(x) <= X1 and abs(y - POSTERN_Y) <= POSTERN_W / 2
+
+
+NOTCH = []   # (flight, level) cut into the higher ground so a flight can cross a terrace edge at any angle
+
+
+def cell(x, y, notch=True):
     """Design level of the 1 m cell whose centre is (x, y)."""
-    ax = abs(x)
-    if y > 88:
-        return BANK if (y > 95 and ax > 11) else TOP
-    if 14 < x < 22 and y > 81:
-        return BOX                                   # the bastion of the Unlit Box
-    if y > TY:
-        if ax < 4 and y < 60:
-            return LOW                               # under the head of the Vow Stair
-        if (ax < 4 and y < 64) or (4 < ax < 9 and 61 < y < 64):
-            return LAND                              # the landing and the bed of the two side flights
-        if 19 < x < 35 and y < 77:
-            return LOW                               # the Oath Gallery, under the carousel terrace
-        if 32 < x < 35 and y < 84:
-            return LOW                               # its stair well
-        if -34 < x < -31 and y < 66:
-            return LOW                               # the back stair
+    if landing(x, y):
+        return POST
+    x = max(-XI + 0.5, min(XI - 0.5, x))
+    y = max(YS + 0.5, min(YN - 0.5, y))
+    if notch:
+        for s, lv in NOTCH:
+            if in_flight(x, y, s, 0.3):
+                return flight_z(x, y, s)
+    if PX0 <= x <= PX1 and F1 <= y < TY0:
+        return POST                                  # the Postern Pocket
+    if TX0 <= x < TX1 and TY0 <= y < F2:
+        return POST                                  # the west tier
+    if y >= F3:
+        return RAMP
+    if BX0 <= x <= BX1 and BY0 <= y <= FE:
+        return BOX
+    if P["east_tier"] and x >= BX0 and y >= FE:
+        return BOX
+    if y >= FE or (y >= F2 and x < BX0):
+        return UP
+    if y >= F1:
         return MID
     return LOW
+
+
+for _s in STAIRS:
+    if _s["kind"] in ("diag", "tier") or (_s["kind"] == "postern" and _s["a"][0] < 0):
+        NOTCH.append((_s, _s["a"][2]))
+
+
+def band(x, y):
+    """Cells under the land's own thick walls: no ground, masonry instead."""
+    if abs(x) > XI and not landing(x, y):
+        return True
+    return (y < YS and abs(x) > GATE["width"] / 2) or y > YN
 
 
 def node(x, y):
@@ -66,36 +341,23 @@ def node(x, y):
 
 
 def material(x, y):
-    lv, ax = cell(x, y), abs(x)
-    if lv == BANK:
-        return "grass"
-    if lv == BOX:
-        return "marble_dark"
-    if lv == LAND:
-        return "marble"
-    if lv == TOP:
-        return "marble" if y < 89 or (ax < 7 and y < 93) else "plaza_stone"
-    if lv == MID:
-        if x < -36 and 60 < y < 68:
-            return "grass"                           # the Postern Pocket
-        if ax < 10 and 65 < y < 81:
-            return "marble_dark" if (ax > 9 or y < 66 or y > 80) else "marble"
-        if 59 < y < 61 and ax < 36:
-            return "marble"
-        return "plaza_stone"
-    if 19 < x < 35 and y > TY:
-        return "marble" if (int(x) + int(y)) % 2 else "marble_dark"
-    if (x < -35 or x > 36.2) and y < TY:
-        return "grass"
-    if ax < 4.5 and y < 56:
-        return "plaza_stone"
-    return "cobble"
+    """Checker fields of cream marble on every terrace, a plain border band one cell wide along every face (top
+    and foot), wall and stair cut; the crimson carpet on the axis is laid over it (carpets())."""
+    lv = cell(x, y)
+    if BX0 <= x <= BX1 and BY0 <= y <= FE:
+        return "marble_dark"                         # the Unlit Box
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if band(x + dx, y + dy) or abs(lv - cell(x + dx, y + dy)) > 0.3:
+            return parts.BORDER
+    return parts.CHECKER
 
 
 BLOCKS = []
 
 
 def hole(cx, cy):
+    if band(cx, cy):
+        return True
     lv = cell(cx, cy)
     if lv - min(cell(cx + dx, cy + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) > 0.3:
         BLOCKS.append((cx, cy, lv))
@@ -114,40 +376,24 @@ def ground():
         rows.setdefault((cy, lv, material(cx, cy), int(math.floor(cx / 12))), []).append((cx, lo))
     for (cy, lv, m, _), cells in rows.items():
         cells.sort()
-        run = [cells[0]]
+        run_ = [cells[0]]
         for c in cells[1:] + [None]:
-            if c and abs(c[0] - run[-1][0] - 1.0) < 1e-6:
-                run.append(c)
+            if c and abs(c[0] - run_[-1][0] - 1.0) < 1e-6:
+                run_.append(c)
                 continue
-            xa, xb = run[0][0] - 0.5, run[-1][0] + 0.5
-            lo = min(l for _, l in run) - 0.6
-            nk.box((xb - xa, 1.0, lv - 0.02 - lo), ((xa + xb) / 2, cy, lo), WALL)
+            xa, xb = run_[0][0] - 0.5, run_[-1][0] + 0.5
+            lo = min(l_ for _, l_ in run_) - 0.6
+            nk.box((xb - xa, 1.0, lv - 0.02 - lo), ((xa + xb) / 2, cy, lo), "marble")
             top = [(xa, cy - 0.5, lv), (xb, cy - 0.5, lv), (xb, cy + 0.5, lv), (xa, cy + 0.5, lv)]
             nk.add(top, [[0, 1, 2, 3]], m)
             nk.walk(top)
             if c:
-                run = [c]
+                run_ = [c]
 
 
-# ---------------------------------------------------------------- small local helpers
-def rail(pts, z, **kw):
-    nk.rail([(x, y, z) for x, y in pts], 1.0, "marble", "gold", spacing=1.25, **kw)
-
-
-def parapet(pts, z, h=1.0, mat="marble", cap="gold", thick=0.34):
-    nk.wall(pts, h, mat, thick, cap=cap, z=z, sink=0.15, occlude=False)
-
-
-def quad2(a, b, c, d, mat):
-    nk.add([a, b, c, d], [[0, 1, 2, 3], [3, 2, 1, 0]], mat)
-
-
-def coping(a, b, z, thick, mat="marble"):
-    nk._wall_seg((a[0], a[1], 0), (b[0], b[1], 0), thick + 0.18, z, z, z + 0.14, z + 0.14, mat)
-
-
+# ---------------------------------------------------------------- small helpers
 def framed(art, pos, yaw, w, h):
-    """A billboard in a gilt frame with a row of bulbs over it (as the old court hung its posters)."""
+    """A billboard in a gilt frame with a row of bulbs over it."""
     nk.billboard(art, pos, yaw, w, h)
     M = L.frame((pos[0], pos[1], 0), yaw)
     z = pos[2]
@@ -157,758 +403,1224 @@ def framed(art, pos, yaw, w, h):
     L.lights_on([M @ V(-w / 2, -0.15, z + h / 2 + 0.35), M @ V(w / 2, -0.15, z + h / 2 + 0.35)], 0.35)
 
 
-def gable(x0, x1, y0, y1, z, h, mat):
-    xm = (x0 + x1) / 2
-    v = [(x0, y0, z), (x1, y0, z), (xm, y0, z + h), (x0, y1, z), (x1, y1, z), (xm, y1, z + h)]
-    nk.add(v, [[0, 1, 2], [4, 3, 5], [0, 2, 5, 3], [1, 4, 5, 2]], mat)
+def cypress(x, y, s=1.0, ref=None):
+    """A dark slender cypress: asset_garden's (lod 1, stamped into merged meshes), else the land's own."""
+    z = ref if ref is not None else cell(x, y, notch=False)
+    h = P["cypress"][2] * R.uniform(0.9, 1.1) * min(1.1, s)
+    if GARDEN:
+        res = GARDEN.cypress(x, y, z, height=h, seed=len(PLANTED) % 5 + 1, lod=P["garden_lod"])
+        cx_, cy_, cr = res["collider"]
+        nk.collider_circle(cx_, cy_, max(cr, 0.35), z0=z - 1, z1=z + h)
+    else:
+        parts.cypress(x, y, z, h=h)
+    PLANTED.append((x, y))
 
 
-def urn(x, y, z, s=1.0):
-    """A marble urn with a clipped ball of leaf: stands on piers and parapets (no prop mark, no collider)."""
-    nk.lathe([(0.16 * s, 0), (0.1 * s, 0.1 * s), (0.26 * s, 0.34 * s), (0.3 * s, 0.5 * s), (0.22 * s, 0.56 * s)], (x, y, z), "marble", seg=8)
-    L.ico((x, y, z + 0.78 * s), 0.3 * s, "leaf")
+def rose(x, y, z, s=1.0):
+    if GARDEN:
+        res = GARDEN.rose(x, y, z, form="bush", height=1.1 * s, seed=int(abs(x * 7 + y)) % 5 + 1, lod=P["garden_lod"])
+        cx_, cy_, cr = res["collider"]
+        nk.collider_circle(cx_, cy_, max(cr, 0.35), z0=z - 1, z1=z + 1.5)
+    else:
+        nk.put("bush_rose", x, y, R.uniform(0, TAU), s, ref=z)
 
 
-# ================================================================ 2. THE GATE, THE PINCH ARCH AND THE SOUTH ROW
-def gate():
-    for sx in (-1, 1):
-        nk.wall([(sx * 5.7, 40.35), (sx * 4.9, 42.7)], 5.4, WALL, 0.7, cap="marble")
-        parts.plaque("Silence counts. The arch counts too." if sx < 0 else "Leave warmer than the marble found you.",
-                     (sx * 4.42, 49.9, LOW + 1.75), EAST if sx < 0 else WEST, 2.6, 0.4)
-        parts.lantern((sx * 4.3, 49.9, LOW + 2.6), 0.9)
-        nk.box((0.3, 0.3, 0.1), (sx * 4.36, 49.9, LOW + 2.5), "gold")
-    # the Pinch Arch: the battlemented gate that already carries the land's name
-    nk.lt("gate_arch_battlement", 0, 46.0, SOUTH, 1.0, z=LOW, plinth=None, collide=False, occlude=False)
-    for sx in (-1, 1):
-        nk.collider_box(sx * 3.45, 46.0, 2.1, 3.8, z0=LOW - 1, z1=LOW + 8)
-    nk.light((0, 42.4, LOW + 4.2), "#ffc477", 1.0, 12)
-    nk.light((0, 50.2, LOW + 4.4), "#ffd39a", 1.0, 13)
-    parts.post_plaque("Come back while the court's ink is wet.", 3.7, 48.9, LOW, SOUTH - 0.5, 2.4, 0.4)
+PLANTED = []
 
 
-def south_row():
-    """Eight houses with their backs to the Promise: the wall that hides the hub from every level of the Court."""
-    out = []
-    for sx, names in ((-1, ("townhouse_rose", "hotel_inn", "warehouse_wharf")),
-                      (1, ("hotel_inn", "townhouse_rose", "warehouse_wharf"))):
-        x = 4.5
-        for n in names:
-            w, d, h = nk.lt_size(n)
-            nk.lt(n, sx * (x + w / 2), FY - d / 2, NORTH, z=LOW, plinth=None)
-            out.append((sx * (x + w / 2), h))
-            x += w
+def spaced(a, b, step, inset=0.0):
+    """Points every ~step metres from a to b (2D), inset from both ends."""
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1]) - 2 * inset
+    if L_ <= 0:
+        return []
+    n = max(1, int(round(L_ / step)))
+    ux, uy = unit(b[0] - a[0], b[1] - a[1])
+    return [(a[0] + ux * (inset + L_ * (k + 0.5) / n), a[1] + uy * (inset + L_ * (k + 0.5) / n)) for k in range(n)]
+
+
+def clear_runs(a, b, ok, step=0.5):
+    """Sub-runs of the segment a-b where ok(x, y) holds (sampled every `step` m)."""
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = max(1, int(L_ / step))
+    out, cur = [], None
+    for i in range(n + 1):
+        t = i / n
+        p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        if ok(*p):
+            cur = [p, p] if cur is None else [cur[0], p]
+        elif cur is not None:
+            out.append(cur)
+            cur = None
+    if cur is not None:
+        out.append(cur)
     return out
 
 
-# ================================================================ 3. THE LOWER STREET
-def lower_street():
-    z1 = LOW + 5.2
-    # --- the two garden walls that close the ends of the street
-    parts.arch_wall((-35, TY), (-35, FY), LOW - 0.3, z1, WALL, 0.5, doors=[(6.0, 2.4, 2.3)], trim="marble")
-    nk.wall([(-35.2, FY), (-32.5, FY)], 5.2, WALL, 0.5, cap="marble", z=LOW)
-    coping((-35, TY), (-35, FY), z1, 0.5)
-    parts.arch_wall((36.2, FY), (36.2, TY), LOW - 0.3, z1, WALL, 0.5, doors=[(1.4, 2.4, 2.3)], trim="marble")
-    nk.wall([(32.5, FY), (36.4, FY)], 5.2, WALL, 0.5, cap="marble", z=LOW)
-    coping((36.2, FY), (36.2, TY), z1, 0.5)
-    for x in (-35, 36.2):
-        nk.arch(2.4, 2.3, 0.2, 0.62, (x, 53.0, LOW), "marble", yaw=EAST, pillars=False)
-    framed("poster_astraea", (-34.72, 56.6, LOW + 2.65), EAST, 2.8, 4.0)
-    framed("zone_court", (35.92, 56.7, LOW + 2.6), WEST, 4.2, 2.6)
-    # --- the terrace face: plinth, cornice and pilasters
-    for a, b in (((-31, TY), (-9, TY)), ((-9, TY), (-4.2, TY)), ((4.2, TY), (9, TY)), ((9, TY), (19, TY))):
-        parts.face_trim(a, b, LOW, MID, (0, -1), pil=4.4)
-    # --- Varrow & Vow: the scriptorium right of the stair, its window looking onto the inlaid treads
-    parts.placed(LOW, L.dress_shop, "voss_vow", "Varrow & Vow", 14.0, TY - 0.03, SOUTH, "quills", accent="velvet_purple",
-                 sub="oaths in ink. wax with a grudge.", counters=((-3.3, 2.4), (3.3, 2.4)), sign_z=3.4, sign_w=3.7,
-                 sign_out=0.85)
-    nk.box((1.9, 0.08, 1.5), (14.0, TY - 0.04, LOW + 0.95), "window_warm")
-    nk.arch(1.9, 0.95 + 1.5, 0.12, 0.14, (14.0, TY - 0.05, LOW), "gold", pillars=True, seg=10)
-    nk.add([(14.0 + 0.95 * math.cos(PI * i / 10), TY - 0.05, LOW + 2.45 + 0.95 * math.sin(PI * i / 10)) for i in range(11)],
-           [list(range(11))], "window_warm")
-    for dx in (-0.32, 0.32):
-        nk.box((0.04, 0.1, 1.5), (14.0 + dx, TY - 0.06, LOW + 0.95), "gold")
-    nk.box((2.1, 0.3, 0.08), (14.0, TY - 0.15, LOW + 0.9), "marble")
-    parts.plaque("Two favours: keep your own book.", (14.0, TY - 0.06, LOW + 0.5), SOUTH, 1.9, 0.34)
-    # --- the Marble Kiosk, cut from the same block as the stair, with its two ledges
-    parts.placed(LOW, L.stall, "marble_kiosk", "Marble Kiosk", -13.4, 57.0, SOUTH, "tarts",
-                 sub="knight's cocoa judges your pear tart")
-    for x, z, w in ((-15.9, 0.72, 1.2), (-10.9, 1.5, 1.2)):
-        nk.box((w, 0.5, 0.08), (x, TY - 0.25, LOW + z), "marble", bevel=0.02)
-        for dx in (-w / 2 + 0.12, w / 2 - 0.12):
-            nk.add([(x + dx, TY, LOW + z), (x + dx, TY - 0.42, LOW + z), (x + dx, TY, LOW + z - 0.4)], [[0, 1, 2], [2, 1, 0]], "gold")
-    parts.plaque("High ledge for enormous hands.", (-10.9, TY - 0.06, LOW + 2.2), SOUTH, 1.9, 0.34)
-    parts.plaque("She will try to pay. Allow the theft.", (-15.9, TY - 0.06, LOW + 1.75), SOUTH, 2.1, 0.34)
-    # --- the Board: oak, brass nails, quest slips
-    bx = -20.2
-    nk.box((3.2, 0.1, 2.0), (bx, TY - 0.05, LOW + 1.05), "wood_dark")
-    nk.tube([(bx + a, TY - 0.12, LOW + b) for a, b in ((-1.6, 1.05), (1.6, 1.05), (1.6, 3.05), (-1.6, 3.05))], 0.06, "wood", sides=4, closed=True)
-    for k in range(14):
-        sx_, sz_ = R.uniform(-1.3, 1.3), R.uniform(1.3, 2.8)
-        tilt = R.uniform(-0.25, 0.25)
-        M = Matrix.Translation((bx + sx_, TY - 0.115, LOW + sz_)) @ Matrix.Rotation(tilt, 4, "Y")
-        w, h = R.uniform(0.2, 0.3), R.uniform(0.26, 0.36)
-        nk.add([M @ V(-w / 2, 0, -h / 2), M @ V(w / 2, 0, -h / 2), M @ V(w / 2, -0.01, h / 2), M @ V(-w / 2, -0.01, h / 2)],
-               [[0, 1, 2, 3]], "cloth_white" if k % 4 else "blossom_pink")
-        L.ico(M @ V(0, -0.02, h / 2 - 0.04), 0.018, "gold")
-    L.crown(0, LOW + 3.2, 0.5, L.frame((bx, TY - 0.1, 0), SOUTH))
-    parts.plaque("Quest slips are dates with better handwriting.", (bx, TY - 0.06, LOW + 0.72), SOUTH, 3.0, 0.36)
-    # --- Cape Rank: five red capes and one empty hook
-    cx0 = -28.6
-    nk.tube([(cx0 - 0.3, TY - 0.16, LOW + 2.35), (cx0 + 5.3, TY - 0.16, LOW + 2.35)], 0.03, "gold", sides=6)
-    for k in range(6):
-        x = cx0 + k
-        nk.tube([(x, TY, LOW + 2.35), (x, TY - 0.2, LOW + 2.35), (x, TY - 0.24, LOW + 2.2)], 0.022, "gold", sides=4)
-        if k < 5:
-            sway = R.uniform(-0.05, 0.05)
-            a, b = V(x - 0.24, TY - 0.2, LOW + 2.22), V(x + 0.24, TY - 0.2, LOW + 2.22)
-            c, d = V(x + 0.44 + sway, TY - 0.12, LOW + 0.72), V(x - 0.44 + sway, TY - 0.12, LOW + 0.72)
-            quad2(a, b, c, d, "velvet_red")
-            nk.tube([d, c], 0.02, "gold", sides=4)
-            L.ico((x, TY - 0.23, LOW + 2.2), 0.05, "gold")
-    parts.plaque("The cape fits two. The pinch arch doesn't.", (cx0 + 2.5, TY - 0.06, LOW + 2.95), SOUTH, 3.0, 0.36)
-    # --- court banners at the foot of the stair
-    for sx in (-1, 1):
-        parts.placed(LOW, L.adults_banner, sx * 6.3, 57.6, SOUTH, cloth="velvet_red")
+# ================================================================ 2. TERRACE FACES (found from the cells)
+FACE_SKIP = []     # rectangles where a face gets no balustrade (stair heads, pavilion backs, the water stair ...)
 
 
-# ================================================================ 4. THE VOW STAIR
-def vow_stair():
-    n = nk.stairs((0, 56, LOW), (0, 60, LAND), 8.0, "marble", side="marble", cheek="marble", cheek_h=0.95)
-    run, h = 4.0 / n, (LAND - LOW) / n
-    for i in range(0, n, 3):                         # every third riser is a gold-inlaid oath
-        nk.box((7.6, 0.02, h * 0.66), (0, 56 + i * run - 0.012, LOW + i * h + h * 0.17), "gold")
-        for k in range(5):
-            L.star(-3.0 + k * 1.5, LOW + i * h + h * 0.5, 0.05, "neon_gold", L.frame((0, 56 + i * run, 0), SOUTH), y=-0.03, points=4)
-    for sx in (-1, 1):
-        parts.pier(sx * 4.2, 55.75, LOW, h=1.5, w=0.7, lamp=1.0)
-        nk.stairs((sx * 4, 62.5, LAND), (sx * 9, 62.5, MID), 3.0, "marble", side="marble")
-        rail([(sx * 4.15, 59.15), (sx * 4.15, 60.85), (sx * 9.0, 60.85)], MID)
-        rail([(sx * 4.95, 64.15), (sx * 9.0, 64.15)], MID)
-        nk.collider_circle(sx * 4.2, 55.75, 0.5, z0=LOW - 1, z1=LOW + 3)
-        # gilt swans either side of the Swan Step
-        p = V(sx * 2.95, 63.25, LAND)
-        nk.box((0.9, 0.9, 0.55), p, "marble", bevel=0.08)
-        L.swan(L.frame(p + V(0, 0, 0.5), -PI / 2 + sx * 0.5))
-        nk.collider_circle(p.x, p.y, 0.6, z0=LAND - 1, z1=LAND + 2.5)
-    parts.placed(LAND, L.stall, "swan_step", "Swan Step", 0.0, 62.1, SOUTH, "macarons", c1="velvet_pink",
-                 sub="rose macarons upstaging The Toast")
-    parts.post_plaque("Vows in the treads expire at dawn.", 5.0, 55.0, LOW, SOUTH - 0.35, 2.2, 0.38)
-    parts.post_plaque("Third tread is portrait. Choose a posture.", -3.3, 60.45, LAND, SOUTH + 0.3, 2.4, 0.38)
-    # Ribbon Rail: the east flight's rail, a ribbon on every post
-    for k in range(5):
-        parts.bow((5.0 + k * 1.0, 64.05, MID + 1.0), SOUTH, 1.0)
-        parts.bow((4.4 + k * 1.15, 60.95, MID + 1.0), NORTH, 1.0)
-    parts.plaque("Retie the ribbon. It was already perfect.", (7.0, 64.02, MID + 0.5), SOUTH, 2.3, 0.34)
-    # --- the frontispiece: it closes the axis above the landing and carries the old gate's two inscriptions
-    zt = MID + 4.6
-    nk.box((9.8, 1.0, zt - LAND + 0.1), (0, 64.4, LAND - 0.1), "marble")
-    nk.collider_box(0, 64.4, 9.8, 1.0, z0=LAND - 1, z1=zt + 2)
-    for sx in (-1, 1):
-        for y in (63.84, 64.96):
-            nk.box((0.7, 0.14, zt - (LAND if y < 64 else MID)), (sx * 4.4, y, LAND if y < 64 else MID), "marble")
-            nk.box((0.84, 0.2, 0.16), (sx * 4.4, y, zt - 0.3), "gold")
-    nk.box((10.3, 1.36, 0.24), (0, 64.4, zt), "marble", bevel=0.05)
-    nk.box((10.4, 1.44, 0.06), (0, 64.4, zt + 0.24), "gold")
-    gable(-5.0, 5.0, 63.9, 64.9, zt + 0.3, 1.5, "marble")
-    L.crown(0, zt + 1.95, 1.3, L.frame((0, 64.4, 0), SOUTH))
-    L.star(0, zt + 0.95, 0.42, "neon_gold", L.frame((0, 63.88, 0), SOUTH), points=8)
-    L.star(0, zt + 0.95, 0.42, "neon_gold", L.frame((0, 64.92, 0), NORTH), points=8)
-    for yaw, y, text, sub, h in ((SOUTH, 63.82, "The Gilded Court", "Adults Only", 1.6),
-                                 (NORTH, 64.98, "BOW IF YOU LIKE. A NO STILL GETS THE CROWN.", "", 1.4)):
-        M = L.frame((0, y, 0), yaw)
-        zc = zt - 1.35
-        nk.box((8.7, 0.06, h + 0.3), M @ V(0, 0.02, zc - h / 2 - 0.15), "velvet_red", yaw=yaw)
-        nk.tube([M @ V(a, -0.04, b) for a, b in ((-4.35, zc - h / 2 - 0.15), (4.35, zc - h / 2 - 0.15),
-                                                 (4.35, zc + h / 2 + 0.15), (-4.35, zc + h / 2 + 0.15))], 0.06, "gold", sides=4, closed=True)
-        nk.sign(text, M @ V(0, -0.05, zc), yaw, 8.4, h, style="gold", sub=sub)
-        L.lights_on([M @ V(-4.3, -0.12, zc + h / 2 + 0.3), M @ V(4.3, -0.12, zc + h / 2 + 0.3)], 0.4)
-    nk.arch(3.0, 1.5, 0.2, 0.16, (0, 64.94, MID), "gold", yaw=NORTH, seg=14)
-    nk.box((3.0, 0.05, 1.5), (0, 64.93, MID), "velvet_purple")
-    nk.add([(1.5 * math.cos(PI * i / 14), 64.93, MID + 1.5 + 1.5 * math.sin(PI * i / 14)) for i in range(15)],
-           [list(range(15))], "velvet_purple")
-    L.phoenix(0, MID + 1.7, 1.5, L.frame((0, 64.97, 0), NORTH))
-    # a blind arch behind the Swan Step, lit warm
-    nk.arch(3.4, 2.3, 0.22, 0.16, (0, 63.86, LAND), "gold", seg=14)
-    nk.box((3.4, 0.05, 2.3), (0, 63.87, LAND), "marble_dark")
-    nk.add([(1.7 * math.cos(PI * i / 14), 63.87, LAND + 2.3 + 1.7 * math.sin(PI * i / 14)) for i in range(15)],
-           [list(range(14, -1, -1))], "marble_dark")
-    nk.light((0, 61.2, LAND + 3.6), "#ffd9a8", 1.1, 12)
-
-
-# ================================================================ 5. THE OATH GALLERY
-def gallery():
-    zc = MID - 0.4                                   # ceiling
-    nk.deck([(19, TY), (35, TY), (35, 77), (19, 77)], MID, "plaza_stone", thick=0.4, side=WALL)
-    # front: a door and two barred windows on the lower street
-    parts.arch_wall((19, TY + 0.3), (35, TY + 0.3), LOW - 0.2, zc, WALL, 0.6,
-                    doors=[(3.4, 2.0, 1.55, 0.95), (8.0, 3.0, 1.9), (12.6, 2.0, 1.55, 0.95)], trim="marble", sill="marble")
-    for u in (3.4, 12.6):
-        for k in range(5):
-            x = 19 + u - 0.8 + k * 0.4
-            nk.cyl(0.025, 1.95, (x, TY + 0.3, LOW + 0.95), "gold", seg=5)
-        nk.box((1.9, 0.5, 0.04), (19 + u, TY + 0.3, LOW + 0.99), "window_warm")
-    nk.arch(3.0, 1.9, 0.24, 0.72, (27, TY + 0.3, LOW), "marble", seg=12, pillars=True)
-    parts.face_trim((19, TY), (35, TY), LOW, MID, (0, -1), pil=16.0)
-    nk.box((3.3, 0.1, 0.62), (27, TY - 0.08, LOW + 3.52), "marble_dark")
-    nk.sign("Gallery horses are resting. Sit kindly.", (27, TY - 0.14, LOW + 3.52), SOUTH, 3.1, 0.5, style="gold")
-    for dx in (-2.2, 2.2):
-        parts.lantern((27 + dx, TY - 0.3, LOW + 2.5), 0.9)
-        nk.box((0.3, 0.3, 0.08), (27 + dx, TY - 0.16, LOW + 2.42), "gold")
-    # inside: two rows of piers, a checker floor, a gilt rib under the ceiling
-    for x in (23.5, 30.5):
-        for y in (63.5, 68.5, 73.5):
-            nk.box((0.62, 0.62, zc - LOW), (x, y, LOW), "marble", bevel=0.06)
-            nk.box((0.8, 0.8, 0.16), (x, y, LOW), "marble_dark")
-            nk.box((0.84, 0.84, 0.18), (x, y, zc - 0.18), "gold")
-            nk.collider_box(x, y, 0.7, 0.7, z0=LOW - 1, z1=zc)
-        nk.box((0.3, 15.0, 0.2), (x, 68.5, zc - 0.2), "marble")
-    for y in (63.5, 68.5, 73.5):
-        nk.box((15.6, 0.26, 0.16), (27, y, zc - 0.16), "marble")
-    for x, y in ((27, 66), (27, 71), (21.2, 68.5), (33, 66)):
-        parts.lantern((x, y, zc - 1.05), 1.0)
-        nk.cyl(0.015, 0.2, (x, y, zc - 0.2), "gold", seg=4)
-    nk.light((27, 64.5, LOW + 2.6), "#ffcf8a", 1.2, 11)
-    nk.light((23, 72, LOW + 2.6), "#ffb86a", 1.1, 11)
-    nk.light((32, 71, LOW + 2.6), "#ffcf8a", 1.0, 10)
-    # 15 Tall Saddle: a horse on a high plinth with a mounting step
-    horse_at(21.3, 62.4, 0.35, 0.85, "velvet_purple", tall=True)
-    nk.box((0.7, 0.5, 0.3), (22.6, 61.3, LOW), "marble")
-    nk.box((0.7, 0.5, 0.6), (22.6, 61.8, LOW), "marble")
-    # two more resting horses down the west aisle
-    horse_at(21.2, 66.3, 0.2, 0.3, "velvet_red")
-    # 20 Horse Off Duty: the one that waits, blanket folded on the rail of its stall
-    horse_at(21.4, 74.4, -0.3, 0.25, "cloth_white")
-    for a, b in (((19.6, 72.6), (23.0, 72.6)), ((23.0, 72.6), (23.0, 76.4))):
-        nk.rail([(a[0], a[1], LOW), (b[0], b[1], LOW)], 0.95, "wood_dark", "gold", spacing=1.1, collide=True)
-    nk.box((0.7, 0.24, 0.3), (22.0, 72.6, LOW + 0.95), "velvet_red", bevel=0.05)
-    parts.plaque("She walks. This horse is waiting.", (21.3, 72.5, LOW + 0.55), SOUTH, 2.2, 0.34)
-    # 16 Rib Mirror: three tall glasses on the east wall, one of them covered
-    for k, y in enumerate((62.5, 65.5, 68.5)):
-        nk.box((0.06, 1.3, 2.5), (34.95, y, LOW + 0.35), "chrome")
-        nk.tube([(34.9, y + a, LOW + b) for a, b in ((-0.68, 0.33), (0.68, 0.33), (0.68, 2.87), (-0.68, 2.87))], 0.05, "gold", sides=4, closed=True)
-        L.crown(0, LOW + 3.0, 0.4, L.frame((34.9, y, 0), WEST))
-        if k == 1:
-            quad2((34.84, y - 0.72, LOW + 2.9), (34.84, y + 0.72, LOW + 2.9), (34.8, y + 0.6, LOW + 1.25), (34.8, y - 0.66, LOW + 1.0), "velvet_purple")
-    parts.plaque("Covered lens, kept picture.", (34.92, 70.6, LOW + 1.6), WEST, 1.8, 0.34)
-    # 17 Wax Table: the seal of the small oath
-    tx, ty = 25.6, 76.2
-    nk.box((1.9, 0.9, 0.08), (tx, ty, LOW + 0.78), "wood_dark", bevel=0.02)
-    for dx in (-0.8, 0.8):
-        for dy in (-0.33, 0.33):
-            nk.cyl(0.05, 0.78, (tx + dx, ty + dy, LOW), "wood_dark", seg=6)
-    nk.box((0.5, 0.36, 0.012), (tx - 0.3, ty, LOW + 0.862), "cloth_white", yaw=0.2)
-    nk.cyl(0.07, 0.02, (tx - 0.2, ty - 0.05, LOW + 0.875), "candy_red", seg=10)
-    nk.cyl(0.035, 0.16, (tx + 0.25, ty + 0.1, LOW + 0.86), "gold", seg=8, r2=0.05)
-    nk.cyl(0.03, 0.22, (tx + 0.7, ty - 0.15, LOW + 0.86), "candy_white", seg=6)
-    L.ico((tx + 0.7, ty - 0.15, LOW + 1.12), 0.035, "bulb")
-    nk.collider_box(tx, ty, 2.0, 1.0, z0=LOW - 1, z1=LOW + 2)
-    parts.plaque("Stamps are yeses. Wet ink stays honest.", (25.6, 76.93, LOW + 1.75), SOUTH, 2.5, 0.34)
-    # 18 Lost Mitten: under glass, left on purpose
-    mx, my = 29.0, 61.6
-    nk.box((0.6, 0.6, 1.0), (mx, my, LOW), "marble", bevel=0.05)
-    nk.box((0.5, 0.5, 0.5), (mx, my, LOW + 1.0), "glass")
-    L.ico((mx, my, LOW + 1.12), 0.09, "plush_pink", scale=(1.0, 0.7, 1.3))
-    L.ico((mx + 0.07, my, LOW + 1.08), 0.04, "plush_pink")
-    nk.collider_circle(mx, my, 0.45, z0=LOW - 1, z1=LOW + 2)
-    parts.post_plaque("No portrait without the mitten's yes.", mx + 1.0, my - 0.2, LOW, SOUTH + 0.3, 2.1, 0.34)
-    # 19 Dip Bench and a second seat under the mirrors
-    nk.put("bench", 33.9, 64.0, WEST, ref=LOW + 0.2)
-    nk.put("bench", 29.4, 76.35, SOUTH, ref=LOW + 0.2)
-    nk.put("candelabra", 27.6, 76.4, ref=LOW + 0.2)
-    nk.put("candelabra", 19.6, 60.2, ref=LOW + 0.2)
-    nk.put("flower_urn", 34.3, 60.3, ref=LOW + 0.2)
-    # the stair well up to the carousel terrace ("unload on the rampart side")
-    nk.stairs((33.5, 77.2, LOW), (33.5, 84.0, MID), 3.0, "marble", side=WALL)
-    rail([(31.85, 84.0), (31.85, 76.85), (35.15, 76.85), (35.15, 84.0)], MID)
-    nk.light((33.5, 79.5, LOW + 3.0), "#ffc477", 0.8, 9)
-
-
-def horse_at(x, y, yaw, plinth, saddle, tall=False):
-    """A carousel horse at rest in the gallery, on a marble plinth."""
-    nk.box((2.5, 1.0, plinth), (x, y, LOW), "marble", yaw=yaw + PI / 2, bevel=0.05)
-    nk.box((2.6, 1.1, 0.06), (x, y, LOW + plinth), "gold", yaw=yaw + PI / 2)
-    M = Matrix.Translation((x, y, LOW + plinth + 0.98)) @ Matrix.Rotation(yaw + PI / 2, 4, "Z")
-    L.horse(M, saddle, group=None)
-    if tall:   # the tall saddle: a high cantle and pommel in gold
-        for dx, hh in ((-0.26, 0.55), (0.2, 0.36)):
-            nk.box((0.08, 0.36, hh), M @ V(dx, 0, 0.28), "gold", yaw=yaw + PI / 2, bevel=0.03)
-    nk.collider_box(x, y, 2.6, 1.2, yaw + PI / 2, z0=LOW - 1, z1=LOW + 3)
-
-
-# ================================================================ 6. THE UPPER COURT
-def carousel(cap):
-    parts.take_to(cap, (24, 92, 10.5), (24, 92), CAR, 0.0, MID, skip_kinds=("PATH", "LIGHT", "PROP"))
-    cx, cy = CAR
-    nk.light((cx, cy, MID + 4.4), "#ffbd6a", 1.8, 18)
-    nk.light((cx - 10.5, cy, MID + 5.0), "#ff9ad0", 0.8, 11)
-    # the queue is a wedding aisle: gilt hoops and velvet rope from Charm Court to the gate
-    for x in (11.2, 13.6):
-        nk.arch(2.3, 2.1, 0.09, 0.09, (x, cy, MID), "gold", yaw=EAST, seg=12)
-        for sy in (-1, 1):
-            nk.prop("vine_hang", (x, cy + sy * 1.2, MID + 2.9), EAST, 0.8)
-            nk.collider_circle(x, cy + sy * 1.2, 0.12, z0=MID - 1, z1=MID + 3)
-    for sy in (-1, 1):
-        pts = [(10.2 + k * 1.7, cy + sy * 1.55) for k in range(4)]
-        for x, y in pts:
-            nk.put("rope_post", x, y)
-        for a, b in zip(pts, pts[1:]):
-            nk.tube(L.catenary((a[0], a[1], MID + 0.95), (b[0], b[1], MID + 0.95), 0.16, 8), 0.035, "velvet_red", sides=5)
-        nk.collider_box(12.75, cy + sy * 1.55, 5.3, 0.25, z0=MID - 1, z1=MID + 1.6)
-    parts.post_plaque("A hand on the pole is a question.", 9.9, cy - 2.3, MID, WEST, 2.0, 0.36)
-    parts.post_plaque("Palms up. Fists closed. The horse takes both.", 21.0, 79.2, MID, NORTH - 0.5, 2.6, 0.36)
-    nk.mark("PHOTO", "court_carousel", (15.4, 72.4, MID), math.atan2(cx - 15.4, -(cy - 72.4)))
-
-
-def charm(cap):
-    """Charm Court: the stage of the Changing of the Charm between the Paired Steps, both mascots at their foot."""
-    cap.take((-10.4, 10.4, 103.2, 111.2), (0, 88.0 - 110.4, MID), skip_kinds=("PATH", "LIGHT"))
-    nk.mark("SHOW", "changing", (0, 74.5, MID), NORTH)
-    nk.light((0, 84.0, MID + 5.5), "#ffe0b0", 1.8, 16)
-    nk.light((0, 73, MID + 6.5), "#ffd39a", 1.5, 18)
-    for sx in (-1, 1):
-        nk.stairs((sx * 12, 82, MID), (sx * 12, 88, TOP), 4.0, "marble", side="marble", cheek="marble", cheek_h=0.95)
-        parts.pier(sx * 9.85, 81.6, MID, h=1.7, w=0.7, lamp=1.1)
-        nk.collider_circle(sx * 9.85, 81.6, 0.5, z0=MID - 1, z1=MID + 3)
-    parts.pier(-14.15, 81.6, MID, h=1.7, w=0.7, lamp=1.1)
-    nk.collider_circle(-14.15, 81.6, 0.5, z0=MID - 1, z1=MID + 3)
-    parts.placed(MID, L.board, -6.6, 80.2, 0.2, "Changing of the Charm", "castle steps · three volunteers · try not to preen", w=3.2)
-    parts.placed(MID, L.board, 6.6, 80.2, -0.2, "LOOK UP. THE TURRETS ARE PREENING.", "", w=3.2)
-    parts.post_plaque("Out-of-rank bows are still legal.", -9.4, 78.6, MID, SOUTH + 0.4, 2.0, 0.36)
-    parts.post_plaque("Two lamps bow before the first gold.", 9.5, 81.0, MID, SOUTH - 0.2, 2.1, 0.36)
-    # the knight holds the right-hand steps
-    kx, ky = 14.2, 77.6
-    nk.mark("MASCOT", "knight", (kx, ky, MID), -0.5, zone="court")
-    nk.disc(2.7, (kx, ky, MID + 0.046), "marble_dark")
-    nk.disc(2.55, (kx, ky, MID + 0.05), "marble")
-    nk.disc(2.7, (kx, ky, MID + 0.054), "gold", inner=2.58)
-    nk.disc(1.5, (kx, ky, MID + 0.054), "gold", inner=1.42)
-    nk.light((kx, ky, MID + 4.5), "#ffd9a8", 1.0, 11)
-    parts.placed(MID, L.lectern, "court", 6.6, 67.2, 0.7)
-    parts.placed(MID, L.board, -11.6, 66.9, 0.5, "CAPES SWISH. EXPLANATIONS DON'T.", w=2.9)
-    parts.placed(MID, L.board, 11.6, 66.9, -0.5, "MARBLE FLIRTS. IT'S SLIPPERY.", "SURE STEPS. THE MARBLE KEEPS SCORE.", w=2.9)
-    nk.mark("PHOTO", "court", (0, 70.0, MID), NORTH)
-    # the bastion of the Unlit Box (see nooks()) carries the knight's poster on its court face
-    framed("poster_knight", (18.0, 80.93, MID + 2.4), SOUTH, 2.8, 4.0)
-    parts.face_trim((14, 81), (22, 81), MID, BOX, (0, -1), pil=8.0)
-    parts.face_trim((22, 81), (22, 88), MID, BOX, (1, 0), pil=7.0)
-    # the face of the rampart either side
-    parts.face_trim((-44, 88), (-14, 88), MID, TOP, (0, -1), pil=5.0)
-    parts.face_trim((22, 88), (44, 88), MID, TOP, (0, -1), pil=4.4)
-
-
-def west_court(cap):
-    # --- the throne, its drapes against the rampart
-    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), (-28.0, 83.45), -PI / 2, MID, skip_kinds=("PATH", "LIGHT"))
-    nk.light((-28, 79.5, MID + 6), "#ffc477", 1.6, 15)
-    nk.light((-28, 85.5, MID + 7.5), "#b98aff", 0.9, 11)
-    # --- the Guild Dais: the valkyrie's medallion at the left-hand steps, the winged sword behind her
-    yaw = 0.45
-    plinth = V(-18.2, 84.4, 0)
-    p_new = plinth + L.face_vec(yaw) * 6.4
-    parts.take_to(cap, (-20.3, 105.65, 7.7), (-18.5, 103.0), (p_new.x, p_new.y), yaw - 0.6, MID, skip_kinds=("PATH", "LIGHT"))
-    nk.light((p_new.x, p_new.y, MID + 4.5), "#ffd9a8", 1.0, 12)
-    # --- the Armoury Atelier: two houses under the rampart, left of the steps
-    x = -43.4
-    for n in ("townhouse_rose", "townhouse_mint"):
-        w, d, _ = nk.lt_size(n)
-        nk.lt(n, x + w / 2, 79.0 + d / 2, SOUTH, z=MID, plinth=WALL)
-        x += w
-    parts.placed(MID, L.dress_shop, "armoury", "Armoury Atelier", -38.83, 78.97, SOUTH, "armour", accent="velvet_red",
-                 sub="arm the outfit. start a rumor.", counters=((-2.5, 2.2), (2.5, 2.2)), sign_z=3.4, sign_w=3.7, sign_out=0.85)
-    # --- the south-west terrace over the lower street: a fountain, seats, the passport board
-    parts.placed(MID, L.fountain, -20.5, 64.4)
-    for sx in (-1, 1):
-        parts.placed(MID, L.adults_banner, -39.6, 72 + sx * 2.75, EAST, h=6.6, cloth="velvet_purple")
-        parts.placed(MID, L.adults_banner, 39.6, 72 + sx * 2.75, WEST, h=6.6, cloth="velvet_purple",
-                     text="THE BANNER ISN'T DECOR. IT'S CODE.", sub="and the law, in the same ink")
-    # --- the back stair from the lower street
-    nk.stairs((-32.5, 59.0, LOW), (-32.5, 66.0, MID), 3.0, "marble", side=WALL)
-    rail([(-36.0, 59.18), (-34.15, 59.18), (-34.15, 66.0)], MID)
-    rail([(-30.85, 66.0), (-30.85, 59.18), (-4.3, 59.18)], MID)
-    rail([(4.3, 59.18), (38.2, 59.18)], MID)
-    nk.light((-32.5, 62, LOW + 4.5), "#ffc477", 0.8, 9)
-
-
-def east_court():
-    nk.lt("townhouse_mint", 40.6, 79.0 + nk.lt_size("townhouse_mint")[1] / 2, SOUTH, z=MID, plinth=WALL)
-    nk.lt("townhouse_rose", 40.6, 68.4 - nk.lt_size("townhouse_rose")[1] / 2, NORTH, z=MID, plinth=WALL)
-    # 12 The Wrong Bench: by the Circuit postern, turned to face the Needle
-    yaw = math.atan2(-37.4, -(98 - 77.4))
-    nk.put("bench", 37.4, 77.4, yaw)
-    parts.post_plaque("East bench faces home. Bass is a rumour.", 36.2, 79.3, MID, yaw, 2.3, 0.36)
-    nk.put("tree_blossom", 36.6, 86.2, 0, 1.0)
-    nk.put("flower_urn", 36.3, 75.9)
-    nk.put("topiary_cone", 37.3, 61.0)
-    nk.put("topiary_ball", 37.3, 63.2)
-    nk.put("topiary_cone", 37.3, 65.4)
-    nk.put("bench", 37.2, 67.4, WEST + 0.0)
-
-
-# ================================================================ 7. THE RAMPART
-def rampart():
-    # the keep closes the axis; the Needle of Astraea rises off it with its one long red ribbon
-    nk.lt("tower_keep_royal", 0, 98.0, SOUTH, 1.0, z=TOP, plinth=None, vis="sky", occlude=True)
-    g = nk.sky()
-    kz = TOP + nk.lt_size("tower_keep_royal")[2]
-    nk.cyl(0.42, 15.0, (0, 98, kz - 1.5), "candy_white", seg=8, r2=0.1, group=g)
-    nk.sphere(0.5, (0, 98, kz + 13.9), "gold", seg=10, rings=6, group=g)
-    nk.cyl(0.22, 2.2, (0, 98, kz + 14.2), "gold", seg=6, r2=0.0, group=g)
-    rib = [V(0.2 + 1.9 * k + 0.5 * math.sin(k * 1.3), 98 - 0.9 * k + 0.6 * math.sin(k * 0.9), kz + 12.6 - 0.75 * k - 0.4 * math.sin(k * 1.7)) for k in range(9)]
-    v, f = [], []
-    for k, p in enumerate(rib):
-        v += [p + V(0, 0, 0.35), p - V(0, 0, 0.35)]
-    for k in range(8):
-        f += [[2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2], [2 * k + 2, 2 * k + 3, 2 * k + 1, 2 * k]]
-    nk.add(v, f, "candy_red", g)
-    nk.sky(False)
-    for sx in (-1, 1):
-        w, d, _ = nk.lt_size("townhouse_mint")
-        nk.lt("townhouse_mint", sx * (5.95 + w / 2), 94.4 + d / 2, SOUTH, z=TOP, plinth=None)
-    # battlements over the court; five crenels of the west run are the Land Notches
-    for a, b in (((-43.6, 88.25), (-14.3, 88.25)), ((22.2, 88.25), (43.6, 88.25))):
-        parts.crenels(a, b, TOP)
-    rail([(-9.8, 88.2), (9.8, 88.2)], TOP)
-    for sx in (-1, 1):
-        parts.pier(sx * 9.9, 88.3, TOP, h=1.3, w=0.6, lamp=1.1)
-        parts.pier(sx * 14.2, 88.3, TOP, h=1.3, w=0.6, lamp=1.1) if sx < 0 else None
-    for k, name in enumerate(("Hexwood", "Revue", "Promise", "Lagoon", "Circuit")):
-        x = -31.0 + k * 3.4
-        nk.box((1.5, 0.05, 0.3), (x, 88.5, TOP + 0.55), "marble_dark")
-        nk.sign(name, (x, 88.53, TOP + 0.7), NORTH, 1.4, 0.26, style="gold")
-    # the corner turrets
-    for sx in (-1, 1):
-        x, y = sx * 40.2, 100.2
-        nk.cyl(3.9, 10.5, (x, y, TOP - 0.5), WALL, seg=14)
-        nk.cyl(4.3, 0.6, (x, y, TOP + 10.0), "marble", seg=14)
-        nk.cyl(4.6, 5.2, (x, y, TOP + 10.6), "roof_blue", seg=14, r2=0.12)
-        nk.sphere(0.3, (x, y, TOP + 15.9), "gold", seg=8, rings=5)
-        for a in (-2.2, -1.57, -0.9):
-            ax_, ay_ = x + 3.92 * math.cos(a), y + 3.92 * math.sin(a)
-            nk.box((0.5, 0.12, 1.3), (ax_, ay_, TOP + 5.2), "window_warm", yaw=math.atan2(ax_ - x, -(ay_ - y)))
-        nk.collider_circle(x, y, 4.0)
-        nk.occluder((x - 3.2, y), (x + 3.2, y), TOP - 1, TOP + 10)
-    # 14 Mortar Rope: hooded gold tubes on the north lip, behind a velvet rope
-    for k in range(6):
-        x = 23.5 + k * 1.9
-        nk.cyl(0.2, 1.1, (x, 96.6, BANK), "gold", seg=8, rot=(-0.22, 0, 0))
-        nk.cyl(0.26, 0.14, (x, 96.6, BANK), "marble_dark", seg=8)
-        nk.cyl(0.27, 0.3, (x, 96.84, BANK + 1.06), "velvet_purple", seg=8, r2=0.05, rot=(-0.22, 0, 0))
-    pts = [(22.2 + k * 2.4, 95.3) for k in range(6)]
-    for x, y in pts:
-        nk.put("rope_post", x, y)
-    for a, b in zip(pts, pts[1:]):
-        nk.tube(L.catenary((a[0], a[1], TOP + 0.95), (b[0], b[1], TOP + 0.95), 0.2, 8), 0.035, "velvet_red", sides=5)
-    parts.post_plaque("Rockets answer a queen who sends none.", 21.6, 94.7, TOP, SOUTH, 2.3, 0.36)
-    parts.post_plaque("Astraea's Needle. Eyes up. Rope stays.", 6.6, 90.2, TOP, SOUTH - 0.3, 2.3, 0.36)
-    # Fountain Cups, on the rampart, aimed down at the Promise
-    parts.placed(TOP, L.stall, "fountain_cups", "Fountain Cups", -18.0, 91.6, SOUTH, "cups", c1="velvet_purple",
-                 sub="violet lemonade or a scheming bergamot")
-    parts.post_plaque("Larger half loses on purpose. Let her.", -21.0, 89.4, TOP, SOUTH, 2.2, 0.36)
-    # 10 The Gold Throat: a speaking tube from the battlements down to the stage
-    nk.tube([(8.6, 88.6, TOP + 0.2), (8.6, 88.6, TOP + 1.25), (8.6, 88.3, TOP + 1.45), (8.6, 88.0, TOP + 1.4)], 0.06, "gold", sides=8)
-    nk.cyl(0.07, 0.3, (8.6, 88.0, TOP + 1.4), "gold", seg=10, r2=0.2, rot=(PI / 2, 0, 0))
-    nk.tube([(8.6, 88.6, TOP + 0.2), (8.6, 87.9, TOP + 0.1), (8.6, 87.9, MID + 2.0)], 0.04, "gold", sides=6)
-    # planting on the bank under the curtain wall
-    for sx in (-1, 1):
-        nk.row("hedge", [(sx * 12.5, 95.7), (sx * 36.0, 95.7)], 2.0, yaw=0.0)
-        for k, x in enumerate((14.5, 19.5, 24.5, 29.5, 34.5)):
-            if sx > 0 and 22 < x < 35:
+def edges():
+    """Every boundary between cells of different level inside the land, merged into straight runs:
+    (a, b, lo, hi, out) with out the unit normal towards the low side."""
+    raw = {}
+    for ix in range(int(-XI), int(XI)):
+        for iy in range(int(YS), int(YN)):
+            cx, cy = ix + 0.5, iy + 0.5
+            for dx, dy in ((1, 0), (0, 1)):
+                nx_, ny_ = cx + dx, cy + dy
+                if nx_ > XI or ny_ > YN:
+                    continue
+                if band(cx, cy) or band(nx_, ny_):
+                    continue
+                if any(in_flight(cx, cy, s, 0.6) or in_flight(nx_, ny_, s, 0.6) for s, _ in NOTCH):
+                    continue
+                a_, b_ = cell(cx, cy), cell(nx_, ny_)
+                if abs(a_ - b_) < 0.3:
+                    continue
+                lo, hi = min(a_, b_), max(a_, b_)
+                sgn = 1 if b_ < a_ else -1                   # out points towards the low cell
+                if dx:
+                    key = ("x", ix + 1.0, lo, hi, sgn)
+                    raw.setdefault(key, []).append(iy)
+                else:
+                    key = ("y", iy + 1.0, lo, hi, sgn)
+                    raw.setdefault(key, []).append(ix)
+    out = []
+    for (ori, c, lo, hi, sgn), ks in raw.items():
+        ks.sort()
+        start = prev = ks[0]
+        for k in ks[1:] + [None]:
+            if k is not None and k == prev + 1:
+                prev = k
                 continue
-            nk.put("tree_blossom" if k % 2 else "tree_pine", sx * x, 99.4 + (k % 2) * 1.2, R.uniform(0, TAU), 1.15 + 0.2 * (k % 2))
-        nk.put("tree_pine", sx * 33.0, 101.6, 0.4, 1.4)
-        for x in (16.5, 27.0, 36.0):
-            nk.put("bush_rose", sx * x, 97.2, R.uniform(0, TAU), 1.1)
-            nk.put("flowerbed", sx * (x + 3.0), 96.9, 0.0, 1.0)
+            if ori == "x":
+                out.append(((c, start), (c, prev + 1.0), lo, hi, (sgn, 0)))
+            else:
+                out.append(((start, c), (prev + 1.0, c), lo, hi, (0, sgn)))
+            if k is not None:
+                start = prev = k
+    return out
 
 
-# ================================================================ 8. THE TWO NOOKS
-def nooks():
-    # ---- POSTERN POCKET: one turn before the door into the wood
-    H = 3.4
-    nk.wall([(-43.6, 68.5), (-37.55, 68.5)], H, WALL, 0.5, cap="marble", z=MID)
-    nk.wall([(-36.0, 68.75), (-36.0, 60.3)], H, WALL, 0.5, cap="marble", z=MID)
-    nk.wall([(-35.75, 60.3), (-43.6, 60.3)], H, WALL, 0.5, cap="marble", z=MID)
-    # the ribbon curtain across the crack
-    nk.tube([(-37.6, 68.5, MID + 2.55), (-36.0, 68.5, MID + 2.55)], 0.03, "gold", sides=6)
-    for k in range(7):
-        x = -37.45 + k * 0.22
-        ln = 2.2 + 0.12 * math.sin(k * 2.1)
-        quad2(V(x - 0.085, 68.5, MID + 2.53), V(x + 0.085, 68.5, MID + 2.53), V(x + 0.085, 68.5 + 0.05 * math.sin(k), MID + 2.53 - ln),
-              V(x - 0.085, 68.5 + 0.05 * math.sin(k), MID + 2.53 - ln), "velvet_red" if k % 3 else "blossom_pink")
-    parts.bow((-37.6, 68.42, MID + 2.5), NORTH, 1.3)
-    parts.plaque("West crack leaks carnival. Hold the vow.", (-40.6, 68.78, MID + 1.7), NORTH, 2.6, 0.36)
-    parts.post_plaque("One guest. The Pocket remembers.", -35.2, 69.6, MID, NORTH - 0.6, 2.0, 0.36)
-    nk.put("rope_post", -36.3, 69.3)
-    # the park wall here is the Pocket's own: thinner around a murder-slit that looks onto the Wheel
-    zb, zt = 6.5, 17.2
-    for y0, y1, th in ((60.0, 63.2, 0.8), (65.6, 68.9, 0.8)):
-        nk._wall_seg((-44, y0, 0), (-44, y1, 0), th, zb, zb, zt, zt, WALL)
-    for y0, y1, za, zc_ in ((63.2, 64.05, zb, zt), (64.75, 65.6, zb, zt), (64.05, 64.75, zb, MID + 0.75), (64.05, 64.75, MID + 2.5, zt)):
-        nk._wall_seg((-43.85, y0, 0), (-43.85, y1, 0), 0.4, za, za, zc_, zc_, WALL)
-    nk._wall_seg((-44, 60.0, 0), (-44, 68.9, 0), 0.96, zt, zt, zt + 0.12, zt + 0.12, "marble")
-    nk.collider_box(-44, 64.45, 0.8, 8.9, z0=zb - 1, z1=zt)
-    nk.occluder((-44, 60.0), (-44, 63.2), zb, zt)
-    nk.occluder((-44, 65.6), (-44, 68.9), zb, zt)
-    nk.tube([(-43.64, 64.05, MID + 0.75), (-43.64, 64.75, MID + 0.75), (-43.64, 64.75, MID + 2.5), (-43.64, 64.05, MID + 2.5)], 0.035, "gold", sides=4, closed=True)
-    # inside: ivy, roses, the red cushion on its stool, one candle
-    for y in (61.6, 66.9):
-        nk.prop("ivy_wall", (-43.55, y, MID), EAST, 1.2)
-    for x in (-42.2, -39.8, -37.6):
-        nk.prop("ivy_wall", (x, 60.6, MID), NORTH, 1.15)
-    nk.prop("ivy_wall", (-36.3, 63.0, MID), WEST, 1.1)
-    nk.prop("ivy_wall", (-41.5, 68.2, MID), SOUTH, 1.1)
-    for x, y in ((-42.7, 61.4), (-36.9, 61.3), (-42.8, 67.5)):
-        nk.put("bush_rose", x, y, R.uniform(0, TAU), 1.0)
-    nk.put("flowerbed", -42.6, 65.9, EAST)
-    nk.put("fern", -36.8, 65.6)
-    nk.cyl(0.26, 0.42, (-42.3, 63.3, MID), "marble", seg=10)
-    nk.cyl(0.25, 0.12, (-42.3, 63.3, MID + 0.42), "velvet_red", seg=10)
-    nk.put("candelabra", -37.0, 67.4)
-    nk.light((-39.8, 64.4, MID + 2.4), "#ffb0d0", 0.8, 8)
-    nk.emitter("fireflies", (-39.8, 64.4, MID + 1.3), radius=3.2)
-    nk.date_spot("postern_pocket", (-39.9, 64.1), NORTH, mascot="valkyrie", name="Postern Pocket", style="bench")
-    # ---- THE UNLIT BOX: a dark theatre box over the Paired Steps, up a narrow stair off the rampart
-    nk.stairs((16.2, 90.8, TOP), (16.2, 88.0, BOX), 1.6, "marble_dark", side=WALL, cheek="marble", cheek_h=0.9)
-    parapet([(15.25, 87.8), (14.2, 87.8), (14.2, 81.2), (21.8, 81.2), (21.8, 87.8), (17.15, 87.8)], BOX, h=1.0)
-    for x, y in ((14.2, 81.2), (21.8, 81.2), (14.2, 87.8), (21.8, 87.8)):
-        nk.box((0.5, 0.5, 1.25), (x, y, BOX), "marble", bevel=0.05)
-        nk.sphere(0.2, (x, y, BOX + 1.4), "gold", seg=8, rings=5)
-    # heavy drapes close the back and the sides; the front looks down on the stage
-    Mb = L.frame((21.55, 84.5, BOX), EAST)
-    L.curtain(-3.2, 3.2, 0.0, 0.0, 4.4, "velvet_purple", folds=9, amp=0.12, M=Mb)
-    for x in (-3.25, 3.25):
-        nk.cyl(0.07, 4.6, Mb @ V(x, 0.05, 0), "gold", seg=6)
-    nk.box((6.7, 0.2, 0.16), Mb @ V(0, 0.05, 4.4), "gold", yaw=EAST)
-    quad2(V(15.25, 91.0, TOP + 0.95), V(15.25, 91.0, TOP + 0.87), V(16.7, 91.5, TOP + 0.5), V(16.7, 91.5, TOP + 0.58), "velvet_red")
-    nk.put("rope_post", 15.2, 91.0)
-    nk.put("rope_post", 17.2, 91.0)
-    parts.post_plaque("Unlit on purpose. Gold dust tells.", 18.2, 90.6, TOP, NORTH, 2.1, 0.36)
-    for k in range(14):   # gold dust on the rail
-        L.ico((14.2 + R.uniform(-0.1, 0.1), 81.8 + k * 0.42, BOX + 1.13), R.uniform(0.012, 0.03), "neon_gold")
-    nk.put("flower_urn", 21.0, 82.0)
-    nk.put("candelabra", 21.0, 87.0)
-    nk.date_spot("unlit_box", (18.5, 84.2, BOX), -2.0, mascot="knight", name="The Unlit Box", style="balcony")
+def faces():
+    """Dress every retaining face (plinth, cornice, pilasters), mark it opaque, hang banners on the tall ones,
+    and run a balustrade along its top wherever a guest could walk off it."""
+    for a, b, lo, hi, (ox, oy) in edges():
+        L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+        arcade = hi - lo >= P["arcade"][1] and L_ >= 2.5
+        parts.face_trim(a, b, lo, hi, (ox, oy), pil=P["arcade"][0] if arcade else P["pilaster"])
+        if arcade:
+            # a lit arched niche in every bay, broken where a stair, pool or pavilion stands against the face
+            for ra, rb in clear_runs(a, b, lambda x, y: not any(in_rect(x + ox * 0.6, y + oy * 0.6, r) for r in FACE_SKIP)):
+                if math.hypot(rb[0] - ra[0], rb[1] - ra[1]) >= 2.0:
+                    parts.blind_arcade((ra[0], ra[1]), (rb[0], rb[1]), lo + 0.5,
+                                       hi - 0.45, (ox, oy), bay=P["arcade"][0], lit="all")
+        if hi - lo >= 3.0 and L_ >= 3.0:
+            nk.occluder((a[0] - ox * 0.5, a[1] - oy * 0.5), (b[0] - ox * 0.5, b[1] - oy * 0.5), lo - 0.5, hi)
+        if hi - lo >= 4.0 and L_ >= 6.0:
+            for x, y in spaced(a, b, P["banner_step"] * 1.4, 2.0):
+                if not any(in_rect(x + ox, y + oy, r) for r in FACE_SKIP):
+                    parts.banner(x + ox * 0.06, y + oy * 0.06, hi - 0.5, parts._yaw_of(ox, oy), w=1.1, h=min(4.6, hi - lo - 1.2),
+                                 emblem=False)
+        # balustrade on the high side, broken where something arrives or stands
+        bx, by = -ox * 0.25, -oy * 0.25
+        ts = [k / max(1, int(L_ * 2)) for k in range(int(L_ * 2) + 1)]
+        seg = []
+        for t in ts + [None]:
+            ok = False
+            if t is not None:
+                x, y = a[0] + (b[0] - a[0]) * t + bx, a[1] + (b[1] - a[1]) * t + by
+                ok = not any(in_rect(x, y, r) or in_rect(x + ox * 0.6, y + oy * 0.6, r) for r in FACE_SKIP)
+            if ok:
+                seg.append((x, y))
+                continue
+            if len(seg) >= 2 and math.hypot(seg[-1][0] - seg[0][0], seg[-1][1] - seg[0][1]) > 0.6:
+                parts.balus(seg[0], seg[-1], hi)
+            seg = []
 
 
-# ================================================================ 9. THE GARDENS AT THE ENDS OF THE STREET
-def gardens():
-    # west: the Kneel Garden, with the pale plinth where she chose the ground (4 Kneel Scuff)
-    nk.box((1.9, 1.9, 0.3), (-39.5, 53.0, LOW - 0.05), "marble", bevel=0.05)
-    nk.box((1.5, 1.5, 0.5), (-39.5, 53.0, LOW + 0.25), "candy_white", bevel=0.08)
-    nk.disc(0.55, (-39.5, 53.0, LOW + 0.76), "cloth_white", seg=16)
-    nk.torus(0.62, 0.03, (-39.5, 53.0, LOW + 0.76), "gold", seg=20, sides=4)
-    nk.collider_circle(-39.5, 53.0, 1.2, z0=LOW - 1, z1=LOW + 2)
-    parts.post_plaque("Kneel-shine marks where she chose the ground.", -37.4, 54.9, LOW, EAST - 0.3, 2.5, 0.36)
-    nk.put("tree_oak", -40.5, 46.2, 0.5, 1.35)
-    nk.put("tree_blossom", -37.0, 48.2, 1.2, 1.1)
-    nk.put("tree_willow", -41.6, 57.0, 0.0, 1.0)
-    nk.put("bench", -37.3, 57.4, SOUTH)
-    nk.light((-39.5, 53, LOW + 3.4), "#ffd9a8", 0.8, 9)
-    nk.emitter("fireflies", (-39.5, 51, LOW + 1.6), radius=5)
-    nk.scatter([("bush_rose", 2), "bush_flower", ("fern", 2), "grass_tuft", "flowerbed"], 16, (-43.2, -35.6, 41.5, 58.4), seed=3,
-               keep=lambda x, y: (x + 39.5) ** 2 + (y - 53) ** 2 > 5 and not (-38.5 < x and 52 < y < 56), gap=1.5)
-    # east: the Cup Garden, a fountain between rose hoops
-    parts.placed(LOW, L.fountain, 40.0, 50.6)
-    nk.put("tree_blossom", 41.0, 44.6, 0.3, 1.25)
-    nk.put("tree_maple", 38.2, 57.4, 0.0, 0.95)
-    nk.put("rose_arch", 38.2, 53.0, EAST)
-    nk.put("bench", 42.4, 55.4, WEST)
-    nk.light((40, 51, LOW + 3.6), "#ffb0d0", 0.8, 9)
-    nk.scatter([("bush_rose", 2), "bush_flower", ("fern", 2), "grass_tuft", "flowerbed"], 14, (36.8, 43.2, 41.5, 58.4), seed=5,
-               keep=lambda x, y: (x - 40) ** 2 + (y - 50.6) ** 2 > 10 and not (x < 39.5 and 51.5 < y < 54.5), gap=1.5)
-
-
-# ================================================================ 10. THE LAND'S EDGE AND THE SKYLINE
+# ================================================================ 3. THE LAND'S WALLS, GATE AND POSTERNS
 def walls():
-    H = 8.0
-    nk.rim(H, seams=False)                             # the outer wall on the park's north edge
-    for run in ([(-44, 40), (-34, 40)], [(34, 40), (44, 40)], [(-44, 40), (-44, 60.0)], [(-44, 75.4), (-44, 104)],
-                [(44, 40), (44, 68.6)], [(44, 75.4), (44, 104)]):
-        nk.wall(run, H, WALL, 0.8, cap="marble", step=4.0)
-    for x, y in ((-44, 68.6), (-44, 75.4), (44, 68.6), (44, 75.4)):
-        z = MID
-        nk.box((1.4, 1.4, 7.0), (x, y, z - 0.8), WALL, bevel=0.08)
-        nk.box((1.6, 1.6, 0.2), (x, y, z + 6.2), "gold", bevel=0.04)
-        parts.lantern((x, y, z + 6.4), 1.5)
-        nk.collider_circle(x, y, 0.9)
-    nk.light((-43, 72, MID + 5.0), "#ffc477", 0.9, 12)
-    nk.light((43, 72, MID + 5.0), "#ffc477", 0.9, 12)
-    # 11 The West Crack: the Hexwood postern's iron leaf, ajar on a short chain
-    M = L.frame((-43.9, 75.0, MID), WEST + 1.15)
-    for k in range(9):
-        nk.cyl(0.03, 2.9, M @ V(-0.2 - k * 0.3, 0, 0.1), "iron", seg=5)
-        L.ico(M @ V(-0.2 - k * 0.3, 0, 3.08), 0.05, "gold")
-    for zz in (0.25, 1.5, 2.8):
-        nk.tube([M @ V(-0.05, 0, zz), M @ V(-2.75, 0, zz)], 0.035, "iron", sides=4)
-    nk.tube(L.catenary(M @ V(-2.7, 0, 1.4), V(-43.4, 71.9, MID + 1.3), 0.35, 8), 0.025, "gold", sides=4)
-    nk.cyl(0.07, 1.4, (-43.4, 71.9, MID), "iron", seg=6)
-    # skyline: the royal castle on its crag outside the wall
-    g = nk.sky()
-    nk.cyl(32, 20, (0, 128, -6), WALL, seg=9, r2=15, group=g)
-    nk.cyl(18, 14, (-26, 122, -6), WALL, seg=7, r2=6, group=g)
-    nk.cyl(20, 16, (27, 124, -6), WALL, seg=7, r2=7, group=g)
-    nk.sky(False)
-    nk.lt("castle_royal", 0, 128, 0, 1.0, z=13.5, plinth=None, collide=False, vis="sky")
+    yw = YS - 0.75
+    gx = P["gate_tower_x"]
+    zc = LOW + P["curtain_h"]
+    for sx in (-1, 1):
+        x0, x1 = gx + 2.0, XI - 2.6
+        nk.box((x1 - x0, 2.3, zc - LOW + 1), (sx * (x0 + x1) / 2, yw, LOW - 1.0), WALL)
+        nk.collider_box(sx * (x0 + x1) / 2, yw, x1 - x0, 2.3)
+        nk.occluder((sx * x0, yw), (sx * x1, yw), LOW - 1, zc)
+        parts.crenels((sx * x0, yw), (sx * x1, yw), zc, h=0.9, mat=WALL, thick=2.4, collide=False)
+        for x, _ in spaced((x0, 0), (x1, 0), 1.9 * 2):
+            parts.bulb((sx * x, yw - 1.0, zc + 1.0), 0.8)
+        nk.box((x1 - x0, 2.6, 0.3), (sx * (x0 + x1) / 2, yw, zc - 0.3), "marble")
+        nk.box((x1 - x0, 2.65, 0.06), (sx * (x0 + x1) / 2, yw, zc), "gold")
+        parts.blind_arcade((sx * x0, yw + 1.15), (sx * x1, yw + 1.15), LOW, zc - 1.0, (0, 1), bay=3.6, lit="all")
+        parts.blind_arcade((sx * x0, yw - 1.15), (sx * x1, yw - 1.15), LOW - 0.5, zc - 1.0, (0, -1), bay=4.2, lit=True)
+        for x, _ in spaced((x0, 0), (x1, 0), P["banner_step"]):
+            parts.banner(sx * x, yw - 1.2, zc - 0.6, SOUTH, w=1.3, h=5.0)
+        for x, _ in spaced((x0, 0), (x1, 0), P["banner_step"] * 2.5):
+            parts.banner(sx * x, yw + 1.2, zc - 0.6, NORTH, w=1.2, h=4.4)
+        parts.drum_tower(sx * (XI - 0.4), YS, LOW - 1, LOW + P["gate_h"] - 1.5, 2.8)
+    # the court gate itself is the hub's (docs/maps/README.md "Gates"): a clear flat apron 4 m deep here
+    nk.light((0, yw + 3.5, LOW + 5.0), "#ffd39a", round(1.0 * P["low_light"], 2), 13)
+    for sx in (-1, 1):
+        parts.brazier(sx * (gx + 0.8), YS + 3.6, LOW, 0.9)
+
+    # ---- west and east: thick walls stepping up with the hill, a gold-domed turret at every step,
+    # open only at the posterns
+    t = P["wall_t"]
+    xc = XI + t / 2
+    ys = [YS] + [YS + P["wall_seg"] * k for k in range(1, int((YN - YS) / P["wall_seg"]) + 1)] + [YN]
+    ys = sorted(set(round(y, 3) for y in ys if YS <= y <= YN))
+    py0, py1 = POSTERN_Y - POSTERN_W / 2 - 0.4, POSTERN_Y + POSTERN_W / 2 + 0.4
+    segs = []
+    for y0, y1 in zip(ys, ys[1:]):
+        for a, b in ((y0, min(y1, py0)), (max(y0, py1), y1)):
+            if b - a > 0.2:
+                segs.append((a, b))
+    for sx in (-1, 1):
+        tops = []
+        for y0, y1 in segs:
+            lv = max(cell(sx * (XI - 0.5), y0 + 0.2, False), cell(sx * (XI - 0.5), y1 - 0.2, False))
+            b_ = max(park.base(sx * X1, y0), park.base(sx * X1, y1))
+            lo = min(cell(sx * (XI - 0.5), y0 + 0.2, False), park.base(sx * X1, y0)) - 1.0
+            top = max(lv + P["wall_h"], b_ + 5.5)
+            tops.append((y0, y1, top))
+            x = sx * xc
+            nk.box((t, y1 - y0, top - lo), (x, (y0 + y1) / 2, lo), WALL)
+            nk.box((t + 0.2, y1 - y0, 0.3), (x, (y0 + y1) / 2, top - 0.3), "marble")
+            nk.box((t + 0.25, y1 - y0, 0.05), (x, (y0 + y1) / 2, top), "gold")
+            nk.collider_box(x, (y0 + y1) / 2, t, y1 - y0)
+            nk.occluder((x, y0), (x, y1), lo, top)
+            for k in range(int((y1 - y0) / 2.0)):
+                yy = y0 + 1.0 + 2.0 * k
+                nk.box((t, 1.0, 0.8), (x, yy, top + 0.05), WALL)
+                if k % 2 == 0:
+                    parts.bulb((x - sx * (t / 2 - 0.3), yy, top + 0.85), 0.8)
+            parts.blind_arcade((sx * XI, y0), (sx * XI, y1), lv, top - 1.0, (-sx, 0), bay=3.4, lit=True)
+        # turrets where the wall steps
+        for (ya, yb, ta), (yc, yd, tb) in zip(tops, tops[1:]):
+            if abs(yb - yc) < 0.01 and abs(ta - tb) > 0.4:
+                parts.turret(sx * xc, yb, max(ta, tb) + 0.05, EAST if sx > 0 else WEST, P["turret_r"], lod=P["turret_lod"])
+        nk.light((sx * (XI - 1.5), POSTERN_Y, POST + 4.0), "#ffc477", 0.9, 11)
+    # the posterns: two-faced gates (court face inward), built here because the court comes first in park.ORDER
+    gate = parts.asset("asset_gate")
+    for pid in ("west_postern", "east_postern"):
+        if gate:
+            g = gate.portal_gate(pid, "court", lod=1, sign=True)
+            gate.register(g)
+            sg = (g.get("sign") or {}).get("a")
+            if sg:
+                nk.sign("The Gilded Court", sg["pos"], sg["yaw"], sg["w"], sg["h"], style="gold")
+        else:
+            sx = 1 if park.portal(pid)["x"] > 0 else -1
+            parts.arch_wall((sx * xc, py0), (sx * xc, py1), POST, POST + 9.0, WALL, t, doors=[((py1 - py0) / 2, POSTERN_W, 3.6)],
+                            trim="gold")
+            parts.postern_cap(sx * xc, POSTERN_Y, POST + 9.4, EAST if sx > 0 else WEST, py1 - py0 + 1.2)
+    # ---- north: a low wall with a balustrade behind the keep walk so it looks at the crag; corner towers
+    gw2 = P["gatehouse"][0] / 2 + 0.5
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * gw2, sx * XI))
+        nk.box((xb - xa, Y1 - YN, RAMP - 6.0), ((xa + xb) / 2, (YN + Y1) / 2, 6.0), WALL)
+        nk.box((xb - xa, Y1 - YN + 0.2, 0.2), ((xa + xb) / 2, (YN + Y1) / 2, RAMP - 0.2), "marble")
+        parts.balus((xa, YN + 0.3), (xb, YN + 0.3), RAMP)
+        parts.drum_tower(sx * (XI - 2.4), YN - 2.4, RAMP - 1, RAMP + 9.5, 2.6)
+
+
+# ================================================================ 4. THE LOWER TERRACE
+def lower():
+    x0, x1, y0, y1 = P["pool"]
+    rf = P["pool_fountain_r"]
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * x0, sx * x1))
+        jets = [(sx * (x0 + (x1 - x0) * (k + 0.5) / P["pool_jets"]), (y0 + y1) / 2) for k in range(P["pool_jets"])]
+        parts.basin(xa, xb, y0, y1, LOW, jets=jets, id=f"court_pool_{'e' if sx > 0 else 'w'}")
+        parts.round_fountain(sx * (x1 + rf + 0.6), (y0 + y1) / 2, LOW, rf, jets=10, id=f"court_low_fountain_{'e' if sx > 0 else 'w'}", lod=0 if rf >= P["fountain_lod_r"] else 1)
+    # the foot of the water stair
+    foot = F1 - run(MID - LOW)
+    ww = P["water_w"] / 2 + 0.4
+    parts.basin(-ww, ww, foot - 4.4, foot + 0.25, LOW, jets=[(0, foot - 2.2)], id="court_stair_foot")
+    FACE_SKIP.append((-ww - 0.2, ww + 0.2, foot - 5, F1 + 1))
+    # pavilions backing onto the middle terrace's face
+    out = {}
+    for k, (a, b, dome_r, h, accent) in enumerate(P["pavilions"]):
+        for sx in (-1, 1):
+            xa, xb = sorted((sx * a, sx * b))
+            out[(sx, k)] = parts.pavilion(xa, xb, P["pavilion_y"], F1, LOW, h=h, dome_r=dome_r, accent=accent)
+            top = LOW + h + 1.3
+            FACE_SKIP.append((xa - 0.1, xb + 0.1, F1 - 1, F1 + 1))
+            if top > MID + 1.5:
+                parts.blind_arcade((xa, F1), (xb, F1), MID, top, (0, 1), bay=3.4, lit=True)
+                nk.box((xb - xa, 0.2, 0.12), ((xa + xb) / 2, F1 + 0.1, MID + 0.5), "gold")
+                parts.banner((xa + xb) / 2, F1 + 0.12, top - 0.2, NORTH, w=1.1, h=min(2.9, top - MID - 1.0), emblem=False)
+    # shops in the loggias of the two inner pavilions
+    ia, ib = P["pavilions"][0][:2]
+    ic = (ia + ib) / 2
+    for sx, sid, name, goods, acc in ((-1, "armoury", "Armoury Atelier", "armour", "velvet_red"),
+                                      (1, "voss_vow", "Varrow & Vow", "quills", "velvet_purple")):
+        parts.placed(LOW, L.dress_shop, sid, name, sx * ic, out[(sx, 0)] - 0.05, SOUTH, goods, accent=acc, sub="",
+                     counters=((-3.0, 2.2), (3.0, 2.2)), sign_z=4.2, sign_w=3.6, sign_out=0.4, customer=3.6, awning=False)
+        nk.light((sx * ic, P["pavilion_y"] + 0.8, LOW + 4.5), "#ffcf8a", round(1.0 * P["low_light"], 2), 9)
+    # the Marble Kiosk in the west corner, the poster wall in the east one
+    parts.placed(LOW, L.stall, "marble_kiosk", "Marble Kiosk", -XI + P["kiosk"][0], P["kiosk"][1], EAST, "tarts", sub="")
+    framed("zone_court", (XI - 0.05, (y1 + P["pavilion_y"]) / 2, LOW + 3.2), WEST, 3.4, 2.4)
+    nk.light((-XI + P["kiosk"][0] + 1.6, P["kiosk"][1], LOW + 3.6), "#ffc477", round(0.8 * P["low_light"], 2), 8)
+    # the quest board and the passport lectern at the feet of the twin stairs
+    sxx = P["stair_x"] + P["stair_w"] / 2
+    parts.placed(LOW, L.board, -(sxx + 1.7), P["pavilion_y"] - 0.6, 0.15, "Quest Board", "", w=2.6)
+    parts.placed(LOW, L.lectern, "court", sxx + 2.6, P["pavilion_y"] - 0.6, -0.15)
+
+
+# ================================================================ 5. THE STAIRS AND THE WATER STAIR
+def stairs():
+    for s in STAIRS:
+        a, b, w, kind = s["a"], s["b"], s["w"], s["kind"]
+        if kind == "diag":
+            continue
+        cheek = "marble" if kind in ("grand", "side", "box") else None
+        nk.stairs(a, b, w, "marble_dark" if kind == "box" else "marble", side="marble", cheek=cheek, cheek_h=0.95)
+        FACE_SKIP.append(rect_of(s, 0.6))
+        if kind == "tier":       # a flight in a cut between two walls: lantern glows and small pools along both
+            light = parts.asset("nklight")
+            for k in (-1, 1) if light else ():
+                o = k * (w / 2 - 0.12)
+                light.stair_lights((a[0], a[1] + o, a[2]), (b[0], b[1] + o, b[2]), spacing=P["lamp_step"] / 3)
+        if kind in ("grand", "side"):
+            # piers with lanterns at the foot, crimson runner, cypress pairs
+            ux, uy = unit(b[0] - a[0], b[1] - a[1])
+            for k in (-1, 1):
+                px, py = a[0] - uy * k * (w / 2 + 0.2) - ux * 0.4, a[1] + ux * k * (w / 2 + 0.2) - uy * 0.4
+                parts.pier(px, py, a[2], h=1.6, w=0.7, lamp=1.05)
+                nk.collider_circle(px, py, 0.5, z0=a[2] - 1, z1=a[2] + 3)
+            n = max(1, round((b[2] - a[2]) / P["rise"]))
+            for i in range(n):
+                ya, yb = a[1] + (b[1] - a[1]) * i / n, a[1] + (b[1] - a[1]) * (i + 1) / n
+                zt = a[2] + (b[2] - a[2]) * (i + 1) / n + 0.008
+                hw = (P["carpet"][1] if kind == "grand" else w * 0.4) / 2
+                zr = a[2] + (b[2] - a[2]) * i / n
+                nk.add([(a[0] - hw, ya, zt), (a[0] + hw, ya, zt), (a[0] + hw, yb, zt), (a[0] - hw, yb, zt),
+                        (a[0] - hw, ya - 0.018, zr), (a[0] + hw, ya - 0.018, zr), (a[0] + hw, ya - 0.018, zt), (a[0] - hw, ya - 0.018, zt)],
+                       [[0, 1, 2, 3], [4, 5, 6, 7]], parts.CARPET)          # the tread and the riser under it
+        if kind == "rampart":
+            sx = 1 if a[0] > 0 else -1
+            yb_ = a[1] - w / 2 - 0.2
+            parts.balus((a[0], yb_), (b[0], yb_), a[2], collide=False)
+            L_ = abs(b[0] - a[0])
+            for k in range(9):
+                xa, xb = a[0] + (b[0] - a[0]) * k / 9, a[0] + (b[0] - a[0]) * (k + 1) / 9
+                nk.box((abs(xb - xa), 0.3, 0.9), ((xa + xb) / 2, yb_, a[2] + (RAMP - a[2]) * (k + 1) / 9 - 0.1), "marble")
+            nk.collider_box((a[0] + b[0]) / 2, yb_, L_ + 0.2, 0.4, z0=a[2] - 0.5, z1=RAMP + 1.6)
+            xa, xb = sorted((b[0], sx * XI))
+            nk.deck([(xa, yb_ + 0.15), (xb, yb_ + 0.15), (xb, F3), (xa, F3)], RAMP, "marble", to_ground=True, side="marble")
+            nk.collider_box((xa + xb) / 2, yb_ - 0.05, xb - xa, 0.3, z0=RAMP - 0.5, z1=RAMP + 1.5)
+            FACE_SKIP.append((xa - 0.5, xb + 0.5, yb_, F3 + 1.0))
+    # the diagonal stair: two flights on one line, cut into the terraces, balustrades where it drops away
+    for s, _ in NOTCH:
+        a, b = s["a"], s["b"]
+        diag = s["kind"] == "diag"
+        if diag:
+            nk.stairs(a, b, s["w"], "marble", side="marble")
+        L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uy = unit(b[0] - a[0], b[1] - a[1])
+        for k in (-1, 1):
+            nx_, ny_ = -uy * k, ux * k
+            off = s["w"] / 2 + 0.25
+            pts = []
+            for i in range(int(L_ / 0.5) + 2):
+                t = min(L_, i * 0.5)
+                x, y = a[0] + ux * t + nx_ * off, a[1] + uy * t + ny_ * off
+                zs = a[2] + (b[2] - a[2]) * t / L_
+                adj = cell(x + nx_ * 0.6, y + ny_ * 0.6, notch=False)
+                pts.append((x, y, adj if adj - zs > 0.6 else None))
+            seg = []
+            for p in pts + [(0, 0, None)]:
+                if p[2] is not None and (not seg or abs(seg[-1][2] - p[2]) < 0.1):
+                    seg.append(p)
+                    continue
+                if len(seg) >= 2:
+                    parts.balus(seg[0][:2], seg[-1][:2], seg[0][2])
+                seg = [p] if p[2] is not None else []
+            # the sides of the cut: where the terrace stands above the flight, a coping at the terrace's level down to
+            # the flight (the wall of the cut); where the flight stands above the ground, a broad sloped cheek. Both
+            # bury the 1 m ground cells' saw-tooth edge along a flight that crosses them at an angle.
+            T = P["cut_coping"]
+            groups = []
+            nseg = max(1, int(math.ceil(L_ / 0.5)))
+            for i in range(nseg):
+                t0, t1 = L_ * i / nseg, L_ * (i + 1) / nseg
+                tm = (t0 + t1) / 2
+                xm, ym = a[0] + ux * tm + nx_ * (s["w"] / 2 + T / 2), a[1] + uy * tm + ny_ * (s["w"] / 2 + T / 2)
+                zs = a[2] + (b[2] - a[2]) * tm / L_
+                adj = cell(xm, ym, notch=False)
+                mode = None if band(xm, ym) or abs(xm) > XI - 0.2 else ("high", adj) if adj > zs - 0.13 else ("low", 0) if adj < zs - 0.35 else None
+                if groups and groups[-1][0] == mode:
+                    groups[-1][2] = t1
+                    groups[-1][3] = min(groups[-1][3], adj)
+                else:
+                    groups.append([mode, t0, t1, adj])
+            for mode, t0, t1, lo_ in groups:
+                if mode is None or t1 - t0 < 0.3:
+                    continue
+                off_c = s["w"] / 2 + T / 2
+                p = (a[0] + ux * t0 + nx_ * off_c, a[1] + uy * t0 + ny_ * off_c, 0)
+                q = (a[0] + ux * t1 + nx_ * off_c, a[1] + uy * t1 + ny_ * off_c, 0)
+                z0_, z1_ = a[2] + (b[2] - a[2]) * t0 / L_, a[2] + (b[2] - a[2]) * t1 / L_
+                if mode[0] == "high":
+                    zt = mode[1] + 0.012
+                    nk._wall_seg(p, q, T, z0_ - 0.5, z0_ - 0.5, zt, zt, parts.BORDER)
+                    h_ = T / 2
+                    nk.walk([(p[0] - nx_ * h_, p[1] - ny_ * h_, zt), (q[0] - nx_ * h_, q[1] - ny_ * h_, zt),
+                             (q[0] + nx_ * h_, q[1] + ny_ * h_, zt), (p[0] + nx_ * h_, p[1] + ny_ * h_, zt)][::(1 if k > 0 else -1)])
+                else:
+                    nk._wall_seg(p, q, T, lo_ - 0.5, lo_ - 0.5, z0_ + 0.1, z1_ + 0.1, "marble")
+                    nk.collider_box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, t1 - t0, T, math.atan2(uy, ux), z0=lo_ - 0.5, z1=z1_ + 0.9)
+            # lamps on piers every 4 m along the low cheek
+            for t in ([i * 4.0 + 1.0 for i in range(int(L_ / 4.0) + 1)] if diag else []):
+                if t > L_:
+                    continue
+                x, y = a[0] + ux * t + nx_ * (off - 0.1), a[1] + uy * t + ny_ * (off - 0.1)
+                zs = a[2] + (b[2] - a[2]) * t / L_
+                z0 = min(zs - 0.2, cell(x, y, notch=False))
+                parts.pier(x, y, z0, h=zs + 1.1 - z0, w=0.5, lamp=0.85)
+                nk.collider_circle(x, y, 0.35, z0=zs - 1, z1=zs + 2.5)
+        # a threshold slab at each free end of a diagonal flight, over the cells its cut leaves sunk there
+        for end, (ex, ey, ez), sg in (("foot", a, -1), ("head", b, 1)) if s["kind"] in ("diag", "tier") else ():
+            if any(o is not s and min(math.hypot(o["a"][0] - ex, o["a"][1] - ey), math.hypot(o["b"][0] - ex, o["b"][1] - ey)) < 0.3
+                   for o, _ in NOTCH):
+                continue                                           # another flight carries on from here
+            d_ = P["cut_coping"]
+            hw_ = s["w"] / 2 + d_
+            cxs, cys = ex + sg * ux * d_ / 2, ey + sg * uy * d_ / 2
+            corners = [(cxs + i * -uy * hw_ + j * ux * d_ / 2, cys + i * ux * hw_ + j * uy * d_ / 2) for i, j in ((1, -1), (-1, -1), (-1, 1), (1, 1))]
+            lo_ = min([cell(x_, y_, notch=False) for x_, y_ in corners] + [ez])
+            zt = ez + 0.012
+            nk.extrude(corners, ez - lo_ + 0.45, (0, 0, zt - (ez - lo_) - 0.45), parts.BORDER)
+            nk.walk([(x_, y_, zt) for x_, y_ in corners])
+    # the water stair between the twin flights, its basins on the landing and at the top
+    ww = P["water_w"] / 2
+    parts.water_stair(-ww, ww, F1 - run(MID - LOW) + 0.25, LOW + 0.4, F1, MID + 0.4, steps=10, id="court_water_stair_1")
+    parts.basin(-ww - 0.4, ww + 0.4, F1, F2 - run(UP - MID), MID, jets=[(0, (F1 + F2 - run(UP - MID)) / 2)], id="court_landing")
+    parts.water_stair(-ww, ww, F2 - run(UP - MID), MID + 0.4, F2, UP + 0.4, steps=10, id="court_water_stair_2")
+    hp = P["head_pool"]
+    hj = P["head_pool_jets"]
+    parts.basin(-ww - 0.4, ww + 0.4, F2, F2 + hp, UP, jets=[(-hj, F2 + hp / 2), (hj, F2 + hp / 2)] if hj else [], id="court_head_pool",
+                spout=0.5)
+    FACE_SKIP.append((-ww - 0.6, ww + 0.6, F1 - 1, F2 + hp + 0.4))
+    nk.light((0, (F1 + F2) / 2 - 3, MID + 2.5), "#bfe6ff", 0.8, 11)
+
+
+def carpets():
+    """The crimson carpet of the sheet: up the axis from the gate, branching to the twin stairs (whose runners carry
+    it up), across each landing, and from the head of the stairs up the aisle to the stage. Laid over the paving."""
+    cw, bw, ge = P["carpet"]
+    sx_ = P["stair_x"]
+    g = [s for s in STAIRS if s["kind"] == "grand" and s["a"][0] > 0]
+    f1 = [s for s in g if s["a"][2] == LOW][0]
+    f2 = [s for s in g if s["a"][2] == MID][0]
+
+    def gold(x0, x1, y0, y1, z):
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        nk.add([(x0, y0, z + 0.024), (x1, y0, z + 0.024), (x1, y1, z + 0.024), (x0, y1, z + 0.024)], [[0, 1, 2, 3]], parts.GILT)
+
+    def strip(x0, x1, y0, y1, z, edges="we"):
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        nk.add([(x0, y0, z + 0.02), (x1, y0, z + 0.02), (x1, y1, z + 0.02), (x0, y1, z + 0.02)], [[0, 1, 2, 3]], parts.CARPET)
+        if "w" in edges:
+            gold(x0, x0 + ge, y0, y1, z)
+        if "e" in edges:
+            gold(x1 - ge, x1, y0, y1, z)
+    xo, xi = sx_ + bw / 2, sx_ - bw / 2
+    # lower terrace: gate -> the cross before the water stair's pool -> the two stair feet
+    yc = f1["a"][1] - 4.4 - 0.9 - bw
+    strip(-cw / 2, cw / 2, YS - 1.5, yc, LOW)
+    strip(-xo, xo, yc, yc + bw, LOW)
+    gold(-xi, xi, yc + bw - ge, yc + bw, LOW)
+    for sx in (-1, 1):
+        gold(sx * cw / 2, sx * xo, yc, yc + ge, LOW)
+        strip(sx * sx_ - bw / 2, sx * sx_ + bw / 2, yc + bw, f1["a"][1], LOW)
+        strip(sx * sx_ - bw / 2, sx * sx_ + bw / 2, f1["b"][1], f2["a"][1], MID)          # the landing between the flights
+    # upper terrace: the stair heads -> the cross behind the head pool -> the aisle to the stage
+    yu = F2 + P["head_pool"] + 0.5
+    strip(-xo, xo, yu, yu + bw, UP)
+    gold(-xi, xi, yu, yu + ge, UP)
+    strip(-cw / 2, cw / 2, yu + bw, P["stage_y"] - 2.2, UP)
+    for sx in (-1, 1):
+        strip(sx * sx_ - bw / 2, sx * sx_ + bw / 2, f2["b"][1], yu, UP)
+        gold(sx * cw / 2, sx * xo, yu + bw - ge, yu + bw, UP)
+
+
+# ================================================================ 6. THE MIDDLE TERRACE
+def middle(cap):
+    lx, ly, ls, lh = P["lions"]
+    for sx in (-1, 1):
+        parts.lion_monument(sx * lx, ly, MID, SOUTH, ls, lh)
+        nk.light((sx * lx, ly - 3.2, MID + lh + 3.5), "#ffd9a8", 0.7, 9)
+    for k, (x, y, r) in enumerate(P["mid_fountains"]):
+        parts.round_fountain(x, y, MID, r, jets=8, id=f"court_mid_fountain_{k}", lod=0 if r >= P["fountain_lod_r"] else 1)
+    # Swan Step: between the tier's face and the west twin stair, gilt swans either side
+    swx = (TX1 + (-P["stair_x"] - P["stair_w"] / 2)) / 2 - 0.4
+    swy = (TY0 + F2) / 2 - 2.4
+    parts.placed(MID, L.stall, "swan_step", "Swan Step", swx, swy, EAST, "macarons", c1="velvet_pink", sub="")
+    for dy in (-3.0, 3.0):
+        p = V(swx + 0.3, swy + dy, MID)
+        nk.box((0.9, 0.9, 0.55), p, "marble", bevel=0.08)
+        L.swan(L.frame(p + V(0, 0, 0.5), EAST + (0.5 if dy > 0 else -0.5)))
+        nk.collider_circle(p.x, p.y, 0.6, z0=MID - 1, z1=MID + 2.5)
+    nk.light((swx + 1.1, swy, MID + 4.0), "#ffd9a8", 0.8, 10)
+    # the knight's post
+    kx, ky = P["knight"]
+    pr = P["post_r"]
+    nk.disc(pr, (kx, ky, LOW + 0.046), "marble_dark")
+    nk.disc(pr - 0.15, (kx, ky, LOW + 0.05), "marble")
+    nk.disc(pr, (kx, ky, LOW + 0.054), "gold", inner=pr - 0.12)
+    nk.disc(pr * 0.6, (kx, ky, LOW + 0.054), "gold", inner=pr * 0.6 - 0.1)
+    nk.light((kx, ky, LOW + 4.0), "#ffd9a8", round(0.8 * P["low_light"], 2), 8)
+    # the Guild Dais: the winged greatsword, with box hedges round it
+    c = L.VALKYRIE - L.face_vec(L.VALKYRIE_YAW) * 6.4
+    dx, dy, dl = P["dais"]
+    dz = LEVEL[dl]
+    parts.take_to(cap, (c.x, c.y, 3.9), (c.x, c.y), (dx, dy), -0.1, dz, skip_kinds=("PATH", "LIGHT"), zmin=0.03,
+                  skip_mats=SHARDS)
+    nk.collider_circle(dx, dy, 2.3, z0=dz - 1, z1=dz + 5)
+    nk.light((dx + 2.0, dy - 2.3, dz + 4.5), "#ffd9a8", 0.9, 12)
+    # the carousel under its rotunda, on a stepped plinth
+    rx, ry, rr, rh, rn = P["rotunda"]
+    parts.take_to(cap, (24, 92, 10.6), (24, 92), ROT, 0.0, ROT_FLOOR, skip_kinds=("PATH", "LIGHT", "PROP"), zmin=0.03)
+    parts.take_to(cap, (24, 92, 10.6), (24, 92), ROT, 0.0, ROT_FLOOR, kinds=("RIDE",), geometry=False, dyn=False)
+
+    def clip(px, py):
+        if py > BY0 - 0.2 and px < BX1 + 0.3:
+            px = max(px, BX1 + 0.3)
+        return (min(XI - 0.3, px), min(FE - 0.25, py))
+    riser, tread, n = ROT_STEP
+    seg = 28
+    for k in range(n + 1):
+        r_in = 0.0 if k == 0 else rr + 0.6 + tread * (k - 1)
+        r_out = rr + 0.6 + tread * k
+        zt = ROT_FLOOR - riser * k - (0.02 if k == 0 else 0.0)
+        for i in range(seg):
+            t0, t1 = i / seg * TAU, (i + 1) / seg * TAU
+            if k == 0:
+                poly = [clip(rx, ry), clip(rx + r_out * math.cos(t0), ry + r_out * math.sin(t0)), clip(rx + r_out * math.cos(t1), ry + r_out * math.sin(t1))]
+            else:
+                poly = [clip(rx + r_in * math.cos(t0), ry + r_in * math.sin(t0)), clip(rx + r_out * math.cos(t0), ry + r_out * math.sin(t0)),
+                        clip(rx + r_out * math.cos(t1), ry + r_out * math.sin(t1)), clip(rx + r_in * math.cos(t1), ry + r_in * math.sin(t1))]
+            nk.deck(poly, zt, "marble" if k else "plaza_stone", thick=zt - MID + 0.2, side="marble")
+        if k:
+            nk.torus(r_out - 0.02, 0.035, (rx, ry, zt + 0.01), "gold", seg=28, sides=3)
+    parts.rotunda(rx, ry, ROT_FLOOR, r=rr, h=rh, n=rn, gap=PI)
+    # a ring of lamp posts and banners on the outer step
+    for i in range(12):
+        a = (i + 0.5) / 12 * TAU
+        px, py = rx + (ROT_R - 0.45) * math.cos(a), ry + (ROT_R - 0.45) * math.sin(a)
+        if py > FE - 1.0 or (py > BY0 - 1 and px < BX1 + 1) or px > XI - 0.8 or py < F1 + 3.5:
+            continue
+        nk.put("lamp", px, py, a, ref=MID + riser)
+    nk.light((rx, ry, ROT_FLOOR + 7.5), "#ffbd6a", 1.6, 18)
+    nk.light((rx - ROT_R - 0.5, ry, MID + 4.5), "#ff9ad0", 0.8, 10)
+    # the queue: a gilt hoop at the foot of the plinth on the west side
+    qx = rx - ROT_R - 0.9
+    nk.arch(2.6, 2.3, 0.09, 0.09, (qx, ry, MID), "gold", yaw=EAST, seg=12)
+    for sy in (-1, 1):
+        nk.collider_circle(qx, ry + sy * 1.35, 0.12, z0=MID - 1, z1=MID + 3)
+    # the poster of the knight on the bastion's south face
+    framed("poster_knight", ((BX0 + BX1) / 2, BY0 - 0.06, MID + 2.8), SOUTH, 2.4, 3.4)
+
+
+# ================================================================ 7. THE UPPER TERRACE
+def upper(cap):
+    sy = P["stage_y"]
+    # the ceremonial stage against the rampart: the old charm steps, inside a gold proscenium
+    parts.take_to(cap, (-10.4, 10.4, 103.2, 111.2), (0, 106.8), (0, sy - 4.95), 0.0, UP, skip_kinds=("PATH", "LIGHT"), zmin=0.03,
+                  skip_mats=SHARDS)
+    nk.mark("SHOW", "changing", (0, STAGE_C[1] - P["seating"][0] + 1.2, UP), NORTH)
+    w = P["stage_w"]
+    res = parts.proscenium(0, F3 - 1.3, UP, w=w, h=P["stage_h"], angels=P["angel_h"] if GARDEN else 2.0, floor_h=0.4, apron=0.0)
+    if not (isinstance(res, dict) and "stage_floor" in res):
+        Mc = L.frame((0, sy, 0))
+        op = w - 4.0
+        L.curtain(-op / 2, op / 2, 0.0, UP, UP + P["stage_h"] - 2.0, "velvet_red", folds=14, amp=0.14, M=Mc)
+        for i in range(4):
+            x0 = -op / 2 + i * op / 4
+            L.swag(x0, x0 + op / 4, -0.25, UP + P["stage_h"] - 1.8, 1.0, "velvet_red", M=Mc, depth=0.35)
+    nk.light((0, sy - 7.5, UP + 6.5), "#ffe0b0", 1.6, 16)
+    nk.light((0, sy - 13.0, UP + 7.0), "#ffd39a", 1.2, 16)
+    # five low red steps rising TO the stage, open on the axis (the stair head looks straight at the stage)
+    r0, rows, depth, rise, arc, aisle = P["seating"]
+    parts.low_steps(STAGE_C[0], STAGE_C[1], UP, r0, rows, depth, rise, a0=270.0 - arc / 2, a1=270.0 + arc / 2, gap=aisle)
+    # the throne on the west side, facing the axis
+    TH = P["throne"]
+    n0 = {k: len(b["v"]) for k, b in nk._buckets.items()}
+    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, skip_kinds=("PATH", "LIGHT"), zmin=0.03,
+                  skip_mats=SHARDS)
+    vs = [v for k, b in nk._buckets.items() for v in b["v"][n0.get(k, 0):]]
+    if vs:
+        print("THRONE BBOX", round(min(v.x for v in vs), 1), round(max(v.x for v in vs), 1), round(min(v.y for v in vs), 1),
+              round(max(v.y for v in vs), 1))
+    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, kinds=("SEAT", "PHOTO"), geometry=False, dyn=False)
+    nk.light((TH[0], TH[1] - 4.0, UP + 6.0), "#ffc477", 1.3, 14)
+    nk.light((TH[0], TH[1] + 2.0, UP + 7.5), "#b98aff", 0.8, 10)
+    # the garden fountains, west and east
+    fx, fy, fr = P["up_fountain"]
+    parts.round_fountain(fx, fy, UP, fr, jets=8, id="court_up_fountain_w", lod=0 if fr >= P["fountain_lod_r"] else 1)
+    fx, fy, fr = P["east_fountain"]
+    fz = cell(fx, fy, notch=False)
+    parts.round_fountain(fx, fy, fz, fr, jets=8, id="court_up_fountain_e", lod=0 if fr >= P["fountain_lod_r"] else 1)
+    nk.light((fx, fy - 2.5, fz + 3.5), "#ffd9a8", 0.7, 9)
+    # free-standing rose tunnels at the front of the upper terrace
+    kit = parts.asset("asset_court_kit")
+    for cx, y, n, bay in P["pergolas"]:
+        L_ = n * bay
+        pz = cell(cx, y, notch=False)
+        if kit:
+            res = kit.pergola(cx, y, pz, 0.0, length=L_, bay=bay, roses=0 if GARDEN else P["pergola_roses"], seed=int(cx))
+            if GARDEN:   # climbing roses up every second post and along both beams
+                for sy in (-1, 1):
+                    yb = y + sy * 1.45
+                    GARDEN.rose_climber([(cx - L_ / 2, yb, pz + 3.0), (cx + L_ / 2, yb, pz + 3.0)], density=P["pergola_roses"] / 2,
+                                        drape=0.5, seed=int(cx) + sy + 5, lod=P["garden_lod"])
+                    for i in range(0, n + 1, 2):
+                        px = cx - L_ / 2 + i * bay
+                        GARDEN.rose_climber([(px, yb, pz + 0.2), (px, yb, pz + 3.0)], width=0.5, seed=i + 7, lod=P["garden_lod"])
+            w = 3.2
+            for i in range(n + 1):
+                for sy in (-1, 1):
+                    nk.collider_circle(cx - L_ / 2 + i * bay, y + sy * (w / 2 - 0.2), 0.2, z0=pz - 1, z1=pz + 3)
+        else:
+            parts.pergola(cx - L_ / 2, cx + L_ / 2, y, pz, bay)
+    # poster of Astraea on the rampart face
+    framed("poster_astraea", (TH[0] + 8.5, F3 - 0.1, UP + 2.8), SOUTH, 2.4, 3.4)
+
+
+# ================================================================ 8. GAZEBOS
+def gazebos():
+    for x, y, lv, r, yaw in P["gazebos"]:
+        z = LEVEL[lv]
+        z = cell(x, y, notch=False) if lv == "up" else z      # the upper terrace has two shelves in the east
+        parts.gazebo(x, y, z, r, n=P["gazebo_cols"], yaw=yaw)
+        nk.light((x, y, z + 3.2), "#ffd9a8", 0.6, 8) if lv != "ramp" and r >= 1.8 else None
+
+
+# ================================================================ 9. THE KEEP WALK, THE GATEHOUSE, THE CRAG AND THE CASTLE
+def rampart():
+    gw, gh, dw, dh, gd = P["gatehouse"]
+    gy = P["gatehouse_y"]
+    zf = RAMP + 1.2
+    half = gw / 2
+    body = half - 3.0
+    # the body: an ivory block, its front a lit arcade over a gold door, crenels, banners, the crown
+    nk.box((2 * body, gd, gh + 2), (0, gy + gd / 2, RAMP - 2), WALL)
+    nk.collider_box(0, gy + gd / 2, 2 * body, gd, z0=RAMP - 2, z1=RAMP + gh)
+    nk.occluder((-body + 0.5, gy + 1), (body - 0.5, gy + 1), RAMP, RAMP + gh - 1)
+    nk.deck([(-dw, gy - 1.0), (dw, gy - 1.0), (dw, gy + 0.01), (-dw, gy + 0.01)], zf, "marble", to_ground=True, side="marble")
+    M = L.frame((0, gy - 0.02, 0))
+    parts.door_panels(M, dw, dh - dw / 2, zf)                 # 2 x 4 raised panels, a centre seam, studs
+    parts.fanlight(M, dw / 2, zf + dh - dw / 2)                # the lit fanlight over it
+    nk.light((0, gy - 2.0, zf + dh - 1.0), "#ffd39a", 0.8, 8)
+    L.arch_band(dw / 2 + 0.2, zf + dh - dw / 2, dw / 2 + 0.2, 0.3, 0.3, "marble", M, seg=16)
+    L.arch_band(dw / 2 + 0.45, zf + dh - dw / 2, dw / 2 + 0.45, 0.12, 0.34, "gold", M, seg=16)
+    for k in range(17):
+        a = PI * k / 16
+        parts.bulb((0 + (dw / 2 + 0.7) * math.cos(a), gy - 0.3, zf + dh - dw / 2 + (dw / 2 + 0.7) * math.sin(a)), 0.7)
+    nk.box((2 * body + 0.4, 0.3, 0.4), (0, gy - 0.1, RAMP + gh - 3.2), "gold")
+    parts.blind_arcade((-body, gy), (-dw / 2 - 1.2, gy), zf, RAMP + gh - 3.4, (0, -1), bay=2.2, lit=True)
+    parts.blind_arcade((dw / 2 + 1.2, gy), (body, gy), zf, RAMP + gh - 3.4, (0, -1), bay=2.2, lit=True)
+    parts.blind_arcade((-body, gy), (body, gy), RAMP + gh - 3.0, RAMP + gh - 0.4, (0, -1), bay=2.0, lit=True)
+    parts.crenels((-body, gy + 0.3), (body, gy + 0.3), RAMP + gh, h=0.9, mat=WALL, thick=0.8, collide=False)
+    for x, _ in spaced((-body, 0), (body, 0), 1.9):
+        parts.bulb((x, gy + 0.1, RAMP + gh + 1.45), 0.8)
+    L.crown(0, RAMP + gh + 1.6, 3.2, L.frame((0, gy + 0.4, 0)), y=0.0)
+    L.phoenix(0, RAMP + gh - 1.8, 1.4, L.frame((0, gy - 0.05, 0)), y=-0.02)
+    for sx in (-1, 1):
+        parts.banner(sx * (dw / 2 + 2.6), gy - 0.05, RAMP + gh - 3.5, SOUTH, w=1.8, h=9.0)
+        parts.drum_tower(sx * (half - 2.6), gy + 1.8, RAMP - 2, RAMP + gh + 3.0, 2.6)
+    nk.light((0, gy - 4.0, RAMP + 6.0), "#ffe0b0", 1.3, 16)
+    # knights in marble flank the steps; braziers, benches, lamps along the walk
+    stx, sty, sts = P["statues"]
+    for sx in (-1, 1):
+        if GARDEN:
+            res = GARDEN.knight(sx * stx, sty, RAMP, SOUTH, height=P["knight_h"], mirror=sx > 0, cape=True, plume=True)
+            cx_, cy_, cr = res["collider"]
+            nk.collider_circle(cx_, cy_, max(cr, 0.8), z0=RAMP - 1, z1=RAMP + P["knight_h"])
+            nk.light(res["uplight"]["pos"], res["uplight"]["color"], 0.9, 8)
+        else:
+            parts.statue(sx * stx, sty, RAMP, SOUTH, sts)
+        clear = lambda x_: all(abs(x_ - g_[0]) > g_[3] + 2.0 for g_ in P["gazebos"] if g_[2] == "ramp")   # noqa: E731
+        for x in P["walk_dress"][0]:
+            if clear(sx * x):
+                parts.brazier(sx * x, YN - 1.4, RAMP, 1.0)
+        for x in P["walk_dress"][1]:
+            if clear(sx * x):
+                nk.put("bench", sx * x, YN - 0.9, SOUTH)
+    for x in spaced((-XI, 0), (XI, 0), P["lamp_step"] * 1.4):
+        if abs(x[0]) > half + 1.5 and all(abs(x[0] - g_[0]) > g_[3] + 1.5 for g_ in P["gazebos"] if g_[2] == "ramp"):
+            nk.put("lamp_double", x[0], YN - 0.6)
+    # Fountain Cups, a stall on the keep walk looking down the axis
+    parts.placed(RAMP, L.stall, "fountain_cups", "Fountain Cups", 18.5, 98.4, SOUTH, "cups", c1="velvet_purple", sub="")
+    nk.light((-24.0, 98.0, RAMP + 4.0), "#ffc477", 0.9, 14)
+    nk.light((24.0, 98.0, RAMP + 4.0), "#ffc477", 0.9, 14)
+    # the crag, its falls and the castle: skyline pieces, seen over the low north wall from every terrace
+    castle = parts.asset("asset_castle")
+    cx, cy = P["castle"]
+    if castle:
+        g = castle.build_summit(cx, cy, RAMP, group=nk.sky(), crag={"lod": P["crag_lod"], "pines": P["crag_pines"],
+                                                                    "lip_lamps": P["crag_lamps"], "rock_palette": "court"})
+        nk.sky(False)
+        light = parts.asset("nklight")
+        if light and g["crag"].get("searchlights"):
+            light.searchlights(g["crag"]["searchlights"], seed=P["seed"])
+        # the falls: white strands from the carved notches, leaps and plunge mist, a WATER sheet per pool
+        if hasattr(castle, "mark_falls"):
+            castle.mark_falls(g)
+        ni, nd, nc, ns = P["fall_niche_light"]
+        if light and ni > 0:                # the dark channels behind the falls: lit from the lip line, under each leap
+            for lip in g["crag"].get("lips", []):
+                lx, ly, lz = lip["pos"]
+                light.niche_light((lx, ly, lz - min(nd, lip["drop"] * 0.35)), color=nc, intensity=ni, size=ns)
+        # the castle's floodlights (real lights, warm), aimed from its own anchors
+        for f in g["castle"].get("floodlights", []):
+            nk.light(f["pos"], "#ffd9a8", 1.4, 22)
+    else:
+        g = nk.sky()
+        yc = P["crag_front"]
+        parts.crag(-50.0, 50.0, yc, 165.0, CRAG, 6.0, seed=P["seed"], group=g)
+        nk.sky(False)
+        for x, w in P["falls"]:
+            parts.fall(x, yc + 0.7, CRAG - 1.0, CRAG - RAMP + 4, w)
+        nk.lt("castle_royal", cx, cy, SOUTH, 1.0, z=CRAG, plinth=None, collide=False, vis="sky")
+
+
+# ================================================================ 10. THE TWO NOOKS
+def nooks():
+    # ---- POSTERN POCKET: the walled corner of the west tier over the lower terrace, open to the garden
+    px, py = (PX0 + 2.4, (F1 + TY0) / 2 + 0.2)
+    nk.put("ivy_wall", PX0 + 0.1, py, EAST, 1.3, ref=POST)
+    for y in (F1 + 0.8, TY0 - 0.6):
+        nk.put("bush_rose", PX0 + 0.7, y, R.uniform(0, TAU), 1.0, ref=POST)
+    cypress(PX1 - 0.6, F1 + 0.7, 1.2, ref=POST)
+    cypress(PX1 - 0.6, TY0 - 0.6, 1.2, ref=POST)
+    nk.light((px + 1.0, py, POST + 2.6), "#ffb0d0", 0.8, 8)
+    nk.emitter("fireflies", (px + 1.0, py, POST + 1.2), radius=3.0)
+    nk.date_spot("postern_pocket", (px, py, POST), EAST, mascot="valkyrie", name="Postern Pocket", style="bench")
+    # ---- THE UNLIT BOX: a dark theatre box over the east side of the steps, looking at the stage and the keep
+    a, b, y0, y1 = BX0 + 0.2, BX1 - 0.2, BY0 + 0.2, FE - 0.2
+    parts.balus((a, y0), (b, y0), BOX)
+    parts.balus((b, y0), (b, y1), BOX)
+    parts.balus((a, y0), (a, y1), BOX)
+    if not P["east_tier"]:                      # with the shelf the box is open to it on the north
+        st_ = [s_ for s_ in STAIRS if s_["kind"] == "box"][0]
+        parts.balus((a, y1), (st_["a"][0] - st_["w"] / 2 - 0.2, y1), BOX)
+    for x, y in ((a, y0), (b, y0), (a, y1), (b, y1)):
+        nk.box((0.55, 0.55, 1.4), (x, y, BOX), "marble", bevel=0.05)
+        nk.sphere(0.22, (x, y, BOX + 1.55), "gold", seg=8, rings=5)
+    Mb = L.frame((b - 0.25, (y0 + y1) / 2, BOX), WEST)
+    L.curtain(-2.2, 2.2, 0.0, 0.0, 3.8, "velvet_purple", folds=7, amp=0.12, M=Mb)
+    for x in (-2.25, 2.25):
+        nk.cyl(0.07, 4.0, Mb @ V(x, 0.05, 0), "gold", seg=6)
+    nk.box((4.7, 0.2, 0.16), Mb @ V(0, 0.05, 3.85), "gold", yaw=WEST)
+    nk.put("candelabra", b - 0.7, y0 + 0.8, ref=BOX)
+    nk.put("flower_urn", a + 0.6, y0 + 0.6, ref=BOX)
+    nk.date_spot("unlit_box", ((a + b) / 2, (y0 + y1) / 2, BOX), -2.6, mascot="knight", name="The Unlit Box", style="balcony")
 
 
 # ================================================================ 11. DRESSING
-def dressing(row):
-    # --- lantern piers on the terrace edge: they light the lower street and the upper court at once
-    for x in (-28, -20, -12, 12, 20):
-        parts.pier(x, 59.5, MID, h=1.45, w=0.62, lamp=1.15)
-        nk.collider_circle(x, 59.5, 0.45, z0=MID - 1, z1=MID + 3)
-    for x in (-24, -16, 8, 16):
-        nk.box((0.6, 0.6, 0.5), (x, 59.5, MID), "marble", bevel=0.05)
-        urn(x, 59.5, MID + 0.5, 1.0)
-        nk.collider_circle(x, 59.5, 0.42, z0=MID - 1, z1=MID + 3)
-    # --- lamps (about every 8 m of street)
-    for x, y in ((-9.5, 52.3), (-17.5, 52.3), (-25.5, 52.3), (-32.0, 53.2), (9.5, 52.3), (17.5, 52.3), (25.5, 52.3), (33.2, 53.2),
-                 (-25.0, 58.3), (22.2, 58.3), (31.8, 58.3),
-                 (-9.6, 68.5), (9.6, 73.5), (-9.6, 75.0), (-22.0, 70.2), (-30.0, 68.6), (-33.0, 76.2), (-21.5, 76.6),
-                 (22.6, 79.6), (30.0, 80.6), (36.9, 69.0), (36.9, 75.2), (10.5, 61.6), (-12.5, 62.0),
-                 (-26.0, 89.2), (-36.0, 89.2), (26.0, 89.2), (36.0, 89.2), (-6.4, 89.3), (6.4, 89.3), (-22.5, 94.6), (30.5, 89.2)):
-        nk.put("lamp", x, y)
-    # --- seats (about every 15 m)
-    for x, y, yaw in ((-20.0, 52.1, NORTH), (22.0, 52.1, NORTH), (-6.6, 52.4, NORTH), (30.4, 58.3, SOUTH),
-                      (-16.0, 61.2, NORTH), (-25.5, 61.2, NORTH), (-10.7, 71.5, EAST), (10.7, 70.6, WEST),
-                      (-2.6, 65.7, NORTH), (2.6, 65.7, NORTH), (-31.0, 75.9, SOUTH), (24.6, 80.2, SOUTH),
-                      (-28.0, 94.3, SOUTH), (-38.0, 94.3, SOUTH), (14.0, 94.3, SOUTH), (38.0, 94.3, SOUTH), (-9.2, 89.6, NORTH), (26.5, 89.3, NORTH)):
-        nk.put("bench", x, y, yaw)
-    # --- planters and urns at eye level
-    for x, y in ((-12.0, 52.2), (12.2, 52.2), (-28.6, 52.2), (28.2, 52.2), (-5.2, 53.0), (5.2, 53.0),
-                 (-9.4, 65.4), (9.4, 65.4), (-9.4, 80.6), (-23.6, 61.0), (-13.2, 61.0), (-29.6, 66.8), (-22.6, 77.2), (-33.4, 77.4),
-                 (36.4, 80.8), (22.0, 88.9 + 0.6), (-16.0, 89.5), (-34.0, 89.4), (34.0, 89.4), (11.0, 93.6), (-11.0, 93.6)):
-        nk.put("flower_urn" if (int(abs(x)) + int(y)) % 2 else "planter", x, y)
-    for x, y, s in ((-13.0, 73.6, 0.9), (-28.4, 62.4, 1.0)):
-        nk.put("tree_blossom", x, y, R.uniform(0, TAU), s)
-    for x in (-40, -30, 29, 40):
-        nk.put("topiary_cone", x, 94.2)
-    for x, y in ((-18.2, 80.2), (-24.2, 61.9), (-17.0, 61.9)):
-        nk.put("topiary_ball", x, y)
-    # ivy and wisteria on the bare stretches
-    for x in (-29.5, -24.0):
-        nk.prop("vine_hang", (x, TY - 0.2, MID - 0.2), SOUTH, 1.0)
-    for x in (10.2, 17.8, 20.4, 33.6):
-        nk.prop("vine_hang", (x, TY - 0.2, MID - 0.15), SOUTH, 1.0)
-    for x in (24.0, 28.0, 32.0, 37.0, 41.0):
-        nk.prop("ivy_wall", (x, 87.9, MID), SOUTH, 1.25)
-    for x in (-21.5, -16.0):
-        nk.prop("vine_hang", (x, 87.95, TOP + 0.05), SOUTH, 1.0)
-    for y in (83.0, 86.0):
-        nk.prop("ivy_wall", (22.1, y, MID), EAST, 1.2)
-    # --- garlands over the lower street, from the eaves to the lantern piers
-    hz = LOW + 7.6
-    for a, b in (((-24, FY + 0.1, hz), (-28, 59.5, MID + 2.7)), ((-24, FY + 0.1, hz), (-20, 59.5, MID + 2.7)),
-                 ((-16, FY + 0.1, hz), (-20, 59.5, MID + 2.7)), ((-16, FY + 0.1, hz), (-12, 59.5, MID + 2.7)),
-                 ((16, FY + 0.1, hz), (12, 59.5, MID + 2.7)), ((16, FY + 0.1, hz), (20, 59.5, MID + 2.7)),
-                 ((-7, FY + 0.1, hz), (-4.2, 55.75, LOW + 2.7)), ((7, FY + 0.1, hz), (4.2, 55.75, LOW + 2.7))):
-        nk.garland(a, b, 0.9, 0.55, colors=("bulb", "bulb", "neon_gold"))
-    # --- and over Charm Court, from the frontispiece and the bastion to the stage's gilt arch
-    crown_ = (0, 87.5, MID + 9.6)
-    for a in ((-4.6, 64.6, MID + 4.9), (4.6, 64.6, MID + 4.9)):
-        nk.garland(a, crown_, 2.6, 0.6, colors=("bulb", "neon_gold", "bulb"))
-    nk.garland((14.2, 81.2, BOX + 1.6), crown_, 1.3, 0.6)
-    nk.garland((-14.15, 81.6, MID + 2.9), crown_, 1.2, 0.6)
-    # --- light and air
-    for pos, col, i, r in (((-20, 55, LOW + 4.6), "#ffc477", 1.2, 15), ((20, 55, LOW + 4.6), "#ffc477", 1.2, 15),
-                           ((0, 54, LOW + 5.0), "#ffd39a", 1.2, 14), ((-20.5, 66, MID + 4.5), "#ffd39a", 1.0, 13),
-                           ((-36, 72, MID + 4.5), "#ffc477", 1.0, 12), ((36.8, 72, MID + 4.5), "#ffc477", 1.0, 12),
-                           ((-28, 91.5, TOP + 4.5), "#ffc477", 1.0, 15), ((28, 91.5, TOP + 4.5), "#ffc477", 1.0, 15),
-                           ((0, 90.3, TOP + 5.0), "#ffe0b0", 1.3, 14), ((-38.8, 77.0, MID + 4.0), "#ffc477", 1.0, 11)):
-        nk.light(pos, col, i, r)
-    for p in ((0, 72, MID + 7), (0, 55, LOW + 7), (-24, 91, TOP + 5)):
-        nk.emitter("petals", p)
-
-
-def court_floor():
-    """What fills the open paving of the upper court without closing the lanes the show and the guests need."""
-    # the charm medallion in the middle of Charm Court (flat: the guard marches over it)
-    c = V(0, 73.0, MID)
-    nk.disc(4.3, c + V(0, 0, 0.012), "marble_dark")
-    nk.disc(4.1, c + V(0, 0, 0.016), "marble")
-    nk.disc(4.3, c + V(0, 0, 0.02), "gold", inner=4.14)
-    nk.disc(2.4, c + V(0, 0, 0.02), "gold", inner=2.3)
-    for i in range(16):
-        a = i / 16 * TAU
-        r = 3.85 if i % 2 == 0 else 2.9
-        nk.add([c + V(math.cos(a - 0.11) * 1.1, math.sin(a - 0.11) * 1.1, 0.024), c + V(math.cos(a) * r, math.sin(a) * r, 0.024),
-                c + V(math.cos(a + 0.11) * 1.1, math.sin(a + 0.11) * 1.1, 0.024)], [[0, 1, 2]], "gold" if i % 2 == 0 else "velvet_red")
-    nk.disc(1.0, c + V(0, 0, 0.024), "velvet_red")
-    L.star(0, 0, 0.8, "gold", L.frame((0, 73.0, MID + 0.03)) @ Matrix.Rotation(PI / 2, 4, "X"), points=8)
-    # clipped trees in tubs down both sides, a gilt rope between them: the court keeps its lane
+def dressing():
+    put = nk.put
+    x0, x1, y0, y1 = P["pool"]
+    # lamps along the lower promenade, between the pools and the pavilions
+    yl = y1 + 0.6
+    for x, _ in spaced((-XI + 4, 0), (XI - 4, 0), P["low_lamps"]):
+        if abs(x) > GATE["width"] / 2 + 3 and not any(in_flight(x, yl, t, 2.5) for t in STAIRS):
+            put("lamp", x, yl)
     for sx in (-1, 1):
-        for y in (67.6, 71.0, 77.2):
-            if sx > 0 and y < 70:
-                continue                                   # the wedding aisle of the carousel opens here
-            nk.box((0.8, 0.8, 0.5), (sx * 9.45, y, MID), "marble_dark", bevel=0.05)
-            nk.box((0.9, 0.9, 0.06), (sx * 9.45, y, MID + 0.5), "gold")
-            nk.put("topiary_cone" if y != 71.0 else "topiary_ball", sx * 9.45, y, 0, 1.0, dz=0.5, solid=False)
-            nk.collider_circle(sx * 9.45, y, 0.55, z0=MID - 1, z1=MID + 3)
-    # the west yard: blossom along the south side of the postern way, two cafe tables by the fountain
-    for x in (-30.4, -25.0):
-        nk.put("tree_blossom", x, 68.2, R.uniform(0, TAU), 1.05)
-        nk.put("hedge", x + 2.7, 68.2, 0.0)
-    for x, y in ((-26.4, 65.0), (-14.4, 64.6)):
-        nk.put("cafe_table", x, y)
-        for k in range(3):
-            a = k * TAU / 3 + x
-            p = V(x + 0.95 * math.cos(a), y + 0.95 * math.sin(a), MID)
-            L.gilt_chair(L.frame(p, a - PI / 2), "velvet_red")
-            nk.collider_circle(p.x, p.y, 0.3, z0=MID - 1, z1=MID + 2)
-    for x, y in ((-22.2, 78.2), (-33.8, 78.2)):           # rope posts framing the throne approach
-        nk.put("rope_post", x, y)
-        nk.put("rope_post", x, y - 1.8)
-        nk.tube(L.catenary((x, y, MID + 0.95), (x, y - 1.8, MID + 0.95), 0.18, 8), 0.035, "velvet_red", sides=5)
-    # north of the carousel: the unloading side
-    nk.put("tree_blossom", 26.4, 85.6, 0.4, 1.1)
-    nk.put("tree_blossom", 30.2, 86.0, 1.4, 0.9)
-    nk.put("cafe_table", 27.6, 82.4)
-    for k in range(3):
-        a = k * TAU / 3 + 0.6
-        p = V(27.6 + 0.95 * math.cos(a), 82.4 + 0.95 * math.sin(a), MID)
-        L.gilt_chair(L.frame(p, a - PI / 2), "velvet_purple")
-        nk.collider_circle(p.x, p.y, 0.3, z0=MID - 1, z1=MID + 2)
-    # the Pocket seen from outside: ivy over its walls and a blossom tree looking over them
-    for x in (-42.4, -39.6):
-        nk.prop("ivy_wall", (x, 68.78, MID), NORTH, 1.15)
-    for y in (62.0, 65.0, 67.6):
-        nk.prop("ivy_wall", (-35.72, y, MID), EAST, 1.15)
-    nk.put("tree_blossom", -37.3, 61.6, 0.8, 0.95)
+        put("lamp", sx * (GATE["width"] / 2 + 1.5), YS + 2.5)
+    # lamps on the terraces
+    for x, y in P["terrace_lamps"]:
+        put("lamp", x, y)
+    # seats
+    for x, y, yaw in ((-14.0, y1 + 0.9, SOUTH), (14.0, y1 + 0.9, SOUTH), (-31.0, y1 + 0.9, SOUTH), (36.0, y1 + 0.9, SOUTH)):
+        put("bench", x, y, yaw)
+    # braziers
+    for sx in (-1, 1):
+        parts.brazier(sx * 9.0, STAGE_C[1] - 2.0, UP, 1.0)          # either side of the stage
+    if P["planting"]:
+        plant()
+    nk.emitter("petals", (P["dais"][0], P["dais"][1], LEVEL[P["dais"][2]] + 6))
+    nk.emitter("petals", (0, STAGE_C[1] - 8, UP + 7))
+    nk.emitter("sparkle", (ROT[0], ROT[1], MID + 6))
+    nk.emitter("fireflies", (P["up_fountain"][0], P["up_fountain"][1] + 4, UP + 1.5), radius=6)
+    # strings of lights over the landing and across the audience
+    sxx = P["stair_x"] + P["stair_w"] / 2
+    for y in (F1 + 2.0, F1 + 4.5):
+        nk.garland((-sxx, y, MID + 4.6), (sxx, y, MID + 4.6), 0.8, 0.55, colors=("bulb", "bulb", "neon_gold"))
+
+
+def level_span(x, y, z, reach=12.0):
+    """The smaller of the two extents (along x, along y) of the level z through (x, y): how wide the walk is here."""
+    out = []
+    for dx, dy in ((1, 0), (0, 1)):
+        n = 0.0
+        for sg in (-1, 1):
+            d = 0.0
+            while d < reach:
+                d += 0.5
+                px, py = x + sg * dx * d, y + sg * dy * d
+                if band(px, py) or abs(cell(px, py, notch=False) - z) > 0.3:
+                    break
+            n += d - 0.5
+        out.append(n)
+    return min(out)
+
+
+def free(x, y, z, r=0.5, lane_d=1.7, gap=None, walk=None):
+    """Is there room for a plant of radius r standing at (x, y, z): same level all round, clear of every
+    collider, prop, mark, flight and guest lane so far, outside the keep-outs, not on a narrow walk (`walk`),
+    and leaving `gap` metres clear on the side away from whatever it stands against?"""
+    if band(x, y) or abs(x) > XI - 0.6:
+        return _why("band")
+    if any(in_rect(x, y, k_) for k_ in P["plant_keepout"]):
+        return _why("keepout")
+    if level_span(x, y, z) < (P["plant_walk"] if walk is None else walk):
+        return _why("narrow")
+    if any(abs(cell(x + dx, y + dy, notch=False) - z) > 0.1 for dx in (-r - 0.3, 0, r + 0.3) for dy in (-r - 0.3, 0, r + 0.3)):
+        return _why("level")
+    if any(in_flight(x, y, s_, r + 0.3) for s_ in STAIRS):
+        return _why("flight")
+    for m in nk._manifest:
+        k = m["kind"]
+        mx, mz, my = m["pos"][0], m["pos"][1], -m["pos"][2]
+        if abs(mx - x) > 16 or abs(my - y) > 16:
+            continue
+        pr = m["props"]
+        if k == "COLLIDER":
+            if pr.get("y1", 1e9) < z + 0.2 or pr.get("y0", -1e9) > z + 5:
+                continue
+            if m["id"] == "circle":
+                if math.hypot(x - mx, y - my) < pr["r"] + r:
+                    return _why("circle")
+            else:
+                c, s_ = math.cos(m["yaw"]), math.sin(m["yaw"])
+                lx, ly = (x - mx) * c + (y - my) * s_, -(x - mx) * s_ + (y - my) * c
+                if abs(lx) < pr["w"] / 2 + r and abs(ly) < pr["d"] / 2 + r:
+                    return _why("box")
+        elif k == "PROP":
+            if abs(mz - z) < 3 and math.hypot(x - mx, y - my) < r + 0.7:
+                return _why("prop")
+        elif k in ("SEAT", "PHOTO", "MASCOT", "SHOP", "STALL", "SHOW", "STAMP", "DATE", "RIDE"):
+            if abs(mz - z) < 3 and math.hypot(x - mx, y - my) < r + 2.0:
+                return _why("mark")
+    for _id, pts, _z, _st in lane_defs():
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy or 1e-9
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+            if math.hypot(x - ax - dx * t, y - ay - dy * t) < lane_d:
+                return _why("lane")
+    if any(math.hypot(x - px, y - py) < 1.6 for px, py in PLANTED):
+        return _why("planted")
+    g = P["plant_gap"] if gap is None else gap
+    if g > 0:
+        near = []
+        for m in nk._manifest:
+            if m["kind"] != "COLLIDER" or abs(m["pos"][0] - x) > g + 8 or abs(-m["pos"][2] - y) > g + 8:
+                continue
+            pr = m["props"]
+            if pr.get("y1", 1e9) < z + 0.2 or pr.get("y0", -1e9) > z + 5:
+                continue
+            near.append((m["id"] == "circle", m["pos"][0], -m["pos"][2], pr, math.cos(m["yaw"]), math.sin(m["yaw"])))
+
+        def blocked(ux, uy):
+            d = r + 0.3
+            while d <= r + g:
+                px, py = x + ux * d, y + uy * d
+                if band(px, py) or abs(cell(px, py, notch=False) - z) > 0.3:
+                    return True
+                for circ, mx, my, pr, c, s_ in near:
+                    if circ:
+                        if math.hypot(px - mx, py - my) < pr["r"]:
+                            return True
+                    else:
+                        lx, ly = (px - mx) * c + (py - my) * s_, -(px - mx) * s_ + (py - my) * c
+                        if abs(lx) < pr["w"] / 2 and abs(ly) < pr["d"] / 2:
+                            return True
+                d += 0.4
+            return False
+        bl = [blocked(math.cos(k_ * PI / 4), math.sin(k_ * PI / 4)) for k_ in range(8)]
+        if any(bl[k_] and bl[k_ + 4] for k_ in range(4)):
+            return _why("gap")
+    return True
+
+
+WHY = {}
+
+
+def _why(k):
+    WHY[k] = WHY.get(k, 0) + 1
+    return False
+
+
+def clear_of_lanes(x, y, d):
+    for _id, pts, _z, _st in lane_defs():
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy or 1e-9
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+            if math.hypot(x - ax - dx * t, y - ay - dy * t) < d:
+                return False
+    return True
+
+
+def plant():
+    """Cypress in pairs at every stair foot and head and along every face and both side walls; rose masses at the
+    terrace corners; the clipped-hedge parterre round the Guild Dais. Placement only where free()."""
+    n_cyp, step, _h = P["cypress"]
+    # pairs at the stair feet and heads
+    for s_ in STAIRS:
+        if s_["kind"] not in ("grand", "side", "postern", "diag", "rampart"):
+            continue
+        a, b, w = s_["a"], s_["b"], s_["w"]
+        ux, uy = unit(b[0] - a[0], b[1] - a[1])
+        for (px, py, pz), back in ((a, -1), (b, 1)):
+            for k in (-1, 1):
+                for off in (1.0, 1.8):
+                    cx = px - uy * k * (w / 2 + off) + ux * back * 0.9
+                    cy = py + ux * k * (w / 2 + off) + uy * back * 0.9
+                    if len(PLANTED) < n_cyp and free(cx, cy, pz, gap=0):
+                        cypress(cx, cy, ref=pz)
+                        break
+    # along the foot of every face over 2 m, every `step` m
+    for a, b, lo, hi, (ox, oy) in edges():
+        if hi - lo < 2.0:
+            continue
+        for x, y in spaced(a, b, step, 1.5):
+            for off, zz in ((1.2, lo), (2.0, lo), (-1.4, hi)):      # at the foot; else behind the balustrade (wide levels only)
+                if len(PLANTED) < n_cyp and free(x + ox * off, y + oy * off, zz):
+                    cypress(x + ox * off, y + oy * off, ref=zz)
+                    break
+    # along both side walls
+    for sx in (-1, 1):
+        for y in [YS + 3 + step * k for k in range(int((YN - YS - 4) / step) + 1)]:
+            for xo in (1.2, 2.0):
+                x = sx * (XI - xo)
+                z = cell(x, y, notch=False)
+                if len(PLANTED) < n_cyp and free(x, y, z):
+                    cypress(x, y, ref=z)
+                    break
+    # along the keep walk's north parapet, between its lamps, benches and gazebos
+    for x, _ in spaced((-XI + 2, 0), (XI - 2, 0), step * 0.75):
+        if len(PLANTED) < n_cyp and free(x, YN - 1.0, RAMP):
+            cypress(x, YN - 1.0, ref=RAMP)
+    print("PLANT after rows", len(PLANTED))
+    # a ring of four round every fountain and every gazebo on the ground (they stand against it: a shorter gap rule)
+    rings = [(fx, fy, fr + 1.3) for fx, fy, fr in list(P["mid_fountains"]) + [P["up_fountain"], P["east_fountain"]]]
+    rings += [(sx * (P["pool"][1] + P["pool_fountain_r"] + 0.6), (P["pool"][2] + P["pool"][3]) / 2, P["pool_fountain_r"] + 1.3) for sx in (-1, 1)]
+    rings += [(gx, gy, gr + 2.0) for gx, gy, _lv, gr, *_ in P["gazebos"]]
+    for fx, fy, rr in rings:
+        for k_ in range(4):
+            x, y = fx + rr * math.cos(PI / 4 + k_ * PI / 2), fy + rr * math.sin(PI / 4 + k_ * PI / 2)
+            z = cell(x, y, notch=False)
+            w0 = dict(WHY)
+            if len(PLANTED) < n_cyp and free(x, y, z, gap=P["plant_gap"] * 0.6, walk=0):
+                cypress(x, y, ref=z)
+            elif "--stats" in sys.argv:
+                print("RING", round(x, 1), round(y, 1), z, [k for k in WHY if WHY[k] != w0.get(k, 0)])
+    print("PLANT after rings", len(PLANTED))
+    # fill: every 3 m along the faces, then along the walks of the lower terrace
+    for a, b, lo, hi, (ox, oy) in edges():
+        for x, y in spaced(a, b, step / 3, 1.0):
+            for off, zz in ((1.2, lo),):
+                if len(PLANTED) < n_cyp and free(x + ox * off, y + oy * off, zz):
+                    cypress(x + ox * off, y + oy * off, ref=zz)
+                    break
+    x0, x1, y0, y1 = P["pool"]
+    for sx in (-1, 1):
+        for x in [x0 + 0.5 + 3.0 * k for k in range(int((x1 - x0) / 3.0) + 1)]:
+            for y, gap in ((y0 - 1.2, 0), (y1 + 1.0, None)):      # behind the pools nobody walks: no gap rule
+                if len(PLANTED) < n_cyp and free(sx * x, y, LOW, gap=gap):
+                    cypress(sx * x, y, ref=LOW)
+    # rose masses at the terrace corners
+    n_rose, per = P["roses"]
+    corners = []
+    for lv_y0, lv_y1 in ((YS, P["pavilion_y"]), (F1, F2), (F2, F3), (F3, YN)):
+        for sx in (-1, 1):
+            corners += [(sx * (XI - 2.2), lv_y0 + 2.2), (sx * (XI - 2.2), lv_y1 - 2.2)]
+    corners += [(TX1 - 2.0, TY0 + 2.0), (TX1 - 2.0, F2 - 2.0), (BX1 + 2.0, FE + 2.0), (BX0 - 2.0, F2 + 2.0), (-BX0 + 2.0, F2 + 2.0),
+                (-(GATE["width"] / 2 + 2.5), YS + 2.5), (GATE["width"] / 2 + 2.5, YS + 2.5)]
+    for gx, gy, _lv, gr, *_ in P["gazebos"]:
+        corners += [(gx + (gr + 1.9) * math.cos(a), gy + (gr + 1.9) * math.sin(a)) for a in (PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4)]
+    for fx, fy, fr in list(P["mid_fountains"]) + [P["up_fountain"], P["east_fountain"]]:
+        corners += [(fx + (fr + 1.2) * math.cos(a), fy + (fr + 1.2) * math.sin(a)) for a in (PI / 4, 3 * PI / 4, 5 * PI / 4, 7 * PI / 4)]
+    n = 0
+    for cx, cy in corners:
+        if band(cx, cy):
+            continue
+        z = cell(cx, cy, notch=False)
+        k = 0
+        for i in range(12):
+            if k >= per or n >= n_rose:  # noqa
+                break
+            a = i * 2.4
+            x, y = cx + 0.9 * (i % 3) * math.cos(a), cy + 0.9 * (i % 3) * math.sin(a)
+            if free(x, y, z, r=0.45, lane_d=1.8, gap=0, walk=0):
+                rose(x, y, z, R.uniform(1.0, 1.3))
+                k += 1
+                n += 1
+    # the parterre round the Guild Dais: a knot garden on its own terrace, the dais in the middle
+    px0, py0, px1, py1 = P["parterre"]
+    pat, rings, bw, iw, centre = P["parterre_style"]
+    if GARDEN:
+        pz = cell((px0 + px1) / 2, (py0 + py1) / 2, notch=False)
+        res = GARDEN.parterre((px0, py0, px1, py1), pat, rings=rings, border_w=bw, inner_w=iw, hole=0.0, centre=centre, accents="cone",
+                              accent_h=1.1, z=pz, seed=3, lod=0)
+        for cx_, cy_, ln, wd, yw in res["colliders"]:
+            nk.collider_box(cx_, cy_, ln, wd, yw, z0=pz - 1, z1=pz + 1.2)
+        nk.light(((px0 + px1) / 2, (py0 + py1) / 2, pz + 3.6), "#ffd9a8", 0.7, 9)
 
 
 # ================================================================ 12. MARKS
 def marks():
-    nk.lane("lane_court_1", [(-1.5, 41.5), (-1.5, 55.0), (-2.7, 57.0), (-2.9, 60.6), (-4.5, 62.5), (-9.6, 62.5), (-9.4, 66.0),
-                             (-5.0, 70.0), (-4.2, 78.2), (4.2, 78.2), (5.0, 70.0), (9.4, 66.0), (9.6, 62.5), (4.5, 62.5), (2.9, 60.6),
-                             (2.7, 57.0), (1.5, 55.0), (1.5, 41.5)], start_z=LOW, step=1.5)
-    nk.lane("lane_court_2", [(-31.0, 52.9), (-8.0, 52.9), (8.0, 52.9), (31.0, 52.9), (31.0, 54.5), (8.0, 54.5), (-8.0, 54.5), (-31.0, 54.5)],
-            start_z=LOW)
-    nk.lane("lane_court_3", [(-32.5, 57.6), (-32.5, 67.2), (-26.0, 72.0), (-12.0, 72.0), (-11.8, 69.0), (-16.0, 67.6), (-26.0, 67.4),
-                             (-30.6, 67.6)], start_z=LOW, step=1.5)
-    nk.lane("lane_court_4", [(12.0, 80.6), (12.0, 89.6), (34.0, 90.2), (34.0, 93.0), (8.6, 93.4), (6.6, 90.2), (-6.6, 90.2), (-8.6, 93.4),
-                             (-34.0, 93.0), (-34.0, 90.2), (-12.0, 89.6), (-12.0, 80.6)], start_z=MID, step=1.5)
-    nk.lane("lane_court_5", [(27.0, 56.6), (27.0, 74.2), (33.5, 75.8), (33.5, 85.4), (27.0, 80.6), (16.5, 78.6), (11.4, 72.0), (10.6, 65.6),
-                             (9.6, 62.5), (4.5, 62.5), (3.0, 60.5), (3.0, 56.6), (6.0, 54.6), (20.0, 55.4)], start_z=LOW, step=1.5)
+    kx, ky = P["knight"]
+    nk.mark("MASCOT", "knight", (kx, ky, LOW), 0.55, zone="court")
+    vx, vy = -(P["stair_x"] + P["stair_w"] / 2 + 0.5), P["pool"][3] + 1.2
+    nk.mark("MASCOT", "valkyrie", (vx, vy, LOW), -0.55, zone="court")
+    pr = P["post_r"]
+    nk.disc(pr, (vx, vy, LOW + 0.046), "marble_dark")
+    nk.disc(pr - 0.15, (vx, vy, LOW + 0.05), "marble")
+    nk.disc(pr, (vx, vy, LOW + 0.054), "gold", inner=pr - 0.12)
+    nk.light((vx, vy, LOW + 4.0), "#ffd9a8", round(0.8 * P["low_light"], 2), 8)
+    # PHOTO yaw = the way the viewer looks
+    nk.mark("PHOTO", "court", (0.0, F2 + P["head_pool"] + 1.0, UP), NORTH)
+    nk.mark("PHOTO", "court_valkyrie", (vx - 1.6, vy - 2.8, LOW), math.atan2(1.6, -2.8) + PI)
+    kpx, kpy = ROT[0] - ROT_R - 2.2, ROT[1] - 5.0
+    nk.mark("PHOTO", "court_carousel", (kpx, kpy, MID), parts._yaw_of(ROT[0] - kpx, ROT[1] - kpy))
+    nk.mark("PHOTO", "court_gate", (0.0, YS + 5.0, LOW), NORTH)
+    nk.mark("PHOTO", "court_rampart", (20.0, F3 + 1.4, RAMP), parts._yaw_of(-0.6, -1.0))
+    lanes()
 
 
-ground()
-gate()
-ROW = south_row()
-lower_street()
-vow_stair()
-gallery()
+_LANES = None
+
+
+def lane_defs():
+    """Guest lanes over every terrace and every stair, from the stair specs: [(id, points, start_z, step)]."""
+    global _LANES
+    if _LANES is not None:
+        return _LANES
+    S = 0.75   # lane points close enough that each 0.17 m riser finds the next tread
+    out = []
+    sx_ = P["stair_x"]
+    g = [s for s in STAIRS if s["kind"] == "grand"]
+    l1, l2 = [s for s in g if s["a"][0] < 0 and s["a"][2] == LOW][0], [s for s in g if s["a"][0] < 0 and s["a"][2] == MID][0]
+    sy = F2 + P["head_pool"] + 1.0
+    r0 = P["seating"][0]
+    pts = [(-2.2, YS - 1.0), (-2.2, YS + 4.0), (-sx_, l1["a"][1] - 1.5), (-sx_, l1["b"][1] + 0.6), (-sx_, l2["a"][1] - 0.6),
+           (-sx_, l2["b"][1] + 0.6), (-sx_, sy), (-1.0, sy), (-1.0, STAGE_C[1] - r0 + 0.4)]
+    pts = pts + [(-x, y) for x, y in reversed(pts)]
+    out.append(("lane_court_1", pts, LOW, S))
+    x0, x1, y0, y1 = P["pool"]
+    ya, yb = y1 + 1.5, y1 + 2.9
+    w = P["water_w"] / 2 + 2.0
+    foot = F1 - run(MID - LOW) - 4.4
+    out.append(("lane_court_2", [(-XI + 5, ya), (-w - 4, ya), (-w, foot - 1.0), (w, foot - 1.0), (w + 4, ya), (XI - 5, ya), (XI - 5, yb),
+                                 (w + 4, yb), (w + 0.5, foot - 2.2), (-w - 0.5, foot - 2.2), (-w - 4, yb), (-XI + 5, yb)], LOW, 1.5))
+    side = [s for s in STAIRS if s["kind"] == "side"]
+    sw = [s for s in side if s["a"][0] < 0][0]
+    d1, d2 = diag_flights()
+    pw = [s for s in STAIRS if s["kind"] == "postern" and s["a"][0] < 0][0]
+    dx, dy = DIAG_D
+    pcx, pyy = P["pergolas"][0][:2]
+    plen = P["pergolas"][0][2] * P["pergolas"][0][3]
+    pw_x = pcx - plen / 2
+    up_y = pyy + 2.0
+    out.append(("lane_court_3", [(sw["a"][0], sw["a"][1] - 1.0), (sw["b"][0], sw["b"][1] + 1.0), (d1[0][0] + 0.5, d1[0][1] - 2.0),
+                                 (d1[0][0] - dx * 0.8, d1[0][1] - dy * 0.8), (d1[1][0], d1[1][1]), (d2[0][0], d2[0][1]),
+                                 (d2[1][0] + dx * 0.8, d2[1][1] + dy * 0.8), (d2[1][0] - 0.6, pyy), (pw_x + 0.6, pyy), (pw_x - 1.0, pyy),
+                                 (pw_x - 1.6, up_y), (pw["b"][0] + 2.0, up_y + 0.4),
+                                 (pw["b"][0], pw["b"][1] + 0.7), (pw["a"][0], pw["a"][1] - 0.8), (pw["a"][0] - 0.5, POSTERN_Y), (-X1 + 0.6, POSTERN_Y),
+                                 (-XI + 2.0, POSTERN_Y), ((PX0 + PX1) / 2 + 1.5, (F1 + TY0) / 2), (-XI + 4.5, POSTERN_Y + 1.0),
+                                 (pw["a"][0] + 0.4, pw["a"][1] - 0.8), (pw["b"][0] + 0.4, pw["b"][1] + 0.7), (pw["b"][0] + 2.0, up_y + 0.6),
+                                 (pw_x - 1.6, up_y + 0.2), (pw_x - 1.0, pyy + 0.5), (pw_x + 0.6, pyy + 0.5), (d2[1][0] - 0.6, pyy + 0.5),
+                                 (d2[1][0] + dx * 0.8, d2[1][1] + dy * 0.8), (d2[0][0], d2[0][1]),
+                                 (d1[1][0], d1[1][1]), (d1[0][0] - dx * 0.8, d1[0][1] - dy * 0.8), (sw["b"][0], sw["b"][1] + 1.5)], LOW, S))
+    rs = [s for s in STAIRS if s["kind"] == "rampart"]
+    rw, re = [s for s in rs if s["a"][0] < 0][0], [s for s in rs if s["a"][0] > 0][0]
+    yr = F3 + 2.0
+    ecx, ey = P["pergolas"][1][:2]
+    ebay = P["pergolas"][1][3]
+    elen = P["pergolas"][1][2] * ebay
+    bs = [s for s in STAIRS if s["kind"] in ("tier", "box")][0]
+    # down from the rampart, into the rose tunnel through its bay beside the stair foot, along it, out of its west end
+    kb = max(0, min(P["pergolas"][1][2] - 1, int((re["a"][0] - 1.0 - (ecx - elen / 2)) / ebay)))
+    xb_ = ecx - elen / 2 + (kb + 0.5) * ebay
+    east = [(re["a"][0] - 0.8, re["a"][1]), (xb_, ey + 2.2), (xb_, ey), (ecx - elen / 2 + 0.7, ey), (ecx - elen / 2 - 0.8, ey + 0.2)]
+    if bs["kind"] == "tier":
+        east += [(bs["b"][0] + 0.7, bs["b"][1]), (bs["a"][0] - 1.0, bs["a"][1])]
+    else:
+        east += [(bs["a"][0] + bs["w"] / 2 + 1.0, re["a"][1] - 0.2), (bs["a"][0] - bs["w"] / 2 - 1.2, re["a"][1] - 0.2)]
+    out.append(("lane_court_4", [(-11.5, F2 + 5.0), (-11.5, F3 - 0.6), (rw["a"][0] + 2.0, F3 - 0.6), (rw["a"][0] + 0.8, rw["a"][1]), (rw["b"][0], rw["b"][1]),
+                                 (rw["b"][0] - 0.8, rw["b"][1] + 0.2), (rw["b"][0] - 0.8, yr - 0.5), (rw["b"][0] + 3.0, yr), (-8.0, yr),
+                                 (8.0, yr), (re["b"][0] - 3.0, yr), (re["b"][0] + 0.8, yr - 0.5), (re["b"][0] + 0.8, re["b"][1] + 0.2),
+                                 (re["b"][0], re["b"][1])] + east + [(11.5, F2 + 5.0)], UP, S))
+    se = [s for s in side if s["a"][0] > 0][0]
+    pe = [s for s in STAIRS if s["kind"] == "postern" and s["a"][0] > 0][0]
+    de = [s for s in STAIRS if s["kind"] == "diag" and s["a"][0] > 0][0]
+    eu, ev = unit(de["b"][0] - de["a"][0], de["b"][1] - de["a"][1])
+    ry = F1 + 2.0
+    out.append(("lane_court_5", [(se["a"][0], se["a"][1] - 1.0), (se["b"][0], ry), (pe["a"][0] - pe["w"] / 2 - 1.2, ry), (pe["a"][0], pe["a"][1] - 0.4),
+                                 (pe["b"][0], pe["b"][1] + 0.6), (pe["b"][0] + 1.0, POSTERN_Y), (X1 - 0.6, POSTERN_Y), (pe["b"][0] - 0.3, POSTERN_Y),
+                                 (pe["b"][0] - 0.3, pe["b"][1] + 0.6), (pe["a"][0] - 0.3, pe["a"][1] - 0.4), (se["b"][0] + 4.0, ry + 0.6),
+                                 (22.0, 67.6), (ROT[0] - ROT_R - 1.4, ROT[1] - 4.0), (17.0, 68.6), (de["a"][0] - eu * 1.2, de["a"][1] - ev * 1.2),
+                                 (de["b"][0] + eu * 1.0, de["b"][1] + ev * 1.0), (de["b"][0] + eu * 1.0 + ev * 0.5, de["b"][1] + ev * 1.0 - eu * 0.5),
+                                 (de["a"][0] - eu * 1.2 + ev * 0.5, de["a"][1] - ev * 1.2 - eu * 0.5), (17.5, 68.0), (22.0, 67.3),
+                                 (se["b"][0] - 0.6, ry + 0.3)], LOW, S))
+    _LANES = out
+    return out
+
+
+def lanes():
+    for id_, pts, z, st in lane_defs():
+        nk.lane(id_, pts, start_z=z, step=st)
+
+
+def fix_signs():
+    """Signs carry plain names only (bible/v3/STYLE.md)."""
+    for m in nk._manifest:
+        if m["kind"] == "SIGN":
+            m["props"]["sub"] = ""
+
+
+# ================================================================ BUILD
+def _tris():
+    out = {}
+    for (gid, mat, chunk), b_ in nk._buckets.items():
+        out[mat] = out.get(mat, 0) + sum(len(f) - 2 for f in b_["f"])
+    return out
+
+
+CAP = None
+
+
+def _count(kind):
+    return sum(1 for m in nk._manifest if m["kind"] == kind)
+
+
+def _step(fn, *a):
+    t0 = _tris()
+    fn(*a)
+    if "--stats" in sys.argv:
+        t1 = _tris()
+        d = {k: t1[k] - t0.get(k, 0) for k in t1 if t1[k] - t0.get(k, 0) > 0}
+        print("STEP", fn.__name__, sum(d.values()), sorted(d.items(), key=lambda kv: -kv[1])[:5])
+
+
+def bulb_marks():
+    """Every static bulb of the land as nklight BULBS marks (one draw call for all), grouped by size."""
+    light = parts.asset("nklight")
+    groups = {}
+    for x, y, z, sc in parts.BULB_PTS:
+        groups.setdefault(min(4, max(1, round(sc * 2))), []).append((x, y, z))
+    for k, pts in sorted(groups.items()):
+        pts.sort(key=lambda p: (round(p[1] / 24), p[0]))
+        for i in range(0, len(pts), 400):
+            light.bulb_points(pts[i:i + 400], color="#ffcf7a", pattern="twinkle", size=round(0.3 * k / 2 + 0.12, 2), seed=k + i)
+    print("BULBS", {k: len(v) for k, v in groups.items()})
+
+
+def lowpoly_bulbs(mat="bulb", keep=8):
+    """Every bulb island with more than `keep` faces (the old ico-sphere bulbs, on the carousel too) becomes the
+    8-triangle bead parts.bulb makes: same centre, same size, still one island each (so each keeps its halo)."""
+    saved = 0
+    for key, b in list(nk._buckets.items()):
+        if key[1] != mat or not b["f"]:
+            continue
+        static = key[0] is None
+        par = list(range(len(b["v"])))
+
+        def find(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for f in b["f"]:
+            r0 = find(f[0])
+            for i in f[1:]:
+                ri = find(i)
+                if ri != r0:
+                    par[ri] = r0
+        isl = {}
+        for fi, f in enumerate(b["f"]):
+            isl.setdefault(find(f[0]), []).append(fi)
+        nv, nf, ns = [], [], []
+        for root, fis in isl.items():
+            vids = sorted({i for fi in fis for i in b["f"][fi]})
+            if len(fis) <= keep and not static:
+                m = {}
+                for i in vids:
+                    m[i] = len(nv)
+                    nv.append(b["v"][i])
+                for fi in fis:
+                    nf.append([m[i] for i in b["f"][fi]])
+                    ns.append(b["s"][fi])
+                continue
+            pts = [b["v"][i] for i in vids]
+            c = sum(pts, pts[0] * 0) / len(pts)
+            r = max(0.02, sum((p - c).length for p in pts) / len(pts))
+            if static:
+                parts.BULB_PTS.append((c.x, c.y, c.z, r / 0.13))
+                saved += sum(len(b["f"][fi]) - 2 for fi in fis)
+                continue
+            o = len(nv)
+            nv += [c + V(r, 0, 0), c + V(-r, 0, 0), c + V(0, r, 0), c + V(0, -r, 0), c + V(0, 0, r * 1.3), c + V(0, 0, -r)]
+            for q in ([0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]):
+                nf.append([o + i for i in q])
+                ns.append(False)
+            saved += sum(len(b["f"][fi]) - 2 for fi in fis) - 8
+        b["v"], b["f"], b["s"] = nv, nf, ns
+    return saved
+
+
+PROF = {}
+if "--stats" in sys.argv:            # triangles per helper (inclusive), to see where the budget goes
+    import types
+
+    def _wrap(mod, name, fn):
+        def w(*a_, **k_):
+            n0 = sum(_tris().values())
+            out = fn(*a_, **k_)
+            e = PROF.setdefault(name, [0, 0])
+            e[0] += 1
+            e[1] += sum(_tris().values()) - n0
+            return out
+        setattr(mod, name, w)
+    for _n, _f in list(vars(parts).items()):
+        if isinstance(_f, types.FunctionType) and not _n.startswith("_") and _n not in ("asset", "legacy", "bulb"):
+            _wrap(parts, _n, _f)
+    for _n in ("stall", "dress_shop", "board", "lectern", "swan", "crown", "phoenix", "curtain", "frame"):
+        if hasattr(L, _n) and _n != "frame":
+            _wrap(L, _n, getattr(L, _n))
+_step(ground)
+_step(walls)
+_step(lower)
+_step(stairs)
+_step(faces)
+_step(carpets)
 CAP = nk.capture("legacy/build_court.py")
-carousel(CAP)
-charm(CAP)
-west_court(CAP)
-east_court()
-rampart()
-nooks()
-gardens()
-walls()
-dressing(ROW)
-court_floor()
-marks()
+_step(middle, CAP)
+_step(upper, CAP)
+_step(gazebos)
+_step(rampart)
+_step(nooks)
+_step(dressing)
+_step(marks)
+fix_signs()
+print("LOWPOLY bulbs saved", lowpoly_bulbs())
+bulb_marks()
+print("PLANT", len(PLANTED), "cypress; rejected", WHY)
+for _n, (_c, _t) in sorted(PROF.items(), key=lambda kv: -kv[1][1])[:40]:
+    print("PROF", _n, _c, _t)
 nk.reground(kinds=("RIDE", "SHOP", "STALL", "SHOW", "PHOTO", "STAMP", "MASCOT", "SEAT"))
 nk.audit("court")
 n_prop = sum(1 for m in nk._manifest if m["kind"] == "PROP")
@@ -917,15 +1629,24 @@ n_lt = sum(1 for m in nk._manifest if m["kind"] == "BUILDING")
 print(f"COURT props {n_prop}, lights {n_light}, LanternTown {n_lt}")
 if "--stats" in sys.argv:
     from collections import Counter
-    cm, ct = Counter(), Counter()
+    ct = Counter()
     for (gid, mat, chunk), b in nk._buckets.items():
-        cm[(gid or "static", mat)] += 1
         ct[(gid or "static", mat)] += sum(len(f) - 2 for f in b["f"])
-    for k, n in sorted(cm.items(), key=lambda kv: -kv[1]):
-        print("STAT", k, n, ct[k])
+    print("SKY tris", sum(n for (g_, _m), n in ct.items() if g_ == "sky"), "land tris", sum(n for (g_, _m), n in ct.items() if g_ != "sky"))
+    for k, n in ct.most_common(30):
+        print("STAT", k, n)
+try:
+    import nkbake
+    nkbake.configure(refine_budget=P["bake_refine"])
+except Exception as e:      # the bake is optional
+    print("nkbake not configured:", e)
 nk.export("court", preview=[
-    ((0, 41, 6.8), (0, 62, 9)),            # through the Pinch Arch to the Vow Stair
-    ((-24, 55, 6.7), (0, 57, 7.5)),        # the lower street
-    ((0, 68, 10.7), (0, 90, 13)),          # Charm Court, the stage and the keep
-    ((0, 70, 70), (0, 70.1, 0)),           # plan
+    ((0, YS - 1.5, LOW + 2.0), (0, (F1 + F2) / 2, MID + 3)),          # through the gate up the axis
+    ((0, YS - 30, 48), (0, (YS + YN) / 2, MID)),                      # the wedding cake from over the hub
+    ((-30, (P["pool"][3] + P["pavilion_y"]) / 2, LOW + 2.5), (10, 66, MID + 1)),
+    ((6, F1 + 2.5, MID + 2.2), (ROT[0], ROT[1], MID + 6)),
+    ((0, F2 + 1.0, UP + 2.5), (0, P["stage_y"], UP + 4)),
+    ((20, F3 + 1.4, RAMP + 2.0), (-4, 60, MID)),
+    ((-XI + 3, (F1 + TY0) / 2, POST + 1.8), (-20, 66, MID)),
+    ((0, 72, 95), (0, 72.1, 0)),
 ])

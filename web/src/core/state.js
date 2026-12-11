@@ -1,4 +1,4 @@
-// Persistent state (one JSON blob in localStorage) plus the wallet, inventory, passport and affection.
+// Persistent state (one JSON blob in localStorage) plus the wallet, inventory and passport.
 const KEY = 'nocturne.save.v1';
 const START_BALANCE = 120;
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
@@ -91,22 +91,5 @@ export function createPassport(state, bus) {
     },
     has(id) { return read().includes(id); },
     list() { return read(); },
-  };
-}
-
-export function createAffection(state, bus) {
-  const read = () => state.get('affection', {});
-  return {
-    get(id) { return read()[id] || 0; },
-    add(id, n) {
-      const all = read();
-      const old = all[id] || 0;
-      const value = Math.max(0, Math.min(100, old + (Number(n) || 0)));
-      if (value === old) return value;
-      all[id] = value;
-      state.set('affection', all);
-      bus.emit('affection:change', { id, value, delta: value - old });
-      return value;
-    },
   };
 }

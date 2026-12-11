@@ -1,0 +1,734 @@
+{
+ "knight": [
+  {
+   "situation": "greet_first",
+   "text": "Hello! I'm Solina. I'm the knight up here. Welcome to the castle."
+  },
+  {
+   "situation": "greet_first",
+   "text": "You're new. Good. I get to show you everything."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Hi. I saw you coming up the hill. I hoped you'd stop."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You came back! I saved you a spot on the steps."
+  },
+  {
+   "situation": "greet_again",
+   "text": "There you are. I looked for you at the fountain."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Twice in one night. I'm very happy about that."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I saw that. Keep looking, I don't mind."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I can see you from up here. Come closer."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Yes, the cape's heavy. Come and feel it."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Hey. I wasn't finished."
+  },
+  {
+   "situation": "walked_off",
+   "text": "You're leaving? I was about to say something nice."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Fine. I'm following you."
+  },
+  {
+   "situation": "before_carry",
+   "text": "These steps are steep. I'm carrying you. Hold on."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Arms up. I'm picking you up now."
+  },
+  {
+   "situation": "before_carry",
+   "text": "You walk too slowly. Up you come."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Not yet. I'm still hugging."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Ten more seconds. I'm counting slowly."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I know it's been a while. I'm not sorry."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Done. Thank you for standing still."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Okay. You can have your arms back."
+  },
+  {
+   "situation": "letting_go",
+   "text": "I'm putting you down now. I'd rather not."
+  },
+  {
+   "situation": "jealous",
+   "text": "Nima carried you off? I can carry you further."
+  },
+  {
+   "situation": "jealous",
+   "text": "I heard you rode the wheel with Delyth. Ride the carousel with me."
+  },
+  {
+   "situation": "jealous",
+   "text": "I saw you with Fenna. I didn't like it."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Take the horse next to mine. I want to see your face."
+  },
+  {
+   "situation": "on_ride",
+   "text": "I ride this carousel every night. It's better with you."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Hold the pole, or hold my hand. My hand's better."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Goodnight. Come back tomorrow. I'll be on the steps."
+  },
+  {
+   "situation": "goodnight",
+   "text": "One more hug, then I'll let you leave."
+  },
+  {
+   "situation": "goodnight",
+   "text": "I had a really good night. That was because of you."
+  }
+ ],
+ "roxy": [
+  {
+   "situation": "greet_first",
+   "text": "Hey! You're new. I'm Fenna. I run this street."
+  },
+  {
+   "situation": "greet_first",
+   "text": "You look lost. Good. Stick with me."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Hi! Do you like coasters? Nod if you do."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You again! Good. I was getting bored."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Back already? I knew it."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Hey, you. I saved you a seat on the coaster."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Caught you looking! Do it again."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Like the hair? It took me an hour."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Don't just stare. Wave at me."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Hey! I was talking!"
+  },
+  {
+   "situation": "walked_off",
+   "text": "Wow. You just walked off on me."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Get back here. I'm faster than you."
+  },
+  {
+   "situation": "before_carry",
+   "text": "You're coming with me. Over my shoulder. Ready?"
+  },
+  {
+   "situation": "before_carry",
+   "text": "Too slow! I'm carrying you."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Don't wriggle. I've carried amps heavier than you."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Nope, not done. Stay put."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "You're warm. I'm keeping you a bit longer."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Stop checking the time. I'll say when."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Okay, okay. You're free."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Go on, then. I'll grab you again later."
+  },
+  {
+   "situation": "letting_go",
+   "text": "There. I squashed you a bit. You're fine."
+  },
+  {
+   "situation": "jealous",
+   "text": "Marci hugged you for how long? I can beat that."
+  },
+  {
+   "situation": "jealous",
+   "text": "You went on the boat with Nima? That boat does two miles an hour."
+  },
+  {
+   "situation": "jealous",
+   "text": "Solina's nice. I'm more fun. Pick me."
+  },
+  {
+   "situation": "on_ride",
+   "text": "We're in the front row. We're always in the front row."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Hands up on the drop. I'll be watching you."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Scared? Grab my arm. I won't tell anyone."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Night! Come back tomorrow. I'll go easy on you. Kidding."
+  },
+  {
+   "situation": "goodnight",
+   "text": "You're leaving? One more ride. Come on."
+  },
+  {
+   "situation": "goodnight",
+   "text": "That was a good night. Same again tomorrow?"
+  }
+ ],
+ "witch": [
+  {
+   "situation": "greet_first",
+   "text": "Hello. I'm Delyth. Yes, you can stare at the hat."
+  },
+  {
+   "situation": "greet_first",
+   "text": "New, are you? Sit down. I'll tell your fortune. It's a good one."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Come closer. I can't see you properly from up here."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Back again. I thought you might be."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Oh good, it's you. I was hoping it was you."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You came back. I'm pleased. Don't make a fuss about it."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Yes, I'm tall. Keep looking."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I can see you staring, petal."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "It's the hat. Everyone stares at the hat."
+  },
+  {
+   "situation": "walked_off",
+   "text": "I'll just talk to myself, then."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Off you go. I'll find you later."
+  },
+  {
+   "situation": "walked_off",
+   "text": "That was mid-sentence. I noticed."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Hold still. I'm putting my hat over you."
+  },
+  {
+   "situation": "before_carry",
+   "text": "I'm picking you up. You don't get a vote."
+  },
+  {
+   "situation": "before_carry",
+   "text": "My alley's quieter. I'm taking you there."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Hush. I'm not finished."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "You'll get out when I'm done. Not before."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I don't hug many people. So this one's long."
+  },
+  {
+   "situation": "letting_go",
+   "text": "There. Off you go."
+  },
+  {
+   "situation": "letting_go",
+   "text": "All right, I've had enough for now."
+  },
+  {
+   "situation": "letting_go",
+   "text": "I'm letting go. I did think about keeping you."
+  },
+  {
+   "situation": "jealous",
+   "text": "Fenna took you on the coaster? That's loud. Come and sit with me."
+  },
+  {
+   "situation": "jealous",
+   "text": "I saw Marci hugging you for ages. Mine's better."
+  },
+  {
+   "situation": "jealous",
+   "text": "Solina carried you up the steps? She's showing off."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Sit on my side. The gondola tilts a bit. It's fine."
+  },
+  {
+   "situation": "on_ride",
+   "text": "We stop at the top for a minute. I arranged that."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Look, you can see the castle. Now look at me."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Goodnight, petal. Mind the steps on your way down."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Go on, go home. I'll miss you a bit."
+  },
+  {
+   "situation": "goodnight",
+   "text": "I liked tonight. I don't say that often."
+  }
+ ],
+ "pirate": [
+  {
+   "situation": "greet_first",
+   "text": "Hello! I'm Nima. That's my ship over there. Want to see it?"
+  },
+  {
+   "situation": "greet_first",
+   "text": "New here? Good. Nobody's warned you about me yet."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Hi! I'm going to steal you later. Just so you know."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You're back! I was about to come looking."
+  },
+  {
+   "situation": "greet_again",
+   "text": "There's my favourite. Come here."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Hello again. Did you miss me? Nod."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I saw that look. Come down to the dock."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "You're staring. I'm flattered. Keep going."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Like the coat? You can try it on."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Oh no you don't. Come back!"
+  },
+  {
+   "situation": "walked_off",
+   "text": "Walking away? I'm a pirate. I chase people."
+  },
+  {
+   "situation": "walked_off",
+   "text": "I'll just steal you later, then."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Right. I'm stealing you. Under my arm you go."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Don't kick. It's a short walk to my balcony."
+  },
+  {
+   "situation": "before_carry",
+   "text": "This is a kidnapping. It's a nice one. Hold on."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "No, no, I've got you."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I'm not letting go yet. I only just caught you."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "One more minute. I stole this hug and I'm keeping it."
+  },
+  {
+   "situation": "letting_go",
+   "text": "All right, you're free. For now."
+  },
+  {
+   "situation": "letting_go",
+   "text": "There. I'm giving you back. I don't want to."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Off you go. I know where to find you."
+  },
+  {
+   "situation": "jealous",
+   "text": "Solina had you all evening. It's my turn."
+  },
+  {
+   "situation": "jealous",
+   "text": "You went up the wheel with Delyth? I hate that wheel. It's too high."
+  },
+  {
+   "situation": "jealous",
+   "text": "I saw Fenna carry you off. That's my trick."
+  },
+  {
+   "situation": "on_ride",
+   "text": "I'll row. You sit there and look at me."
+  },
+  {
+   "situation": "on_ride",
+   "text": "The waterfall's next. You'll get a bit wet. Lean in."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Hold my hand. This ship swings high and I get nervous."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Goodnight! Come back tomorrow so I can steal you again."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Leaving already? One more boat ride. Please."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Best night I've had in ages. Thank you."
+  }
+ ],
+ "princess": [
+  {
+   "situation": "greet_first",
+   "text": "Hello. I'm Marci. I'm the star here. You'll love me."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Oh, you're new! Come here. Let me look at you."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Hi. Do you like the dress? Nod."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You came back! Of course you did."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Finally. I've been waiting for ages."
+  },
+  {
+   "situation": "greet_again",
+   "text": "It's you! Come and stand next to me."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "Yes, look at me. That's what I'm here for."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "You're staring. Good. Don't stop."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I saw that. Come closer and look properly."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Excuse me! I was still talking!"
+  },
+  {
+   "situation": "walked_off",
+   "text": "Nobody walks out on me. Come back."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Go, then. I'm not looking at you either."
+  },
+  {
+   "situation": "before_carry",
+   "text": "You're coming to my bench. I'm carrying you. Mind the dress."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Stand still. I'm picking you up. It's a lot of dress, sorry."
+  },
+  {
+   "situation": "before_carry",
+   "text": "I want you over there. So I'm moving you."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "No. I'm not done. Hug me back."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I like this. We're staying like this."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "Has it been a minute? I want five."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Okay. That was a good one. You can go."
+  },
+  {
+   "situation": "letting_go",
+   "text": "I'm letting go now. That was nice, wasn't it? Nod."
+  },
+  {
+   "situation": "letting_go",
+   "text": "There. Fix your hair. I squashed it."
+  },
+  {
+   "situation": "jealous",
+   "text": "You spent ages with Fenna. Look at me now."
+  },
+  {
+   "situation": "jealous",
+   "text": "Delyth put you under her hat? My dress is bigger."
+  },
+  {
+   "situation": "jealous",
+   "text": "I don't share. Come and sit with me instead."
+  },
+  {
+   "situation": "on_ride",
+   "text": "I don't have a ride. So I'm borrowing the wheel. Sit."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Don't look at the view. Look at me."
+  },
+  {
+   "situation": "on_ride",
+   "text": "You row. I'll sit here and look gorgeous."
+  },
+  {
+   "situation": "goodnight",
+   "text": "You're leaving? No. One more hug first."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Goodnight. Come to my show tomorrow. Sit at the front."
+  },
+  {
+   "situation": "goodnight",
+   "text": "I had a lovely night. You did that."
+  }
+ ],
+ "valkyrie": [
+  {
+   "situation": "greet_first",
+   "text": "Hello. I'm Revna. I run the quest board. You look capable."
+  },
+  {
+   "situation": "greet_first",
+   "text": "You're new. Stand here. I'll explain the board."
+  },
+  {
+   "situation": "greet_first",
+   "text": "Hi. I guard these steps. You can stay. I'd like that."
+  },
+  {
+   "situation": "greet_again",
+   "text": "You're back. Good."
+  },
+  {
+   "situation": "greet_again",
+   "text": "I kept a quest for you. It's an easy one. I picked it on purpose."
+  },
+  {
+   "situation": "greet_again",
+   "text": "Hello again. I was watching the stairs for you."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "You're looking at me. I noticed. Continue."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "I'm on duty. Look anyway."
+  },
+  {
+   "situation": "noticed_looking",
+   "text": "You've been looking for a while. Come here."
+  },
+  {
+   "situation": "walked_off",
+   "text": "I wasn't done. Come back."
+  },
+  {
+   "situation": "walked_off",
+   "text": "You left. I'm coming to get you."
+  },
+  {
+   "situation": "walked_off",
+   "text": "Stop. Stay there."
+  },
+  {
+   "situation": "before_carry",
+   "text": "I'm going to pick you up now. Keep your arms in."
+  },
+  {
+   "situation": "before_carry",
+   "text": "You're in the way here. I'm moving you to my bench."
+  },
+  {
+   "situation": "before_carry",
+   "text": "Arms up. This is quicker than walking."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I'm not good at hugs, so I need longer."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "I'm not finished. Keep still."
+  },
+  {
+   "situation": "hug_too_long",
+   "text": "This is nice. I'm going to keep going."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Done. That was a good hug. Thank you."
+  },
+  {
+   "situation": "letting_go",
+   "text": "I'm letting go now. Stay close."
+  },
+  {
+   "situation": "letting_go",
+   "text": "Okay. You can move. Don't go far."
+  },
+  {
+   "situation": "jealous",
+   "text": "You were at the lagoon with Nima for a long time. I timed it."
+  },
+  {
+   "situation": "jealous",
+   "text": "I saw Solina hug you. I hug harder."
+  },
+  {
+   "situation": "jealous",
+   "text": "Fenna's loud. I'm better company. Sit with me."
+  },
+  {
+   "situation": "on_ride",
+   "text": "This horse is too small for me. I'm riding it anyway."
+  },
+  {
+   "situation": "on_ride",
+   "text": "Hold on to me. The carousel isn't fast. Hold on anyway."
+  },
+  {
+   "situation": "on_ride",
+   "text": "I don't smile on rides. I'm smiling. That's your fault."
+  },
+  {
+   "situation": "goodnight",
+   "text": "Goodnight. Come back tomorrow. That's a quest."
+  },
+  {
+   "situation": "goodnight",
+   "text": "You're going. I don't like it. Goodnight."
+  },
+  {
+   "situation": "goodnight",
+   "text": "I had fun tonight. Tell nobody. Goodnight."
+  }
+ ]
+}

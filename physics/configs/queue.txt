@@ -1,0 +1,4 @@
+# chains run in this order by scripts/chain.py --queue configs/queue.txt (re-read after each chain)
+configs/chains/base.yaml
+configs/chains/guest178.yaml
+configs/chains/mascot.yaml

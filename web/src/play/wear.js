@@ -5,16 +5,16 @@ import { heartPath, starPath } from './art.js';
 // Extra novelties stocked on top of park.json, and park.json items that can also be worn.
 export const NOVELTIES = {
   first_glance: [
-    { id: 'wear_glowstick', name: 'Violet Glow Stick', price: 6, icon: '🪄', desc: 'Wear it: the glow sits in your hand.', art: 'glowstick' },
-    { id: 'wear_balloon', name: 'Heart Balloon', price: 8, icon: '🎈', desc: 'Bobs beside you the whole night.', art: 'balloon' },
+    { id: 'wear_glowstick', name: 'Violet Glow Stick', price: 6, icon: '🪄', desc: 'A violet glow stick to carry around.', art: 'glowstick' },
+    { id: 'wear_balloon', name: 'Heart Balloon', price: 8, icon: '🎈', desc: 'A heart balloon that floats beside you.', art: 'balloon' },
   ],
-  exchange: [{ id: 'wear_lantern', name: 'Paper Lantern', price: 9, icon: '🏮', desc: 'A warm moon on a stick, opinionated.', art: 'lantern' }],
-  cartridge_heart: [{ id: 'wear_neonstick', name: 'Neon Rave Stick', price: 7, icon: '🪄', desc: 'Cyan, loud, built for delight.', art: 'glowstick', color: '#22e0ff' }],
-  charm_cabinet: [{ id: 'wear_hearttrail', name: 'Heart Sparkle Powder', price: 14, icon: '💖', desc: 'Hearts trail you. They are not subtle.', art: 'heart' }],
-  pearl_counter: [{ id: 'wear_bubbles', name: 'Mermaid Bubble Wand', price: 11, icon: '🫧', desc: 'Bubbles tail you, devoted.', art: 'pearl' }],
+  exchange: [{ id: 'wear_lantern', name: 'Paper Lantern', price: 9, icon: '🏮', desc: 'A round paper lantern on a stick.', art: 'lantern' }],
+  cartridge_heart: [{ id: 'wear_neonstick', name: 'Neon Rave Stick', price: 7, icon: '🪄', desc: 'A bright cyan glow stick.', art: 'glowstick', color: '#22e0ff' }],
+  charm_cabinet: [{ id: 'wear_hearttrail', name: 'Heart Sparkle Powder', price: 14, icon: '💖', desc: 'Leaves a trail of little hearts behind you.', art: 'heart' }],
+  pearl_counter: [{ id: 'wear_bubbles', name: 'Mermaid Bubble Wand', price: 11, icon: '🫧', desc: 'Leaves a trail of bubbles behind you.', art: 'pearl' }],
   wig_crown: [
-    { id: 'wear_tiara', name: 'Rhinestone Tiara', price: 20, icon: '👑', desc: 'Sparkles overhead, smug (V to admire).', art: 'crown' },
-    { id: 'wear_rosetint', name: 'Rose-Tinted Glasses', price: 12, icon: '🕶️', desc: 'Everything leans into the second verse.', art: 'goggles', color: '#ff7ab8' },
+    { id: 'wear_tiara', name: 'Rhinestone Tiara', price: 20, icon: '👑', desc: 'A sparkly tiara (press V to see it).', art: 'crown' },
+    { id: 'wear_rosetint', name: 'Rose-Tinted Glasses', price: 12, icon: '🕶️', desc: 'Pink glasses. Everything looks rosier.', art: 'goggles', color: '#ff7ab8' },
   ],
 };
 

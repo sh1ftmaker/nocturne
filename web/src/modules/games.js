@@ -117,7 +117,7 @@ export default {
         return { x: (p.x / d) * rim, y: floor, z: (p.z / d) * rim };
       },
       radius: 1.4,
-      label: `Wish, if you dare · ${price} gl.`,
+      label: `Make a wish · ${price} gl.`,
       onUse: () => runGame(ctx, wish, park),
     });
     splash = makeSplash(T, ctx.scene, floor);

@@ -3,363 +3,363 @@
  "zones": {
   "hub": {
    "name": "The Promise",
-   "tagline": "Six banners up. Each one waits on your yes."
+   "tagline": "The plaza and the fountain. Five arches lead to five lands."
   },
   "court": {
    "name": "The Gilded Court",
-   "tagline": "Bow if it amuses you. A clean no outranks it."
+   "tagline": "The castle on the hill. Solina and Revna are on the steps."
   },
   "hexwood": {
    "name": "Hexwood Carnival",
-   "tagline": "This manor haunts you with better options."
+   "tagline": "A carnival in the woods. Delyth runs the wheel and the ring toss."
   },
   "circuit": {
    "name": "Velvet Circuit",
-   "tagline": "Hold on. Mean it. The neon files a report."
+   "tagline": "Arcades, neon and a coaster. Fenna plays the stage."
   },
   "lagoon": {
    "name": "Siren's Lagoon",
-   "tagline": "Come aboard is a question. Answer richly."
+   "tagline": "Boats, a waterfall and a pirate ship. Nima runs all of it."
   },
   "revue": {
    "name": "The Velvet Revue",
-   "tagline": "Watching is the whole ticket. Blushing is free."
+   "tagline": "An open-air theatre. Marci stars in the show."
   }
  },
  "shops": {
   "first_glance": {
    "name": "First Glance",
    "zone": "hub",
-   "blurb": "Arrive looking accidental. Maps, passport covers and charms know you meant it.",
+   "blurb": "Maps, passport covers and camera charms, just inside the gate.",
    "items": [
     {
      "id": "park_map",
      "name": "Gilt-Edged Park Map",
      "price": 6,
      "icon": "🗺️",
-     "desc": "Five districts in gold ink. The margin is holding out for a number."
+     "desc": "A folding map of the plaza and five lands."
     },
     {
      "id": "passport_cover",
      "name": "Plum Passport Cover",
      "price": 9,
      "icon": "📔",
-     "desc": "Soft plum velvet. Your Night Passport will start repeating the good nights."
+     "desc": "A plum velvet cover for your Night Passport."
     },
     {
      "id": "camera_charm",
      "name": "Camera Charm",
      "price": 7,
      "icon": "📸",
-     "desc": "A tiny lens on a ribbon. Point it only where someone wanted to be seen."
+     "desc": "A tiny toy camera on a ribbon."
     }
    ]
   },
   "exchange": {
    "name": "The Exchange of Glances",
    "zone": "hub",
-   "blurb": "Spare ribbons, velvet earplugs, and mercy in a size you can pocket.",
+   "blurb": "Ribbons, earplugs and keepsake coins.",
    "items": [
     {
      "id": "spare_ribbon",
      "name": "Spare Wrist Ribbon",
      "price": 5,
      "icon": "🎀",
-     "desc": "Gold-clasped violet. For the moment your wrist runs out of plan."
+     "desc": "A violet ribbon with a gold clasp."
     },
     {
      "id": "velvet_earplugs",
      "name": "Velvet Earplugs",
      "price": 3,
      "icon": "🎧",
-     "desc": "Fireworks, soundchecks, compliments with a horn section. Velvet wins."
+     "desc": "For the fireworks and Fenna's soundcheck."
     },
     {
      "id": "promise_coin",
      "name": "Promise Keepsake Coin",
      "price": 10,
      "icon": "🪙",
-     "desc": "Violet glass washed in gold leaf. Spend it and the evening loses the plot."
+     "desc": "A violet glass coin with gold leaf."
     }
    ]
   },
   "armoury": {
    "name": "Armoury Atelier",
    "zone": "court",
-   "blurb": "Ribbon clips, half-capes, silk-and-foam gauntlets: armour that knows the dance.",
+   "blurb": "Ribbon clips, half-capes and soft gauntlets, all in Solina's style.",
    "items": [
     {
      "id": "ribbon_clip",
      "name": "Solina Ribbon Clip",
      "price": 8,
      "icon": "🎀",
-     "desc": "Crimson silk, tied in a knight's own knot. Fake it and the silk tells."
+     "desc": "A red silk ribbon, tied the way Solina ties hers."
     },
     {
      "id": "half_cape",
      "name": "Red Half-Cape",
      "price": 28,
      "icon": "🧣",
-     "desc": "Built to swish. The cape has range. You are expected to use all of it."
+     "desc": "A short red cape. It swishes."
     },
     {
      "id": "foam_gauntlet",
      "name": "Silk Gauntlet",
      "price": 18,
      "icon": "🧤",
-     "desc": "Silk over foam. Offer it palm up, and let the pause do the talking."
+     "desc": "A soft foam glove covered in silk."
     }
    ]
   },
   "voss_vow": {
    "name": "Varrow & Vow",
    "zone": "court",
-   "blurb": "Varrow & Vow stocks oath cards, sealing wax and pens for promises with a spine.",
+   "blurb": "Cards, sealing wax and pens, for writing to someone.",
    "items": [
     {
      "id": "oath_card",
      "name": "Blank Oath Card",
      "price": 4,
      "icon": "💌",
-     "desc": "One blank card. Promise something the fireworks cannot outshine."
+     "desc": "One blank card. Write a promise on it."
     },
     {
      "id": "sealing_wax",
      "name": "Red Sealing Wax",
      "price": 7,
      "icon": "🕯️",
-     "desc": "Red wax, stamped with a tiny lance. Even a grocery list leaves in triumph."
+     "desc": "A stick of red wax with a small stamp."
     },
     {
      "id": "encore_pen",
      "name": "Encore Fountain Pen",
      "price": 22,
      "icon": "🖋️",
-     "desc": "Gold nib, violet ink. Love letters prefer their second draft in this."
+     "desc": "A fountain pen with a gold nib and violet ink."
     }
    ]
   },
   "filigree_brim": {
    "name": "Filigree & Brim",
    "zone": "hexwood",
-   "blurb": "Hats, pins, umbrellas with perfect manners. No brim gets knocked. Ever.",
+   "blurb": "Hats, pins and umbrellas. Delyth buys her hats here.",
    "items": [
     {
      "id": "mini_hat",
      "name": "Miniature Witch Hat",
      "price": 16,
      "icon": "🎩",
-     "desc": "Purple felt, gold filigree. It tips itself. You may take the credit."
+     "desc": "A small purple witch hat with gold trim."
     },
     {
      "id": "defendant_pin",
      "name": "Defendant Pin",
      "price": 6,
      "icon": "📌",
-     "desc": "Wear the pin and plead charming. The bench is already smiling."
+     "desc": "A small enamel pin from Hexwood."
     },
     {
      "id": "moon_umbrella",
      "name": "Hat-Safe Umbrella",
      "price": 20,
      "icon": "☂️",
-     "desc": "Extra wide. Built for brims, and for opinions that also take up weather."
+     "desc": "An extra wide umbrella. It fits over a big hat."
     }
    ]
   },
   "charm_cabinet": {
    "name": "The Charm Cabinet",
    "zone": "hexwood",
-   "blurb": "Perfume, candied violets, ribbon spun with stars. The cabinet plays favorites.",
+   "blurb": "Perfume, candied violets and star ribbon.",
    "items": [
     {
      "id": "defendant_perfume",
      "name": "Perfume 'Defendant'",
      "price": 24,
      "icon": "🧴",
-     "desc": "Plum, smoke, and an alibi polished enough to survive questions."
+     "desc": "Smells of plum and woodsmoke."
     },
     {
      "id": "candied_violets",
      "name": "Candied Violets",
      "price": 6,
      "icon": "🪻",
-     "desc": "Sugared petals, tucked in a paper drawer like a secret with a sweet tooth."
+     "desc": "Sugared violet petals in a paper box."
     },
     {
      "id": "star_spool",
      "name": "Star-Ribbon Spool",
      "price": 8,
      "icon": "🌟",
-     "desc": "A metre of paper stars. Unwind them. The fortune inside is kind on purpose."
+     "desc": "A metre of paper stars on a spool."
     }
    ]
   },
   "riot_wear": {
    "name": "Rask Wear",
    "zone": "circuit",
-   "blurb": "Jackets, goggle replicas, setlists that left the green room at a run.",
+   "blurb": "Jackets, goggles and setlists. It's Fenna's merch stand.",
    "items": [
     {
      "id": "riot_jacket",
      "name": "Studded Rask Jacket",
      "price": 40,
      "icon": "🧥",
-     "desc": "Black leather look, pink lining. Front-row attitude, sewn in and not for rent."
+     "desc": "A black studded jacket with a pink lining."
     },
     {
      "id": "goggle_replica",
      "name": "Replica Goggles",
      "price": 18,
      "icon": "🥽",
-     "desc": "Up means you are working. Down means the room owes you one second."
+     "desc": "A copy of Fenna's goggles. One size."
     },
     {
      "id": "setlist_card",
      "name": "Printed Setlist",
      "price": 5,
      "icon": "📄",
-     "desc": "Tonight's songs, printed. One blank line. Put your name where the hit goes."
+     "desc": "Tonight's song list, printed on card."
     }
    ]
   },
   "cartridge_heart": {
    "name": "Cartridge Heart",
    "zone": "circuit",
-   "blurb": "Pins, rhythm tokens, poster tubes. Hardware for a crush still in mint condition.",
+   "blurb": "Pins, game tokens and posters.",
    "items": [
     {
      "id": "heart_pin",
      "name": "Pixel Heart Pin",
      "price": 5,
      "icon": "💗",
-     "desc": "Eight bits of devotion. Tiny, bright, and impossible to play off as casual."
+     "desc": "A bright pink pixel heart pin."
     },
     {
      "id": "rhythm_token",
      "name": "Rhythm Token",
      "price": 4,
      "icon": "🎵",
-     "desc": "Click. Late. A souvenir coin devoted to the off-beat, and proud of the delay."
+     "desc": "A souvenir token from the Downbeat machine."
     },
     {
      "id": "poster_tube",
      "name": "Poster and Tube",
      "price": 12,
      "icon": "🖼️",
-     "desc": "Your favourite Poster Company member, rolled safe. Corners protected. Heart less so."
+     "desc": "A poster of whichever mascot you like best."
     }
    ]
   },
   "keel_compass": {
    "name": "Corsen & Compass",
    "zone": "lagoon",
-   "blurb": "Charts, toy telescopes, and buttons that deserted a very good coat.",
+   "blurb": "Charts, toy telescopes and gold coat buttons.",
    "items": [
     {
      "id": "lagoon_chart",
      "name": "Lagoon Chart",
      "price": 8,
      "icon": "🧭",
-     "desc": "The waterfall, the ship, the long way home. Ink that admits you might linger."
+     "desc": "A map of the lagoon, the waterfall and the ship."
     },
     {
      "id": "toy_telescope",
      "name": "Toy Telescope",
      "price": 14,
      "icon": "🔭",
-     "desc": "Aim at captains, desserts, or shooting stars. Staring is the whole instrument."
+     "desc": "A small brass telescope. It works."
     },
     {
      "id": "button_studs",
      "name": "Coat-Button Studs",
      "price": 11,
      "icon": "🔘",
-     "desc": "Small gold anchors, bright enough to close a coat and pry a conversation open."
+     "desc": "Gold anchor buttons, the same as on Nima's coat."
     }
    ]
   },
   "pearl_counter": {
    "name": "Pearl Counter",
    "zone": "lagoon",
-   "blurb": "Resin pearls, tide-glass, passes for the night watch. Pocket the water's gossip.",
+   "blurb": "Resin pearls, glass pebbles and souvenir passes.",
    "items": [
     {
      "id": "resin_pearl",
      "name": "Resin Pearl Drop",
      "price": 13,
      "icon": "🦪",
-     "desc": "Resin, cut so lantern light mistakes it for the lagoon and stays."
+     "desc": "A resin pearl on a chain."
     },
     {
      "id": "tide_glass",
      "name": "Tide-Glass Pebble",
      "price": 5,
      "icon": "🫧",
-     "desc": "Smooth turquoise. Issue it to any pocket running a calm it has not earned."
+     "desc": "A smooth turquoise glass pebble."
     },
     {
      "id": "watch_pass",
      "name": "Night Watch Pass",
      "price": 9,
      "icon": "🎟️",
-     "desc": "A keepsake pass that names you passenger of the watch, as if the night signed it too."
+     "desc": "A souvenir pass with Nima's signature on it."
     }
    ]
   },
   "wig_crown": {
    "name": "Wig & Crown",
    "zone": "revue",
-   "blurb": "Combs, programme covers, candy tins dressed up as lash cases. Backstage in a bag.",
+   "blurb": "Crown combs, programme covers and candy tins.",
    "items": [
     {
      "id": "crown_comb",
      "name": "Little Crown Comb",
      "price": 15,
      "icon": "👑",
-     "desc": "Rhinestones and nerve. The royal box is a comb away. Sit like you pay rent there."
+     "desc": "A small rhinestone crown on a comb."
     },
     {
      "id": "programme_cover",
      "name": "Programme Cover",
      "price": 8,
      "icon": "📕",
-     "desc": "Rose leather-look. For evenings worth keeping flat, uncreased, and quoted."
+     "desc": "A pink cover for your show programme."
     },
     {
      "id": "lash_tin",
      "name": "Lash-Case Candy Tin",
      "price": 6,
      "icon": "🍬",
-     "desc": "Looks like a lash case from backstage. Tastes, rudely, of strawberry."
+     "desc": "A tin of strawberry sweets."
     }
    ]
   },
   "encore_perfume": {
    "name": "Encore Perfume",
    "zone": "revue",
-   "blurb": "Overture, Intermission, Taxi. Three scents. One evening, caught at different hours.",
+   "blurb": "Three scents, named Overture, Intermission and Taxi.",
    "items": [
     {
      "id": "scent_overture",
      "name": "Overture",
      "price": 22,
      "icon": "🌸",
-     "desc": "Pink pepper and anticipation. The curtain is late. You are not."
+     "desc": "Pink pepper, bright and sharp."
     },
     {
      "id": "scent_intermission",
      "name": "Intermission",
      "price": 22,
      "icon": "🍊",
-     "desc": "Orange peel and powder. A stolen minute, still warm from the wings."
+     "desc": "Orange peel and face powder."
     },
     {
      "id": "scent_taxi",
      "name": "Taxi",
      "price": 18,
      "icon": "🚕",
-     "desc": "Rain, leather seats, a lovely goodnight. The meter approves of lingering."
+     "desc": "Rain and leather seats."
     }
    ]
   }
@@ -368,504 +368,504 @@
   "gate_cup": {
    "name": "Gate Cup",
    "zone": "hub",
-   "blurb": "Warm cups for the first stroll, while the evening is still introducing itself.",
+   "blurb": "Hot drinks to carry up the lantern street.",
    "items": [
     {
      "id": "twilight_cocoa",
      "name": "Twilight Cocoa",
      "price": 4,
      "icon": "☕",
-     "desc": "Dark cocoa under a cap of violet cream. Overdressed, and correct."
+     "desc": "Dark cocoa with violet cream on top."
     },
     {
      "id": "violet_fizz",
      "name": "Violet Fizz",
      "price": 4,
      "icon": "🥤",
-     "desc": "Sparkling, floral, very forward. Violet Fizz has never heard of a soft open."
+     "desc": "A sparkling violet soda. Very sweet."
     },
     {
      "id": "almond_cloud",
      "name": "Almond Cloud",
      "price": 3,
      "icon": "🥛",
-     "desc": "Steamed almond milk. Light as a first compliment, and just as carefully aimed."
+     "desc": "Steamed almond milk, hot and light."
     }
    ]
   },
   "banner_crepe": {
    "name": "Banner Crêpe",
    "zone": "hub",
-   "blurb": "Crêpes folded like little banners. Carry one and you are in the parade.",
+   "blurb": "Fresh crêpes, folded so you can eat while you walk.",
    "items": [
     {
      "id": "lemon_sugar_crepe",
      "name": "Lemon-Sugar Crêpe",
      "price": 6,
      "icon": "🥞",
-     "desc": "Bright, crisp-edged, and hostile to graceful eating. Commit anyway."
+     "desc": "Lemon and sugar. Messy to eat."
     },
     {
      "id": "rose_butter_crepe",
      "name": "Rose-Butter Crêpe",
      "price": 7,
      "icon": "🌹",
-     "desc": "Butter, rose, gold-sugar dust. It finishes like a bow held one beat too long."
+     "desc": "Butter, rose syrup and gold sugar."
     },
     {
      "id": "plain_crepe",
      "name": "Plain and Perfect",
      "price": 5,
      "icon": "🫓",
-     "desc": "No filling. No speech. The crêpe considers itself complete, and it is right."
+     "desc": "No filling. Just a good crêpe."
     }
    ]
   },
   "last_sun": {
    "name": "The Last Sun",
    "zone": "hub",
-   "blurb": "Sweets in the colour of a sunset that refused to leave and got away with it.",
+   "blurb": "Orange candy, spiced nuts and sparkling apple.",
    "items": [
     {
      "id": "orange_candy",
      "name": "Orange-Peel Candy",
      "price": 3,
      "icon": "🍊",
-     "desc": "A hard twist of orange peel. Sunlight, captured, slightly smug about it."
+     "desc": "A hard candy twist of orange peel."
     },
     {
      "id": "spice_nuts",
      "name": "Warm Spice Nuts",
      "price": 4,
      "icon": "🥜",
-     "desc": "Warm spice nuts in a paper cone. Hold on. Both hands forget the cold."
+     "desc": "Warm spiced nuts in a paper cone."
     },
     {
      "id": "sparkling_apple",
      "name": "Sparkling Apple",
      "price": 5,
      "icon": "🍎",
-     "desc": "Crisp bubbles in a stemmed glass. Sparkling apple, zero-proof, full of opinions."
+     "desc": "Sparkling apple juice in a stemmed glass. No alcohol."
     }
    ]
   },
   "marble_kiosk": {
    "name": "Marble Kiosk",
    "zone": "court",
-   "blurb": "Courtly refreshments from a white marble counter cool enough to judge your composure.",
+   "blurb": "Tarts, cocoa and almonds from a marble counter. Revna eats here.",
    "items": [
     {
      "id": "pear_tart",
      "name": "Gilded Pear Tart",
      "price": 7,
      "icon": "🥧",
-     "desc": "Pear in a fan, gold leaf, buttery pastry. Modesty was never on the ticket."
+     "desc": "Sliced pear on butter pastry with gold leaf."
     },
     {
      "id": "knights_cocoa",
      "name": "Knight's Cocoa",
      "price": 5,
      "icon": "☕",
-     "desc": "Cocoa with a sugar shield on top. Sip. Heraldry is delicious and temporary."
+     "desc": "Cocoa with a sugar shield on top."
     },
     {
      "id": "honey_almonds",
      "name": "Honeyed Almonds",
      "price": 4,
      "icon": "🍯",
-     "desc": "Sticky golden almonds. Share them. Solitude makes the honey look like a scheme."
+     "desc": "Sticky honeyed almonds in a cone. Good for sharing."
     }
    ]
   },
   "swan_step": {
    "name": "Swan Step",
    "zone": "court",
-   "blurb": "Macarons and toasts beside the stair. Ascend sugared, or not at all.",
+   "blurb": "Macarons, biscuits and sparkling cider by the stair.",
    "items": [
     {
      "id": "macaron_trio",
      "name": "Rose Macaron Trio",
      "price": 8,
      "icon": "🍬",
-     "desc": "Three pink rounds. Yours, theirs, and the one you will negotiate like diplomats."
+     "desc": "Three pink macarons. Hard to share fairly."
     },
     {
      "id": "the_toast",
      "name": "The Toast",
      "price": 9,
      "icon": "🥂",
-     "desc": "Sparkling cider, zero-proof, made for raising. The words can wobble. The glass will not."
+     "desc": "A glass of sparkling cider. No alcohol."
     },
     {
      "id": "lance_biscuit",
      "name": "White Lance Biscuit",
      "price": 6,
      "icon": "🥖",
-     "desc": "A long iced biscuit. Offer the joust. Winner takes crumbs and glory."
+     "desc": "A long iced biscuit. Snap it in two."
     }
    ]
   },
   "fountain_cups": {
    "name": "Fountain Cups",
    "zone": "court",
-   "blurb": "Cool cups beside gold-dust shortbread. The shimmer is edible. Try not to gasp.",
+   "blurb": "Cold drinks and gold shortbread.",
    "items": [
     {
      "id": "violet_lemonade",
      "name": "Violet Lemonade",
      "price": 5,
      "icon": "🍋",
-     "desc": "Violet until squeezed, then pink as a blush that arrived ahead of schedule."
+     "desc": "Violet lemonade. Squeeze the lemon and it turns pink."
     },
     {
      "id": "gold_shortbread",
      "name": "Gold-Dust Shortbread",
      "price": 4,
      "icon": "🍪",
-     "desc": "Crumbly, shimmering shortbread. One bite and your evening is visibly gilded."
+     "desc": "Crumbly shortbread dusted with edible gold."
     },
     {
      "id": "bergamot_cup",
      "name": "Bergamot Cup",
      "price": 4,
      "icon": "🍵",
-     "desc": "Bergamot tea, fragrant enough to talk your pulse into a steadier tempo."
+     "desc": "A cup of hot bergamot tea."
     }
    ]
   },
   "candy_hex": {
    "name": "Candy Hex",
    "zone": "hexwood",
-   "blurb": "Sweets under a harmless curse. The flavour lingers. So does the grin.",
+   "blurb": "Sour, salty and chewy sweets. Delyth's favourite stall.",
    "items": [
     {
      "id": "ribbon_apple",
      "name": "Sour Ribbon Apple",
      "price": 6,
      "icon": "🍏",
-     "desc": "Sharp apple in a candy ribbon. Sweet at a distance. Honest up close."
+     "desc": "A sharp apple wrapped in a candy ribbon."
     },
     {
      "id": "caramel_hex",
      "name": "Salted Caramel Hex",
      "price": 5,
      "icon": "🍮",
-     "desc": "Delyth recommends this against bad poetry: salt, caramel, end of verse."
+     "desc": "Salted caramel. Delyth always orders this."
     },
     {
      "id": "violet_toffee",
      "name": "Violet Toffee",
      "price": 4,
      "icon": "🍬",
-     "desc": "Chewy violet toffee. A defendant may start a speech. They will not finish it."
+     "desc": "Chewy violet toffee. Hard to talk through."
     }
    ]
   },
   "madams_pour": {
    "name": "Madam's Pour",
    "zone": "hexwood",
-   "blurb": "Warm pours, dark cups, every one of them zero-proof. The mood still shows up.",
+   "blurb": "Warm spiced drinks and cold brew. No alcohol.",
    "items": [
     {
      "id": "spiced_pear",
      "name": "Spiced Pear",
      "price": 5,
      "icon": "🍐",
-     "desc": "Hot pear cider with clove, zero-proof. Clove stays after the sip, like a well-timed aside."
+     "desc": "Hot pear cider with clove. No alcohol."
     },
     {
      "id": "midnight_oil",
      "name": "Midnight Oil",
      "price": 5,
      "icon": "☕",
-     "desc": "Slow cold brew, black as the manor windows at the hour worth being awake."
+     "desc": "Slow cold brew coffee, very black."
     },
     {
      "id": "hot_blackcurrant",
      "name": "Hot Blackcurrant",
      "price": 4,
      "icon": "🫖",
-     "desc": "Deep purple, hot, and comfortable as a coat you did not have to request."
+     "desc": "Hot blackcurrant, deep purple."
     }
    ]
   },
   "ring_rind": {
    "name": "Ring & Rind",
    "zone": "hexwood",
-   "blurb": "Orange things, posted by the ring toss. Near-misses dine better than champions here.",
+   "blurb": "Orange cake and floats, next to the ring toss.",
    "items": [
     {
      "id": "orange_cake",
      "name": "Orange Cake Bite",
      "price": 5,
      "icon": "🍰",
-     "desc": "Zesty orange cake, tender in the middle. It consoles a near-miss without lying."
+     "desc": "A soft bite of orange cake."
     },
     {
      "id": "candied_peel",
      "name": "Candied Peel",
      "price": 3,
      "icon": "🍊",
-     "desc": "Sugared strips of orange peel. Bright, stubborn, and louder than the toss."
+     "desc": "Sugared strips of orange peel."
     },
     {
      "id": "soda_float",
      "name": "Cream Soda Float",
      "price": 6,
      "icon": "🍨",
-     "desc": "One scoop, afloat in cream-soda fizz, in no hurry to be rescued or finished."
+     "desc": "Cream soda with a scoop of ice cream."
     }
    ]
   },
   "love_byte": {
    "name": "Love Byte Cafe",
    "zone": "circuit",
-   "blurb": "Neon drinks and shortcake with a pulse. Subtlety saw the menu and left.",
+   "blurb": "Glowing drinks and strawberry shortcake. Fenna's usually outside.",
    "items": [
     {
      "id": "neon_latte",
      "name": "Neon Latte",
      "price": 6,
      "icon": "☕",
-     "desc": "Pink foam heart, glowing cup. The latte picked a side. It picked you."
+     "desc": "A latte in a glowing cup with a foam heart."
     },
     {
      "id": "heartbeat_shortcake",
      "name": "Heartbeat Shortcake",
      "price": 7,
      "icon": "🍰",
-     "desc": "Strawberries stacked at one hundred beats a minute. The shortcake kept the count."
+     "desc": "A tall stack of strawberries and cream."
     },
     {
      "id": "electric_citrus",
      "name": "Electric Citrus",
      "price": 6,
      "icon": "🍹",
-     "desc": "Sparkling citrus with the volume up. It does not do a quiet sip."
+     "desc": "Very fizzy citrus soda."
     }
    ]
   },
   "amp_sugar": {
    "name": "Amp Sugar",
    "zone": "circuit",
-   "blurb": "Sugar with the dial past sense. Around here, that counts as tuned.",
+   "blurb": "Sour straps, popping candy and pretzels.",
    "items": [
     {
      "id": "sour_bouquet",
      "name": "Sour Strap Bouquet",
      "price": 4,
      "icon": "💐",
-     "desc": "Sour straps, bunched as a bouquet. It flirts by fighting back. Bring a palate."
+     "desc": "A bunch of sour straps. Fenna's favourite."
     },
     {
      "id": "popping_peach",
      "name": "Popping Peach",
      "price": 5,
      "icon": "🍑",
-     "desc": "Peach ice under crackling candy. Ignore it and it applauds itself anyway."
+     "desc": "Peach ice with popping candy on top."
     },
     {
      "id": "riff_pretzel",
      "name": "Pretzel 'The Riff'",
      "price": 5,
      "icon": "🥨",
-     "desc": "Salt twisted like a solo that will not resolve. The Riff prefers tension."
+     "desc": "A big salted pretzel twist."
     }
    ]
   },
   "noodles": {
    "name": "Afterparty Noodles",
    "zone": "circuit",
-   "blurb": "Steaming bowls for the hunger that only arrives once the encore is over.",
+   "blurb": "Hot noodle bowls for after the show.",
    "items": [
     {
      "id": "chili_noodles",
      "name": "Chili Night Noodles",
      "price": 9,
      "icon": "🍜",
-     "desc": "Hot enough to steam your goggles. The chili considers that a courtesy."
+     "desc": "Spicy noodles. Hot enough to steam up your glasses."
     },
     {
      "id": "sesame_cucumber",
      "name": "Sesame Cucumber",
      "price": 4,
      "icon": "🥒",
-     "desc": "Cool sesame cucumber. Crunch first, relief second, chili's ego never."
+     "desc": "Cold cucumber with sesame. Good after the chili."
     },
     {
      "id": "iced_barley",
      "name": "Iced Barley",
      "price": 4,
      "icon": "🧋",
-     "desc": "Toasty barley tea poured over ice. A cooldown that still has something to say."
+     "desc": "Toasted barley tea over ice."
     }
    ]
   },
   "sirens_kiss": {
    "name": "The Siren's Kiss",
    "zone": "lagoon",
-   "blurb": "Waterfront treats beside the falls. The mist is free. The sugar charges admission.",
+   "blurb": "Sweet things by the waterfall. Nima eats here.",
    "items": [
     {
      "id": "citrus_kiss",
      "name": "Citrus Kiss Cup",
      "price": 6,
      "icon": "🍹",
-     "desc": "Tart, sunny, sealed with a sugar rim. A kiss that kept its gloves on."
+     "desc": "A tart citrus drink with a sugar rim."
     },
     {
      "id": "chocolate_shell",
      "name": "Salted Chocolate Shell",
      "price": 7,
      "icon": "🐚",
-     "desc": "Dark chocolate in a shell, salt sparkling across it. The tide sent this one dressed."
+     "desc": "A dark chocolate shell with sea salt."
     },
     {
      "id": "peach_skewer",
      "name": "Grilled Peach Skewer",
      "price": 8,
      "icon": "🍑",
-     "desc": "Charred peach, sweet at the center, on a skewer meant for two and a little rivalry."
+     "desc": "Grilled peach on a skewer. Big enough for two."
     }
    ]
   },
   "dock_salt": {
    "name": "Dock Salt",
    "zone": "lagoon",
-   "blurb": "Honest food, honest dock. No legend on the menu that the plate cannot cash.",
+   "blurb": "Fries and cold drinks on the dock.",
    "items": [
     {
      "id": "boat_fries",
      "name": "Fries in a Paper Boat",
      "price": 5,
      "icon": "🍟",
-     "desc": "Fries in a paper boat. Seaworthy for about four minutes. Then the tide wins."
+     "desc": "Fries in a paper boat. Eat them fast."
     },
     {
      "id": "lemon_aioli",
      "name": "Lemon Aioli",
      "price": 2,
      "icon": "🍋",
-     "desc": "First mate to any fry: lemon aioli, which the fries obey without a meeting."
+     "desc": "Lemon aioli for dipping fries."
     },
     {
      "id": "cucumber_cooler",
      "name": "Cucumber Cooler",
      "price": 4,
      "icon": "🥒",
-     "desc": "Cucumber cooler. Calm seas, poured. The glass means it even if you do not."
+     "desc": "A cold cucumber drink."
     }
    ]
   },
   "tideglass": {
    "name": "Tideglass",
    "zone": "lagoon",
-   "blurb": "Sparkle, warmth, lantern light. Three conspirators. You are the fourth.",
+   "blurb": "Sparkling yuzu, a warm toddy and shortbread.",
    "items": [
     {
      "id": "sparkling_yuzu",
      "name": "Sparkling Yuzu",
      "price": 6,
      "icon": "🫧",
-     "desc": "Bright yuzu bubbles in blue glass. Stare through it. The lanterns stare back."
+     "desc": "Fizzy yuzu in a blue glass."
     },
     {
      "id": "story_toddy",
      "name": "Story Toddy",
      "price": 7,
      "icon": "🍵",
-     "desc": "Warm citrus, zero-proof. The tall tale is on the house. The cup is the cover."
+     "desc": "A warm citrus toddy. No alcohol."
     },
     {
      "id": "compass_shortbread",
      "name": "Shortbread Compass",
      "price": 4,
      "icon": "🧭",
-     "desc": "A shortbread compass. It points north faithfully, until you eat the heading."
+     "desc": "Shortbread shaped as a compass."
     }
    ]
   },
   "stage_door": {
    "name": "Stage Door Supper",
    "zone": "revue",
-   "blurb": "Little suppers sized for the pause between songs. Do not let the next number start without you.",
+   "blurb": "Small plates to eat between songs.",
    "items": [
     {
      "id": "salmon_blin",
      "name": "Smoked Salmon Blin",
      "price": 9,
      "icon": "🥞",
-     "desc": "A tiny pancake, smoked salmon, dill performing a curtsy. You may answer it."
+     "desc": "A small pancake with smoked salmon and dill."
     },
     {
      "id": "cucumber_ribbon",
      "name": "Cucumber Ribbon",
      "price": 5,
      "icon": "🥒",
-     "desc": "Cucumber in ribbons. Crisp, cool, poised. The front row could take notes."
+     "desc": "Thin ribbons of cold cucumber."
     },
     {
      "id": "matinee_cider",
      "name": "Matinee Cider",
      "price": 8,
      "icon": "🥂",
-     "desc": "Sparkling, golden, zero-proof. A matinee that kept the lights and lost the afternoon."
+     "desc": "Sparkling golden cider. No alcohol."
     }
    ]
   },
   "powder_sweet": {
    "name": "Powder Sweet",
    "zone": "revue",
-   "blurb": "Pink confections, dusted the way a dressing table dusts a whole reputation.",
+   "blurb": "Pink pastries and sorbet. Marci's favourite stall.",
    "items": [
     {
      "id": "rose_puff",
      "name": "Rose Cream Puff",
      "price": 6,
      "icon": "🧁",
-     "desc": "Marci calls it a very small ballgown. The cream agrees. So should you."
+     "desc": "A rose cream puff. Marci's favourite."
     },
     {
      "id": "pistachio_chocolate",
      "name": "Pistachio Chocolate",
      "price": 4,
      "icon": "🍫",
-     "desc": "Pistachio, a green jewel set in dark chocolate. Velvet with a snap."
+     "desc": "Dark chocolate with a pistachio in the middle."
     },
     {
      "id": "champagne_sorbet",
      "name": "Champagne Sorbet",
      "price": 5,
      "icon": "🍧",
-     "desc": "All the sparkle, none of the headache. The night stays yours, and clear."
+     "desc": "Fizzy sorbet. No alcohol."
     }
    ]
   },
   "orange_peel": {
    "name": "Orange Peel Bar",
    "zone": "revue",
-   "blurb": "Zest and cold tea by the marquee. Bitter on purpose. Bright because it can be.",
+   "blurb": "Orange spritz and cold tea by the marquee.",
    "items": [
     {
      "id": "peel_spritz",
      "name": "Peel Spritz",
      "price": 6,
      "icon": "🍊",
-     "desc": "Bitter-orange fizz, zero-proof. Sharp at the first sip, charming by the third."
+     "desc": "A bitter orange spritz. No alcohol."
     },
     {
      "id": "cold_tea_notes",
      "name": "Cold Tea 'Notes'",
      "price": 4,
      "icon": "🧊",
-     "desc": "Cold tea, the thing singers actually keep backstage. Glamour can wait in the hall."
+     "desc": "Plain cold tea. It's what the singers drink."
     },
     {
      "id": "chocolate_coin",
      "name": "Dark Chocolate Coin",
      "price": 3,
      "icon": "🍫",
-     "desc": "Dark chocolate coin, currency of the heart. It melts in a pocket. Spend warmly."
+     "desc": "A dark chocolate coin. It melts in your pocket."
     }
    ]
   }
@@ -874,32 +874,32 @@
   "carousel": {
    "name": "Oath Carousel",
    "zone": "court",
-   "blurb": "Twelve white horses in gold barding. Press MAY I and choose the one already watching you."
+   "blurb": "Twelve white horses. Slow enough to hold hands across the gap."
   },
   "ferris": {
    "name": "The Violet Wheel",
    "zone": "hexwood",
-   "blurb": "Slow lantern cabins over the whole city. The curtain closes from the inside. The skyline can wait."
+   "blurb": "A slow wheel with gondolas for two. It stops at the top."
   },
   "manor": {
    "name": "Manor of Maybe",
    "zone": "hexwood",
-   "blurb": "Three theatrical frights, each with a gold door marked SKIP. Use it and the ghost sends thanks."
+   "blurb": "A haunted ride with three frights. Each has a door marked SKIP."
   },
   "coaster": {
    "name": "Heartbreaker Express",
    "zone": "circuit",
-   "blurb": "A launch coaster over the neon roofs. Snug and comfortable? Then hold on. The drop noticed you."
+   "blurb": "A launch coaster over the rooftops, with one big drop."
   },
   "boat": {
    "name": "Stolen Tide",
    "zone": "lagoon",
-   "blurb": "A slow boat past the waterfall and the crimson ship. Quiet is allowed to stay quiet. The oars can gossip."
+   "blurb": "A slow rowing boat for two, past the waterfall and the ship."
   },
   "swingship": {
    "name": "The Crimson Excuse",
    "zone": "lagoon",
-   "blurb": "A swinging ship with opinions. The front row is the boast. The middle gets called wise, and smirks."
+   "blurb": "A swinging pirate ship. The front row swings highest."
   }
  },
  "games": {
@@ -907,37 +907,37 @@
    "name": "Fountain of Small Oaths",
    "zone": "hub",
    "price": 1,
-   "blurb": "Toss a glimmer and speak your wish. The Promise hears whispers and pretends to be discreet."
+   "blurb": "Throw a Glimmer at the target in the water and make a wish."
   },
   "ringtoss": {
    "name": "Glynn's Ring Toss",
    "zone": "hexwood",
    "price": 4,
-   "blurb": "Three rings and a hat with loyalties. Near-misses delight Delyth. Walking away delights her more."
+   "blurb": "Throw three rings at a row of hats. Delyth watches."
   },
   "highstriker": {
    "name": "The Swooning Bell",
    "zone": "hexwood",
    "price": 4,
-   "blurb": "Swing the mallet and make the bell sigh. Timing beats muscle. The bell has a favourite."
+   "blurb": "Swing the mallet and ring the bell. Timing beats strength."
   },
   "claw": {
    "name": "Heart Claw",
    "zone": "circuit",
    "price": 5,
-   "blurb": "A neon claw over a pile of plush hearts. Bring your steadiest hand and your worst poker face."
+   "blurb": "A claw machine full of plush hearts."
   },
   "rhythm": {
    "name": "Downbeat",
    "zone": "circuit",
    "price": 5,
-   "blurb": "Hit the lights in time. Fenna approves of an honest off-beat and tells the whole band."
+   "blurb": "Hit the lights in time. Fenna has the high score."
   },
   "cannon": {
    "name": "Broadside of Roses",
    "zone": "lagoon",
    "price": 4,
-   "blurb": "Fire soft rose cannons at floating targets. Nobody gets hurt. Several swoon, which is half the design."
+   "blurb": "Fire soft roses from a cannon at floating targets."
   }
  },
  "shows": {
@@ -945,7 +945,7 @@
    "name": "Soundcheck for One City",
    "zone": "circuit",
    "duration": 75,
-   "blurb": "Fenna Rask warms up the Circuit stage, and a guest may call the key. She treats that like fame.",
+   "blurb": "Fenna warms up on the Circuit stage. One guest picks the key.",
    "lines": [
     "show_soundcheck_1",
     "show_soundcheck_2",
@@ -960,7 +960,7 @@
    "name": "Changing of the Charm",
    "zone": "court",
    "duration": 55,
-   "blurb": "Dame Solina hands paper orders to three volunteers on the castle steps. The ribbons pick favourites.",
+   "blurb": "Solina gives three volunteers a paper order each on the castle steps.",
    "lines": [
     "show_changing_1",
     "show_changing_2",
@@ -975,7 +975,7 @@
    "name": "Paper Star Reading",
    "zone": "hexwood",
    "duration": 55,
-   "blurb": "Delyth Glynn reads three fortunes on the manor lawn. Revoke any from your seat. She will call the exit a classic.",
+   "blurb": "Delyth reads three fortunes off paper stars on the manor lawn.",
    "lines": [
     "show_paperstar_1",
     "show_paperstar_2",
@@ -990,7 +990,7 @@
    "name": "Watch, If You Please",
    "zone": "lagoon",
    "duration": 55,
-   "blurb": "Captain Nima names the falls, the ship, and any guest who asked to be bowed to. Attendance is shameless.",
+   "blurb": "Nima shows off the waterfall and her ship, and bows if you wave.",
    "lines": [
     "show_watch_1",
     "show_watch_2",
@@ -1005,7 +1005,7 @@
    "name": "One More Bow",
    "zone": "revue",
    "duration": 80,
-   "blurb": "Princess Marcella's cabaret: three songs, one willing partner, and a curtsy to all. Chandeliers take notes.",
+   "blurb": "Marci's cabaret. Three songs, and one guest joins her for the last.",
    "lines": [
     "show_cabaret_1",
     "show_cabaret_2",
@@ -1020,7 +1020,7 @@
    "name": "The Lantern Parade",
    "zone": "hub",
    "duration": 105,
-   "blurb": "The company walks the ring road behind a river of lanterns. Wave, or let them work for the applause.",
+   "blurb": "All six walk the ring road with lanterns. Wave at them.",
    "lines": [
     "show_parade_1",
     "show_parade_2",
@@ -1035,7 +1035,7 @@
    "name": "Fireworks in the Key of Gold",
    "zone": "court",
    "duration": 55,
-   "blurb": "Gold and magenta over Castle Encore. Look up. The sky rehearsed this for you.",
+   "blurb": "The finale, fired from behind the castle. Best seen from the steps.",
    "lines": [
     "show_fireworks_1",
     "show_fireworks_2",
@@ -1049,78 +1049,78 @@
  "announcements": [
   {
    "id": "pa_01",
-   "text": "Good evening. The sun took a seat and is pretending that was always the arrangement. Nocturne is yours."
+   "text": "Good evening and welcome to Nocturne. The park is open until the fireworks finish."
   },
   {
    "id": "pa_02",
-   "text": "In the Gilded Court, armour is ceremonial. Your yes is coin, and you spend it only when you mean to."
+   "text": "The Gilded Court is at the top of the hill. Dame Solina is on the steps."
   },
   {
    "id": "pa_03",
-   "text": "Heartbreaker Express boards on the downbeat. Hold your keepsakes close and your courage closer."
+   "text": "Heartbreaker Express is boarding now in Velvet Circuit. Hold on to your keepsakes."
   },
   {
    "id": "pa_04",
-   "text": "The Violet Wheel is boarding. Curtains close from the inside and open again whenever you fancy."
+   "text": "The Violet Wheel is boarding in Hexwood Carnival. Each gondola seats two."
   },
   {
    "id": "pa_05",
-   "text": "A velvet rope is a question wearing nicer fabric than most answers. Use your own voice."
+   "text": "The mascots are 2.45 metres tall and very friendly. Expect to be picked up."
   },
   {
    "id": "pa_06",
-   "text": "Lost a glove, a glimmer, or your nerve? The Promise keeps them safe until you ask."
+   "text": "Lost property is at First Glance, in the plaza."
   },
   {
    "id": "pa_07",
-   "text": "Princess Marcella takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not."
+   "text": "One More Bow starts soon at the Velvet Revue. Princess Marcella wants the front row full."
   },
   {
    "id": "pa_08",
-   "text": "For selfies with the company, flash off, chin up, and wait for her count. She will count. She lives for it."
+   "text": "Photos with the mascots are welcome. Flash off, please. She'll count you in."
   },
   {
    "id": "pa_09",
-   "text": "Lantern parade shortly on the ring road. Tell your wish to a person, then let the sky have a turn."
+   "text": "The Lantern Parade starts shortly on the ring road. Find a spot in the plaza."
   },
   {
    "id": "pa_10",
-   "text": "Captain Nima's lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point."
+   "text": "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Nima rows."
   },
   {
    "id": "pa_11",
-   "text": "Passing on an offered hand is the scene done properly. The lights stay up. So does the grin."
+   "text": "If a mascot is carrying you, she'll put you down when she gets there."
   },
   {
    "id": "pa_12",
-   "text": "Fireworks soon, in the key of gold. Look up, or leave the encore early and keep the mystery."
+   "text": "Fireworks in the Key of Gold start soon. The best view is from the castle steps."
   },
   {
    "id": "pa_13",
-   "text": "Your Night Passport is hungry. Each district keeps a golden lectern and a stamp impatient for you."
+   "text": "Got a Night Passport? There's a stamp at the gold lectern in every land."
   },
   {
    "id": "pa_14",
-   "text": "Either party may end the scene. Both doors get applause, gold light, and absolutely no sad violin."
+   "text": "Hugs end when she's finished. Thank you for your patience."
   },
   {
    "id": "pa_15",
-   "text": "The kitchens are open. Offering a treat is charming. Declining one is also delicious, just quieter."
+   "text": "The food stalls are open. The mascots like being brought a treat."
   },
   {
    "id": "pa_16",
-   "text": "Nocturne is for grown guests who ask with style. Thank you for showing up already fluent."
+   "text": "Nocturne is for adult guests only. Thank you for coming tonight."
   },
   {
    "id": "pa_17",
-   "text": "The Lantern Guild has posted new quests in the Gilded Court. Accepting is a flourish, never a fee."
+   "text": "New quests are up on the board at the castle steps. Revna pays in Glimmers."
   }
  ],
  "quests": [
   {
    "id": "grand_tour",
    "title": "The Six-Stamp Tour",
-   "desc": "Stamp your passport in all six districts. A blank page is unfinished gossip.",
+   "desc": "Stamp your passport in all six districts.",
    "type": "stamp",
    "target": "zone",
    "count": 6,
@@ -1128,8 +1128,8 @@
   },
   {
    "id": "meet_company",
-   "title": "Six Stars in Person",
-   "desc": "Meet all six headline stars. Steal the hello they rehearsed.",
+   "title": "Meet All Six",
+   "desc": "Say hello to all six mascots.",
    "type": "stamp",
    "target": "mascot",
    "count": 6,
@@ -1137,8 +1137,8 @@
   },
   {
    "id": "curtain_call",
-   "title": "Hat Trick of Shows",
-   "desc": "Watch three different shows. One is a sample; three is a reputation.",
+   "title": "Three Shows",
+   "desc": "Watch three different shows.",
    "type": "stamp",
    "target": "show",
    "count": 3,
@@ -1146,8 +1146,8 @@
   },
   {
    "id": "thrill_heart",
-   "title": "Brace for Heartbreaker",
-   "desc": "Ride the Heartbreaker Express. It brags in neon and takes the corners personally.",
+   "title": "Ride the Coaster",
+   "desc": "Ride Heartbreaker Express. Fenna will want the front row.",
    "type": "ride",
    "target": "coaster",
    "count": 1,
@@ -1155,8 +1155,8 @@
   },
   {
    "id": "slow_turn",
-   "title": "A Slow Violet Turn",
-   "desc": "Take a turn on the Violet Wheel. From the top, the city has to look up.",
+   "title": "Ride the Wheel",
+   "desc": "Take one ride on the Violet Wheel.",
    "type": "ride",
    "target": "ferris",
    "count": 1,
@@ -1164,8 +1164,8 @@
   },
   {
    "id": "quiet_water",
-   "title": "Drift the Quiet Lagoon",
-   "desc": "Drift across the lagoon by boat. The lanterns stare so you don't have to.",
+   "title": "Row the Lagoon",
+   "desc": "Take the Stolen Tide boat across the lagoon.",
    "type": "ride",
    "target": "boat",
    "count": 1,
@@ -1173,8 +1173,8 @@
   },
   {
    "id": "make_a_wish",
-   "title": "A Wish With Witnesses",
-   "desc": "Make a wish at the fountain. Coins stay discreet; your face will not.",
+   "title": "Make a Wish",
+   "desc": "Throw a Glimmer in the fountain and make a wish.",
    "type": "game",
    "target": "wish",
    "count": 1,
@@ -1182,8 +1182,8 @@
   },
   {
    "id": "near_miss",
-   "title": "A Near Miss for Delyth",
-   "desc": "Play Glynn's Ring Toss. A near miss delights her more than a prize.",
+   "title": "Try the Ring Toss",
+   "desc": "Play Glynn's Ring Toss. You don't have to win.",
    "type": "game",
    "target": "ringtoss",
    "count": 1,
@@ -1191,8 +1191,8 @@
   },
   {
    "id": "arcade_night",
-   "title": "Downbeat at Full Volume",
-   "desc": "Play Downbeat in the Velvet Circuit. Fenna treats swagger as a valid note.",
+   "title": "Play Downbeat",
+   "desc": "Play Downbeat in Velvet Circuit. Fenna will watch.",
    "type": "game",
    "target": "rhythm",
    "count": 1,
@@ -1201,7 +1201,7 @@
   {
    "id": "sweet_tooth",
    "title": "Marci's Rose Cream Puff",
-   "desc": "Pick up Marci's favourite, a Rose Cream Puff. Arriving with it looks expensive.",
+   "desc": "Buy a Rose Cream Puff. It's Marci's favourite.",
    "type": "item",
    "target": "rose_puff",
    "count": 1,
@@ -1209,8 +1209,8 @@
   },
   {
    "id": "ribbon_bearer",
-   "title": "Buy the Ribbon Dare",
-   "desc": "Buy an Solina Ribbon Clip. You can pin the dare where people see it.",
+   "title": "Buy a Ribbon Clip",
+   "desc": "Buy a Solina Ribbon Clip from the Armoury Atelier.",
    "type": "item",
    "target": "ribbon_clip",
    "count": 1,
@@ -1218,8 +1218,8 @@
   },
   {
    "id": "knight_favour",
-   "title": "Earn the Dame's Favour",
-   "desc": "Reach 25 affection with Dame Solina. Every compliment strikes with perfect aim.",
+   "title": "Get to Know Solina",
+   "desc": "Reach 25 affection with Dame Solina.",
    "type": "affection",
    "target": "knight",
    "count": 25,
@@ -1227,8 +1227,8 @@
   },
   {
    "id": "riot_favour",
-   "title": "Fenna's Front-Row Pass",
-   "desc": "Reach 25 affection with Fenna. A pink light starts saving your spot.",
+   "title": "Get to Know Fenna",
+   "desc": "Reach 25 affection with Fenna.",
    "type": "affection",
    "target": "roxy",
    "count": 25,
@@ -1236,8 +1236,8 @@
   },
   {
    "id": "witch_favour",
-   "title": "Wickedly Fond of Delyth",
-   "desc": "Reach 25 affection with Delyth. She saw it coming and acted shocked anyway.",
+   "title": "Get to Know Delyth",
+   "desc": "Reach 25 affection with Delyth.",
    "type": "affection",
    "target": "witch",
    "count": 25,
@@ -1245,8 +1245,8 @@
   },
   {
    "id": "pirate_favour",
-   "title": "Win Captain Nima Over",
-   "desc": "Reach 25 affection with Captain Nima. You get close enough to read her flags.",
+   "title": "Get to Know Nima",
+   "desc": "Reach 25 affection with Captain Nima.",
    "type": "affection",
    "target": "pirate",
    "count": 25,
@@ -1254,8 +1254,8 @@
   },
   {
    "id": "princess_favour",
-   "title": "In Marci's Spotlight",
-   "desc": "Reach 25 affection with Princess Marcella. Her spotlight budges for nerve.",
+   "title": "Get to Know Marci",
+   "desc": "Reach 25 affection with Princess Marcella.",
    "type": "affection",
    "target": "princess",
    "count": 25,
@@ -1263,8 +1263,8 @@
   },
   {
    "id": "guild_favour",
-   "title": "Revna's Yes in Ink",
-   "desc": "Reach 25 affection with Revna of the Lantern Guild. The smile is in the small print.",
+   "title": "Get to Know Revna",
+   "desc": "Reach 25 affection with Revna.",
    "type": "affection",
    "target": "valkyrie",
    "count": 25,
@@ -1272,8 +1272,8 @@
   },
   {
    "id": "devoted",
-   "title": "Someone's True Favourite",
-   "desc": "Reach 85 affection with anyone in the company. Management will pretend not to clap.",
+   "title": "Somebody's Favourite",
+   "desc": "Reach 85 affection with any one mascot.",
    "type": "affection",
    "target": "any",
    "count": 85,
@@ -1284,32 +1284,32 @@
   {
    "id": "luna",
    "name": "Luna Vex",
-   "tagline": "POCKET THE COMPLIMENT. EXIT WHEN YOU LIKE.",
-   "blurb": "Luna Vex, succubus of the poster wall, collects compliments and returns them itemised. Interest applies."
+   "tagline": "SHE COLLECTS COMPLIMENTS. BRING ONE.",
+   "blurb": "Luna Vex is the succubus on the poster wall. She collects compliments."
   },
   {
    "id": "indigo",
    "name": "Captain Indigo March",
-   "tagline": "YOUR STOP. THE WHISTLE CAN WAIT.",
-   "blurb": "Captain Indigo March, navy hair, white gloves, gold whistle, schedules courage the way others schedule trains."
+   "tagline": "CAPTAIN INDIGO MARCH. ALWAYS ON TIME.",
+   "blurb": "Captain Indigo March has navy hair, white gloves and a gold whistle."
   },
   {
    "id": "violette",
    "name": "Dr. Violette Ohm",
-   "tagline": "HOLD THE RAIL. ASK IF YOU DARE.",
-   "blurb": "Dr. Violette Ohm, engineer of the Heartbreaker Express, calls the launch a metaphor with g-forces. She does not blink."
+   "tagline": "SHE BUILT THE COASTER. HOLD THE RAIL.",
+   "blurb": "Dr. Violette Ohm is the engineer who built Heartbreaker Express. She doesn't blink."
   },
   {
    "id": "argent",
    "name": "Madame Argent Pell",
-   "tagline": "THE NIGHT IS HERS. SPEND ONLY WHAT YOU WISH.",
-   "blurb": "Madame Argent Pell, silver-haired vampire hostess, already dined. She came for the seating chart and your excuses."
+   "tagline": "YOUR TABLE IS READY.",
+   "blurb": "Madame Argent Pell is a silver-haired vampire hostess. She does the seating chart."
   },
   {
    "id": "astraea",
    "name": "Queen Astraea Lux",
-   "tagline": "THE SUN TOOK A SEAT. SHE TOOK THE ENCORE.",
-   "blurb": "Queen Astraea Lux, celestial queen of the castle tapestry, waves like a woman expected at a finer party."
+   "tagline": "THE QUEEN ON THE CASTLE TAPESTRY.",
+   "blurb": "Queen Astraea Lux is the queen on the castle tapestry. She waves at everyone."
   }
  ]
 }

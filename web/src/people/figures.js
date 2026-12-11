@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { webURL } from './util.js';
 
-const PARTS = ['body', 'legL', 'legR', 'armL', 'armR'];
+export const PARTS = ['body', 'legL', 'legR', 'armL', 'armR'];
 const PART_RE = /^(body|leg[LR]|arm[LR])_(\d+)$/;
 
 /** Copy of `source` with only position, normal and a flat vertex colour (times any existing one). */
@@ -28,7 +28,7 @@ function painted(source, color, matrix) {
   return g;
 }
 
-function fromGLB(scene) {
+export function fromGLB(scene) {
   scene.updateMatrixWorld(true);
   const found = new Map(); // index -> { part: node }
   scene.traverse((o) => {
@@ -117,12 +117,12 @@ function procedural() {
 // ---------------------------------------------------------------- skeleton and skin
 
 // order matches the baked file: every parent comes before its children
-const PARENT = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15];
+export const PARENT = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15];
 const [HIPS, SPINE, CHEST, NECK, HEAD] = [0, 1, 2, 3, 4];
 const ARM = { 1: [5, 6, 7], [-1]: [8, 9, 10] };
 const LEG = { 1: [11, 12, 13], [-1]: [14, 15, 16] };
 
-function skeleton(parts) {
+export function skeleton(parts) {
   const k = parts.armL.pivot.y / 1.425; // figures are built 1.78 m tall
   const sx = Math.abs(parts.armL.pivot.x);
   const hx = Math.abs(parts.legL.pivot.x);
@@ -139,7 +139,7 @@ const smooth = (lo, hi, x) => {
 };
 
 /** Two bones and the weight of the second, for one rest-pose vertex of one part. `h` is height / k. */
-function weigh(part, x, h) {
+export function weigh(part, x, h) {
   if (part === 'body') {
     if (h > 1.52) return [NECK, HEAD, smooth(1.52, 1.57, h)];
     if (h > 1.44) return [CHEST, NECK, smooth(1.47, 1.51, h)];
@@ -178,7 +178,7 @@ function skinned(parts, k) {
 // ---------------------------------------------------------------- poses
 
 /** Every frame of every clip, posed for one figure: texel pairs (rotation, translation) per bone. */
-function bakePoses(motion, { joints, k }, clearDeg) {
+export function bakePoses(motion, { joints, k }, clearDeg) {
   const clear = THREE.MathUtils.degToRad(clearDeg);
   const { meta, data } = motion;
   const bones = meta.bones.length;
@@ -246,7 +246,12 @@ function bakePoses(motion, { joints, k }, clearDeg) {
   return { data: out, bones, frames, texture };
 }
 
-async function loadMotion() {
+let motionCache = null;
+export function loadMotion() {
+  if (!motionCache) motionCache = readMotion();
+  return motionCache;
+}
+async function readMotion() {
   const [meta, buffer] = await Promise.all([
     fetch(webURL('assets/anim/guests_anim.json')).then((r) => r.json()),
     fetch(webURL('assets/anim/guests_anim.bin')).then((r) => r.arrayBuffer()),

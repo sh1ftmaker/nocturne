@@ -1,0 +1,50 @@
+{
+  "_note": "Settings for the voice pipeline. Paths are relative to voice/. Nothing here has been run on the GPU yet: the offload profiles are the audio.cpp authors' starting points (docs/models/fish_drama3.md), measured by them on a 96 GB card, not on a physical 24 GB card.",
+  "drama3": {
+    "runtime": "audio.cpp v0.9.8 (audiocpp_server, CUDA 12.8 build), family fish_drama3",
+    "gguf": "models/drama3-gguf/drama-3-backbone-8bit-experts-Q4_K_S.gguf",
+    "host": "127.0.0.1",
+    "port": 8035,
+    "model_id": "drama-3",
+    "threads": 12,
+    "context_length": 2048,
+    "profiles": [
+      {"name": "gpu24", "min_free_vram_mib": 22500, "moe_cpu_expert_layers": 4,  "moe_cpu_expert_mmap": true},
+      {"name": "gpu20", "min_free_vram_mib": 19000, "moe_cpu_expert_layers": 12, "moe_cpu_expert_mmap": true},
+      {"name": "gpu18", "min_free_vram_mib": 17000, "moe_cpu_expert_layers": 18, "moe_cpu_expert_mmap": true},
+      {"name": "gpu16", "min_free_vram_mib": 15000, "moe_cpu_expert_layers": 24, "moe_cpu_expert_mmap": true},
+      {"name": "gpu12", "min_free_vram_mib": 11000, "moe_cpu_expert_layers": 32, "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_window_frames": 32}
+    ],
+    "min_ram_available_mib": 12000,
+    "session_options": {
+      "fish_drama3.reference_cache_dir": "cache/audiocpp"
+    },
+    "request_options": {"temperature": 1.0, "top_p": 0.9, "top_k": 4097, "text_chunk_size": 400},
+    "frames_per_second": 21.5,
+    "sample_rate": 44100
+  },
+  "design": {
+    "model": "models/qwen3-tts-voicedesign",
+    "candidates_per_character": 6,
+    "language": "English"
+  },
+  "render": {"takes_per_line": 3, "seed_base": 1000},
+  "pick": {
+    "asr_model": "models/faster-whisper-large-v3",
+    "spk_model": "models/ecapa",
+    "max_wer": 0.2,
+    "min_speaker_sim": 0.45,
+    "max_internal_silence_s": 1.2,
+    "chars_per_second_range": [6, 26]
+  },
+  "master": {
+    "target_lufs": -16.0,
+    "ceiling_dbtp": -1.5,
+    "fade_ms": 10,
+    "trim_db": -45,
+    "pad_ms": 40,
+    "aac_bitrate": "80k",
+    "sample_rate": 44100
+  }
+}

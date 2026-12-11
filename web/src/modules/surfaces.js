@@ -1,6 +1,7 @@
-// Procedural canvas textures applied by material NAME, wet cobbles, animated water and waterfalls.
+// Procedural canvas textures applied by material NAME and wet cobbles. Water and waterfalls: web/src/water.
 // Other modules may call ctx.surfaces.apply(object3d) or ctx.surfaces.material(name).
 import * as THREE from 'three';
+import { upgradeWater, upgradeWaterfall } from '../water/legacy.js';
 
 // mirrors blender/scripts/nk.py: name: [colour, roughness, metalness, emissive, strength, alpha]
 const PALETTE = {
@@ -342,49 +343,6 @@ function wet(mat, amount) {
   mat.customProgramCacheKey = () => `nk-wet-${amount}`;
 }
 
-function water(mat) {
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uPuddle = uniforms.uPuddle;
-    worldVaryings(shader);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vNkWorld; varying vec3 vNkNormal; uniform float uTime; uniform sampler2D uPuddle;
-        float nkH(vec2 p) {
-          return texture2D(uPuddle, p * 0.11 + vec2(uTime * 0.016, uTime * 0.011)).r
-               + texture2D(uPuddle, p * 0.23 - vec2(uTime * 0.027, -uTime * 0.019)).r * 0.6;
-        }`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec2 nkP = vNkWorld.xz;
-        float nkC = nkH(nkP);
-        vec2 nkG = vec2(nkH(nkP + vec2(0.22, 0.0)) - nkC, nkH(nkP + vec2(0.0, 0.22)) - nkC);
-        if (abs(vNkNormal.y) > 0.6) normal = normalize((viewMatrix * vec4(-nkG.x * 2.6, 1.0, -nkG.y * 2.6, 0.0)).xyz);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float nkNet = pow(1.0 - abs(nkH(vNkWorld.xz * 2.1) - 0.8) * 2.4, 6.0);
-        totalEmissiveRadiance *= 0.45 + 0.5 * nkH(vNkWorld.xz * 0.6);
-        totalEmissiveRadiance += vec3(0.12, 0.55, 0.62) * max(nkNet, 0.0) * 0.55;`);
-  };
-  mat.customProgramCacheKey = () => 'nk-water';
-}
-
-function waterfall(mat) {
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uPuddle = uniforms.uPuddle;
-    worldVaryings(shader);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vNkWorld; varying vec3 vNkNormal; uniform float uTime; uniform sampler2D uPuddle;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float nkX = vNkWorld.x + vNkWorld.z;
-        float nkS = texture2D(uPuddle, vec2(nkX * 0.42, vNkWorld.y * 0.045 + uTime * 0.34)).r;
-        float nkT = texture2D(uPuddle, vec2(nkX * 0.97 + 0.3, vNkWorld.y * 0.11 + uTime * 0.62)).r;
-        float nkFoam = smoothstep(0.42, 0.78, nkS * 0.6 + nkT * 0.4);
-        totalEmissiveRadiance *= 0.22 + nkFoam * 1.15;
-        diffuseColor.a *= 0.4 + nkFoam * 0.75;`);
-  };
-  mat.customProgramCacheKey = () => 'nk-waterfall';
-}
-
 // ---------------------------------------------------------------- material library
 const materials = new Map();
 let textures = {};
@@ -426,7 +384,47 @@ function textureFor(name) {
   return t;
 }
 
-function material(name) {
+// The material library (web/src/materials, docs/materials/AUTHORING.md) owns the look of every surface it
+// knows by name; what it does not know, or everything if it is missing or fails, is drawn as below.
+let lib = null;
+const swapped = new Set(); // meshes drawn with a library material (their own is kept in userData.nkmOld)
+// the library's shader did not compile on this machine: every mesh gets back what the GLB (or the old code) gave it
+function restore() {
+  lib = null;
+  for (const o of swapped) {
+    const back = (m) => { const hit = o.userData.nkmOld?.find((p) => p[0] === m); return hit ? (legacy(baseName(hit[1]?.name)) || hit[1]) : m; };
+    o.material = Array.isArray(o.material) ? o.material.map(back) : back(o.material);
+    delete o.userData.nkWet;
+  }
+  swapped.clear();
+  // meshes other modules made with ctx.surfaces.material(name): the same surface, flat
+  const plain = new Map();
+  sceneRef?.traverse((o) => {
+    if (!o.isMesh) return;
+    const back = (m) => {
+      if (!m?.userData?.nkm) return m;
+      if (!plain.has(m)) plain.set(m, legacy(m.name) || new THREE.MeshStandardMaterial({ name: m.name, color: m.color, roughness: m.roughness, metalness: m.metalness }));
+      return plain.get(m);
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(back) : back(o.material);
+  });
+}
+let sceneRef = null;
+function fromLibrary(name, zone, old, local) {
+  if (!lib) return null;
+  try { return lib.resolve(name, zone, old, local); } catch (e) {
+    console.warn('[surfaces] material library switched off', e);
+    lib = null;
+    return null;
+  }
+}
+
+function material(name, zone = null) {
+  const hit = fromLibrary(name, zone, null, false);
+  return hit ? hit.material : legacy(name);
+}
+
+function legacy(name) {
   let m = materials.get(name);
   if (m) return m;
   const p = PALETTE[name];
@@ -466,8 +464,8 @@ function material(name) {
     m.depthWrite = false;
     m.side = THREE.DoubleSide;
   }
-  if (name === 'water') { water(m); m.color.set('#0f7f96'); m.depthWrite = true; m.opacity = 0.9; m.envMapIntensity = 0.7; }
-  if (name === 'waterfall') waterfall(m);
+  if (name === 'water') { upgradeWater(m); m.color.set('#0f7f96'); m.depthWrite = true; m.opacity = 0.9; m.envMapIntensity = 0.7; }
+  if (name === 'waterfall') upgradeWaterfall(m);
   materials.set(name, m);
   return m;
 }
@@ -481,21 +479,35 @@ function haze(name) {
   return materials.get(name);
 }
 
-function apply(root) {
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    const swap = (old) => {
-      const name = baseName(old?.name);
-      if (HAZE[name]) return haze(name);
-      const m = material(name);
-      if (m) return m;
-      if (old && old.isMeshStandardMaterial) {
-        if (old.emissiveIntensity > 3) old.emissiveIntensity = 3;
-      }
-      return old;
-    };
-    o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
-  });
+function apply(root, zone = null) {
+  const visit = (o, local) => {
+    if (o.name && o.name.startsWith('DYN__')) local = true; // moving parts keep their pattern in their own space
+    if (o.isMesh) {
+      const swap = (old) => {
+        const name = baseName(old?.name);
+        if (HAZE[name]) return haze(name);
+        const hit = fromLibrary(name, zone, old, local);
+        if (hit) {
+          try { lib.prepare(o, hit.role); } catch (e) { console.warn('[surfaces] material library: vertex data', e); }
+          swapped.add(o);
+          (o.userData.nkmOld ||= []).push([hit.material, old]);
+          if (hit.material.userData.nkWet && !o.userData.nkWet) o.userData.nkWet = hit.material.userData.nkWet; // modules/post.js wet mask
+          return hit.material;
+        }
+        const m = legacy(name);
+        if (m) return m;
+        if (old && old.isMeshStandardMaterial) {
+          if (old.emissiveIntensity > 3) old.emissiveIntensity = 3;
+          // COLOR_0 of a land is baked data for the library (occlusion, curvature, height), never a tint
+          if (lib && zone && old.vertexColors) { old.vertexColors = false; old.needsUpdate = true; }
+        }
+        return old;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    }
+    for (const c of o.children) visit(c, local);
+  };
+  visit(root, false);
   return root;
 }
 
@@ -526,8 +538,15 @@ export default {
   async init(ctx) {
     uniforms.uPuddle.value = puddleNoise();
     ctx.surfaces = { apply, material, uniforms, palette: PALETTE };
-    for (const root of Object.values(ctx.world.zoneRoots)) {
-      apply(root);
+    sceneRef = ctx.scene;
+    lib = ctx.materials?.enabled ? ctx.materials : null;
+    try { lib?.onFail(restore); } catch (e) { lib = null; }
+    try { lib?.setPuddle(uniforms.uPuddle.value); } catch (e) { lib = null; console.warn('[surfaces] material library switched off', e); }
+    for (const [zone, root] of Object.entries(ctx.world.zoneRoots)) {
+      apply(root, zone);
+      // skyline pieces (nk.sky(): the Court crag, towers) live in their own root: the same names, the same materials
+      const sky = ctx.scene.getObjectByName(`zone_${zone}_sky`);
+      if (sky) { try { apply(sky, zone); } catch (e) { console.warn('[surfaces] sky group', zone, e); } }
       root.updateMatrixWorld(true);
       // freeze static geometry; anything under a DYN__ node stays live
       const freeze = (o) => {

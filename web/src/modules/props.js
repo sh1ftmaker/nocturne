@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OUT2, OUT_SMALL, lodVariant } from '../core/lod.js';
 
-const CHUNK = 24; // metres: small enough that whole blocks of props leave the view frustum
+const CHUNK = 48; // metres: whole blocks of props still leave the view frustum; at 24 m most chunks held one or two props (a draw each per material)
 // Street furniture: fades out (dithered, core/lod.js) at the "small" distance of the quality preset and is
 // not part of the far lands. Everything else (trees, lamps, stalls, banners) is drawn up to the far boundary
 // and is in the far mesh beyond it. KEEP IN STEP with SMALL in blender/scripts/build_far.py.
@@ -106,7 +106,8 @@ function buildHalos(scene, points) {
       void main() {
         float r = length(vUv);
         float a = pow(max(0.0, 1.0 - r), 2.6);
-        gl_FragColor = vec4(vec3(1.0, 0.55, 0.2) * a * 0.55 * vA, 1.0);
+        // #ffd27a, a third of what it was: the lantern glass glows and blooms by itself (docs/light/AUTHORING.md)
+        gl_FragColor = vec4(vec3(1.0, 0.644, 0.194) * a * 0.19 * vA, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -188,9 +189,11 @@ export default {
       for (const m of list) chunk.centre.addScaledVector(m.pos, 1 / list.length);
       const sky = list[0].props.vis === 'sky';
       // what a prop gives way to: street furniture to nothing, the rest to its land's far mesh (if it has one)
-      const mode = sky ? 0 : chunk.small ? OUT_SMALL : vis.farZones.has(list[0].zone) ? OUT2 : 0;
+      // (in a land with a far version both go by that land's own far boundary: core/lod.js lodZone)
+      const far = !sky && vis.farZones.has(list[0].zone);
+      const mode = sky ? 0 : (chunk.small ? OUT_SMALL : 0) | (far ? OUT2 : 0);
       for (const part of library.get(name)) {
-        const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode), list.length);
+        const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode, far ? list[0].zone : undefined), list.length);
         list.forEach((m, i) => {
           q.setFromAxisAngle(Y, m.yaw);
           s.setScalar(m.props.scale || 1);
@@ -229,13 +232,13 @@ export default {
       for (const h of heads.get(m.id) || []) {
         const sc = m.props.scale || 1;
         const p = h.clone().multiplyScalar(sc).applyAxisAngle(Y, m.yaw).add(m.pos);
-        points.push({ x: p.x, y: p.y, z: p.z, s: (m.id === 'candelabra' ? 1.3 : 2.4) * sc, twin: m.id === 'lamp_double' });
+        points.push({ x: p.x, y: p.y, z: p.z, s: (m.id === 'candelabra' ? 0.45 : 0.6) * sc, candle: m.id === 'candelabra', twin: m.id === 'lamp_double' });
       }
     }
     if (points.length) buildHalos(ctx.scene, points);
     // every lamp head is a real light (core/lighting.js)
     for (const p of points) {
-      const candle = p.s < 2;
+      const candle = p.candle;
       ctx.lights?.add({ pos: p, color: candle ? '#ffb060' : '#ffbd72', intensity: candle ? 0.5 : p.twin ? 0.9 : 1.4, radius: candle ? 8 : 13 });
     }
     ctx.lampHeads = points;

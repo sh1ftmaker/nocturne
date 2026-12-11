@@ -1,7 +1,7 @@
 // The Crimson Excuse: a swinging pirate ship.
 import * as THREE from 'three';
 import {
-  TAU, clamp, lerp, smooth, v3, mesh, box, cyl, ball, stdMat, goldMat, glowSprite,
+  TAU, clamp, lerp, smooth, v3, UP, mesh, box, cyl, ball, stdMat, goldMat, glowSprite,
   markOf, nodeOf, thaw, localBox, onGround,
 } from './kit.js';
 
@@ -21,29 +21,52 @@ export function createSwingShip(ctx) {
   ctx.scene.add(root);
   const gold = goldMat();
 
-  const alongX = dyn?.props?.axis !== 'x'; // the hull lies along X when the axle runs along Z (Blender "y")
-  const axis = alongX ? v3(0, 0, 1) : v3(1, 0, 0);
-  const longDir = alongX ? v3(1, 0, 0) : v3(0, 0, 1);
-
+  // Which way the axle runs. The ship as first modelled (yaw 0) has it north-south with the hull lying
+  // east-west; the mark's yaw turns that about the vertical, as the capture tools do when a land turns the
+  // ship. A mark with only props.axis ('x' = axle east-west) is read as before. A model that disagrees with
+  // its mark is believed over it: the hull is longer than it is wide.
   const pivot = v3();
+  if (node) { thaw(node); node.getWorldPosition(pivot); } else pivot.copy(dyn.pos);
+  const fromYaw = dyn && dyn.yaw ? v3(Math.sin(dyn.yaw), 0, Math.cos(dyn.yaw)) : null;
+  const fromAxis = dyn?.props?.axis === 'x' ? v3(1, 0, 0) : v3(0, 0, 1);
+  const axis = fromYaw || fromAxis;
+  const pts = [];
+  if (node) {
+    const p = v3();
+    node.updateWorldMatrix(true, true);
+    node.traverse((o) => {
+      const pos = o.isMesh && o.geometry?.attributes?.position;
+      if (!pos) return;
+      const step = Math.max(1, Math.floor(pos.count / 3000));
+      for (let i = 0; i < pos.count; i += step) pts.push(p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(pivot).clone());
+    });
+  }
+  const extent = (n) => { let a = Infinity, b = -Infinity; for (const q of pts) { const d = q.dot(n); a = Math.min(a, d); b = Math.max(b, d); } return b - a; };
+  const fits = (n) => extent(n) < extent(v3().crossVectors(UP, n));
+  if (pts.length && !fits(axis)) {
+    const other = [fromAxis, v3().crossVectors(UP, axis)].find((n) => fits(n));
+    if (other) {
+      console.warn('[swingship] the yaw / axis of DYN "swing_ship" does not match the ship\'s model: '
+        + `its axle runs along (${other.x.toFixed(2)}, ${other.z.toFixed(2)}); set the mark to match`);
+      axis.copy(other);
+    }
+  }
+  const longDir = v3().crossVectors(UP, axis).normalize(); // bow to stern
+  const turned = Math.atan2(-longDir.z, longDir.x);
+
   let drop = -9, length = 10;
   if (node) {
-    thaw(node);
-    node.getWorldPosition(pivot);
     const b = localBox(node);
-    if (!b.isEmpty()) {
-      drop = b.min.y;
-      length = alongX ? b.max.x - b.min.x : b.max.z - b.min.z;
-    }
+    if (!b.isEmpty()) drop = b.min.y;
+    if (pts.length) length = extent(longDir);
   } else {
     // a stand-in hull at the mark, on legs down to whatever ground is under each foot
-    pivot.copy(dyn.pos);
     drop = -9.8; length = 11;
     node = new THREE.Group();
     node.position.copy(pivot);
     root.add(node);
     const hullGroup = new THREE.Group();
-    if (!alongX) hullGroup.rotation.y = Math.PI / 2;
+    hullGroup.rotation.y = turned;
     node.add(hullGroup);
     const wood = stdMat(0x6e1c2c, { emissive: 0x1a0408 });
     const hull = mesh(new THREE.SphereGeometry(1, 24, 12, 0, TAU, Math.PI / 2, Math.PI / 2), wood, 0, -8, 0, hullGroup);
@@ -94,10 +117,10 @@ export function createSwingShip(ctx) {
   return {
     id: 'swingship',
     pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3().copy(pivot).addScaledVector(axis, 5).addScaledVector(longDir, -8), 0, pivot.y + drop),
-    ask: 'The front row is the boast. The middle is called wise, and I mean every word.',
+    ask: 'The front row swings highest. The middle is gentler.',
     choices: [
-      { label: 'Front row (the big boast)', value: 0.32 },
-      { label: 'Middle (wise, and I mean it)', value: 0.12 },
+      { label: 'Front row (highest)', value: 0.32 },
+      { label: 'Middle (gentler)', value: 0.12 },
     ],
 
     ambient(dt) {
@@ -111,7 +134,7 @@ export function createSwingShip(ctx) {
       ride = { t: 0, side: 0, seat: Number(session.choice) || 0.12, shout: false };
       phase = 0;
       amp = 0;
-      session.say('Captain Nima Corsen', ride.seat > 0.2 ? 'Front row. Bold choice. Boot braced, hat ready, grin unwise.' : 'The middle. Wise, and I mean that without a drop of teasing.', 3.5);
+      session.say('Captain Nima Corsen', ride.seat > 0.2 ? 'Front row. Hold on tight.' : 'The middle. Good choice.', 3.5);
       session.sfx('bell');
     },
 
@@ -133,24 +156,24 @@ export function createSwingShip(ctx) {
       }
       if (!r.shout && amp > 0.95) {
         r.shout = true;
-        session.say('Captain Nima Corsen', 'A following sea. In plain speech, your stomach is still two waves back.', 4);
+        session.say('Captain Nima Corsen', 'Big swing coming. Your stomach will catch up later.', 4);
       }
 
       q.setFromAxisAngle(axis, angle);
       const seat = longDir.clone().multiplyScalar(length * r.seat);
       seat.y = drop + 2.6 + r.seat * 1.4;
-      seat.addScaledVector(alongX ? v3(0, 0, 1) : v3(1, 0, 0), -0.55); // clear of the mast
+      seat.addScaledVector(axis, -0.55); // clear of the mast
       const eye = seat.applyQuaternion(q).add(pivot);
-      const side = alongX ? v3(0, 0, 1) : v3(1, 0, 0);
+      const side = axis;
       const fwd = longDir.clone().negate().addScaledVector(side, 0.18).setY(-0.1).normalize().applyQuaternion(q);
       const up = v3(0, 1, 0).applyQuaternion(q);
       session.view(eye, fwd, up, amp * 11);
-      session.hud(`${Math.round((Math.abs(angle) * 180) / Math.PI)}° of shameless excuse`, r.t / DURATION);
+      session.hud(`${Math.round((Math.abs(angle) * 180) / Math.PI)}° swing`, r.t / DURATION);
       return r.t >= DURATION;
     },
 
     action: {
-      label: 'Cheer with Nima\'s crew',
+      label: 'Cheer with the crew',
       use(session) { if (ride) { session.sfx('cheer'); session.say('The crew', 'Huzzah! (They practised that.)', 2); } },
     },
 

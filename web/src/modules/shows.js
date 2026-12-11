@@ -11,12 +11,12 @@ import { placeAmbience } from '../audio/ambience.js';
 const CYCLE = 600;
 const PROGRAMME = {
   soundcheck: { start: 60, duration: 75, name: 'Soundcheck for One City', where: 'Velvet Circuit' },
-  changing: { start: 150, duration: 55, name: 'Changing of the Charm', where: 'the lamplit castle steps' },
-  paperstar: { start: 210, duration: 55, name: 'Paper Star Reading', where: 'the manor\'s lit lawn' },
+  changing: { start: 150, duration: 55, name: 'Changing of the Charm', where: 'the castle steps' },
+  paperstar: { start: 210, duration: 55, name: 'Paper Star Reading', where: 'the manor lawn' },
   watch: { start: 270, duration: 55, name: 'Watch, If You Please', where: 'Siren’s Lagoon' },
-  cabaret: { start: 330, duration: 80, name: 'One More Bow', where: 'the Velvet Revue tonight' },
-  parade: { start: 420, duration: 105, name: 'The Lantern Parade', where: 'the lamplit ring road' },
-  fireworks: { start: 540, duration: 55, name: 'Fireworks in the Key of Gold', where: 'the sky over Castle Encore' },
+  cabaret: { start: 330, duration: 80, name: 'One More Bow', where: 'the Velvet Revue' },
+  parade: { start: 420, duration: 105, name: 'The Lantern Parade', where: 'the ring road' },
+  fireworks: { start: 540, duration: 55, name: 'Fireworks in the Key of Gold', where: 'over the castle' },
 };
 const ORDER = Object.keys(PROGRAMME);
 let bill = ORDER; // the shows that could be staged from the lands' marks (all of them, normally)
@@ -24,29 +24,34 @@ const FACTORIES = {
   soundcheck: createSoundcheck, changing: createChanging, paperstar: createPaperStar, watch: createWatch,
   cabaret: createCabaret, parade: createParade, fireworks: createFinale,
 };
-// Used only if the writer's lines are missing.
+// Used only if the writer's lines are missing (they mirror dialogue.json and park.json).
 const FALLBACK_LINES = {
-  soundcheck: ['Check, hotshot. Is that my front row sneaking into the glare?', 'Your name crashed my bridge. Say the word and I pull it, smiling.', 'Gorgeous and slightly out of tune. I would encore this glorious mess.'],
-  changing: ['Steps, all of you. The charm is changing hands, and I am enjoying it.', 'Three volunteers. Three paper orders. Decline one and I will salute you harder.', 'The watch is changed. I am yours until the final note leaves the steps.'],
-  paperstar: ['Three stars. Three fortunes. Heckle the weak ones.', 'Violets are pushy and my meter just died. Have a caramel.', 'If a fortune bores you, hand it back. I rewrite without pouting.'],
-  watch: ['Eyes to the falls. They perform if you give them a proper audience.', 'The crimson ship, still faithfully here, and the lanterns gossiping gold beside her.', 'A bow if you asked. A smile if you only drifted close and hoped.'],
-  cabaret: ['Marci requests the attention. May it be spared, gloriously?', 'This one is the ballad. Phones down. Eyes may rest where they like.', 'A curtsy for all who watched. Attention was the ticket, paid in full.'],
-  parade: ['The Lantern Parade is on the prowl.', 'Wave if the spirit\'s wicked. A nod spends just as well.', 'Thank you for hemming the night in light.'],
-  fireworks: ['Eyes up. The castle wants a word, and it dressed.', 'Gold. The promises you kept just paid.', 'A comma in gold. The night has more to say.'],
+  soundcheck: ['Check, check. Can you hear me at the back? Come closer anyway.', "Hands up if you want it louder. That's everyone.", "That's soundcheck. I was great, so go and tell people."],
+  changing: ["Good evening, everyone. I'm Solina, and I'd like you to look up at the steps.", 'I need three volunteers, please. You each get a paper order.', "That's the show, and thank you for coming. I'll be on the steps all night."],
+  paperstar: ['This is the Paper Star Reading. You get three fortunes, then you can go.', "If your fortune's no good, hand it back. I'll give you a worse one.", "That's the reading. Most of you can go, but you at the front, stay."],
+  watch: ["First, the waterfall. It's loud, so stand close if you want to tell me something.", "That's my ship, The Crimson Excuse.", "That's the show! Wave and I'll bow to you."],
+  cabaret: ["Welcome to One More Bow. I'm Marci, and you're all here for me.", 'Now the slow song. Phones away, and look at me.', "That's the show. Stand up if you loved it."],
+  parade: ['The Lantern Parade is starting. All six are walking tonight, Revna included.', "Last, in pink and cream, Princess Marcella. She'd like you to clap now.", "Parade's over. Thank you for watching. The fireworks are next."],
+  fireworks: ['Look up at the castle. The fireworks are starting.', 'Gold first. Dame Solina picked those.', "That's the finale. Goodnight. The gate is down the lantern street."],
 };
 const PA_FALLBACK = [
-  'Good evening. The sun took a seat and is pretending that was always the arrangement. Nocturne is yours.',
-  'In the Gilded Court, armour is ceremonial. Your yes is coin, and you spend it only when you mean to.',
-  'Heartbreaker Express boards on the downbeat. Hold your keepsakes close and your courage closer.',
-  'The Violet Wheel is boarding. Curtains close from the inside and open again whenever you fancy.',
-  'A velvet rope is a question wearing nicer fabric than most answers. Use your own voice.',
-  'Lost a glove, a glimmer, or your nerve? The Promise keeps them safe until you ask.',
-  'Princess Marcella takes the stage soon. Late seating is romantic. The aisle stays clear, romance or not.',
-  'For selfies with the company, flash off, chin up, and wait for her count. She will count. She lives for it.',
-  'Lantern parade shortly on the ring road. Tell your wish to a person, then let the sky have a turn.',
-  'Captain Nima\'s lagoon runs deep. The gold clip vest is couture. Do wear yours. The silhouette is the point.',
-  'Passing on an offered hand is the scene done properly. The lights stay up. So does the grin.',
-  'Fireworks soon, in the key of gold. Look up, or leave the encore early and keep the mystery.',
+  'Good evening and welcome to Nocturne. The park is open until the fireworks finish.',
+  'The Gilded Court is at the top of the hill. Dame Solina is on the steps.',
+  'Heartbreaker Express is boarding now in Velvet Circuit. Hold on to your keepsakes.',
+  'The Violet Wheel is boarding in Hexwood Carnival. Each gondola seats two.',
+  'The mascots are 2.45 metres tall and very friendly. Expect to be picked up.',
+  'Lost property is at First Glance, in the plaza.',
+  'One More Bow starts soon at the Velvet Revue. Princess Marcella wants the front row full.',
+  "Photos with the mascots are welcome. Flash off, please. She'll count you in.",
+  'The Lantern Parade starts shortly on the ring road. Find a spot in the plaza.',
+  "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Nima rows.",
+  "If a mascot is carrying you, she'll put you down when she gets there.",
+  'Fireworks in the Key of Gold start soon. The best view is from the castle steps.',
+  "Got a Night Passport? There's a stamp at the gold lectern in every land.",
+  "Hugs end when she's finished. Thank you for your patience.",
+  'The food stalls are open. The mascots like being brought a treat.',
+  'Nocturne is for adult guests only. Thank you for coming tonight.',
+  'New quests are up on the board at the castle steps. Revna pays in Glimmers.',
 ].map((text, i) => ({ id: `pa_${String(i + 1).padStart(2, '0')}`, text }));
 const SHOW_PA = { cabaret: 'pa_07', parade: 'pa_09', fireworks: 'pa_12' };
 
@@ -57,7 +62,6 @@ let announcements = PA_FALLBACK;
 const shows = new Map();
 const running = new Map(); // id -> { line, watched, stamped }
 const lastNext = new Map();
-let hud = null;
 let hudTimer = 0;
 let time = 0;
 let paTimer = 14;
@@ -89,7 +93,6 @@ function announce(entry) {
   safe('pa', () => {
     ctx.bus.emit('pa', { lineId: entry.id, text: entry.text });
     ctx.ui.subtitle('The Night Bell', entry.text, seconds);
-    ctx.audio.voice(entry.id);
   });
   quiet = seconds + 3;
 }
@@ -123,7 +126,6 @@ function speakShowLine(show, state, elapsed, duration) {
   if (!real && i % 2) return;
   safe('line', () => {
     ctx.ui.subtitle(show.speaker, text, clamp(text.length * 0.07, 3.5, 8));
-    if (real) ctx.audio.voice(id, show.hear < 200 ? { pos: show.center } : {});
   });
   quiet = Math.max(quiet, 8);
 }
@@ -145,8 +147,9 @@ function muster() {
   const p = ctx.player.position;
   if (Math.hypot(spot.pos.x - p.x, spot.pos.z - p.z) > MUSTER.hear) return;
   safe('muster', () => {
-    ctx.ui.subtitle('Revna Harth', text, clamp(text.length * 0.07, 3.5, 7));
-    ctx.audio.voice(id, { pos: spot.pos });
+    // her own words, by her own head
+    const her = ctx.mascots?.get('valkyrie');
+    if (her && !ctx.holds?.active && !ctx.together.caption.busy) ctx.together.caption.say(() => her.actor.headPosition(new ctx.THREE.Vector3()), text);
   });
   quiet = Math.max(quiet, 8);
 }
@@ -207,33 +210,8 @@ function countdowns() {
       const pa = announcements.find((a) => a.id === SHOW_PA[id]);
       if (pa && canAnnounce()) announce(pa);
     }
-    if (crossed(10)) safe('toast', () => ctx.ui.toast(`${info.name} in ten. Look up.`));
+    if (crossed(10)) safe('toast', () => ctx.ui.toast(`${info.name} starts in ten seconds.`));
   }
-}
-
-function drawHud() {
-  if (!hud) return;
-  hud.style.display = riding || !ctx.started ? 'none' : 'block';
-  if (!bill.length) { hud.style.display = 'none'; return; }
-  const now = [...running.keys()][0];
-  let soon = bill[0];
-  for (const id of bill) if (id !== now && untilOf(id) < untilOf(soon)) soon = id;
-  if (soon === now) soon = bill[(bill.indexOf(now) + 1) % bill.length];
-  const top = now ? `● Now · ${PROGRAMME[now].name}` : '';
-  const bottom = `Next · ${PROGRAMME[soon].name} · ${mmss(untilOf(soon))}`;
-  const key = `${top}|${bottom}`;
-  if (hud.dataset.key === key) return;
-  hud.dataset.key = key;
-  hud.textContent = '';
-  if (top) {
-    const b = document.createElement('div');
-    b.textContent = top;
-    b.style.cssText = 'color:#ff7ac8;font-size:15px';
-    hud.appendChild(b);
-  }
-  const s = document.createElement('div');
-  s.textContent = bottom;
-  hud.appendChild(s);
 }
 
 // ---------------------------------------------------------------- seats
@@ -246,7 +224,7 @@ function useSeat(show) {
   }
   ctx.ui.modal({
     title: info.name,
-    body: `<p>${info.blurb || ''}</p><p>At ${info.where}. The curtain rises in <b>${mmss(untilOf(show.id))}</b>.</p>`,
+    body: `<p>${info.blurb || ''}</p><p>At ${info.where}. Starts in <b>${mmss(untilOf(show.id))}</b>.</p>`,
     actions: [
       {
         label: 'Start the show', primary: true, onClick: () => {
@@ -254,7 +232,7 @@ function useSeat(show) {
           ctx.clock.force(show.id);
         },
       },
-      { label: 'I\'ll be back for it' },
+      { label: 'Later' },
     ],
   });
 }
@@ -265,7 +243,7 @@ function addSeat(show) {
   safe('interact', () => ctx.interact.add({
     pos,
     radius: 3.2,
-    label: () => (running.has(show.id) ? show.action?.label || 'A proper clap' : `Showtime: ${PROGRAMME[show.id].name} (${mmss(untilOf(show.id))})`),
+    label: () => (running.has(show.id) ? show.action?.label || 'Clap' : `Showtime: ${PROGRAMME[show.id].name} (${mmss(untilOf(show.id))})`),
     onUse: () => useSeat(show),
   }));
 }
@@ -274,7 +252,7 @@ function addSeat(show) {
 
 async function loadJson(url) {
   try {
-    const r = await fetch(url);
+    const r = await fetch(url, { cache: 'no-cache' });
     return r.ok ? await r.json() : null;
   } catch (e) {
     console.warn(`[shows] ${url} unavailable`, e);
@@ -317,15 +295,8 @@ export default {
     // the ambience beds and one-shots are placed from the same marks (audio/ambience.js)
     safe('ambience', () => placeAmbience(ctx.world));
 
-    if (ctx.ui.panel) {
-      hud = ctx.ui.panel('showtimes');
-      hud.style.cssText = 'position:absolute;left:18px;top:16px;display:none;pointer-events:none;padding:7px 14px;'
-        + 'background:rgba(34,17,52,.72);border:1px solid rgba(230,180,85,.45);border-radius:12px;'
-        + 'font:13px Cochin,Baskerville,Georgia,serif;color:#f8ecdc;letter-spacing:.03em';
-    }
-
-    ctx.bus.on('dialogue:start', () => { inDialogue = true; });
-    ctx.bus.on('dialogue:end', () => { inDialogue = false; quiet = Math.max(quiet, 5); });
+    ctx.bus.on('talk:start', () => { inDialogue = true; });
+    ctx.bus.on('talk:end', () => { inDialogue = false; quiet = Math.max(quiet, 5); });
     ctx.bus.on('ride:start', (e) => { riding = e?.id || 'ride'; musicShow = null; });
     ctx.bus.on('ride:end', () => { riding = null; });
     ctx.bus.on('park:ready', () => { started = true; });
@@ -379,7 +350,6 @@ export default {
       if (primed) countdowns();
       primed = true;
       music();
-      drawHud();
     }
 
     paTimer -= step;
