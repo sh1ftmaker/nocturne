@@ -47,6 +47,7 @@ const PLAYER_MASS = 70;        // kg, for what a hit does to the guest's own mot
 const NUDGE = 0.6;             // share of a smaller hit's velocity change given to the guest's position
 const NUDGE_MIN = 8;           // N s
 const NUDGE_MAX = 2.5;         // m/s
+const BLOCK_MAX = 4;           // m/s a heavier character's push-back may change the guest's motion by at once
 const UP_HOLD = 0.5;           // seconds the knocked-about body stands before the guest has it back
 const FEET_SPEED = 5;          // m/s the guest's feet follow a knocked-about body
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
@@ -568,6 +569,12 @@ function updatePlayer(dt) {
       if (jl > NUDGE_MIN) {
         const k = Math.min(NUDGE_MAX, (jl * NUDGE) / PLAYER_MASS) / jl;
         pl.nudge?.(jx * k, jz * k);
+      }
+      // a mascot is not walked through: what she pushes back with stops the guest (not braced for)
+      const bl = Math.hypot(h.block[0], h.block[1]);
+      if (bl > 1e-3) {
+        const k = Math.min(BLOCK_MAX, bl / PLAYER_MASS) / bl;
+        pl.nudge?.(h.block[0] * k, h.block[1] * k);
       }
     }
     if (c.rig.weight > 0) c.rig.apply(dt);
