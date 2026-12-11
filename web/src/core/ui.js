@@ -1,6 +1,7 @@
-// DOM UI toolkit: panels, modals, toasts, the land title and the prompt. Nothing here stays on screen while
-// the guest just walks, and there is never more than one piece of text up: land titles, toasts and spoken
-// announcements take turns (notice()), and all of them wait while a mascot is speaking or holding the guest.
+// DOM UI toolkit: panels, modals, the wallet, the start-of-play control list and the use cue.
+// During play the only text on screen is the control list at the start and the mascots' own words
+// (talk/caption.js). Notes from shows, rides, stamps and quests go to log(), which the pause sheet shows.
+// toast() only prints inside an open sheet (a shop's or a game's receipt); outside one it does nothing.
 import { isTouch, TOUCH_KEYS } from './touch.js';
 
 const el = (tag, cls, text) => {
@@ -11,26 +12,27 @@ const el = (tag, cls, text) => {
 };
 
 export const KEYS = [
-  ['Click', 'look'], ['W A S D', 'walk'], ['Shift', 'run'], ['E', 'shops, rides, games'], ['V', 'view'],
-  ['Nod', 'yes (or Y)'], ['Shake head', 'no (or N)'], ['Q', 'wave'], ['F', 'offer a hand'], ['B', 'bow'], ['Click her', 'touch'],
-  ['M', 'map'], ['J', 'journal'], ['P', 'photo'], ['G', 'quality'], ['Esc', 'pause'],
+  ['Mouse', 'look'], ['W A S D', 'walk (Shift: run)'], ['E or click', 'use, talk, touch'], ['Nod / shake the mouse', 'yes / no'],
+  ['Esc', 'pause, map, journal'],
 ];
 /** The control list for whatever the guest is holding. */
 export const keyList = () => (isTouch() ? TOUCH_KEYS : KEYS);
 const HINTED = 'nocturne.hinted';
+const LOG_SIZE = 12;
 
 export function createUI({ root, canvas, bus, audio }) {
   const panels = new Map();
   const modals = [];
   const listeners = new Set();
+  const notes = []; // { text, at }: newest last
 
   const hud = el('div', 'nk-hud');
   const wallet = el('div', 'nk-wallet nk-glass');
   const walletNum = el('b');
   wallet.append(el('span', 'nk-coin', '✦'), walletNum, el('small', null, 'Glimmers'));
-  const banner = el('div', 'nk-zone');
   const toasts = el('div', 'nk-toasts');
-  const prompt = el('button', 'nk-prompt');
+  // a small ring at the middle of the view while something usable is in reach; no words
+  const cue = el('div', 'nk-cue');
   const hint = el('div', 'nk-hint');
   function fillHint() {
     hint.textContent = '';
@@ -41,7 +43,7 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }
   fillHint();
-  hud.append(wallet, banner, toasts, prompt, hint);
+  hud.append(wallet, toasts, cue, hint);
   root.append(hud);
 
   let walletTimer = 0, walletHolds = 0, shownBalance = null;
@@ -68,7 +70,8 @@ export function createUI({ root, canvas, bus, audio }) {
 
   function setBalance(v) {
     walletNum.textContent = String(v);
-    if (shownBalance !== null && v !== shownBalance) {
+    // the wallet shows only inside a shop or a game; the pause sheet has the balance otherwise
+    if (shownBalance !== null && v !== shownBalance && walletHolds) {
       walletOn(3);
       wallet.classList.remove('bump');
       void wallet.offsetWidth;
@@ -78,14 +81,15 @@ export function createUI({ root, canvas, bus, audio }) {
   }
   bus.on('wallet:change', ({ balance }) => setBalance(balance));
 
-  /** The key list, once per browser session, for a few seconds. */
-  function showHint(seconds = 8) {
+  /** The control list, once per browser session, for a few seconds at the start of play. */
+  function showHint(seconds = 9) {
     try {
       if (sessionStorage.getItem(HINTED)) return;
       sessionStorage.setItem(HINTED, '1');
     } catch { /* private mode: show it anyway */ }
     fillHint();
-    notice({ kind: 'hint', seconds, show: () => hint.classList.add('on'), hide: () => hint.classList.remove('on') });
+    hint.classList.add('on');
+    setTimeout(() => hint.classList.remove('on'), seconds * 1000);
   }
 
   function freeMouse() {
@@ -182,92 +186,25 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }, true);
 
-  // ------------------------------------------------------------ one piece of text at a time
-  const STALE = 20000; // a notice that has waited this long is no longer news
-  const queue = [];
-  let current = null;
-  let yields = () => false; // true while her words or a hold have the screen
-  let speak = null;         // (name, text, seconds) => hide(): set by modules/together.js
-
-  function pump() {
-    const t = performance.now();
-    const blocked = yields() || modals.length > 0; // a sheet is its own piece of text
-    if (current) {
-      if (!blocked && t < current.until) return;
-      current.hide();
-      current = null;
-    }
-    if (blocked) return;
-    while (queue.length) {
-      const n = queue.shift();
-      if (t - n.born > STALE) continue;
-      current = n;
-      n.until = t + n.seconds * 1000;
-      n.show();
-      return;
-    }
-  }
-  setInterval(pump, 120);
-
-  /** Queue a piece of text: { kind, seconds, show(), hide() }. A newer one of the same kind replaces a waiting one. */
-  function notice(n) {
-    n.born = performance.now();
-    if (n.kind !== 'toast') for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === n.kind) queue.splice(i, 1);
-    queue.push(n);
-    pump();
-  }
-
+  /** A receipt inside an open sheet (shop, game, map). Outside a sheet nothing is shown. */
   function toast(text, seconds = 3.6) {
+    if (!modals.length) return;
     const t = el('div', 'nk-toast nk-glass', text);
-    const hide = () => { t.classList.add('out'); setTimeout(() => t.remove(), 700); };
-    if (modals.length) {
-      // inside a shop or a game sheet the receipt shows at once
-      toasts.append(t);
-      while (toasts.children.length > 3) toasts.firstChild.remove();
-      setTimeout(hide, seconds * 1000);
-      return;
-    }
-    notice({ kind: 'toast', seconds: Math.min(seconds, queue.length ? 2.2 : seconds), show: () => toasts.append(t), hide });
+    toasts.append(t);
+    while (toasts.children.length > 3) toasts.firstChild.remove();
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 700); }, seconds * 1000);
   }
 
-  /** A spoken line from a show, a ride or the park's announcer: shown like any other speech, by the speaker. */
-  function sub(name, text, seconds) {
-    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === 'speech') queue.splice(i, 1);
-    if (current?.kind === 'speech') { current.hide(); current = null; }
-    if (!text || !speak) return;
-    let hide = null;
-    notice({
-      kind: 'speech',
-      seconds: seconds ?? Math.max(2.5, String(text).length * 0.065),
-      show() { hide = speak(name, text, this.seconds); },
-      hide() { hide?.(); },
-    });
+  /** A line for the pause sheet's "Recent" list. Plain and short: "Stamp: Oath Carousel". */
+  function log(text) {
+    if (!text) return;
+    notes.push({ text: String(text), at: performance.now() });
+    while (notes.length > LOG_SIZE) notes.shift();
   }
 
-  function zoneBanner(name, tagline) {
-    notice({
-      kind: 'banner',
-      seconds: 3.8,
-      show() {
-        banner.textContent = '';
-        banner.append(el('h3', null, name));
-        if (tagline) banner.append(el('p', null, tagline));
-        banner.classList.add('on');
-      },
-      hide() { banner.classList.remove('on'); },
-    });
-  }
-
-  let promptText = null;
-  function setPrompt(text) {
-    if (text === promptText) return;
-    promptText = text;
-    prompt.textContent = '';
-    if (text) {
-      if (!isTouch()) prompt.append(el('kbd', null, 'E'));
-      prompt.append(el('span', null, text));
-    }
-    prompt.classList.toggle('on', !!text);
+  /** Shows or hides the use cue (core/interact.js calls it with the label of what is in reach). */
+  function setPrompt(label) {
+    cue.classList.toggle('on', !!label);
   }
 
   return {
@@ -275,21 +212,19 @@ export function createUI({ root, canvas, bus, audio }) {
     panel,
     modal,
     toast,
-    subtitle: sub,
-    /** fn() is true while a mascot's words or a hold have the screen: everything queued here waits. */
-    yieldTo(fn) { yields = fn; },
-    /** fn(name, text, seconds) shows a spoken line and returns a function that takes it down. */
-    onSpeech(fn) { speak = fn; },
+    log,
+    /** The log, newest first: [{ text, at }] with `at` in performance.now() milliseconds. */
+    recent: () => notes.slice().reverse(),
+    /** Spoken lines from shows, rides and the announcer are not shown as text. Kept so callers need no guard. */
+    subtitle() {},
     isModalOpen: () => modals.length > 0,
     // extensions
     freeMouse,
     captureMouse,
-    zoneBanner,
     setPrompt,
     setBalance,
     holdWallet,
     showHint,
-    promptEl: prompt,
     hud,
     onModalChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

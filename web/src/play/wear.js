@@ -13,7 +13,7 @@ export const NOVELTIES = {
   charm_cabinet: [{ id: 'wear_hearttrail', name: 'Heart Sparkle Powder', price: 14, icon: '💖', desc: 'Leaves a trail of little hearts behind you.', art: 'heart' }],
   pearl_counter: [{ id: 'wear_bubbles', name: 'Mermaid Bubble Wand', price: 11, icon: '🫧', desc: 'Leaves a trail of bubbles behind you.', art: 'pearl' }],
   wig_crown: [
-    { id: 'wear_tiara', name: 'Rhinestone Tiara', price: 20, icon: '👑', desc: 'A sparkly tiara (press V to see it).', art: 'crown' },
+    { id: 'wear_tiara', name: 'Rhinestone Tiara', price: 20, icon: '👑', desc: 'A sparkly tiara.', art: 'crown' },
     { id: 'wear_rosetint', name: 'Rose-Tinted Glasses', price: 12, icon: '🕶️', desc: 'Pink glasses. Everything looks rosier.', art: 'goggles', color: '#ff7ab8' },
   ],
 };

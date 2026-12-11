@@ -2,11 +2,9 @@
 //
 //   left half      a stick that appears where the thumb lands; pushed past 85 % of its ring the guest runs
 //   right half     drag to look (the same look path as the mouse, so gestures.js reads nods and shakes from a
-//                  quick flick up-down or left-right-left); a tap is a left click: reach out, click the world
-//   action button  the "E" prompt (core/interact.js), restyled by touch.css into a button by the right thumb
-//   ✋              fans out Wave, Offer, Bow
-//   Yes / No       only while one of her lines waits for an answer
-//   ☰              the pause sheet, which on touch also opens the map, the journal and photo mode
+//                  quick flick up-down or left-right-left); a tap is the action (core/interact.js act(): use,
+//                  talk, touch, the ride's action) and a click on the view (the manor's doors)
+//   ☰              the pause sheet: map, journal, photo, settings, and Step off on a ride
 //
 // While somebody else has the guest (a hold, a ride, photo mode) the stick presses W A S D instead, as
 // synthetic key events, so a hold reads wiggling as struggling and photo mode moves its camera.
@@ -21,11 +19,9 @@ let on = forced === '1' || (forced !== '0' && coarse());
 /** True on a touch screen. */
 export const isTouch = () => on;
 
-/** The control list on a touch screen (core/ui.js shows it as the hint, core/pause.js on the sheet). */
+/** The control list on a touch screen (core/ui.js shows it at the start, core/pause.js on the sheet). */
 export const TOUCH_KEYS = [
-  ['Left thumb', 'walk (push far to run)'], ['Right thumb', 'look'], ['Tap', 'touch her'], ['Button', 'shops, rides, games'],
-  ['Flick up-down', 'yes'], ['Flick left-right', 'no'], ['Yes / No', 'answer her'], ['✋', 'wave, offer, bow'],
-  ['Wiggle the stick', 'struggle'], ['☰', 'map, journal, photo, settings'],
+  ['Left thumb', 'walk, push far to run'], ['Right thumb', 'drag to look, tap to use'], ['☰', 'pause, map, journal'],
 ];
 
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -43,9 +39,7 @@ function mark() {
   const list = document.querySelector('#title .controls');
   if (list) {
     list.textContent = '';
-    for (const [k, what] of [['Left thumb', 'walk'], ['Push far', 'run'], ['Right thumb', 'look'], ['Tap', 'touch, use'],
-      ['Flick up-down', 'yes'], ['Flick left-right', 'no'], ['Step closer / back', 'accept / decline'], ['Walk away', 'end it'],
-      ['✋', 'wave, offer, bow'], ['Wiggle the stick', 'struggle'], ['☰', 'map, journal, photo']]) {
+    for (const [k, what] of TOUCH_KEYS) {
       const d = el('div');
       d.append(el('dt', null, k), el('dd', null, what));
       list.append(d);
@@ -72,7 +66,7 @@ const DEAD = 0.14;        // of the ring: nothing
 const RUN_AT = 0.85;      // of the ring: run
 const LOOK = 0.0056;      // radians per px dragged (the mouse drag is 0.0042; a thumb travels less)
 const TAP_PX = 12;        // a touch that moved less than this and lifted within TAP_MS is a tap
-const TAP_MS = 320;
+const TAP_MS = 320;      // measured between the events' own timestamps, so a slow frame does not turn a tap into a hold
 
 /** Builds the touch layer; ctx is the game (ctx.player, ctx.ui, ctx.pause, ctx.together...). */
 export function createTouch(ctx) {
@@ -83,22 +77,8 @@ export function createTouch(ctx) {
   // ------------------------------------------------------------ DOM
   const pad = el('div', 'nk-tpad');
   const menu = el('button', 'nk-t-menu', '☰');
-  menu.setAttribute('aria-label', 'Menu');
-  const hands = el('div', 'nk-t-hands');
-  const fan = el('div', 'nk-t-fan');
-  for (const [verb, label] of [['wave', 'Wave'], ['offer', 'Offer'], ['bow', 'Bow']]) {
-    const b = el('button', 'nk-t-btn', label);
-    b.dataset.verb = verb;
-    fan.append(b);
-  }
-  const hand = el('button', 'nk-t-hand', '✋');
-  hand.setAttribute('aria-label', 'Wave, offer a hand, bow');
-  hands.append(fan, hand);
-  const answer = el('div', 'nk-t-answer');
-  const yes = el('button', 'nk-t-btn nk-t-yes', 'Yes');
-  const no = el('button', 'nk-t-btn nk-t-no', 'No');
-  answer.append(yes, no);
-  pad.append(menu, hands, answer);
+  menu.setAttribute('aria-label', 'Pause');
+  pad.append(menu);
   // the stick is its own child of #ui, so photo mode (which hides the rest of the HUD) still shows it
   const stickEl = el('div', 'nk-stick');
   const knob = el('i');
@@ -106,22 +86,7 @@ export function createTouch(ctx) {
   root.append(pad, stickEl);
 
   const gestures = () => ctx.together?.gestures;
-  let fanOpen = false, fanTimer = 0;
-  const setFan = (v) => {
-    fanOpen = v;
-    fanTimer = v ? 4 : 0;
-    pad.classList.toggle('fan', v);
-  };
-  hand.addEventListener('click', () => { setFan(!fanOpen); });
-  fan.addEventListener('click', (e) => {
-    const verb = e.target?.dataset?.verb;
-    if (!verb) return;
-    gestures()?.verb(verb, 'button');
-    setFan(false);
-  });
-  yes.addEventListener('click', () => gestures()?.verb('nod', 'button'));
-  no.addEventListener('click', () => gestures()?.verb('shake', 'button'));
-  menu.addEventListener('click', () => { setFan(false); ctx.pause?.open(); });
+  menu.addEventListener('click', () => ctx.pause?.open());
 
   // a thumb is less steady than a mouse and swipes further: longer strokes, a clearer turn back
   let tuned = false;
@@ -197,10 +162,9 @@ export function createTouch(ctx) {
   function onStart(e) {
     if (e.cancelable) e.preventDefault();
     if (!live()) return;
-    setFan(false);
     for (const t of e.changedTouches) {
       if (!stick && (leftSide(t.clientX) || look || ctx.photo?.active)) startStick(t);
-      else if (!look && !ctx.photo?.active) look = { id: t.identifier, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: performance.now(), moved: 0 };
+      else if (!look && !ctx.photo?.active) look = { id: t.identifier, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: e.timeStamp, moved: 0 };
     }
   }
 
@@ -228,16 +192,16 @@ export function createTouch(ctx) {
         stick = null;
         feedStick();
       } else if (look && t.identifier === look.id) {
-        const tap = look.moved < TAP_PX && performance.now() - look.t0 < TAP_MS && e.type === 'touchend';
+        const tap = look.moved < TAP_PX && e.timeStamp - look.t0 < TAP_MS && e.type === 'touchend';
         look = null;
         if (tap && live()) tapAt(t.clientX, t.clientY);
       }
     }
   }
 
-  /** What a left click on the view does: reach out to her, and click whatever is there (the manor's doors). */
+  /** A tap: the action, and a click on whatever is there (the manor's doors). */
   function tapAt(x, y) {
-    gestures()?.verb('touch', 'tap');
+    ctx.interact?.act('tap');
     canvas.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0 }));
   }
 
@@ -250,7 +214,6 @@ export function createTouch(ctx) {
     stick = null;
     look = null;
     feedStick();
-    setFan(false);
   }
   ui.onModalChange((open) => { if (open) drop(); });
   window.addEventListener('blur', drop);
@@ -282,7 +245,7 @@ export function createTouch(ctx) {
   });
 
   // ------------------------------------------------------------ what shows when
-  const shown = { pad: null, menu: null, hands: null, answer: null };
+  const shown = { pad: null, menu: null };
   const flip = (name, node, v) => {
     if (shown[name] === v) return;
     shown[name] = v;
@@ -301,16 +264,13 @@ export function createTouch(ctx) {
         wasLocked = locked;
         if (locked) { down.clear(); if (stick) feedStick(); } else releaseKeys();
       }
-      if (fanOpen && (fanTimer -= dt) <= 0) setFan(false);
       const modal = ui.isModalOpen();
       const photo = !!ctx.photo?.active;
       const ride = !!ctx.rides?.active;
       const hold = !!ctx.holds?.active;
       flip('pad', pad, ctx.started && !modal && !photo);
-      // the sheet does not open on a ride (its own Step off) or while led by the hand, but it does in a hold
-      flip('menu', menu, !ride && (hold || !(locked || player.autopilot)));
-      flip('hands', hands, !ride && !ctx.games?.active);
-      flip('answer', answer, !!gestures()?.waiting && !ride);
+      // the sheet opens on a ride (it has Step off) and in a hold, not while led by the hand
+      flip('menu', menu, ride || hold || !(locked || player.autopilot));
       if (!ctx.started || modal) { if (stick || look) drop(); }
     },
   };

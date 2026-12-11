@@ -1,4 +1,6 @@
-// Rides: boarding modal, ride session (camera, HUD, exit key, passport stamp) and ambient motion.
+// Rides: boarding sheet, ride session (camera, fades, passport stamp) and ambient motion. No text shows during
+// a ride: the action is the one action (core/interact.js act() calls ctx.rides.action()), and stepping off is
+// on the pause sheet (ctx.rides.stepOff()).
 import * as THREE from 'three';
 import { clamp, safe, cameraQuat, stamp } from '../rides/kit.js';
 import { createCoaster } from '../rides/coaster.js';
@@ -7,7 +9,6 @@ import { createBoat } from '../rides/boat.js';
 import { createCarousel } from '../rides/carousel.js';
 import { createSwingShip } from '../rides/swingship.js';
 import { createManor } from '../rides/manor.js';
-import { isTouch } from '../core/touch.js';
 
 const OWNER = 'rides';
 const NAMES = {
@@ -32,20 +33,8 @@ function buildDom() {
   const host = ctx.ui?.root || document.body;
   const style = document.createElement('style');
   style.textContent = `
-  .nkr-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:none;min-width:340px;padding:12px 18px;
-    background:rgba(32,12,48,.78);border:1px solid #d9ad5c;border-radius:14px;color:#f8eadb;text-align:center;
-    font:14px Cochin,Baskerville,Georgia,serif;z-index:30;backdrop-filter:blur(8px);pointer-events:auto}
-  .nkr-hud b{display:block;font:19px Didot,Cochin,Georgia,serif;color:#ffd98a;letter-spacing:.06em}
-  .nkr-bar{height:3px;margin:8px 0;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
-  .nkr-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4fb4,#ffcf5a)}
-  .nkr-hud button{margin:0 4px;padding:4px 12px;background:transparent;border:1px solid #d9ad5c;border-radius:20px;
-    color:#f8eadb;font:13px Cochin,Georgia,serif;cursor:pointer}
-  .nkr-hud button:hover{background:#7a1c5c}
   .nkr-fade{position:fixed;inset:0;background:#05020a;opacity:0;pointer-events:none;z-index:20}
-  .nkr-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:21}
-  .nkr-title{position:fixed;left:0;right:0;top:17%;text-align:center;opacity:0;transition:opacity 1.1s;pointer-events:none;
-    z-index:22;color:#ffe3a3;text-shadow:0 0 18px #ff4fb4,0 2px 6px #000;font:44px Didot,Cochin,Georgia,serif;letter-spacing:.08em}
-  .nkr-title small{display:block;font:italic 18px Cochin,Georgia,serif;color:#f8eadb;letter-spacing:.04em}`;
+  .nkr-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:21}`;
   document.head.appendChild(style);
   const make = (cls) => {
     const el = document.createElement('div');
@@ -53,28 +42,10 @@ function buildDom() {
     host.appendChild(el);
     return el;
   };
-  const fade = make('nkr-fade');
-  const flash = make('nkr-flash');
-  const title = make('nkr-title');
-  const hud = make('nkr-hud');
-  hud.innerHTML = '<b></b><span></span><div class="nkr-bar"><i></i></div>'
-    + `<button data-a="act"></button><button data-a="exit">${isTouch() ? 'Step off' : 'Step off the ride (X)'}</button>`;
-  const els = {
-    fade, flash, title, hud,
-    name: hud.querySelector('b'), status: hud.querySelector('span'), bar: hud.querySelector('i'),
-    act: hud.querySelector('[data-a="act"]'), exit: hud.querySelector('[data-a="exit"]'),
-  };
-  els.act.addEventListener('click', (e) => { e.stopPropagation(); doAction(); els.act.blur(); });
-  els.exit.addEventListener('click', (e) => { e.stopPropagation(); endRide(false); });
-  return els;
+  return { fade: make('nkr-fade'), flash: make('nkr-flash') };
 }
 
 // ---------------------------------------------------------------- session
-
-const actionLabel = () => {
-  const l = active?.ride.action?.label;
-  return typeof l === 'function' ? l() : l || 'Wave';
-};
 
 function doAction() {
   if (!active || ctx.ui?.isModalOpen?.()) return;
@@ -88,7 +59,9 @@ function makeSession(choice) {
   const s = {
     choice,
     out: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 0, set: false },
-    say: (name, text, seconds = 4) => safe('subtitle', () => ctx.ui.subtitle(name, text, seconds)),
+    // spoken lines and titles are not shown; the rides still call these
+    say() {},
+    title() {},
     sfx: (name, opts) => safe('sfx', () => ctx.audio.sfx(name, opts)),
     view(pos, fwd, up, fovKick = 0) {
       s.out.pos.copy(pos);
@@ -96,10 +69,9 @@ function makeSession(choice) {
       s.out.fov = fovKick;
       s.out.set = true;
     },
+    /** How far through the ride (0..1): past 0.6 the stamp is earned even when stepping off. */
     hud(status, progress) {
-      if (dom.status.textContent !== status) dom.status.textContent = status;
-      dom.bar.style.width = `${(clamp(progress, 0, 1) * 100).toFixed(1)}%`;
-      if (active) active.progress = progress;
+      if (active) active.progress = clamp(progress, 0, 1);
     },
     fade(a, instant) {
       dom.fade.style.transition = instant ? 'none' : 'opacity .12s linear';
@@ -112,15 +84,6 @@ function makeSession(choice) {
         dom.flash.style.transition = 'opacity .5s';
         dom.flash.style.opacity = '0';
       }));
-    },
-    title(text, sub, seconds) {
-      dom.title.textContent = text;
-      const small = document.createElement('small');
-      small.textContent = sub || '';
-      dom.title.appendChild(small);
-      dom.title.style.opacity = '1';
-      clearTimeout(s.titleTimer);
-      s.titleTimer = setTimeout(() => { dom.title.style.opacity = '0'; }, seconds * 1000);
     },
   };
   return s;
@@ -146,9 +109,6 @@ function startRide(ride, choice) {
     endRide(false);
     return;
   }
-  dom.hud.style.display = 'block';
-  dom.name.textContent = nameOf(ride.id);
-  dom.status.textContent = '';
   safe('music', () => ctx.audio.music('ride', { fade: 1.2 }));
   ctx.bus.emit('ride:start', { id: ride.id });
   stepRide(0, time);
@@ -160,9 +120,6 @@ function endRide(completed) {
   active = null;
   const { ride, session } = a;
   safe('ride stop', () => ride.stop(session));
-  clearTimeout(session.titleTimer);
-  dom.hud.style.display = 'none';
-  dom.title.style.opacity = '0';
   // soft landing
   dom.fade.style.transition = 'none';
   dom.fade.style.opacity = '1';
@@ -178,7 +135,7 @@ function endRide(completed) {
   safe('release', () => ctx.player.release(OWNER));
   safe('music', () => ctx.audio.music(null, { fade: 1.5 }));
   if (completed || a.progress > 0.6) stamp(ctx, ride.id, nameOf(ride.id));
-  else safe('toast', () => ctx.ui.toast('You got off early, so no stamp this time.'));
+  else safe('log', () => ctx.ui.log(`Left ${nameOf(ride.id)} early: no stamp`));
   ctx.bus.emit('ride:end', { id: ride.id, completed });
 }
 
@@ -217,8 +174,6 @@ function stepRide(dt, t) {
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 5);
     cam.updateProjectionMatrix();
   }
-  const label = isTouch() ? actionLabel() : `${actionLabel()} (E)`;
-  if (dom.act.textContent !== label) dom.act.textContent = label;
   if (done) endRide(true);
 }
 
@@ -227,14 +182,11 @@ function stepRide(dt, t) {
 function offer(ride) {
   if (active || ctx.ui.isModalOpen?.()) return;
   const body = document.createElement('div');
-  const blurb = document.createElement('p');
-  blurb.textContent = info[ride.id]?.blurb || '';
-  const ask = document.createElement('p');
-  ask.innerHTML = ride.ask || '';
-  const rules = document.createElement('p');
-  rules.style.cssText = 'opacity:.7;font-size:.85em';
-  rules.textContent = 'Press X to get off at any time. Move the mouse (or drag) to look around.';
-  body.append(blurb, ask, rules);
+  if (ride.ask) {
+    const ask = document.createElement('p');
+    ask.innerHTML = ride.ask;
+    body.append(ask);
+  }
 
   const actions = (ride.choices || [{ label: 'Step aboard', value: 'go' }]).map((c, i) => ({
     label: c.label,
@@ -243,16 +195,6 @@ function offer(ride) {
   }));
   actions.push({ label: 'Not now' });
   safe('modal', () => ctx.ui.modal({ title: nameOf(ride.id), body, actions, className: 'nk-ride' }));
-}
-
-function bindInput() {
-  // The interact system sleeps while the player is locked, so E belongs to the ride.
-  window.addEventListener('keydown', (e) => {
-    if (!active || e.repeat || e.metaKey || e.ctrlKey) return;
-    if (/INPUT|TEXTAREA/.test(e.target?.tagName || '')) return;
-    if (e.code === 'KeyX' || (e.code === 'Escape' && !ctx.ui.isModalOpen?.())) endRide(false);
-    else if (e.code === 'KeyE' || e.code === 'KeyF') doAction();
-  });
 }
 
 // ---------------------------------------------------------------- module
@@ -269,7 +211,6 @@ export default {
       console.warn('[rides] park.json unavailable', e);
     }
     dom = buildDom();
-    bindInput();
 
     for (const make of FACTORIES) {
       const ride = safe(make.name, () => make(ctx), null);
@@ -287,6 +228,10 @@ export default {
     ctx.rides = {
       get: (id) => rides.find((r) => r.id === id) || null,
       get active() { return !!active; },
+      /** The ride's own action (the one action while riding). */
+      action: doAction,
+      /** Off the ride now; the stamp only if most of it is done. */
+      stepOff: () => endRide(false),
       /** Straight onto a ride, no asking (a mascot dragged the guest here). */
       board(id) {
         const ride = rides.find((r) => r.id === id);
@@ -321,6 +266,7 @@ export default {
       if (ride.broken) continue;
       try { ride.ambient(step, time); } catch (e) { ride.broken = true; console.warn('[rides] ambient', ride.id, e); }
     }
-    if (active) stepRide(step, time);
+    // the pause sheet stops the ride where it is
+    if (active && !ctx.ui.isModalOpen()) stepRide(step, time);
   },
 };

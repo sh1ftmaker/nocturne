@@ -1,6 +1,6 @@
-// The programme: seven shows on the 600 s park clock, countdowns, show lines, passport stamps
-// and the Night Bell's announcements.
-import { clamp, mmss, safe, stamp, markOf } from '../rides/kit.js';
+// The programme: seven shows on the 600 s park clock and their passport stamps. Nothing here is shown as
+// text during play: the pause sheet lists the times (ctx.shows.tonight()).
+import { mmss, safe, stamp, markOf } from '../rides/kit.js';
 import { Sparks } from '../shows/sparks.js';
 import { createCompany } from '../shows/company.js';
 import { createParade } from '../shows/parade.js';
@@ -24,54 +24,17 @@ const FACTORIES = {
   soundcheck: createSoundcheck, changing: createChanging, paperstar: createPaperStar, watch: createWatch,
   cabaret: createCabaret, parade: createParade, fireworks: createFinale,
 };
-// Used only if the writer's lines are missing (they mirror dialogue.json and park.json).
-const FALLBACK_LINES = {
-  soundcheck: ['Check, check. Can you hear me at the back? Come closer anyway.', "Hands up if you want it louder. That's everyone.", "That's soundcheck. I was great, so go and tell people."],
-  changing: ["Good evening, everyone. I'm Solina, and I'd like you to look up at the steps.", 'I need three volunteers, please. You each get a paper order.', "That's the show, and thank you for coming. I'll be on the steps all night."],
-  paperstar: ['This is the Paper Star Reading. You get three fortunes, then you can go.', "If your fortune's no good, hand it back. I'll give you a worse one.", "That's the reading. Most of you can go, but you at the front, stay."],
-  watch: ["First, the waterfall. It's loud, so stand close if you want to tell me something.", "That's my ship, The Crimson Excuse.", "That's the show! Wave and I'll bow to you."],
-  cabaret: ["Welcome to One More Bow. I'm Marci, and you're all here for me.", 'Now the slow song. Phones away, and look at me.', "That's the show. Stand up if you loved it."],
-  parade: ['The Lantern Parade is starting. All six are walking tonight, Revna included.', "Last, in pink and cream, Princess Marcella. She'd like you to clap now.", "Parade's over. Thank you for watching. The fireworks are next."],
-  fireworks: ['Look up at the castle. The fireworks are starting.', 'Gold first. Dame Solina picked those.', "That's the finale. Goodnight. The gate is down the lantern street."],
-};
-const PA_FALLBACK = [
-  'Good evening and welcome to Nocturne. The park is open until the fireworks finish.',
-  'The Gilded Court is at the top of the hill. Dame Solina is on the steps.',
-  'Heartbreaker Express is boarding now in Velvet Circuit. Hold on to your keepsakes.',
-  'The Violet Wheel is boarding in Hexwood Carnival. Each gondola seats two.',
-  'The mascots are 2.45 metres tall and very friendly. Expect to be picked up.',
-  'Lost property is at First Glance, in the plaza.',
-  'One More Bow starts soon at the Velvet Revue. Princess Marcella wants the front row full.',
-  "Photos with the mascots are welcome. Flash off, please. She'll count you in.",
-  'The Lantern Parade starts shortly on the ring road. Find a spot in the plaza.',
-  "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Nima rows.",
-  "If a mascot is carrying you, she'll put you down when she gets there.",
-  'Fireworks in the Key of Gold start soon. The best view is from the castle steps.',
-  "Got a Night Passport? There's a stamp at the gold lectern in every land.",
-  "Hugs end when she's finished. Thank you for your patience.",
-  'The food stalls are open. The mascots like being brought a treat.',
-  'Nocturne is for adult guests only. Thank you for coming tonight.',
-  'New quests are up on the board at the castle steps. Revna pays in Glimmers.',
-].map((text, i) => ({ id: `pa_${String(i + 1).padStart(2, '0')}`, text }));
-const SHOW_PA = { cabaret: 'pa_07', parade: 'pa_09', fireworks: 'pa_12' };
-
 let ctx = null;
 let sparks = null;
 let lines = {};
-let announcements = PA_FALLBACK;
 const shows = new Map();
-const running = new Map(); // id -> { line, watched, stamped }
-const lastNext = new Map();
+const running = new Map(); // id -> { watched, stamped }
 let hudTimer = 0;
 let time = 0;
-let paTimer = 14;
-let paBag = [];
-let quiet = 0; // seconds during which the Night Bell holds back
 let inDialogue = false;
 let riding = null;
 let musicShow = null;
 let started = false;
-let primed = false;
 
 const elapsedOf = (id) => (((ctx.clock.t - PROGRAMME[id].start) % CYCLE) + CYCLE) % CYCLE;
 const untilOf = (id) => {
@@ -83,51 +46,6 @@ function distanceTo(show) {
   const p = ctx.player.position;
   const c = show.focus?.(p) || show.center;
   return Math.hypot(c.x - p.x, c.z - p.z);
-}
-
-// ---------------------------------------------------------------- speech
-
-function announce(entry) {
-  if (!entry) return;
-  const seconds = clamp(entry.text.length * 0.07, 4, 10);
-  safe('pa', () => {
-    ctx.bus.emit('pa', { lineId: entry.id, text: entry.text });
-    ctx.ui.subtitle('The Night Bell', entry.text, seconds);
-  });
-  quiet = seconds + 3;
-}
-
-const canAnnounce = () => !inDialogue && riding !== 'boat' && riding !== 'manor' && !ctx.ui.isModalOpen?.() && quiet <= 0;
-
-function nextAnnouncement() {
-  if (!paBag.length) {
-    const reserved = Object.values(SHOW_PA);
-    paBag = announcements.filter((a) => !reserved.includes(a.id));
-    for (let i = paBag.length - 1; i > 1; i--) {
-      const j = 1 + Math.floor(Math.random() * i); // keeps the welcome first
-      [paBag[i], paBag[j]] = [paBag[j], paBag[i]];
-    }
-  }
-  return paBag.shift();
-}
-
-function speakShowLine(show, state, elapsed, duration) {
-  const ids = state.lines;
-  const count = ids.length || FALLBACK_LINES[show.id].length;
-  const at = 3 + state.line * ((duration - 10) / count);
-  if (state.line >= count || elapsed < at) return;
-  const i = state.line;
-  state.line += 1;
-  if (elapsed - at > 6 || inDialogue || riding || distanceTo(show) > show.hear) return;
-  const id = ids[i];
-  let text = id ? lines[id] : null;
-  const real = text && text !== 'Welcome to the show.';
-  if (!real) text = FALLBACK_LINES[show.id][Math.floor((i / count) * FALLBACK_LINES[show.id].length)];
-  if (!real && i % 2) return;
-  safe('line', () => {
-    ctx.ui.subtitle(show.speaker, text, clamp(text.length * 0.07, 3.5, 8));
-  });
-  quiet = Math.max(quiet, 8);
 }
 
 // Revna's guild muster fills the quiet minute at the top of the cycle: her lines only,
@@ -151,14 +69,12 @@ function muster() {
     const her = ctx.mascots?.get('valkyrie');
     if (her && !ctx.holds?.active && !ctx.together.caption.busy) ctx.together.caption.say(() => her.actor.headPosition(new ctx.THREE.Vector3()), text);
   });
-  quiet = Math.max(quiet, 8);
 }
 
 // ---------------------------------------------------------------- scheduling
 
 function begin(show) {
-  const info = PROGRAMME[show.id];
-  const state = { line: 0, watched: 0, stamped: false, lines: info.lines || [] };
+  const state = { watched: 0, stamped: false };
   try {
     show.start();
   } catch (e) {
@@ -168,10 +84,8 @@ function begin(show) {
   }
   running.set(show.id, state);
   ctx.bus.emit('show:start', { id: show.id });
-  if (elapsedOf(show.id) < 5) {
-    safe('toast', () => ctx.ui.toast(`Now playing: ${info.name}, ${info.where}`));
-    safe('bell', () => ctx.audio.sfx('bell', { volume: 0.5 }));
-  }
+  // the bell only; the pause sheet's Tonight list has the times
+  if (elapsedOf(show.id) < 5) safe('bell', () => ctx.audio.sfx('bell', { volume: 0.5 }));
 }
 
 function finish(id) {
@@ -197,21 +111,12 @@ function music() {
   safe('music', () => ctx.audio.music(want ? shows.get(want).music : null, { fade: 2.5 }));
 }
 
-function countdowns() {
-  for (const id of bill) {
-    const n = untilOf(id);
-    const was = lastNext.get(id);
-    lastNext.set(id, n);
-    if (was === undefined || running.has(id)) continue;
+/** Every show in the programme, soonest first: { id, name, where, on, in } (in: seconds until it starts). */
+function tonight() {
+  return bill.map((id) => {
     const info = PROGRAMME[id];
-    const crossed = (mark) => was > mark && n <= mark && was - n < 5;
-    if (crossed(45)) {
-      safe('toast', () => ctx.ui.toast(`${info.name} · 45 seconds · ${info.where}`));
-      const pa = announcements.find((a) => a.id === SHOW_PA[id]);
-      if (pa && canAnnounce()) announce(pa);
-    }
-    if (crossed(10)) safe('toast', () => ctx.ui.toast(`${info.name} starts in ten seconds.`));
-  }
+    return { id, name: info.name, where: info.where, on: running.has(id), in: untilOf(id) };
+  }).sort((a, b) => (b.on - a.on) || a.in - b.in);
 }
 
 // ---------------------------------------------------------------- seats
@@ -224,7 +129,7 @@ function useSeat(show) {
   }
   ctx.ui.modal({
     title: info.name,
-    body: `<p>${info.blurb || ''}</p><p>At ${info.where}. Starts in <b>${mmss(untilOf(show.id))}</b>.</p>`,
+    body: `<p>${info.where[0].toUpperCase()}${info.where.slice(1)}. Starts in ${mmss(untilOf(show.id))}.</p>`,
     actions: [
       {
         label: 'Start the show', primary: true, onClick: () => {
@@ -267,13 +172,10 @@ export default {
     ctx = context;
     const [park, dialogue] = await Promise.all([loadJson('data/park.json'), loadJson('data/dialogue.json')]);
     lines = dialogue?.lines || {};
-    if (park?.announcements?.length) announcements = park.announcements;
     for (const [id, info] of Object.entries(park?.shows || {})) {
       const p = PROGRAMME[id];
       if (!p) continue;
       p.name = info.name || p.name;
-      p.blurb = info.blurb;
-      p.lines = info.lines;
       if (info.duration > 10) p.duration = info.duration;
     }
     // never run into the next show
@@ -296,11 +198,12 @@ export default {
     safe('ambience', () => placeAmbience(ctx.world));
 
     ctx.bus.on('talk:start', () => { inDialogue = true; });
-    ctx.bus.on('talk:end', () => { inDialogue = false; quiet = Math.max(quiet, 5); });
+    ctx.bus.on('talk:end', () => { inDialogue = false; });
     ctx.bus.on('ride:start', (e) => { riding = e?.id || 'ride'; musicShow = null; });
     ctx.bus.on('ride:end', () => { riding = null; });
     ctx.bus.on('park:ready', () => { started = true; });
     ctx.bus.on('ferris:top', () => safe('salute', () => shows.get('fireworks')?.salute()));
+    ctx.shows = { tonight };
   },
 
   update(dt, t) {
@@ -309,7 +212,6 @@ export default {
     time = Number.isFinite(t) ? t : time + step;
     if (!started && !ctx.started) return;
     started = true;
-    quiet -= step;
 
     // ends first, so a mascot is free before the next show asks for her
     for (const id of [...running.keys()]) {
@@ -332,7 +234,6 @@ export default {
         finish(id);
         continue;
       }
-      speakShowLine(show, state, elapsed, duration);
       // watching from a seat (or the top of the wheel) earns the stamp
       if (near < show.watch && riding !== 'manor') state.watched += step;
       if (!state.stamped && state.watched > 15) {
@@ -347,19 +248,7 @@ export default {
     hudTimer -= step;
     if (hudTimer <= 0) {
       hudTimer = 0.4;
-      if (primed) countdowns();
-      primed = true;
       music();
-    }
-
-    paTimer -= step;
-    if (paTimer <= 0) {
-      if (canAnnounce() && running.size === 0) {
-        paTimer = 75 + Math.random() * 30;
-        announce(nextAnnouncement());
-      } else {
-        paTimer = 6;
-      }
     }
   },
 };

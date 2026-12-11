@@ -299,7 +299,6 @@ export function createMap(ctx, park, onTravel) {
     if (isTouch() && p !== hover) { hover = p; showTip(e); return; }
     if (!p) return;
     if (travel(ctx, p.pos, p.yaw)) {
-      toast(ctx, `Off to ${p.name}.`);
       onTravel?.();
     }
   });

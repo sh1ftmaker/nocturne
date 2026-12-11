@@ -202,7 +202,6 @@ export function createCabaret(ctx, { borrow, sparks }) {
       use() {
         confetti?.burst(frame.at(0, 4, 2));
         ctx.audio.sfx('heart');
-        ctx.ui.subtitle('Princess Marcella', 'Caught it. Thank you, darling.', 4);
         safe('heart', () => ctx.heart.warm('princess', 1));
       },
     },
@@ -362,21 +361,9 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
     action: {
       label: 'Call out a key',
       use() {
-        const take = (text) => { ctx.audio.sfx('cheer'); ctx.ui.subtitle('Fenna Rask', text, 4.5); };
-        const call = (n, name) => () => {
-          if (Math.random() < 0.7) { key = n; take(`${name}! Good call. Here we go.`); }
-          else take(`${name}? Cute. I'm playing mine anyway.`);
-        };
-        ctx.ui.modal({
-          title: 'Call out a key',
-          body: 'Fenna might play your key, or she might play her own. Either way it will be loud.',
-          actions: [
-            { label: 'E minor', primary: true, onClick: call(0, 'E minor') },
-            { label: 'A major', onClick: call(1, 'A major') },
-            { label: 'D major', onClick: call(2, 'D major') },
-            { label: 'Let her pick' },
-          ],
-        });
+        // the guest calls the next key round; she takes it seven times in ten
+        ctx.audio.sfx('cheer');
+        if (Math.random() < 0.7) key = (key + 1) % 3;
       },
     },
   });
@@ -469,20 +456,10 @@ export function createChanging(ctx, { borrow, sparks }) {
     action: {
       label: 'Volunteer for a paper order',
       use() {
-        ctx.ui.modal({
-          title: 'Paper orders',
-          body: 'Solina holds out a sealed paper order. Take it, or just salute.',
-          actions: [
-            {
-              label: 'Take the order', primary: true, onClick: () => {
-                ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Solina."' });
-                ctx.audio.sfx('win');
-                ctx.ui.subtitle('Dame Solina Varrow', 'Thank you for volunteering. I\'m proud of you already.', 4);
-              },
-            },
-            { label: 'Salute', onClick: () => ctx.ui.subtitle('Dame Solina Varrow', 'A lovely salute. Thank you.', 4) },
-          ],
-        });
+        if (ctx.inventory.has('paper_order')) return;
+        ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Solina."' });
+        ctx.audio.sfx('win');
+        ctx.ui.log('Keepsake: Paper Order');
       },
     },
   });
@@ -584,8 +561,6 @@ export function createPaperStar(ctx, { borrow, sparks }) {
           ctx.audio.sfx('magic', { pos: frame.pos });
           performer?.play(['bow', 'wave', 'giggle'][k], { seconds: 3 });
           sparks.puff(frame.at((k - 1) * 2.6, 3.4, 0.6), [0xffc24a, 0x9d5cff, 0xff2e9e][k], 90, 4, 0.22);
-          const p = ctx.player.position;
-          if (Math.hypot(p.x - frame.pos.x, p.z - frame.pos.z) < 24) ctx.ui.toast(`Paper star ${k + 1} reads: ${FORTUNES[k]}`);
         });
       });
       cue('chime', 0.3, () => ctx.audio.sfx('bell', { pos: frame.pos }));
@@ -597,19 +572,10 @@ export function createPaperStar(ctx, { borrow, sparks }) {
       use() {
         const fortune = pick(FORTUNES);
         sparks.puff(v3(ctx.player.position.x, ctx.player.position.y + 1.8, ctx.player.position.z).addScaledVector(ctx.player.forward(v3()), 1.5), 0xc79aff, 40, 1.2, 0.08);
-        ctx.ui.modal({
-          title: 'Your paper star',
-          body: `<p><em>${fortune}</em></p><p>Keep it, or hand it back.</p>`,
-          actions: [
-            {
-              label: 'Keep it', primary: true, onClick: () => {
-                ctx.inventory.add({ id: 'paper_star', name: 'Paper Star', icon: '\u{2B50}', kind: 'keepsake', desc: fortune });
-                ctx.ui.subtitle('Delyth Glynn', 'It\'s yours. Don\'t lose it.', 4);
-              },
-            },
-            { label: 'Hand it back', onClick: () => ctx.ui.subtitle('Delyth Glynn', 'Fair. I\'ll write you a better one.', 4) },
-          ],
-        });
+        // the fortune is on the keepsake, in the journal's backpack
+        ctx.inventory.add({ id: 'paper_star', name: 'Paper Star', icon: '\u{2B50}', kind: 'keepsake', desc: fortune });
+        ctx.audio.sfx('magic');
+        ctx.ui.log('Keepsake: Paper Star');
       },
     },
   });
@@ -733,7 +699,6 @@ export function createWatch(ctx, { borrow, sparks }) {
         setTimeout(() => { bowRequested = false; }, 6000);
         this.show?.performer?.play('bow', { seconds: 4 });
         ctx.audio.sfx('bell');
-        ctx.ui.subtitle('Captain Nima Corsen', 'A bow, just for you. There.', 5);
         safe('heart', () => ctx.heart.warm('pirate', 1));
       },
     },

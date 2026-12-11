@@ -50,24 +50,21 @@ button { font-family: var(--body); color: inherit; }
 .nk-coin { color: var(--magenta); text-shadow: 0 0 10px var(--magenta); }
 .nk-wallet.bump { animation: bump 0.5s ease; }
 @keyframes bump { 40% { transform: scale(1.12); } }
-.nk-zone { position: absolute; top: 9%; left: 0; right: 0; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity 0.7s, transform 0.7s; text-shadow: 0 2px 18px rgba(20, 0, 40, 0.95), 0 0 4px rgba(20, 0, 40, 0.8); }
-.nk-zone.on { opacity: 1; transform: none; }
-.nk-zone h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 46px); letter-spacing: 0.08em; color: #ffe3ac; }
-.nk-zone h3::after { content: ""; display: block; width: 190px; height: 1px; margin: 6px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.nk-zone p { margin: 0; font-style: italic; font-size: 18px; }
 .nk-toasts { position: absolute; top: 66px; right: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; max-width: min(360px, 80vw); }
 .nk-toast { padding: 9px 16px; font-size: 16px; animation: slidein 0.35s ease; transition: opacity 0.6s, transform 0.6s; }
 .nk-toast.out { opacity: 0; transform: translateX(30px); }
 @keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
-.nk-prompt { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); padding: 4px 6px; display: none; align-items: center; gap: 7px; background: none; border: 0; font-size: 14px; letter-spacing: 0.03em; color: rgba(248, 236, 220, 0.92); text-shadow: 0 1px 3px #000, 0 0 10px rgba(10, 0, 22, 0.9); cursor: pointer; white-space: nowrap; }
-#ui .nk-prompt:not(.on) { pointer-events: none; }
-.nk-prompt.on { display: flex; animation: rise 0.2s ease; }
-.nk-prompt kbd, .nk-hint kbd { font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; min-width: 19px; height: 19px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 4px; background: rgba(18, 8, 30, 0.62); border: 1px solid rgba(248, 236, 220, 0.5); border-bottom-width: 2px; color: #fff3df; text-shadow: none; }
-@keyframes rise { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
+/* the use cue: a small ring at the middle of the view while something usable is in reach (no words) */
+.nk-cue { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid rgba(255, 227, 172, 0.9); box-shadow: 0 0 8px rgba(255, 63, 164, 0.7), inset 0 0 4px rgba(255, 63, 164, 0.5); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.nk-cue.on { opacity: 1; transform: none; }
+.nk-hud.locked .nk-cue { opacity: 0; }
+/* the control list, once at the start of play */
+.nk-hint kbd { font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; min-width: 19px; height: 19px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 4px; background: rgba(18, 8, 30, 0.62); border: 1px solid rgba(248, 236, 220, 0.5); border-bottom-width: 2px; color: #fff3df; text-shadow: none; }
 .nk-hud.locked .nk-hint { display: none; }
-.nk-hint { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 0 16px; font-size: 13px; color: rgba(248, 236, 220, 0.9); text-shadow: 0 1px 3px #000, 0 0 10px rgba(10, 0, 22, 0.9); opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0.8s; }
+.nk-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; font-size: 14px; color: rgba(248, 236, 220, 0.92); text-shadow: 0 1px 3px #000, 0 0 10px rgba(10, 0, 22, 0.9); background: rgba(18, 8, 30, 0.35); border-radius: 10px; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0.8s; }
 .nk-hint.on { opacity: 1; visibility: visible; }
 .nk-hint span { white-space: nowrap; }
+.nk-hint kbd { margin-right: 4px; }
 .nk-fps { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; white-space: nowrap; font: 12px ui-monospace, monospace; background: rgba(0, 0, 0, 0.55); padding: 4px 8px; border-radius: 6px; }
 
 /* ---------- modal ---------- */
@@ -88,11 +85,20 @@ button { font-family: var(--body); color: inherit; }
 .nk-pause-set { display: flex; gap: 6px; }
 #ui .nk-pause-set .nk-btn { font-size: 13px; padding: 4px 12px; }
 #ui .nk-pause-set .nk-btn.on { background: linear-gradient(#e6b455, #a8761f); border-color: #ffe3ac; color: #25092f; }
-.nk-pause-keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; margin: 2px 0 0; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; }
+.nk-pause-keys { display: grid; grid-template-columns: 1fr; gap: 4px 16px; margin: 2px 0 0; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; }
 .nk-pause-keys div { display: flex; gap: 8px; align-items: baseline; }
 .nk-pause-keys dt { color: var(--gold); white-space: nowrap; min-width: 58px; }
 .nk-pause-keys dd { margin: 0; opacity: 0.75; }
 .nk-pause .nk-link { align-self: center; }
+.nk-pause-go { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.nk-pause-go .nk-btn { min-width: 84px; }
+.nk-pause-sec { border-top: 1px solid rgba(230, 180, 85, 0.25); padding-top: 10px; }
+.nk-pause-sec h3 { margin: 0 0 6px; font: 400 15px var(--serif); letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
+.nk-pause-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.nk-pause-list li { display: flex; gap: 10px; align-items: baseline; }
+.nk-pause-list b { font-weight: 400; min-width: 76px; opacity: 0.7; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nk-pause-list li.on b { opacity: 1; color: #ff8cca; }
+.nk-modal.nk-pause-sheet { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
 .nk-pause .nk-link.armed { opacity: 1; color: #ff8cca; }
 
 /* ---------- title screen ---------- */
@@ -111,12 +117,11 @@ button { font-family: var(--body); color: inherit; }
 .ack { display: flex; gap: 10px; text-align: left; align-items: flex-start; font-size: 15px; max-width: 440px; margin: 0 auto 12px; cursor: pointer; }
 .ack input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--magenta); flex: none; }
 .nk-btn.big { font-family: var(--serif); font-size: 21px; padding: 10px 46px; letter-spacing: 0.08em; }
-.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 14px; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; text-align: left; }
+.controls { display: grid; grid-template-columns: max-content; justify-content: center; gap: 4px 14px; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; text-align: left; }
 .controls div { display: flex; gap: 7px; align-items: baseline; }
 .controls dt { color: var(--gold); white-space: nowrap; }
 .controls dd { margin: 0; opacity: 0.75; }
 @media (max-height: 640px) { .emblem { width: 62px; } .title-card h1 { font-size: 40px; } .controls { margin-top: 8px; } }
-@media (max-width: 560px) { .controls { grid-template-columns: repeat(2, 1fr); } }
 
 /* her words, in the world (src/talk/caption.js) */
 .nk-caption { position: fixed; left: 0; top: 0; z-index: 5; max-width: min(560px, 74vw); width: max-content; pointer-events: none; text-align: center; opacity: 0; transition: opacity 0.22s; will-change: transform; }

@@ -356,7 +356,7 @@ export function createManor(ctx) {
   return {
     id: 'manor',
     pos: door.pos.clone(),
-    ask: 'A haunted ride with three frights. Each room has a gold door marked <b>SKIP</b>: click it, or press E, to skip that fright.',
+    ask: 'Each room has a gold door. Use it to skip the room.',
     choices: [{ label: 'Go in', value: 'go' }],
 
     ambient() {},

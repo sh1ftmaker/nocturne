@@ -226,7 +226,6 @@ export function createCarousel(ctx) {
   return {
     id: 'carousel',
     pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3(center.x, center.y, center.z + radius + 2.5)),
-    ask: 'Twelve white horses. Pick one.',
     choices: names.map((n, i) => ({ label: `Ride ${n}`, value: i })),
 
     ambient(dt, t) {

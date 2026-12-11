@@ -1,4 +1,4 @@
-// Photo mode (P): free framing, pose requests to the nearest mascot, filters, a branded frame,
+// Photo mode (from the pause sheet or a photo spot): free framing, pose requests to the nearest mascot, filters, a branded frame,
 // PNG saving and the journal album. Publishes ctx.photo = { toggle, active }.
 // Bus: emits photo:start, photo:pose {id, anim}, photo:taken, photo:end; listens to photo:selfie.
 import { h, loadPark, injectStyle, typing, sfx, clamp, rand, pick, MASCOTS } from '../play/common.js';
@@ -348,7 +348,7 @@ function render() {
       ? row(btn('Shutter', shutter, 'primary'), btn('Timer', timed), btn('Zoom +', () => { s.fov = clamp(s.fov - 8, 22, 90); }),
         btn('Zoom −', () => { s.fov = clamp(s.fov + 8, 22, 90); }), btn('Up', () => { s.pos.y += 0.3; }), btn('Down', () => { s.pos.y -= 0.3; }),
         btn('Tilt', tilt), btn('Close', exit))
-      : row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · P', exit)),
+      : row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · Esc', exit)),
     h('div', { class: 'nk-muted' }, touch
       ? 'Left thumb moves the camera · right thumb looks'
       : 'In frame: drag to look · WASD move · Q/E lower/raise · scroll to zoom · R tilt'),
@@ -358,16 +358,13 @@ function render() {
 
 function onKeyDown(e) {
   if (typing(e) || e.metaKey || e.ctrlKey) return;
-  if (!session) {
-    if (e.code === 'KeyP' && !e.repeat) enter();
-    return;
-  }
+  if (!session) return; // photo mode opens from the pause sheet or a photo spot
   if (!CLEAR_KEYS.test(e.code) || ctx.ui.isModalOpen()) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   session.keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === 'KeyP' || e.code === 'Escape') {
+  if (e.code === 'Escape') {
     if (session.preview && e.code === 'Escape') closePreview(); else exit();
   } else if (e.code === 'Space') {
     if (session.preview) closePreview(); else shutter();

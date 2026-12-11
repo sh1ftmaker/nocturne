@@ -1,5 +1,5 @@
 /* games, shops, journal, photo. Plum glass, gold hairlines, magenta accents. */
-.nk-modal, .nkp-hud, .nk-photo, .nk-eat, .nk-thud {
+.nk-modal, .nk-photo, .nk-eat {
   color: #f7ecff; font-family: "Cochin", "Baskerville", Georgia, serif;
 }
 .nk-modal { pointer-events: auto; }
@@ -46,12 +46,7 @@
 .nk-eat div { position: absolute; bottom: 34px; left: 0; right: 0; font: italic 20px "Didot", Georgia, serif; color: #fff0c8; text-shadow: 0 2px 8px #000; }
 
 /* quest rows that flash when a count moves (the core owns the wallet, banner and toasts) */
-#ui .nkp-hud { position: absolute; left: 18px; top: 16px; width: 232px; pointer-events: none; display: none; flex-direction: column; gap: 10px; text-shadow: 0 1px 4px #000; font-size: 13px; line-height: 1.35; }
-.in-park #ui .nkp-hud { display: flex; }
-#ui .nkp-hud.away { visibility: hidden; }
 .nkp-box { background: rgba(32, 10, 48, .72); border: 1px solid rgba(230, 180, 85, .5); border-radius: 12px; backdrop-filter: blur(6px); padding: 8px 13px; }
-.nkp-quest { animation: nk-fade .35s; transition: opacity .5s; }
-.nkp-quest.out { opacity: 0; }
 .nk-bar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 3px; }
 .nk-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff4fb4, #ffcf5a); transition: width .4s; }
 
@@ -79,17 +74,13 @@
 .nk-setting { display: grid; grid-template-columns: 140px 1fr 50px; gap: 10px; align-items: center; margin: 10px 0; }
 .nk-setting input[type=range] { width: 100%; accent-color: #ff4fb4; }
 
-/* stamp thud */
-.nk-thud { position: fixed; left: 50%; top: 42%; width: 240px; height: 240px; margin: -120px 0 0 -120px; pointer-events: none; z-index: 80; border-radius: 50%; background: rgba(244, 230, 204, .94); color: #a3145f; border: 8px double #a3145f; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; box-sizing: border-box; text-shadow: none; animation: nk-thud 2.2s forwards; }
-.nk-thud b { font: italic 24px "Didot", Georgia, serif; } .nk-thud span { font-size: 56px; line-height: 1.1; } .nk-thud small { letter-spacing: .3em; }
-@keyframes nk-thud { 0% { transform: scale(3.4) rotate(18deg); opacity: 0; } 12% { transform: scale(.9) rotate(-12deg); opacity: 1; } 17% { transform: scale(1.06) rotate(-12deg); } 22%, 80% { transform: scale(1) rotate(-12deg); opacity: 1; } 100% { transform: scale(.7) rotate(-12deg) translateY(120px); opacity: 0; } }
 .nk-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 90; }
 
 /* first-person wearables */
 .nk-tint { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
 /* photo mode */
-.nk-photo-on > *:not(.nk-photo):not(.nk-thud) { visibility: hidden !important; }
+.nk-photo-on > *:not(.nk-photo) { visibility: hidden !important; }
 .nk-photo { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
 .nk-photo .drag { position: absolute; inset: 0; pointer-events: auto; cursor: grab; touch-action: none; }
 .nk-photo .frame { position: absolute; pointer-events: none; border: 2px solid #e6b455; box-shadow: 0 0 0 100vmax rgba(8, 2, 16, .55), inset 0 0 0 6px rgba(20,4,32,.7), inset 0 0 0 7px #e6b455; }

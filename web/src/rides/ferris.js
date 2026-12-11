@@ -215,7 +215,6 @@ export function createFerris(ctx) {
   return {
     id: 'ferris',
     pos: boarding ? v3().copy(boarding.pos) : onGround(ctx, v3().copy(axle).addScaledVector(out, 6), 0, cobbles),
-    ask: 'A slow wheel with gondolas for two. It stops at the top, and the gondola has a curtain.',
     choices: [{ label: 'Get in', value: 'go' }],
 
     ambient(dt, t) {

@@ -387,8 +387,8 @@ const _flip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0)
 export function stamp(ctx, id, name) {
   safe('stamp', () => {
     if (ctx.passport && ctx.passport.stamp(id)) {
+      // the journal logs it for the pause sheet (bus 'stamp')
       ctx.audio?.sfx('stamp');
-      ctx.ui?.toast(`Passport stamped: ${name} in gold`);
     }
   });
 }

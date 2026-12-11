@@ -1,8 +1,34 @@
 # The guest and the mascots: what exists
 
 No dialogue box, no hearts meter, no "E · Meet". She talks by her head, the guest answers with the body,
-and at intervals she takes the guest's body away from them (a hold). Shops, stalls, games, rides, map,
-journal and photo mode keep their own UI.
+and at intervals she takes the guest's body away from them (a hold). Shops, stalls, games, the ride boarding
+sheet, map, journal and photo mode keep their own sheets; during play nothing else is written on screen
+(see "Text on screen" below).
+
+## Controls
+
+| Desktop | Touch | Does |
+|---|---|---|
+| Mouse | right thumb, drag | look; a quick nod or shake of the view answers yes or no |
+| W A S D, Shift | left thumb stick, pushed past 85 % of its ring | walk, run |
+| E, or left click with the mouse captured | tap on the right of the screen | the one action (`core/interact.js` `act()`) |
+| Esc | ☰ | the pause sheet |
+
+Y and N still nod and shake (not listed; for anyone who cannot make the mouse gesture). Map, journal, photo
+mode, first / third person, picture quality, the show times and stepping off a ride are on the pause sheet.
+
+The action, in order:
+
+1. On a ride: the ride's own action (`ctx.rides.action()`: the brass ring, the curtain, skip the room, ...).
+2. A mascot looked at (gaze within 9 m), the one holding you, the one talking to you, one within 3 m, or one
+   the guest faces (within about 25 degrees, 9 m):
+   a gesture chosen by distance: within 1.6 m **touch** (reach out), within 3 m **offer a hand**, further
+   **bow** while one of her lines waits for an answer, **wave** otherwise. In a hold it is always **wave**
+   (a yes to her question, and it wakes her on the smush bench). A mascot looked at wins over a
+   stall behind her; a stall in reach wins over a mascot only standing near, or looked at but further off.
+3. A shop, stall, ride, game, show seat, stamp lectern or photo spot within reach: use it. While one is in
+   reach a small ring shows at the middle of the view; there is no label.
+4. Nothing: reach out (`touch`, which she answers if she is close).
 
 ## Files
 
@@ -11,9 +37,10 @@ journal and photo mode keep their own UI.
 | `web/src/core/player.js` | The guest: third person by default (V switches), velocity with acceleration, body turns to travel, over-the-shoulder boom that pulls back for a mascot within about 4 m, `lock/release`, `autopilot`, `boomCamera`, `onLook` |
 | `web/src/people/guestBody.js` | The guest's body (guests.glb + guests_anim): walk / idle / run, named poses (`POSES`), emotes, arm IK, `point(name)` |
 | `web/src/people/mascotRig.js`, `ik.js` | Her body on top of her clips: both arms by IK, bend, lean, twist, crouch, kneel |
-| `web/src/core/touch.js`, `web/touch.css` | Touch screens: stick, look, tap, action button, ✋, Yes / No, ☰ (below) |
+| `web/src/core/interact.js` | The one action (`act(how)`), and what is in reach |
+| `web/src/core/touch.js`, `web/touch.css` | Touch screens: stick, look, tap, ☰ (below) |
 | `web/src/talk/caption.js` | One line at a time by her head, timed by length; nod / shake marks under the first three questions of a session |
-| `web/src/talk/gestures.js` | Reads the guest: nod, shake, wave, offer, bow, touch, gaze; `answer(m)` for a line that waits |
+| `web/src/talk/gestures.js` | Reads the guest: nod, shake (mouse, or Y / N), gaze; wave, offer, bow, touch arrive by `verb()` from the action; `answer(m)` for a line that waits |
 | `web/src/talk/heart.js` | `ctx.heart`: warmth, times met, deeds, walked off, per mascot, in the save under `heart`; `tier(id)` 0-3; `sentence(id)` for the journal |
 | `web/src/talk/converse.js` | `ctx.talk`: plays `data/dialogue.json` as yes / no beats; she picks the topic |
 | `web/src/holds/engine.js` | `ctx.holds`: runs a mode on a mascot; guest attach, her movement, camera, struggle, lines |
@@ -30,17 +57,21 @@ journal and photo mode keep their own UI.
 
 | The guest does | On a touch screen | It means |
 |---|---|---|
-| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks), or the Yes button | yes |
-| Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left, or the No button | no |
+| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks) | yes |
+| Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left | no |
 | Step towards her | stick towards her | yes |
 | Step back | stick back | no |
 | Walk away (7 m) | the same | ends it; she says so, and may come after you |
 | Stand and look at her | the same | go on |
-| Q, F, B | ✋, then Wave / Offer / Bow | wave, offer a hand, bow |
-| Left click within reach | tap the right half of the screen | reach out |
+| The action, 3 m or more from her with no question waiting, or in any hold | a tap, the same | wave (yes, if a line waits; knight, princess and pirate answer it with a hug; it wakes her on the smush bench) |
+| The action, 3 m or more from her, a question waiting | a tap, the same | bow (yes) |
+| The action, 1.6 to 3 m from her | a tap, the same | offer a hand (yes; the knight picks you up at tier 1) |
+| The action, within 1.6 m | a tap, the same | reach out / touch (yes; every one of them answers it with a hug) |
 
-Yes and No appear only while one of her lines waits (`gestures.waiting`). Buttons and taps go through
-`gestures.verb(name, how)`, which obeys the same quiet rules as the keys.
+The action goes through `gestures.verb(name, how)`, which obeys the same quiet rules as the Y / N keys
+(nothing during a sheet, a ride, photo mode or a booth game). Every verb that existed before (nod, shake,
+wave, offer, bow, touch) is still reachable; wave, offer, bow and touch are now picked by distance rather
+than by their own keys.
 
 Standing within about 3 m of her, or looking at her for a second or two within 6 m, starts a conversation.
 
@@ -85,12 +116,11 @@ forces it on, `?touch=0` off; it marks `<html class="nk-touch">` and nothing cha
 |---|---|
 | Left 45 % (50 % in portrait): a stick where the thumb lands; past 85 % of its ring runs | W A S D, Shift |
 | Right side: drag | mouse look (`player.look`, the same path, so `gestures.js` reads nods and shakes; tuned for a thumb: strokes of 0.07 rad, reversal 0.02 rad) |
-| Right side: tap | left click: `touch` verb, and a `click` on the canvas (the manor's SKIP doors) |
-| The pink button by the right thumb | E (it is the interact prompt, restyled) |
-| ✋ | Q / F / B |
-| Yes / No (only while a line waits) | Y / N |
-| ☰ | Esc; the sheet adds Map, Journal and Photo (M, J, P); Quality and View are already on it (G, V) |
+| Right side: tap | E / left click: `interact.act('tap')`, and a `click` on the canvas (the manor's doors) |
+| ☰ (also on a ride and in a hold, not while led by the hand) | Esc |
 | Stick while a hold, ride or photo mode has the guest | W A S D as synthetic key events (struggle; photo camera) |
+
+Nothing else is on a touch screen: no action button, no ✋, no Yes / No.
 
 Photo mode on touch: the left of the screen is the stick, the right looks, and the bar has Zoom, Up, Down,
 Tilt. The map's first tap names a place and the second goes there. Booth games already take pointer events;
@@ -104,13 +134,19 @@ at once.
 `__nk.hold(kind, id, opts)` in the console, or `?hold=kind:id` in the address, puts any hold on any
 mascot. `__nk.together.director.next = seconds` moves her next idea.
 
-## One piece of text at a time
+## Text on screen
 
-`core/ui.js` queues land titles, toasts and spoken lines from shows, rides and the announcer
-(`ui.subtitle`), shows them one at a time, and holds them all back while a mascot's caption is up, a
-conversation is on or a hold is active; anything that has waited 20 s is dropped. Spoken lines use the
-caption style and sit by the speaker's head when the speaker is a mascot. There is no name plate and no
-subtitle strip. Receipts inside a shop or game sheet show at once.
+During play the only text is the control list at the start (once per browser session, about nine
+seconds: five lines on a desktop, three on a touch screen, `KEYS` in `core/ui.js` and `TOUCH_KEYS` in
+`core/touch.js`) and the mascots' own words (`talk/caption.js`: her lines, barks, hold lines, Revna's
+muster, the wanderer). There are no land titles, toasts, announcer or show lines, ride titles or ride HUD,
+stamp seals, quest rows or prompt labels. `ui.subtitle()` is a no-op kept for callers; `ui.toast()` prints
+only inside an open sheet (a shop's or a game's receipt).
+
+What is worth keeping goes to `ui.log(text)` and shows on the pause sheet under Recent: stamps, finished
+quests, keepsakes from shows, stepping off a ride early, the finale. The pause sheet also has
+Tonight (every show, "On now" or "in m:ss", and where, from `ctx.shows.tonight()`, updated each second) and
+Progress (stamps out of the passport total, Glimmers).
 
 ## Where a physics body plugs in
 
@@ -127,7 +163,6 @@ Release conditions stay in the modes (`run(h)` ends on her timer, her route, an 
 would replace the fixed waits after `rig.R.to(...)`. `h.struggle.level` (movement keys) is the input a
 physics guest would turn into forces. Camera, lines and the director do not touch bodies.
 
-## Not used yet
 ## Not used yet
 
 `animations/mixamo_raw/xbot/` holds about 60 Mixamo clips (carrying, kneeling, sitting, partner dances) that
