@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { CAST, loadDialogue } from '../people/data.js';
 import { webURL } from '../people/util.js';
 import { createCaption } from '../talk/caption.js';
+import { createVoices } from '../talk/voices.js';
 import { createGestures } from '../talk/gestures.js';
 import { createHeart } from '../talk/heart.js';
 import { createTalk } from '../talk/converse.js';
@@ -35,7 +36,9 @@ export default {
       fetch(webURL('data/moments.json'), { cache: 'no-cache' }).then((r) => r.json()),
       fetch(webURL('data/dates.json'), { cache: 'no-cache' }).then((r) => r.json()),
     ]);
-    const caption = createCaption({ root: ctx.ui.root, camera: ctx.camera });
+    const voices = createVoices(ctx);
+    ctx.voices = voices;
+    const caption = createCaption({ root: ctx.ui.root, camera: ctx.camera, voices });
     const gestures = createGestures(ctx);
     const heart = createHeart(ctx, dialogue);
     const router = createRouter(ctx);

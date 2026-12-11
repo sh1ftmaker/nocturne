@@ -9,6 +9,7 @@ parses the generated config and answers /health and /v1/models (see RUN.md, "wha
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -19,6 +20,8 @@ from pathlib import Path
 from voicelib import CONFIG, VOICE, audiocpp_bin, audiocpp_env, gpu_free_mib, ram_available_mib
 
 C = CONFIG["drama3"]
+# DRAMA3_GGUF: an absolute path to a copy of the weights on a faster disk (RUN.md, step 1.4)
+GGUF = Path(os.environ.get("DRAMA3_GGUF") or VOICE / C["gguf"])
 BASE = f"http://{C['host']}:{C['port']}"
 
 
@@ -38,7 +41,7 @@ def pick_profile(free_mib: int | None, force: str | None = None) -> dict:
 
 
 def preflight(force_profile: str | None = None, backend: str = "cuda") -> dict:
-    gguf = VOICE / C["gguf"]
+    gguf = GGUF
     problems = []
     if not gguf.exists():
         problems.append(f"missing weights: {gguf} (run scripts/download.sh)")
@@ -51,6 +54,12 @@ def preflight(force_profile: str | None = None, backend: str = "cuda") -> dict:
         problems.append(f"only {ram} MiB RAM available, want {C['min_ram_available_mib']} (CPU expert banks are "
                         f"read through the page cache; with less the first takes thrash)")
     free = gpu_free_mib()
+    if healthy() and backend == "cuda":
+        # a server started earlier (python drama3.py serve) already holds the card: use it as it is
+        saved = VOICE / "cache" / "drama3-profile.json"
+        prof = json.loads(saved.read_text()) if saved.exists() else {"name": "running", "moe_cpu_expert_layers": "?"}
+        print(f"preflight ok: server already up on {BASE}, profile {prof['name']}")
+        return prof
     if problems:
         raise SystemExit("preflight failed:\n  - " + "\n  - ".join(problems))
     prof = pick_profile(free, force_profile) if backend == "cuda" else {"name": "cpu", "moe_cpu_expert_layers": 40,
@@ -70,11 +79,12 @@ def write_server_config(profile: dict, backend: str = "cuda", lazy: bool = True)
         "host": C["host"], "port": C["port"], "backend": backend, "threads": C["threads"],
         "lazy_load": lazy, "max_loaded_models": 1, "idle_unload_ms": 3600000, "ui": False,
         "models": [{
-            "id": C["model_id"], "family": "fish_drama3", "path": str(VOICE / C["gguf"]),
+            "id": C["model_id"], "family": "fish_drama3", "path": str(GGUF),
             "task": "tts", "mode": "offline", "session_options": sess,
             "default_request_options": dict(C["request_options"]),
         }],
     }
+    (VOICE / "cache" / "drama3-profile.json").write_text(json.dumps(profile))
     out = VOICE / "cache" / "drama3-server.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(cfg, indent=1))

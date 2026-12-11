@@ -89,6 +89,7 @@ button { font-family: var(--body); color: inherit; }
 .nk-pause-keys div { display: flex; gap: 8px; align-items: baseline; }
 .nk-pause-keys dt { color: var(--gold); white-space: nowrap; min-width: 58px; }
 .nk-pause-keys dd { margin: 0; opacity: 0.75; }
+.nk-pause-credit { margin: 0; font-size: 12px; opacity: 0.5; text-align: center; }
 .nk-pause .nk-link { align-self: center; }
 .nk-pause-go { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .nk-pause-go .nk-btn { min-width: 84px; }

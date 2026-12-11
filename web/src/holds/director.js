@@ -151,7 +151,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
         jealousAt.set(id, clock);
         const line = talk.moment(id, 'jealous');
         const m = ctx.mascots.get(id);
-        if (line) caption.say(() => m.actor.headPosition(new ctx.THREE.Vector3()), line);
+        if (line) caption.say(() => m.actor.headPosition(new ctx.THREE.Vector3()), line, { who: id });
         if (quiet > MIN_GAP) react('jealous', id);
         return;
       }
