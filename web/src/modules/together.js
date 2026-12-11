@@ -24,8 +24,9 @@ import block from '../holds/modes/block.js';
 import tug from '../holds/modes/tug.js';
 import specials from '../holds/modes/special.js';
 import moments from '../holds/modes/moments.js';
+import crew from '../holds/modes/crew.js';
 
-const MODES = [carry, hug, smush, pin, place, wrap, drag, block, tug, ...specials, ...moments];
+const MODES = [carry, hug, smush, pin, place, wrap, drag, block, tug, ...specials, ...moments, ...crew];
 
 export default {
   id: 'together',
@@ -111,7 +112,9 @@ export default {
     if (want) {
       const [kind, id] = want.split(':');
       // the VRM mascots join a while after the gate opens (modules/mascots.js)
-      const go = (tries) => { if (ctx.mascots.get(id || 'knight') || tries <= 0) ctx.hold(kind, id); else setTimeout(go, 500, tries - 1); };
+      // (and a crew one after the other: wait for all of them)
+      const here = () => { const m = ctx.mascots.get(id || 'knight'); return m && m.crew?.state !== 'coming'; };
+      const go = (tries) => { if (here() || tries <= 0) ctx.hold(kind, id); else setTimeout(go, 500, tries - 1); };
       ctx.bus.on('park:ready', () => setTimeout(go, 1500, 120));
     }
   },

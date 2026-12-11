@@ -68,6 +68,16 @@ export const POSES = {
     },
     rot: { [SPINE]: [0.2, 0, 0], [CHEST]: [0.15, 0, 0], [HEAD]: [-0.3, 0, 0] },
   }),
+  // face up over two people's heads, arms out (a crew's carry-off): the calves and forearms hang a little
+  surf: (t, g) => ({
+    hips: 'rest',
+    dirs: {
+      11: mix([0.1, -1, 0.06], [g.x, g.y, g.z], 0.06), 12: mix([0.03, -1, -0.02], [g.x, g.y, g.z], 0.2), 14: mix([-0.1, -1, 0.06], [g.x, g.y, g.z], 0.06), 15: mix([-0.03, -1, -0.02], [g.x, g.y, g.z], 0.26),
+      5: [0.95, 0.25 + Math.sin(t * 3.1) * 0.12, 0.1], 6: [0.75, 0.65 + Math.sin(t * 3.1 + 0.6) * 0.2, 0.15],
+      8: [-0.95, 0.25 + Math.sin(t * 2.7 + 2) * 0.12, 0.1], 9: [-0.75, 0.65 + Math.sin(t * 2.7 + 2.6) * 0.2, 0.15],
+    },
+    rot: { [SPINE]: [0.06, 0, 0], [HEAD]: [0.22, Math.sin(t * 0.8) * 0.3, 0] },
+  }),
   // folded over a shoulder: hips at the bend, everything else hangs
   fold: (t, g) => ({
     hips: 'rest',

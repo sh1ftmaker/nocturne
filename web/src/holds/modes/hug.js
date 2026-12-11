@@ -24,7 +24,7 @@ export default {
   async run(h) {
     const { m, rig, guest, style } = h;
     if (!await h.approach({ reach: 1.2 })) { h.result.fled = true; return; }
-    const side = 1.3;
+    const side = style.side ?? 1.3;
     let push = 0;
     h.cam = {
       pivot: (out) => guest.point('head', out).lerp(rig.point('chest'), 0.3),
@@ -96,6 +96,7 @@ export default {
       }
     }
     // out
+    h.phase = 'out';
     h.tick = () => { push = Math.max(0, push - h.dt * 2); h.vignette(style.fleece * push); };
     h.say(h.no ? 'let_go' : 'hug_end');
     rig.rest();

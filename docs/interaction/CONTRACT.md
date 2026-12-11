@@ -46,11 +46,19 @@ The action, in order:
 | `web/src/holds/engine.js` | `ctx.holds`: runs a mode on a mascot; guest attach, her movement, camera, struggle, lines |
 | `web/src/holds/director.js` | Who starts a hold and when |
 | `web/src/holds/modes/*.js` | The modes (below) |
+| `web/src/holds/modes/crew.js` | Holds that take several of a crew at once (below) |
 | `web/src/holds/views.js` | Per-mascot camera offsets for each hold, so hair and skirts do not hide the pair |
 | `web/src/holds/embrace.js` | Her arms round the guest (hug, rise, cling, an arm round the shoulders): hand and elbow targets in the guest's frame, each hand on its own side; `around()` gives the rig the guest's torso, head and arms to keep her arms out of |
 | `web/src/holds/props.js` | Cape / coat wrap, the giant hat, a tricorn |
 | `web/src/holds/route.js`, `spots.js` | Walking routes; her corner (the DATE nook marks) |
 | `web/src/modules/together.js` | Builds all of the above; publishes `ctx.together`, `ctx.heart`, `ctx.holds`, `ctx.talk` |
+| `web/src/people/vrmCast.js` | The VRM mascots, one entry each: file, words, temperament, what she does and how (see Adding a VRM mascot) |
+| `web/src/people/vrmLoad.js`, `vrmActor.js` | Reads a .vrm once however many bodies it has, compiles its shaders a mesh a frame; plays the park's clips on it, measures it (`actor.body`), hair springs, blinking, gaze, mouth, fingers |
+| `web/src/people/vrmFeel.js` | What her face and head do about the guest: the moods and when each comes |
+| `web/src/people/vrmFit.js`, `vrmPlaces.js` | Each hold's numbers worked out from her measurements; where she takes the guest |
+| `web/src/people/wanderer.js`, `roam.js` | Her evening: walking the lanes, noticing, coming over, talking |
+| `web/src/people/crew.js` | Several bodies of one character: who walks with whom, who comes round the guest, one no for all |
+| `web/data/vrm/*.json` | Her words: `moments` (as in `moments.json`), `lines`, `barks`, `greeting` |
 | `web/data/moments.json` | Her lines for holds and reactions: `{ mascot: { situation: [lines] } }`, linted with `bible/v3/lint_lines.py` |
 
 ## The guest's answers
@@ -72,6 +80,14 @@ The action goes through `gestures.verb(name, how)`, which obeys the same quiet r
 (nothing during a sheet, a ride, photo mode or a booth game). Every verb that existed before (nod, shake,
 wave, offer, bow, touch) is still reachable; wave, offer, bow and touch are now picked by distance rather
 than by their own keys.
+
+The VRM mascots take the same answers. After a shake or a step back she starts no hold for 75 seconds; walking away
+ends it as it does with the six, and one of them alone may come after you (a crew does not). She stands still while a question is open, so a step back or closer is the guest's and not hers.
+
+A crew takes one no for all of them: whoever it was given to, all give the guest room (about 3 m) and none of them
+starts a hold for 75 seconds. A step back from the ring or walking off from it is a no even when nothing was asked.
+For a crew only, a shake during a hold is a no as well: they let go as soon as they decently can. Walking hand
+in hand, so is pulling back (S twice).
 
 Standing within about 3 m of her, or looking at her for a second or two within 6 m, starts a conversation.
 
@@ -100,12 +116,24 @@ stick presses W A S D while a hold has the guest, so wiggling it is struggling a
 | `preen` | princess | you have looked at her for long enough |
 | `inspect` | valkyrie | she has turned you round once |
 | `selfie`, `dance` | all | the picture is taken; the dance is over |
+| `grouphug` | a crew, two or three of them | the first one's count is up, or a no; the others close in from the sides, the guest's back stays open |
+| `groupcarry` | a crew, two to four of them | they set the guest down in a corner, or a no; two carry the guest overhead, the rest run alongside |
+| `hands` | a crew, one or two of them | 45 m of their lanes walked, or a no; the guest walks in the middle on their own legs and can look round |
 | `evening` | all | the scene from `data/dates.json` has played; grants its keepsake and the `date_<id>_<place>` stamp |
 
 The director starts one on her initiative (by `heart.tier`), as a reaction (walked off mid-line, ignored
 twice, looked at somebody else, stood on her stage, waved, offered a hand, reached out, her own words
 said she would), or because of where you are (her ride, her bench). Roughly one every minute or two near
 mascots, never within 22 s of the last (walking off on her mid-line is answered after 4 s), never on a ride, in a game, in photo mode or in front of a show.
+
+A VRM mascot starts one herself once the guest has kept her company for `eager` seconds, from the list in her entry
+(`holds`), and reacts as her entry says (`react`). With others of her crew within 14 m she asks them to join in four times
+out of five: a hug becomes `grouphug`, a carry `groupcarry`. While a crew stands round the guest it may start one
+40 s after the last hold, whoever's that was, and the six do not walk up.
+
+`h.also(other)` brings another mascot into a hold and returns her rig; `h.crowd(dt)` is run every frame after
+`h.tick` for what the others do; `h.no` is set by a crew's no and every long mode a crew uses has to end on it
+(the selfie does not: it is over in a few seconds).
 
 ## Touch screens
 
@@ -132,7 +160,9 @@ at once.
 ## Trying things
 
 `__nk.hold(kind, id, opts)` in the console, or `?hold=kind:id` in the address, puts any hold on any
-mascot. `__nk.together.director.next = seconds` moves her next idea.
+mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id>_1`, `<id>_2` (`?hold=grouphug:plush_1`).
+`?cast=plush` fetches a crew at once instead of when the guest comes near its land. `?physics=0` turns the bodies off.
+`__nk.together.director.next = seconds` moves her next idea.
 
 ## Text on screen
 
@@ -166,5 +196,20 @@ physics guest would turn into forces. Camera, lines and the director do not touc
 ## Not used yet
 
 `animations/mixamo_raw/xbot/` holds about 60 Mixamo clips (carrying, kneeling, sitting, partner dances) that
-nothing plays. The holds use the thirteen baked clips plus IK. The wanderer (VRM) talks by caption and
-gesture but has no holds: her skeleton is not mapped in `mascotRig.js`. Both are left for the physics body.
+nothing plays. The holds use the thirteen baked clips plus IK. They are left for the physics body.
+
+## Adding a VRM mascot
+
+1. Put the file in `web/assets/vrm/`. The four there are VRM 1.0 (a 0.x file is turned
+   round at load, but none has been tried), 54,000 to 84,000 triangles; the crew's is the lightest.
+   Check that its licence allows redistribution: the file is public once it is pushed. Do not edit its licence fields.
+2. Write her words in `web/data/vrm/<id>.json`, with the situations of the holds she has. Any that is missing is simply
+   wordless. Without the file she says nothing at all.
+3. Add an entry to `VRM_CAST` in `web/src/people/vrmCast.js`: `vrm({ id, name, age, model, words })`. The age must be 21 or
+   over. Everything else has a default; `temper`, `hug`, `grip`, `holds` and `react` are what make her different. No sizes:
+   she is scaled to park height and measured when she loads, and the grips follow from that.
+4. Two files that are the same character share a `persona`: one memory, one set of lines.
+5. For a crew, add `count` and `land`. The file is read once and the bodies share it.
+6. Look at every hold in her list from two sides (`?hold=<kind>:<id>`), and take out of the list what does not fit her.
+   Long hair is the usual trouble: a hold seen from behind her shows nothing else.
+7. Try a shake, a step back and walking off while she asks, and wait a minute: she should leave it at that.
