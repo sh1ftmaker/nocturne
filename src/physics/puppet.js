@@ -7,8 +7,8 @@
 // Physics frame: Z-up, metres. No gravity, no ground, no collisions between its own parts.
 import { DT, BIT_CHAR, BIT_PUPPET, makeShape, setTf, setVec } from './character.js';
 
-const ACCEL = 250;      // m/s^2 a part's velocity may be changed by per second to get back to its pose
-const SPIN = 400;       // rad/s^2, the same for turning
+// m/s^2 a part's velocity may be changed by to get back to its pose, and rad/s^2 for turning (tune())
+export const DRIVE = { accel: 250, spin: 400 };
 const SNAP = 1.0;       // metres off its pose: the part is put there instead of driven
 const LEAD_MAX = 0.15;  // seconds a pose is carried forward (or back) along its velocity at most
 
@@ -111,7 +111,7 @@ export function createPuppet(w, model) {
 
   /** Before a substep that ends at simulation time t: the velocities that take every part to its pose. */
   p.drive = (t) => {
-    const dvMax = ACCEL * DT, dwMax = SPIN * DT;
+    const dvMax = DRIVE.accel * DT, dwMax = DRIVE.spin * DT;
     for (let i = 0; i < n; i++) {
       const part = parts[i], a = part.actor;
       const q = poseAt(i, t);
