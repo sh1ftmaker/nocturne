@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -23,6 +24,19 @@ C = CONFIG["drama3"]
 # DRAMA3_GGUF: an absolute path to a copy of the weights on a faster disk (RUN.md, step 1.4)
 GGUF = Path(os.environ.get("DRAMA3_GGUF") or VOICE / C["gguf"])
 BASE = f"http://{C['host']}:{C['port']}"
+
+
+def ram_needed_mib(profile: dict) -> int:
+    """Server RSS (about 4.3 GB measured) plus page cache for the CPU expert layers (about 0.45 GB each)."""
+    return 4000 + 450 * int(profile.get("moe_cpu_expert_layers", 0))
+
+
+def fitting_profile(free_mib: int | None, ram_mib: int) -> dict | None:
+    """The first profile that fits both the free VRAM and the available RAM, or None."""
+    for p in C["profiles"]:
+        if free_mib is not None and free_mib >= p["min_free_vram_mib"] and ram_mib >= ram_needed_mib(p):
+            return p
+    return None
 
 
 def pick_profile(free_mib: int | None, force: str | None = None) -> dict:
@@ -50,9 +64,6 @@ def preflight(force_profile: str | None = None, backend: str = "cuda") -> dict:
     except FileNotFoundError as e:
         problems.append(str(e))
     ram = ram_available_mib()
-    if ram < C["min_ram_available_mib"]:
-        problems.append(f"only {ram} MiB RAM available, want {C['min_ram_available_mib']} (CPU expert banks are "
-                        f"read through the page cache; with less the first takes thrash)")
     free = gpu_free_mib()
     if healthy() and backend == "cuda":
         # a server started earlier (python drama3.py serve) already holds the card: use it as it is
@@ -64,6 +75,9 @@ def preflight(force_profile: str | None = None, backend: str = "cuda") -> dict:
         raise SystemExit("preflight failed:\n  - " + "\n  - ".join(problems))
     prof = pick_profile(free, force_profile) if backend == "cuda" else {"name": "cpu", "moe_cpu_expert_layers": 40,
                                                                          "moe_cpu_expert_mmap": True}
+    if ram < ram_needed_mib(prof):
+        raise SystemExit(f"preflight failed: only {ram} MiB RAM available, profile {prof['name']} wants "
+                         f"{ram_needed_mib(prof)} (CPU expert banks are read through the page cache; with less they thrash)")
     print(f"preflight ok: VRAM free {free} MiB, RAM available {ram} MiB, profile {prof['name']} "
           f"({prof['moe_cpu_expert_layers']} of 40 expert layers on CPU)")
     return prof
@@ -171,16 +185,22 @@ def max_tokens_for(text_chars: int) -> int:
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["preflight", "serve", "config"])
+    ap.add_argument("cmd", choices=["preflight", "serve", "config", "fits"])
     ap.add_argument("--profile")
     ap.add_argument("--backend", default="cuda", choices=["cuda", "cpu"])
     a = ap.parse_args()
+    if a.cmd == "fits":  # exit 0 when a profile fits the free VRAM and RAM now (for wait loops)
+        p = fitting_profile(gpu_free_mib(), ram_available_mib())
+        print(p["name"] if p else "none")
+        sys.exit(0 if p else 1)
     if a.cmd == "config":  # write the server config without touching the GPU checks
         p = pick_profile(None, a.profile or "gpu16")
         print(write_server_config(p, a.backend))
         sys.exit(0)
     prof = preflight(a.profile, a.backend)
     if a.cmd == "serve":
+        # SIGTERM must unwind through Server.__exit__, or the server child keeps the card
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         with Server(prof, a.backend) as s:
             try:
                 (s.proc.wait() if s.proc else time.sleep(10 ** 9))

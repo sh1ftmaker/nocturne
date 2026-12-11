@@ -9,15 +9,18 @@
     "threads": 12,
     "context_length": 2048,
     "profiles": [
-      {"name": "gpu24", "min_free_vram_mib": 22500, "moe_cpu_expert_layers": 6,  "moe_cpu_expert_mmap": true,
+      {"name": "gpu24", "min_free_vram_mib": 21800, "moe_cpu_expert_layers": 6,  "moe_cpu_expert_mmap": true,
        "fish_drama3.codec_encoder_chunk_samples": 131072},
-      {"name": "gpu20", "min_free_vram_mib": 19000, "moe_cpu_expert_layers": 12, "moe_cpu_expert_mmap": true},
-      {"name": "gpu18", "min_free_vram_mib": 17000, "moe_cpu_expert_layers": 18, "moe_cpu_expert_mmap": true},
-      {"name": "gpu16", "min_free_vram_mib": 15000, "moe_cpu_expert_layers": 24, "moe_cpu_expert_mmap": true},
+      {"name": "gpu20", "min_free_vram_mib": 19000, "moe_cpu_expert_layers": 12, "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_encoder_chunk_samples": 131072},
+      {"name": "gpu18", "min_free_vram_mib": 17000, "moe_cpu_expert_layers": 18, "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_encoder_chunk_samples": 131072},
+      {"name": "gpu16", "min_free_vram_mib": 15000, "moe_cpu_expert_layers": 24, "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_encoder_chunk_samples": 131072},
       {"name": "gpu12", "min_free_vram_mib": 11000, "moe_cpu_expert_layers": 32, "moe_cpu_expert_mmap": true,
+       "fish_drama3.codec_encoder_chunk_samples": 131072,
        "fish_drama3.codec_window_frames": 32}
     ],
-    "min_ram_available_mib": 12000,
     "session_options": {
       "fish_drama3.reference_cache_dir": "cache/audiocpp"
     },
@@ -37,7 +40,16 @@
     "max_wer": 0.2,
     "min_speaker_sim": 0.45,
     "max_internal_silence_s": 1.2,
-    "chars_per_second_range": [6, 26]
+    "chars_per_second_range": [6, 26],
+    "accept": [
+      "princess_bold", "roxy_evening", "roxy_selfie_done", "roxy_vow_slow",
+      "knight_date_dance_b0c2", "knight_date_wheel_b0c0", "moment_knight_selfie_0", "moment_knight_tug_lose_1",
+      "moment_knight_tug_win_1", "moment_knight_wrap_mid_0", "moment_pirate_smush_wriggle_1", "moment_pirate_special_end_0",
+      "moment_pirate_special_mid_1", "moment_pirate_tug_lose_0", "moment_pirate_tug_lose_1", "pirate_date_nook_b0c1",
+      "pirate_date_wheel_b0c2", "moment_princess_block_bounce_0", "moment_princess_hug_again_1", "moment_princess_special_start_0",
+      "moment_princess_tug_win_0", "princess_date_photo_b0c1", "princess_date_wheel_b1c1", "moment_roxy_smush_end_1",
+      "moment_roxy_special_mid_1", "moment_roxy_tug_win_0", "roxy_date_nook_b1c1", "moment_valkyrie_tug_win_0"
+    ]
   },
   "master": {
     "target_lufs": -16.0,

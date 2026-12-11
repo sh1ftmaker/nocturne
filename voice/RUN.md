@@ -57,7 +57,7 @@ re-link it with `ln -sf $(find $PWD/env -name libnccl.so.2) bin/cudart/`.
 
    | Free VRAM | Profile | Expert layers on CPU (of 40) |
    |---|---|---|
-   | 22.5 GB+ | gpu24 | 6 (measured: 4 runs out of memory encoding the reference) |
+   | 21.8 GB+ | gpu24 | 6 (measured: 4 runs out of memory encoding the reference) |
    | 19 GB+ | gpu20 | 12 |
    | 17 GB+ | gpu18 | 18 (the likely one) |
    | 15 GB+ | gpu16 | 24 |
@@ -68,7 +68,8 @@ re-link it with `ln -sf $(find $PWD/env -name libnccl.so.2) bin/cudart/`.
 3. **RAM.** The 32 GB figure belongs to the ComfyUI port, which pins all experts in RAM. This runtime keeps
    GPU expert layers in VRAM and reads CPU expert layers straight from the file mapping
    (`moe_cpu_expert_mmap`), so it needs about 3 GB of its own plus page cache for the CPU layers
-   (about 0.45 GB per layer: 8 GB for gpu18). Preflight wants 12 GB available. If RAM is short: use a profile
+   (about 0.45 GB per layer: 8 GB for gpu18). Preflight wants 4 GB plus 0.45 GB per CPU
+   layer (6.7 GB for gpu24); `python drama3.py fits` exits 0 when a profile fits the free VRAM and RAM. If RAM is short: use a profile
    with fewer CPU layers, or ask the other agents to pause; do not lean on swap (zram here), it makes the
    CPU layers crawl.
 4. **Disk.** `/bigdata` is a spinning disk: the first load reads 24.6 GB (2 to 4 min) and CPU expert layers
@@ -231,5 +232,13 @@ gpu20 to gpu12 profiles, `perf_mode cuda_perf` and `reuse_reference_prefill` (no
   `takes/picks.json` because the transcript was right and only the spelling or a slow, acted pace tripped the
   check (princess_bold, roxy_evening, roxy_selfie_done, roxy_vow_slow). Five low speaker similarity flags
   were left out: pirate_bark_2, pirate_return_visit, princess_bark_3, princess_bark_8, roxy_bark_1. Mastered
-  and exported: 336 lines, 13.3 MB. `render_lines.py` resumes where it stopped, but render again from a fresh `lines.json`
-  (`python render_lines.py --collect`) after the rewrite: a changed line keeps its old takes until `--redo`.
+  and exported: 336 lines, 13.3 MB.
+- **Second run, the other 904 lines** (2710 takes plus 3 new seeds for each of the five lines left out): 58 min,
+  no failed requests. `drama3.py serve` used to leave the server process holding the card when it was
+  stopped with SIGTERM; fixed, but check `pgrep -fa audiocpp_server` before running `pick_takes.py` on the GPU
+  (about 6 min for 2725 takes there, hours on the CPU).
+- **Pick of all 1244**: 52 flagged, every one with the right words. The ones flagged only for a slow pace or a
+  spelling variant are accepted in `config.json` `pick.accept`. The ones flagged for speaker similarity (mostly
+  short shouted lines) are left out and stay silent in the game; they are in `takes/rejects.tsv`.
+- **After a dialogue rewrite**: `python render_lines.py --collect`, then render. Takes are kept by line id, so a
+  line whose text changed needs `--ids <id,...> --redo`.
