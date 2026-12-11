@@ -521,6 +521,30 @@ def column(x, y, z0, z1, r=0.22, mat=STEEL, glow=None, collide=True, base=True):
         nk.collider_circle(x, y, r + 0.15, z0=z0 - 1.0, z1=z1 - 0.2)
 
 
+def stairs(a, b, width, mat, rise=0.16, solid=True, side=None, lift=0.02):
+    """nk.stairs with the tread sheet `lift` (2 cm) over the step block instead of 2 mm: at 10 m the 2 mm tread
+    and the block's own top fought (shared-geometry owns nk.stairs; the same flight, walked the same)."""
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d = -d
+        s = -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    yaw = math.atan2(d.x, -d.y) + math.pi
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    for i in range(n):
+        c = a + d * (run * (i + 0.5))
+        z1 = a.z + h * (i + 1)
+        z0 = foot if solid else z1 - max(h, 0.12)
+        nk.box((width, run + 0.02, z1 - z0), (c.x, c.y, z0), mat if side is None else side, yaw=yaw)
+        nk.add([Vector((c.x, c.y, z1 + lift)) + s * k + d * (run * m) for k, m in ((1, -0.5), (-1, -0.5), (-1, 0.5), (1, 0.5))],
+               [[0, 1, 2, 3]], mat)
+    up = Vector((0, 0, h / 2 + lift))                       # the walk plane through the middle of the treads (it ran along the
+    nk.walk([a - s + up, a + s + up, b + s + up, b - s + up])   # nosings: every tread stood 8 to 16 cm over the feet)
+    return n
+
+
 def steel_deck(x0, x1, y0, y1, z, legs=True, leg_step=6.0, mat=GLOSS, edge="neon_violet", skip_legs=(), ref_low=None):
     """A walkable steel deck (rectangle) with a fascia, a neon edge and legs down to the ground below."""
     nk.deck([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z, mat, thick=0.4, side=STEEL)
@@ -549,7 +573,7 @@ def steel_deck(x0, x1, y0, y1, z, legs=True, leg_step=6.0, mat=GLOSS, edge="neon
 
 def flight(a, b, width=3.2, mat=GLOSS, rails=True, glow="neon_cyan", solid=False):
     """A steel stair (open treads) from a to b, centre line, with stringers and guard rails both sides."""
-    nk.stairs(a, b, width, mat, rise=0.16, solid=solid, side=STEEL)
+    stairs(a, b, width, mat, rise=0.16, solid=solid, side=STEEL)
     A, B = V(a), V(b)
     if B.z < A.z:
         A, B = B, A
@@ -585,12 +609,17 @@ def cable_bridge(a, b, z, w=3.2, hump=0.35, mast_h=6.0, glow=("neon_pink", "neon
         quad = [p0 - s * w / 2, p0 + s * w / 2, p1 + s * w / 2, p1 - s * w / 2]
         zs = [top(t0), top(t0), top(t1), top(t1)]
         nk.walk([(q.x, q.y, zz) for q, zz in zip(quad, zs)])
+    for k in range(n):                                         # a dark plate under the grate: the walk had nothing drawn under it
+        t0, t1 = k / n, (k + 1) / n
+        p0, p1 = A + d * (L * t0), A + d * (L * t1)
+        nk.add([p0 - s * w / 2 + V((0, 0, top(t0) - 0.03)), p1 - s * w / 2 + V((0, 0, top(t1) - 0.03)),
+                p1 + s * w / 2 + V((0, 0, top(t1) - 0.03)), p0 + s * w / 2 + V((0, 0, top(t0) - 0.03))], [[0, 1, 2, 3]], "iron")
     m = int(L / 0.4)
     yaw = math.atan2(d.x, -d.y)
     for k in range(m + 1):                                     # the grate
         t = k / m
         c = A + d * (L * t)
-        nk.box((w, 0.2, 0.06), (c.x, c.y, top(t) - 0.06), "iron" if k % 5 else "chrome", yaw=yaw)
+        nk.box((w, 0.2, 0.06), (c.x, c.y, top(t) - 0.04), "iron" if k % 5 else "chrome", yaw=yaw)
     for sg, gl in zip((-1, 1), glow):
         e = s * sg * (w / 2 + 0.05)
         edge = [A + d * (L * k / 24) + e for k in range(25)]
@@ -885,8 +914,8 @@ def screen(F, yaw, x, y, z, w, h, pattern="eq", seed=0):
     pattern: eq (equaliser bars), heart (pixel heart), scan (scan lines and a heart), wave, board (departures)."""
     R = _random.Random(seed)
     lbox(F, yaw, (w + 0.24, 0.12, h + 0.24), x, y + 0.06, z - 0.12, "black", bevel=0.03)
-    face_quad(F, x - w / 2, x + w / 2, z, z + h, y - 0.005, SCR_D)
-    yy = y - 0.012
+    face_quad(F, x - w / 2, x + w / 2, z, z + h, y - 0.02, SCR_D)    # (2 cm proud of the bezel's front: 5 mm fought it)
+    yy = y - 0.04
     if pattern == "eq":
         n = max(6, int(w / 0.35))
         bw = w / n
@@ -1008,7 +1037,7 @@ def tenement(x, y, z, w, d, floors, yaw, seed=0, storey=3.6, parapet=0.9, shop=T
         lbox(F, yaw, (w + 0.14, d + 0.14, 0.2), 0, 0, f * storey - 0.2, BAND)
     lbox(F, yaw, (w + 0.5, d + 0.5, 0.36), 0, 0, H, GLOSS)
     pz = H + 0.36
-    nk.quad(F(-w / 2, -d / 2, pz + 0.01), F(w / 2, -d / 2, pz + 0.01), F(w / 2, d / 2, pz + 0.01), F(-w / 2, d / 2, pz + 0.01), ROOF)
+    nk.quad(F(-w / 2, -d / 2, pz + 0.02), F(w / 2, -d / 2, pz + 0.02), F(w / 2, d / 2, pz + 0.02), F(-w / 2, d / 2, pz + 0.02), ROOF)
     for (sx, sy, lx, ly) in ((0, -1, w + 0.5, 0.3), (0, 1, w + 0.5, 0.3), (-1, 0, 0.3, d - 0.1), (1, 0, 0.3, d - 0.1)):
         lbox(F, yaw, (lx, ly, parapet), sx * (w / 2 + 0.1), sy * (d / 2 + 0.1), pz, BRICK)
     corners = [F(-w / 2 - 0.27, -d / 2 - 0.27, H + 0.18), F(w / 2 + 0.27, -d / 2 - 0.27, H + 0.18),

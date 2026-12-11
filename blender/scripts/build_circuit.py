@@ -345,7 +345,7 @@ def retaining(a, b, z_lo, z_hi, mat=WALL, glow=PINK, thick=0.8, beading=True):
     for k in range(n):
         p, q = A.lerp(Bp, k / n), A.lerp(Bp, (k + 1) / n)
         zp, zq = hi(p), hi(q)
-        nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick, z_lo - 0.6, z_lo - 0.6, zp, zq, mat)
+        nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick, z_lo - 0.6, z_lo - 0.6, zp - 0.02, zq - 0.02, mat)   # (top 2 cm under its cap)
         nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick + 0.14, zp, zq, zp + 0.14, zq + 0.14, "chrome")
     d = (Bp - A).normalized()
     s = V((-d.y, d.x, 0)) * (thick / 2 + 0.03)
@@ -371,9 +371,16 @@ def structure():
     for a, b in (((GX0, YWALL), (x0, YWALL)), ((x1, YWALL), (LEDGE[0], YWALL))):
         retaining(a, b, B, YARD, glow=VIOLET)
     # --- the grand stair: street -> landing -> yard
-    nk.stairs((xc, BY1, B), (xc, l0, D8), w, GLOSS, rise=0.16, side=WALL)
+    cp.stairs((xc, BY1, B), (xc, l0, D8), w, GLOSS, rise=0.16, side=WALL)
     nk.deck([(x0 - 2.0, l0), (x1, l0), (x1, l1), (x0 - 2.0, l1)], D8, GLOSS, to_ground=True, side=WALL)
-    nk.stairs((xc, l1, D8), (xc, YWALL + 0.4, YARD), w, GLOSS, rise=0.16, side=WALL)
+    cp.stairs((xc, l1, D8), (xc, YWALL + 0.4, YARD), w, GLOSS, rise=0.16, side=WALL)
+    # the landing is a solid block down to the street and the upper flight a solid stair: nothing kept a walker out
+    # of them from the west (the landing's side, the flight's open flank)
+    nk.collider_box((x0 - 2.0 + x1) / 2, (l0 + l1) / 2, x1 - x0 + 2.0, l1 - l0, z0=B - 1.0, z1=D8 - 0.5)
+    ny = 4
+    for k in range(ny):
+        ya, yb = l1 + (YWALL + 0.4 - l1) * k / ny, l1 + (YWALL + 0.4 - l1) * (k + 1) / ny
+        nk.collider_box(xc, (ya + yb) / 2, w, yb - ya, z0=B - 1.0, z1=D8 + (YARD - D8) * k / ny + 0.1)
     for x in (x0 - 0.15, x1 + 0.15):                                     # cheek walls with neon and beading
         nk._wall_seg((x, BY1, 0), (x, l0, 0), 0.3, B - 0.4, B - 0.4, B + 0.9, D8 + 0.9, WALL)
         nk.tube([(x, BY1, B + 1.0), (x, l0, D8 + 1.0)], 0.05, PINK, sides=4)
@@ -420,7 +427,7 @@ def structure():
     cp.steel_deck(sx + sh, s1, s2, s3, D8, legs=False, mat=GLOSS)
     cp.steel_deck(sx - sh, sx + sh, s2, s2 + 1.6, D8, legs=False, mat=GLOSS)
     cp.steel_deck(sx - sh, sx + sh, s3 - 4.4, s3, D8, legs=False, mat=GLOSS)
-    nk.stairs((sx, s2 + 1.6, D8), (sx, s3 - 4.4, D12), 3.2, GLOSS, rise=0.16, solid=False, side=STEEL)
+    cp.stairs((sx, s2 + 1.6, D8), (sx, s3 - 4.4, D12), 3.2, GLOSS, rise=0.16, solid=False, side=STEEL)
     gy = s2 + 3.4                                                        # open at the foot: the way onto the stair
     cp.guard([(sx + 1.7, gy, D8 + (D12 - D8) * (gy - s2 - 1.6) / (s3 - s2 - 6.0)), (sx + 1.7, s3 - 4.4, D12)], h=1.0, glow=CYAN)
     cp.steel_deck(sx + 1.6, s1, s2, s3, D12, legs=False)
@@ -522,13 +529,16 @@ def track_floors(x0, x1, y0, y1, z, want, gap=1.6):
 BLOCKS = []
 
 
+KIT_LIFT = 0.02      # the kit's own floors, door slabs and thresholds lie at the block's z: 2 cm over the street, never in it
+
+
 def cblock(x0, x1, y0, y1, z, floors, facing, seed, **kw):
     """A Circuit block on the rectangle, front facing `facing` (yaw), floors clamped under the coaster."""
     f = track_floors(x0, x1, y0, y1, z, floors)
     x, y = (x0 + x1) / 2, (y0 + y1) / 2
     w, d = (x1 - x0, y1 - y0) if abs(math.sin(facing)) < 0.5 else (y1 - y0, x1 - x0)
     kw["opts"] = dict(kw.get("opts", {}), window_mix=KIT_MIX)
-    r = cp.block(x, y, z, w, d, f, facing, seed, storey=STOREY, parapet=PARA, bead_spacing=P["bulb_spacing"], **kw)
+    r = cp.block(x, y, z + KIT_LIFT, w, d, f, facing, seed, storey=STOREY, parapet=PARA, bead_spacing=P["bulb_spacing"], **kw)
     BOXES.append((x0, x1, y0, y1, r["top"]))
     BLOCKS.append((x0, x1, y0, y1, z, r))
     return r
@@ -544,7 +554,7 @@ def buildings():
     amp_x1 = WWX + P["amp_hall_w"]
     cblock(WWX, amp_x1, SWY, BEAT[0] - 0.8, B, 3, EAST, s + 1, shop=False, glow=(PINK, CYAN))
     for k, (y0, y1) in enumerate(split(SWY, BEAT[0] - 0.2, P["west_row_n"])):
-        cblock(amp_x1 + 0.1, GX0, y0 + 0.05, y1 - 0.05, B, P["west_floors"], EAST, s + 2 + k, glow=(VIOLET, PINK))
+        cblock(amp_x1 + 0.1, GX0 - 0.3, y0 + 0.05, y1 - 0.05, B, P["west_floors"], EAST, s + 2 + k, glow=(VIOLET, PINK))
     cblock(WWX, RASK[0] - 0.05, BEAT[1] + 0.9, GAP_Y[0] - 0.4, B, P["cellar_floors"], SOUTH, s + 5, sides=1, glow=(CYAN, PINK))
     # the east side: two blocks either side of Beat Street's axis, behind the east gallery
     e0, e1 = P["east_row_y"]
