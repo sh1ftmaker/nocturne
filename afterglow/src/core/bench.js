@@ -3,10 +3,11 @@
 // The plain view comes up again and again between them: a phone that grows warm slows down meanwhile.
 import * as THREE from 'three';
 import { CUT } from './lighting.js';
+import { bakedUniforms as baked } from '../light/baked.js';
 
 // ?bench: the shading of one view piece by piece (core/lighting.js CUT), with more pixels than usual, so that a cool phone
 // has more to do than fits a frame and shows the differences too. ?bench=parts: the parts of the park.
-const SHADING = ['as it is', ['as before the cuts', { cut: 0 }], 'as it is', ['no dissolve', { cut: CUT | 4 }], 'as it is', ['no reflections', { cut: CUT | 8 }],
+const SHADING = ['as it is', ['no lamp shadows', { shadows: false }], 'as it is', ['no baked bounce', { bounce: false }], 'as it is', ['as before the cuts', { cut: 0 }], 'as it is', ['no dissolve', { cut: CUT | 4 }], 'as it is', ['no reflections', { cut: CUT | 8 }],
   'as it is', ['no moon shadow', { cut: CUT | 16 }], 'as it is', ['no lamps', { cut: CUT | 32 }], 'as it is', ['no patterns', { flat: true }],
   'as it is', ['plain materials', { plain: true }], 'as it is'].map((x) => (Array.isArray(x) ? x : [x]));
 const SETTLE = 700, TAKE = 1500; // ms
@@ -51,7 +52,8 @@ export async function bench(ctx) {
     drawn++;
   };
   post.adaptive = false;
-  const keep = post.scale;
+  const keep = post.scale, light = [baked.uNkBake.value.x, baked.uNkVol0.value.w];
+  const bake = (set) => { baked.uNkBake.value.x = set.shadows === false ? 0 : light[0]; baked.uNkVol0.value.w = set.bounce === false ? 0 : light[1]; };
   const eye = new THREE.Vector3(), to = new THREE.Vector3();
   const beside = () => { // as close as in a hug
     const p = player.position, m = (ctx.mascots?.list?.() || []).filter((x) => x.actor?.vrm && x.root?.visible).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0];
@@ -76,6 +78,7 @@ export async function bench(ctx) {
         now = set;
         post.scale = set.scale || (parts ? 1 : 1.5);
         if (!parts) { setCut(set.cut ?? CUT); flat(!!set.flat); }
+        bake(set);
         post.bare = !!set.bare;
         if (ctx.physics) ctx.physics.still = !!set.still;
         box.textContent = `Measuring, ${Math.round((done++ / all) * 100)} %`;
@@ -91,7 +94,7 @@ export async function bench(ctx) {
     }
     box.textContent = 'Done, thank you. Walk on as you like.';
   } catch (e) { console.error('[bench]', e); box.textContent = 'The measuring broke off.'; } finally {
-    engine.render = own; scene.overrideMaterial = null;
+    engine.render = own; scene.overrideMaterial = null; bake({});
     if (!parts) { setCut(CUT); flat(false); } post.scale = keep; post.bare = false; post.adaptive = true;
     if (ctx.physics) ctx.physics.still = false;
     setTimeout(() => box.remove(), 5000);
