@@ -69,7 +69,8 @@ const ERZA = {
   holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
   react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
   rides: ['coaster', 'swingship', 'carousel'],
-  cloth: { 'tripo_mat_01a25232.002': { steel: 0.85 }, 'tripo_mat_01a25232.003': { steel: 0.85 } }, // her armour is painted on
+  // her armour is painted on; the one without a number is her head
+  cloth: { 'tripo_mat_01a25232.002': { steel: 0.85 }, 'tripo_mat_01a25232.003': { steel: 0.85 }, tripo_mat_01a25232: { nap: 0.32, face: 0.9 } },
 };
 
 const ALL = [
@@ -81,6 +82,7 @@ const ALL = [
     holds: [['hug', 0], ['selfie', 0], ['place', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
     react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', touch: 'hug', wave: 'hug', offer: 'drag' },
     rides: ['carousel', 'ferris', 'boat'],
+    cloth: { tripo_mat_01a253aa: { nap: 0.4, face: 0.7 }, 'tripo_mat_01a253aa.001': { nap: 0.4, face: 0.7 } }, // her head
   }),
   // one character, two hair builds (hair cards and modelled hair)
   vrm({ ...ERZA, id: 'erza', beat: BEATS.court, model: 'assets/vrm/erza.vrm' }),

@@ -72,6 +72,8 @@ function check(gltf) {
   return vrm;
 }
 
+const LARGEST = 2048; // pixels: the fine grain comes from the nap (people/cloth.js), and a 4096 picture is 90 MB on the card
+
 /** Her textures go to the graphics card one a frame, before she is first drawn, so she does not stop the park. */
 export async function uploadTextures(renderer, root) {
   const seen = new Set();
@@ -80,7 +82,17 @@ export async function uploadTextures(renderer, root) {
       for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture && v !== m.envMap) seen.add(v);
     }
   }
-  for (const t of seen) { renderer.initTexture(t); await frame(); }
+  for (const t of seen) {
+    const big = t.image, k = LARGEST / Math.max(big.width || 0, big.height || 0);
+    if (k < 1 && typeof createImageBitmap === 'function') {
+      try {
+        t.image = await createImageBitmap(big, { resizeWidth: Math.round(big.width * k), resizeHeight: Math.round(big.height * k), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        big.close?.();
+      } catch { t.image = big; }
+    }
+    renderer.initTexture(t);
+    await frame();
+  }
 }
 
 /** Her shaders are compiled in the background before she steps out (at first sight they would stop the park for

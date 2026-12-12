@@ -157,7 +157,7 @@ float nkPileH = 0.5;
     nkPileH = mix( 0.5, nkT.b, nkK );
     // dark between the tufts, pale on the tips, and here and there the nap is brushed the other way
     float nkC = uNkPile.y * nkK;
-    diffuseColor.rgb *= 1.0 + nkC * ( ( nkT.b - 0.5 ) * 0.62 + ( nkT.a - 0.5 ) * 0.06 );
+    diffuseColor.rgb *= 1.0 + nkC * ( ( nkT.b - 0.5 ) * 0.48 + ( nkT.a - 0.5 ) * 0.05 );
   }
 }
 #ifndef USE_EMISSIVEMAP
