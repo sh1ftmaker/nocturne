@@ -116,9 +116,9 @@ const RECIPES = {
   },
 };
 
-const LENGTH = { crowd: 9, fountain: 5, waterfall: 5, lapping: 11, neon: 4, crickets: 7, wind: 12 };
+export const LENGTH = { crowd: 9, fountain: 5, waterfall: 5, lapping: 11, neon: 4, crickets: 7, wind: 12 };
 
-function renderLoop(ctx, type) {
+export function renderLoop(ctx, type) {
   const secs = LENGTH[type];
   const buf = ctx.createBuffer(1, SR * secs, SR);
   const d = buf.getChannelData(0);
@@ -127,7 +127,13 @@ function renderLoop(ctx, type) {
   for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
   const rms = Math.sqrt(sum / d.length) || 1;
   const g = 0.16 / rms;
-  for (let i = 0; i < d.length; i++) d[i] = Math.max(-0.95, Math.min(0.95, d[i] * g));
+  // peaks above 0.7 are bent smoothly (tanh) instead of cut flat: sparse beds (crickets, wind, lapping)
+  // reached 1.2 after the rms is set and were clipped, which is a buzz on every chirp
+  const knee = 0.7, room = 0.95 - knee;
+  for (let i = 0; i < d.length; i++) {
+    const v = d[i] * g, a = Math.abs(v);
+    d[i] = a <= knee ? v : Math.sign(v) * (knee + room * Math.tanh((a - knee) / room));
+  }
   return buf;
 }
 
@@ -140,6 +146,19 @@ function renderLoop(ctx, type) {
 
 const TUNED_FOR = 336;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// What each land sounds like underneath (bed type, level): the plaza is bright water and talk, the court is high
+// stone air, the wood is crickets and wind, the circuit hums, the lagoon laps, the revue is a murmur with a faint hum.
+const SIGNATURE = {
+  hub: [['fountain', 0.1]],
+  court: [['wind', 0.1]],
+  hexwood: [['crickets', 0.12], ['wind', 0.1]],
+  circuit: [['neon', 0.14], ['crowd', 0.06]],
+  lagoon: [['lapping', 0.2]],
+  revue: [['neon', 0.08], ['crowd', 0.12]],
+};
+// beds of one type add up where they overlap; the sum is held to this (default: the loudest single bed of the type)
+export const TYPE_CAP = { waterfall: 0.35, lapping: 0.5, crowd: 0.4 };
 
 let world = null;
 /** Hand over the world (core/world.js) to place the ambience from. modules/shows.js does. */
@@ -224,6 +243,14 @@ export function layOut(w) {
     if (c.n >= 2) bed('crowd', { x: c.x, y: c.y + 1.5, z: c.z }, Math.min(0.36, 0.2 + 0.04 * c.n), 14 * k + 4, 55 * k + 8);
   }
 
+  // each land's own bed: it follows the listener inside the land's rectangles and fades out over 28 m beyond them,
+  // so at a border the two lands' beds cross over (hub rectangles overlap; the type cap in update() keeps that level)
+  for (const [id, z] of Object.entries(w.layout?.zones || {})) {
+    for (const [type, level] of SIGNATURE[id] || []) {
+      for (const [x0, x1, z0, z1] of z.rects || []) bed(type, { x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 }, level, 4, 12, { x0, x1, z0, z1, y: null });
+    }
+  }
+
   // neon: the big neon and marquee signs hum
   for (const c of clusters(all('SIGN').filter((m) => /neon|marquee/.test(m.props.style || '') && (m.props.w || 0) >= 4), 14)) {
     bed('neon', c, Math.min(0.14, 0.07 + 0.02 * c.n), 4, 28);
@@ -289,6 +316,7 @@ export class Ambience {
     this.emitters = [];
     this.spots = [];
     this.placed = false;
+    this.caps = new Map();
     this.accum = 1;
   }
 
@@ -332,6 +360,8 @@ export class Ambience {
     try {
       const laid = layOut(w);
       this.emitters = laid.beds;
+      this.caps = new Map();
+      for (const b of laid.beds) this.caps.set(b.type, Math.max(this.caps.get(b.type) || 0, b.level));
       this.spots = laid.spots.map((s) => ({ ...s, wait: rand(2, s.every[1]) }));
     } catch (e) {
       console.warn('[ambience] could not be placed from the world data', e);
@@ -345,20 +375,32 @@ export class Ambience {
     if (this.accum >= 0.08) {
       this.accum = 0;
       let started = false;
-      for (const e of this.emitters) {
+      const heard = new Map();       // gain by type, to hold overlapping beds to the cap
+      const gains = this.emitters.map((e) => {
         if (e.rect) { // a bed that lies along something: it is heard from the nearest point of it
           e.pos.x = clamp(listener.x, e.rect.x0, e.rect.x1);
           e.pos.z = clamp(listener.z, e.rect.z0, e.rect.z1);
           e.pos.y = e.rect.y ?? listener.y;
         }
         const s = spatialise(listener, e.pos, e.ref, e.max);
+        heard.set(e.type, (heard.get(e.type) || 0) + s.gain * e.level);
+        return s;
+      });
+      const scale = (type) => {
+        const cap = TYPE_CAP[type] ?? this.caps.get(type);
+        return Math.min(1, cap / (heard.get(type) || 1));
+      };
+      let i = 0;
+      for (const e of this.emitters) {
+        const s = gains[i++];
+        e.fit = scale(e.type);
         if (s.distance < e.max) {
           if (!e.live) {
             if (started && !this.buffers.has(e.type)) continue;   // render at most one loop per tick
             this.start(e);
             started = true;
           }
-          e.live.gain.gain.setTargetAtTime(s.gain * e.level, ctx.currentTime, 0.15);
+          e.live.gain.gain.setTargetAtTime(s.gain * e.level * e.fit, ctx.currentTime, 0.15);
           e.live.pan?.pan.setTargetAtTime(s.pan, ctx.currentTime, 0.1);
         } else if (e.live && s.distance > e.max + 4) {
           this.stop(e);
