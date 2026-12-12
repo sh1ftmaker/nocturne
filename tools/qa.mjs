@@ -42,6 +42,7 @@ const url = `http://127.0.0.1:${server.address().port}/?auto&physics=0${opts.que
 const tab = await (await fetch(`${CDP}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
 await new Promise((r) => { ws.onopen = r; });
+ws.onclose = () => { console.error('qa: the browser or its tab is gone, run this again'); process.exit(3); };
 let seq = 0; const waiting = new Map(), logs = [];
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
