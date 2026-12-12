@@ -20,6 +20,8 @@ export function makeKit(ctx) {
   return {
     ctx,
     noise,
+    wave,
+    rare: new Map(),
     plucks: new Map(),
     waves: {
       organ: wave([1, 0.7, 0.45, 0.5, 0.05, 0.28, 0, 0.18]),
@@ -393,6 +395,164 @@ function choir(k, out, t, midi, dur, vel) {
   done(a, e.g);
 }
 
+// ---------------------------------------------------------------- the promenade's players
+// Used by the hub's song. Two to four nodes a note and no rendered buffers: a plucked string here is an oscillator
+// whose filter closes, and vibrato is written into the pitch instead of running on an oscillator of its own.
+
+const RARE = {
+  bowed: [1, 0.62, 0.44, 0.3, 0.2, 0.16, 0.12, 0.08, 0.06, 0.05, 0.04, 0.03],
+  gut: [1, 0.72, 0.42, 0.2, 0.04, 0.08, 0.09, 0.06, 0.03],
+};
+/** A waveform only made when a song that wants it plays (the browser keeps some 0.6 MB for each). */
+function rare(k, name) {
+  if (!k.rare.has(name)) k.rare.set(name, k.wave(RARE[name]));
+  return k.rare.get(name);
+}
+
+/** Vibrato by hand: the pitch leans up and down a little unevenly, and only once the note has settled. */
+function lean(param, base, t, end, rate, cents, delay) {
+  let x = t + delay;
+  if (x >= end) return;
+  param.setValueAtTime(base, x);
+  for (let i = 0; x < end && i < 60; i++) {
+    x += (0.5 / rate) * (0.93 + Math.random() * 0.14);
+    param.linearRampToValueAtTime(base + (i % 2 ? -1 : 1) * cents * Math.min(1, (i + 1) / 4) * (0.85 + Math.random() * 0.3), x);
+  }
+}
+
+/** A breathed or bowed note: long ones open up toward the middle and ease off before they end. */
+function breathe(k, dest, t, dur, peak, a, r) {
+  const g = k.ctx.createGain();
+  const off = Math.max(t + dur, t + a + 0.01);
+  g.gain.value = 0;
+  g.gain.setValueAtTime(0, t);
+  if (dur > 0.7) {
+    g.gain.linearRampToValueAtTime(peak * 0.8, t + a);
+    g.gain.linearRampToValueAtTime(peak, t + a + (dur - a) * 0.5);
+    g.gain.linearRampToValueAtTime(peak * 0.78, off);
+  } else {
+    g.gain.linearRampToValueAtTime(peak * 0.92, t + a);
+    g.gain.linearRampToValueAtTime(peak * 0.8, off);
+  }
+  g.gain.setTargetAtTime(0, off, r / 4);
+  g.connect(dest);
+  return { g, end: off + r * 1.6 };
+}
+
+function slideFrom(voices, from, f, t, time) {
+  if (from == null) return;
+  for (const v of voices) {
+    v.frequency.setValueAtTime(mtof(from), t);
+    v.frequency.exponentialRampToValueAtTime(f, t + time);
+  }
+}
+
+/** Held strings: two players a little apart. */
+function bowed(k, out, t, midi, dur, vel, o = {}) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur, vel * 0.1, Math.min(o.attack ?? 0.3, dur * 0.45), 0.5);
+  const lp = filter(k, 'lowpass', Math.min(1900, f * 2.5 + 500), 0.3, e.g);
+  const w = rare(k, 'bowed');
+  done(osc(k, w, f, t, e.end, lp, -6), e.g);
+  osc(k, w, f, t, e.end, lp, 6);
+}
+
+/** The violins, or a cello when low: it sings, and slides into some of its notes. */
+function fiddle(k, out, t, midi, dur, vel, o = {}) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.98, vel * 0.125, Math.min(0.085, dur * 0.3), 0.26);
+  const lp = filter(k, 'lowpass', Math.min(2200, f * 2.7 + 450) * (0.75 + vel * 0.35), 0.5, e.g);
+  const w = rare(k, 'bowed');
+  const a = osc(k, w, f, t, e.end, lp, -4);
+  const b = osc(k, w, f, t, e.end, lp, 5);
+  slideFrom([a, b], o.from, f, t, 0.09);
+  lean(a.detune, -4, t, e.end, 5.4, 15, 0.16);
+  lean(b.detune, 5, t, e.end, 5.0, 13, 0.2);
+  done(a, e.g);
+}
+
+/** Two accordion reeds tuned slightly apart, with a slow push of the bellows. */
+function musette(k, out, t, midi, dur, vel) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.95, vel * 0.145, Math.min(0.045, dur * 0.3), 0.13);
+  const lp = filter(k, 'lowpass', Math.min(2000, f * 2.4 + 450), 0.5, e.g);
+  const apart = 2100 / f; // cents that beat at about 2.5 a second whatever the pitch
+  done(osc(k, k.waves.reed, f, t, e.end, lp, -apart), e.g);
+  osc(k, k.waves.reed, f, t, e.end, lp, apart);
+}
+
+/** Clarinet, warm and close. */
+function chalumeau(k, out, t, midi, dur, vel) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.95, vel * 0.13, Math.min(0.04, dur * 0.3), 0.12);
+  const a = osc(k, k.waves.clarinet, f, t, e.end, filter(k, 'lowpass', Math.min(2600, f * 3.2 + 300) * (0.7 + vel * 0.4), 0.5, e.g));
+  lean(a.detune, 0, t, e.end, 4.9, 9, 0.3);
+  done(a, e.g);
+}
+
+/** A wooden flute: the breath is only in the start of the note. */
+function woodflute(k, out, t, midi, dur, vel) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.95, vel * 0.145, Math.min(0.06, dur * 0.3), 0.15);
+  const a = osc(k, k.waves.flute, f, t, e.end, e.g);
+  lean(a.detune, 0, t, e.end, 5.1, 12, 0.24);
+  done(a, e.g);
+  const chiff = perc(k, out, t, vel * 0.022, 0.09, 0.012);
+  done(noiseSrc(k, t, chiff.end, filter(k, 'bandpass', f * 1.5, 1.5, chiff.g)), chiff.g);
+}
+
+/** Somebody whistling: a bare tone that scoops and slides. */
+function whistle(k, out, t, midi, dur, vel, o = {}) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.95, vel * 0.14, Math.min(0.05, dur * 0.3), 0.12);
+  const a = osc(k, 'sine', f, t, e.end, e.g);
+  if (o.from != null) slideFrom([a], o.from, f, t, Math.min(dur * 0.6, Math.abs(o.from - midi) > 7 ? 0.35 : 0.11));
+  else slideFrom([a], midi - 0.7, f, t, 0.07);
+  lean(a.detune, 0, t, e.end, 5.6, 20, 0.2);
+  done(a, e.g);
+}
+
+/** Horn at the back of the bandstand. */
+function horn2(k, out, t, midi, dur, vel) {
+  const f = mtof(midi);
+  const e = breathe(k, out, t, dur * 0.95, vel * 0.16, Math.min(0.08, dur * 0.3), 0.2);
+  const lp = filter(k, 'lowpass', f * 1.4, 0.6, e.g);
+  lp.frequency.setValueAtTime(f * 1.4, t);
+  lp.frequency.linearRampToValueAtTime(Math.min(1900, f * (2.2 + vel * 1.6)), t + 0.12 + dur * 0.2);
+  lp.frequency.linearRampToValueAtTime(Math.min(1500, f * 2), t + dur);
+  done(osc(k, k.waves.tuba, f, t, e.end, lp), e.g);
+}
+
+/** Plucked gut: a quick fall, then a longer ring; the filter closes as it rings. */
+function gut(level, ring, bright, rings = true) {
+  return (k, out, t, midi, dur, vel) => {
+    const f = mtof(midi);
+    const len = Math.min(ring, dur * (rings ? 1.7 : 1.1) + 0.12) * Math.min(1.15, Math.max(0.7, 1.5 - midi / 100));
+    const g = k.ctx.createGain();
+    const p = vel * level;
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(p, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(p * 0.45, t + len * 0.16);
+    g.gain.exponentialRampToValueAtTime(p * 0.004, t + len);
+    g.gain.linearRampToValueAtTime(0, t + len + 0.012);
+    g.connect(out);
+    const lp = filter(k, 'lowpass', 1000, 0.4, g);
+    lp.frequency.setValueAtTime(Math.min(4200, f * bright * (0.6 + vel * 0.6) + 300), t);
+    lp.frequency.setTargetAtTime(f * 1.3 + 120, t, len * 0.16);
+    done(osc(k, rare(k, 'gut'), f, t, t + len + 0.02, lp), g);
+  };
+}
+
+/** Celesta with the hammer left out: one tone and its octave, which dies first. */
+function lantern(k, out, t, midi, dur, vel) {
+  const f = mtof(midi);
+  const e = perc(k, out, t, vel * 0.27, 1.15, 0.005);
+  done(osc(k, 'sine', f, t, e.end, e.g), e.g);
+  const h = perc(k, out, t, vel * 0.08, 0.3, 0.004);
+  done(osc(k, 'sine', f * 2.003, t, h.end, h.g), h.g);
+}
+
 // ---------------------------------------------------------------- percussion
 
 function noiseHit(type, freq, q, level, decay, attack = 0.002) {
@@ -481,6 +641,9 @@ const triangleHit = struck([[1, 1, 1], [1.51, 0.7, 0.8], [2.33, 0.45, 0.6]], 0.0
 export const INSTRUMENTS = {
   strings, violin, cello, organ, accordion, flute, clarinet, brass, horn, epiano,
   synthLead, synthPad, synthBass, arp, upright, tuba, choir,
+  bowed, fiddle, musette, chalumeau, woodflute, whistle, horn2, lantern,
+  gutharp: gut(0.25, 1.6, 6), softpizz: gut(0.4, 0.5, 4, false), gutbass: gut(0.5, 1.5, 6),
+  swish: noiseHit('bandpass', 5400, 0.6, 0.11, 0.15, 0.03),
   harp: pluck(0.55, 0.2, 5200),
   guitar: pluck(0.35, 0.2, 2600),
   pizz: pluck(0.25, 0.24, 1700),
