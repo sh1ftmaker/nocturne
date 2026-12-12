@@ -1015,6 +1015,28 @@ def take(region, old, new, yaw=0.0, dz=0.0, kinds=KEEP, **kw):
     return tris
 
 
+def lift_flush(mat, y, x0, x1, z0, z1, dy=0.02):
+    """Faces of `mat` that lie in the plane y between x0..x1, z0..z1 and look towards +y are moved dy out. A transplanted
+    legacy piece lays its steel posts flush with its brick (0 mm: z-fighting from 5 to 15 m, flicker pictures); the
+    transplant is not ours to edit, the faces it made are."""
+    n = 0
+    for (grp, m, ch), b in nk._buckets.items():
+        if m != mat:
+            continue
+        moved = set()
+        for f in b["f"]:
+            vs = [b["v"][i] for i in f]
+            if len(vs) < 3 or not all(abs(v.y - y) < 1e-3 and x0 <= v.x <= x1 and z0 <= v.z <= z1 for v in vs):
+                continue
+            nrm = (vs[1] - vs[0]).cross(vs[2] - vs[0])
+            if nrm.y > 0:
+                moved.update(f)
+        for i in moved:
+            b["v"][i].y += dy
+        n += len(moved)
+    return n
+
+
 def legacy_pieces():
     # Love Byte Cafe: the neon cat, the script sign and the counter, facing Puddle Square (west)
     take((79.6, 92.4, -30.2, -17.0), (86.0, -24.35), tuple(front_of("cafe", 1.6))[:2], 0.0, B)
@@ -1026,6 +1048,7 @@ def legacy_pieces():
     # Amp Sugar: at the head of the grand stair, facing down it
     ax, ay = P["amp_sugar"]
     take((102.3, 109.7, 12.8, 18.2), (106.0, 16.1), (ax, ay), 0.0, YARD)
+    print("AMP back posts lifted", lift_flush("circuit_steel", ay + 1.65, ax - 4.0, ax + 4.0, YARD, YARD + 4.0))
     nk.collider_box(ax, ay + 0.6, 7.4, 3.0, z0=YARD - 1, z1=YARD + 4)
     # Heart Claw: four machines under the west gallery, facing the canyon
     cy = (BEAT[1] + P["bridge_y"][1]) / 2 + 3.0
@@ -1886,9 +1909,11 @@ def lanes():
                                         (PLATFORM[0] + 18.0, PLATFORM[2] + 3.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 4.0),
                                         ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 4.0), ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0),
                                         ((STAIR[0] + STAIR[1]) / 2 + 2.5, YWALL + 2.8)]), step=1.0)
-    nk.lane("lane_circuit_6", cp.route([(STACK[1] - 3.0, STACK[2] + 3.0), (STACK[1] - 1.0, P["high_wire_y"]), (LEDGE[0] + 3.0, P["high_wire_y"]),
-                                        (LEDGE[0] + 3.0, P["high_wire_y"] + 0.6), (STACK[1] - 1.0, P["high_wire_y"] + 0.6),
-                                        (STACK[1] - 3.0, STACK[2] + 3.0)], z=D12), start_z=D12, step=1.0)
+    # the High Wire: along the bridge from the Stack's roof to the Ledge, stopping short of The Green Room's nook
+    # (its seats and the mesh it carries stand at the Ledge's middle: the lane ended in them)
+    hw = P["high_wire_y"]
+    nk.lane("lane_circuit_6", cp.route([(STACK[1] - 3.0, hw), (LEDGE[0] + 0.5, hw), (LEDGE[0] + 0.5, hw + 0.6),
+                                        (STACK[1] - 3.0, hw + 0.6), (STACK[1] - 3.0, hw)], z=D12), start_z=D12, step=1.0)
     nk.lane("lane_circuit_7", [(WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2), (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2),
                                (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0), (WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0)])
 
@@ -1997,7 +2022,9 @@ lamp_posts()
 print("BANNERS", banners())
 dressing()
 MOUTH_GAP = (P["cliff_bulge"][1] - 1.0, P["cliff_bulge"][1] + P["portal_n"]["wall_gap"])   # the cliff closes the land here
-nk.rim(P["wall_cap"], skip=[(99.0, 101.0, MOUTH_GAP[0], MOUTH_GAP[1])])
+# pier=False: the Smuggler's gate is the only opening in this land's rim and brings its own piers, lights and
+# colliders; nk.rim's piers stood inside them, their gilt caps (1.6 m wide) exactly in the plane of the gate's wall face
+nk.rim(P["wall_cap"], skip=[(99.0, 101.0, MOUTH_GAP[0], MOUTH_GAP[1])], pier=False)
 nk.collider_box(100.0, (MOUTH_GAP[0] + MOUTH_GAP[1]) / 2, 0.8, MOUTH_GAP[1] - MOUTH_GAP[0] + 8.0, z0=YARD - 1, z1=YARD + 8)
 wall_beading()
 roof_lights()

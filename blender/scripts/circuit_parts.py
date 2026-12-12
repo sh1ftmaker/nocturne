@@ -700,6 +700,10 @@ def bolt_tube(F, x, y, z, s, mat="neon_gold", r=0.08):
     nk.tube([F(x + px * s, y, z + py * s) for px, py in poly], r, mat, sides=4, closed=True)
 
 
+PANE = 0.04      # panes stand this much further out of the wall than their facade plane: 3 cm was inside the depth
+                 # precision of the eye at 25 to 50 m (brick against pane flickered); 7 cm is not
+
+
 def windows_grid(F, w, h, z0, y, cols, rows, rnd, mats=None, fill=0.75, gap_z=1.0):
     """Flat lit windows on a facade (local -Y front at y)."""
     cw = w / cols
@@ -712,7 +716,8 @@ def windows_grid(F, w, h, z0, y, cols, rows, rnd, mats=None, fill=0.75, gap_z=1.
             xl, xr = -w / 2 + cw * (c + 0.18), -w / 2 + cw * (c + 0.82)
             za = z0 + r * rh + 0.2
             zb = za + rh - gap_z * 0.6
-            nk.quad(F(xl, y, za), F(xr, y, za), F(xr, y, zb), F(xl, y, zb), m)
+            y_ = y - PANE
+            nk.quad(F(xl, y_, za), F(xr, y_, za), F(xr, y_, zb), F(xl, y_, zb), m)
 
 
 def club_block(x, y, z, w, d, h, yaw, rnd, wall=WALL, neon=("neon_pink", "neon_cyan"), roof_kit=True, collide=True,
@@ -1002,7 +1007,7 @@ def shopfront(F, yaw, x0, x1, y, z, R, glow="neon_pink", awn="velvet_red", door=
     w = x1 - x0
     # a dark warm interior behind the glass (review r3 #2: not a white grid), a transom of small lit panes over
     # it, and something glowing on a shelf in every bay
-    face_quad(F, x0 + 0.2, x1 - 0.2, z + 0.45, z + 2.7, y - 0.02, INTERIOR)
+    face_quad(F, x0 + 0.2, x1 - 0.2, z + 0.45, z + 2.7, y - 0.03, INTERIOR)
     nb = max(2, int(w / 1.6))
     bw = (w - 0.4) / nb
     tint = lit_pane(R)
@@ -1010,16 +1015,16 @@ def shopfront(F, yaw, x0, x1, y, z, R, glow="neon_pink", awn="velvet_red", door=
         xa = x0 + 0.2 + bw * k
         if k:
             lbox(F, yaw, (0.08, 0.06, 2.25), xa, y - 0.05, z + 0.45, "iron")
-        face_quad(F, xa + 0.1, xa + bw - 0.1, z + 2.2, z + 2.62, y - 0.035, tint)
+        face_quad(F, xa + 0.1, xa + bw - 0.1, z + 2.2, z + 2.62, y - 0.06, tint)
         if door and abs(xa + bw / 2 - (x0 + w / 2)) < 0.6 + bw / 2 - 0.25:
             continue
         cx, sw = xa + bw / 2, min(0.9, bw - 0.5) * R.uniform(0.6, 1.0)
         zz = z + R.uniform(0.9, 1.35)
-        face_quad(F, cx - sw / 2, cx + sw / 2, zz, zz + R.uniform(0.3, 0.6), y - 0.035, (SCR_P, W_AMBER, SCR_B, W_AMBER)[int(R.random() * 4)])
+        face_quad(F, cx - sw / 2, cx + sw / 2, zz, zz + R.uniform(0.3, 0.6), y - 0.06, (SCR_P, W_AMBER, SCR_B, W_AMBER)[int(R.random() * 4)])
     lbox(F, yaw, (w - 0.4, 0.06, 0.07), (x0 + x1) / 2, y - 0.05, z + 2.12, "iron")
     if door:
-        face_quad(F, x0 + w / 2 - 0.6, x0 + w / 2 + 0.6, z, z + 2.12, y - 0.04, "black")
-        face_quad(F, x0 + w / 2 - 0.42, x0 + w / 2 + 0.42, z + 1.2, z + 1.95, y - 0.05, W_AMBER)
+        face_quad(F, x0 + w / 2 - 0.6, x0 + w / 2 + 0.6, z, z + 2.12, y - 0.09, "black")   # (the plinth course stands 8 cm out: the door 3 cm in front of it)
+        face_quad(F, x0 + w / 2 - 0.42, x0 + w / 2 + 0.42, z + 1.2, z + 1.95, y - 0.12, W_AMBER)
     lbox(F, yaw, (w, 0.14, 0.18), (x0 + x1) / 2, y - 0.07, z + 2.75, BAND)
     awning(F, x0 + 0.1, x1 - 0.1, z + 3.35, 1.3, awn, glow, y)
 
@@ -1089,7 +1094,7 @@ def tenement(x, y, z, w, d, floors, yaw, seed=0, storey=3.6, parapet=0.9, shop=T
                 lit_here = R.random() < (lit if f else lit * 0.6)
                 mat = lit_pane(R) if lit_here else "black"
                 z0 = f * storey + 0.55
-                pts = arch_window(Fs, cx, z0, ww, storey - 1.05, -0.03, mat)
+                pts = arch_window(Fs, cx, z0, ww, storey - 1.05, -0.03 - PANE, mat)
                 lbox(Fs, yaw + dy, (ww + 0.3, 0.12, 0.1), cx, -0.06, z0 - 0.12, BAND)          # sill
                 if f == floors - 1 and k == 0:                                                   # neon on the top arches
                     nk.tube([p + (Fs(0, -0.05, 0) - Fs(0, 0, 0)) for p in pts[2:]], 0.025, glow[1], sides=3)

@@ -22,41 +22,53 @@ count with a 20 mm tolerance, 298 m2 in 157 pairs at 12 mm at the end; not a rep
 | A7/A6 | open stairs (`cp.flight`) | the wedge under a stair could be walked into with treads at chest height | `cp.under_flight`: colliders in slices under the part with less than 2.1 m, which a body on the treads passes over |
 | A3/A8 | the grand stair landing | it met the west gallery only at a corner (56, 29.5) | the landing deck now starts at the gallery's own edge |
 | A9 | lanes 2 to 6 | 116 cells blocked, 34 at the wrong height, lane 3 on the street under its own decks, lane 5 through two blocks and a stall, lane 4 through umbrellas and the fire stair | `cp.route`: the lanes keep their drawn waypoints and are led round the colliders of the build (0.6, 0.5, 0.4 m margins) on their own level; a few waypoints moved (lane 3's z levels, lane 5's loop, lane 4's rectangle) |
+| A1 | the Smuggler's gate sign, Puddle Square (largest pair, was handed to shared-geometry) | the gilt bands either side of the sign (1.52 x 0.12 m) were not the gate's: `nk.rim`'s piers stand either side of the only gap in this land's rim, 1.6 m wide, their gilt caps exactly in the plane of the gate's own wall face (0 mm, violet paint) | `nk.rim(..., pier=False)` from build_circuit.py: the gate brings its own piers, lights, colliders. Found by tracing `nk.add` callers, not by guessing at asset_gate. (`asset_gate`'s sign slabs at offset 0 are hidden back faces: lifting them changed nothing, dropped again) |
+| A1 | Amp Sugar's back wall, head of the yard alley (64.13, 12.08, -50.15), 0 mm, seen 32x | the transplanted legacy stall lays a steel post flush with its brick | `lift_flush`: the faces of that post that look into the yard 2 cm out (the transplant itself is untouched) |
+| A1 | window panes against brick and shop windows against shop interiors (about 14 places, 12 to 41 mm, seen at 20 to 50 m) | they were not depth precision of the kit but circuit_parts' own layers: panes of `tenement` and `windows_grid` 3 cm off the wall, shopfront layers (interior, glass tint, door, amber pane, plinth course) 1 to 1.5 cm apart | panes 7 cm out (`PANE`), shopfront layers 3 cm apart, the door 3 cm in front of the plinth course |
+| A9 | lane 6 (the High Wire) | ended in The Green Room's nook (mesh, not collider) and began in roof clutter on the Stack: 2 places / 9 cells blocked | the lane runs the bridge only, from the Stack's roof edge to the Ledge's start, stopping short of the nook |
 | A9/A5 | gallery and balcony | benches in mid-deck left 1 m; a planter and a bench side by side shut the North Deck; a lamp stood on the bridge's mouth | benches to the rail side, the one planter dropped, street lamps skipped where a bridge crosses |
 
-## Numbers (before, after; `tools/qa.sh walk|zfight --land circuit`)
+## Numbers (before, after; `tools/qa.sh walk|zfight --land circuit`, zfight with `--step 10`)
 
-| check | before | after |
-|---|---|---|
-| z-fighting weight | 54614 (318 places) | 37918 (259 places); 27952 without the Smuggler's gate, which is shared (5209 before) |
-| walk-through | 92 places / 857 cells | 86 / 563 |
-| sunk | 77 / 211 | 59 / 136 |
-| no-visible-floor | 8 / 103 | 0 |
-| floating | 4 / 6 | 1 / 2 |
-| head-hits | 47 / 171 | 43 / 130 |
-| lane-blocked | 19 / 116 | 2 / 9 |
-| lane-height | 5 / 34 | 0 |
-| lane-through-object | 17 / 23 | 4 / 5 |
-| trap | 0 | 0 |
-| invisible-wall | 112 / 267 | 113 / 272 |
+| check | before | round 1 | round 2 (now) |
+|---|---|---|---|
+| z-fighting weight | 54614 (318 places) | 37918 (259) | 18596 (224) |
+| walk-through | 92 places / 857 cells | 86 / 563 | 86 / 563 |
+| sunk | 77 / 211 | 59 / 136 | 59 / 136 |
+| no-visible-floor | 8 / 103 | 0 | 0 |
+| floating | 4 / 6 | 1 / 2 | 1 / 2 |
+| head-hits | 47 / 171 | 43 / 130 | 43 / 130 |
+| lane-blocked | 19 / 116 | 2 / 9 | 0 |
+| lane-height | 5 / 34 | 0 | 0 |
+| lane-through-object | 17 / 23 | 4 / 5 | 3 / 4 |
+| trap | 0 | 0 | 0 |
+| invisible-wall | 112 / 267 | 113 / 272 | 113 / 272 (see below) |
 
-The zfight numbers move with which places are sampled: the walkable cells changed, so the views did too. smoke: no console
-errors, `unreachable` empty.
+The zfight numbers move with which places are sampled. smoke: no console errors, `unreachable` empty. Triangles 245306 at the
+start, 244401 now. The z-fighting weight is 34 % of the start (A1 target, 95 % off, not reached).
 
 ## Left, and why
 
-* A1 target (95 %) not reached. What is left: the Smuggler's gate (see handoff), window panes against brick at 20 to 36 mm
-  seen at 25 to 55 m (kit windows: depth precision, B1), thin steel members of the coaster and yard lattices crossing
-  each other (5 mm, 15 to 50 m away), the yard lamp at (64, 50.6) against the Amp Sugar's wall, `asphalt` against
-  `water_wetground` (shared water sheet at 19 mm).
+* A1: what is left in the top of the list: brick against a chrome cap at the yard stair's retaining wall (68, 10.01, -36.39,
+  0 mm, seen 15x: a flicker picture of that view showed no red pixels), the shared water sheet against asphalt (20 and 35 mm,
+  B5, shared-geometry), neon tubes crossing (52, 7.7, -23.4), thin steel members of the coaster and yard lattices (asset_coaster,
+  attractions), the gate wall's own overlapping panels (65.1, 13.3, 21.2, in asset_gate), kit windows at 21 mm in the far
+  canyon (asset_circuitblock, `RECESS` pane at the back of a reveal; I could not tell which neighbour it meets).
 * A4/A5/A7 in the coaster yard and along the east cliff (97, 10, -52), (95, 4, -11), (92, 4, -22): coaster bents and
-  steel grids (asset_coaster, partly shared), rock, stage curtains (cloth). Not touched. `Mesh/ShaderMaterial` walk-through
-  hits (186 cells) are the fog and beam volumes, not solid: the check does not skip them (tool fault, see below).
-* 113 invisible-wall places: mostly in the yard and on its steps; not looked at one by one.
-* A10, A11, A12, A13, A14: only the main views were looked at (Beat Street from the gate, the canyon from both ends,
-  the stair, Soundcheck Square, the gallery, the yard): nothing dark, floating or open in them. Not measured otherwise.
-* I1: triangles unchanged (-0.2 %); no memory measurement made.
-* The `tools/qa.sh` Chrome on port 9351 was down while I worked; I ran my own on another port (`NK_QA_CDP`).
+  steel grids (asset_coaster, attractions), rock, stage curtains (cloth). Not touched. `Mesh/ShaderMaterial` walk-through
+  hits (186 cells) are the fog and beam volumes, not solid (tool fault, see below).
+* A5, 113 invisible-wall places: looked at now. The top places (55, 8, -5), (55, 8, -26), (77, 8, -32) are gallery decks with
+  a drawn rail along the edge (pictures with the camera at the edge show full rails): the check reads the rail's collider
+  as a wall nothing draws. The ones in the yard (91, 10, -59), (82.9, 10, -58), (96, 10, -58) are not looked at.
+* A9: lane 5 no longer has its east loop past the Amp Sugar stall (the router could not lead it round the stall and the
+  blocks; that waypoint is on no lane, a question for navigation). Lane 5 still passes through a fog volume (tool fault) and a
+  coaster member at (74.3, 10, -45); lane 4 has 1 hit at (81.35, 4, -4.15) (a fire stair member).
+* A10, A11, A12, A13, A14: only the main views were looked at (Beat Street from the gate, the canyon from both ends, the
+  stair, Soundcheck Square, the gallery, the yard, the Smuggler's gate from Puddle Square, a shopfront in Beat Street):
+  nothing dark, floating or open in them. Not measured otherwise.
+* I1: triangles -0.4 %; no memory measurement made.
+* The `tools/qa.sh` Chrome on port 9351 went down more than once while I worked, and zfight takes 5 to 25 minutes on this
+  machine when it is busy; I ran my own Chrome under `sbg` on 9351 when it was down.
 
 ## Tool notes
 
