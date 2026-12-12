@@ -24,9 +24,10 @@ html.nk-touch .nk-tpad.on { display: block; }
 .nk-t-menu { position: absolute; top: calc(10px + var(--st)); right: calc(12px + var(--sr)); width: 42px; height: 42px; border-radius: 50%; font-size: 20px; line-height: 1; display: none; opacity: 0.75; }
 .nk-t-menu.on { display: grid; place-items: center; }
 
-/* the stick: drawn where the left thumb lands */
-html.nk-touch .nk-stick { display: block; position: absolute; left: 0; top: 0; z-index: 75; width: 108px; height: 108px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.15s; border: 2px solid rgba(248, 236, 220, 0.32); background: radial-gradient(circle, rgba(20, 8, 34, 0.1), rgba(20, 8, 34, 0.32)); }
-html.nk-touch .nk-stick.on { opacity: 1; }
+/* the stick: always in the bottom left corner; brighter under a thumb */
+html.nk-touch .nk-stick { display: block; position: absolute; left: calc(26px + var(--sl)); bottom: calc(30px + var(--sb)); z-index: 75; width: 108px; height: 108px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.15s; border: 2px solid rgba(248, 236, 220, 0.32); background: radial-gradient(circle, rgba(20, 8, 34, 0.1), rgba(20, 8, 34, 0.32)); }
+html.nk-touch .nk-stick.on { opacity: 0.6; }
+html.nk-touch .nk-stick.on.held { opacity: 1; }
 .nk-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(248, 236, 220, 0.5); box-shadow: 0 0 10px rgba(0, 0, 0, 0.4); }
 .nk-stick.run { border-color: rgba(255, 140, 202, 0.75); }
 .nk-stick.run i { background: rgba(255, 92, 180, 0.75); }
