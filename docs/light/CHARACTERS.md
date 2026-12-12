@@ -75,7 +75,7 @@ on the card instead of 1.6.
 ## Real shadows on the ground (people/cast.js)
 
 Everybody near the camera (the guest's own figure, mascots, physical guests, the crowd) is drawn once more per frame, flattened onto the ground away from ONE
-lamp, into a picture of the ground seen from above (1024, phone 640; 40 m, phone 28 m across). `modules/post.js` darkens the ground with it, so the lit
+lamp, into a picture of the ground seen from above (2048, phone 1024; 40 m, phone 28 m across). `modules/post.js` darkens the ground with it, so the lit
 materials need no texture for it (an iPhone's 16 are all taken) and their shader text stays as it is.
 
 - The lamp: `ctx.lights.lampAt()`, a place between the lamps around, weighted by strength cubed: one lamp's shadow nearly everywhere, and it swings to the next
@@ -83,3 +83,5 @@ materials need no texture for it (an iPhone's 16 are all taken) and their shader
 - Mascots cast with their coarse copy (`people/farbody.js`), at most 16 bodies with a skeleton (phone 8); a crowd type is one draw call.
 - The shadow lies on ground within half a metre of the feet's height; it does not climb walls. Further off, and with `?cast=0`, the soft shape of `people/shade.js` stays.
 - Cost, measured in the crowded court at 1920 x 1080: 0.1 ms of graphics time on the desktop. Not timed on a phone.
+- The player's figure has a picture of its own (1024, phone 768, for 8 m: about 1 cm a pixel), sharp at the feet and softer with the distance.
+- Nobody with a real shadow has the soft patch at the feet as well.
