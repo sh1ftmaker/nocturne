@@ -139,7 +139,6 @@ function applyOp(o) {
       break;
     }
     case 'ground': c.setGround(o.h); break;
-    case 'glide': c.glide[0] = o.x; c.glide[1] = o.y; break;
     case 'arms': c.setArms(o.to, o.sides); break;
     case 'teleport': c.teleport(o.x, o.y, o.h, o.heading); break;
     case 'reset': c.reset(o.x, o.y, o.h, o.heading); break;
@@ -201,17 +200,18 @@ async function controlStep() {
 }
 
 // The guest among the others. The guest's body is one of the crowd's (67 kg, the same controller), so what it
-// walks into and what walks into it is settled by the solver, the glide's speed included (character.js carry).
+// walks into and what walks into it is settled by the solver.
 // One thing is added for pairs that touch: the guest shoulders through. Of what a contact takes from the guest's
 // speed towards the other one, only a share (HERO.keep, per kind of the other) is kept, the rest given back,
 // while the guest is on its feet. And a run-in bowls them over (TRIP). A mascot is stout: she keeps only a share
 // (HERO.stout) of what the guest running into her does to her, and the guest gets all of it.
 const HERO = { keep: { guest: 0.2, mascot: 1 }, stout: 0.5, reach: { guest: 0.78, mascot: 0.95 }, min: 0.03 };
 // The trained controllers catch their balance with a step back from almost any shove, so somebody run into gets
-// their feet taken as well: the torso on along the hit, the feet the other way. from, full: m/s of closing speed
+// their feet taken as well: the torso on along the hit, the feet the other way, into the guest's own: the guest is
+// meant to get tangled up in them now and then. from, full: m/s of closing speed
 // where it starts and where it is all there. limp: control steps somebody bowled over goes limp for, and the
 // chance a mascot does too
-const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.3, from: 3, full: 5, limp: 22, mascotLimp: 0.12 };
+const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.3, from: 2.2, full: 2.7, limp: 22, mascotLimp: 0.12 };
 const HERO_LINKS = ['pelvis', 'torso', 'head'];
 const nearList = [];
 function nearHeroes() {
@@ -239,8 +239,9 @@ function nearHeroes() {
 }
 function bump({ c, o, d, ux, uy }) {
   if (d > (HERO.reach[o.kind] || 0.66) || c.down) return;
-  const a = c.links[0].getLinearVelocity(), b = o.links[0].getLinearVelocity();
-  const close = (a.get_x() - b.get_x()) * ux + (a.get_y() - b.get_y()) * uy;
+  // (one at a time: PhysX hands back the same object every call)
+  const along = (link) => { const v = link.getLinearVelocity(); return v.get_x() * ux + v.get_y() * uy; };
+  const close = along(c.links[0]) - along(o.links[0]);
   const torso = o.linkByName.torso;
   if (close < TRIP.from || o.tripT > simTime) return;
   o.tripT = simTime + 0.5;

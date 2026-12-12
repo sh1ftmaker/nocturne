@@ -412,7 +412,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     // ---- how she takes the guest in
     if (roaming && free) {
       // someone running up: a start, then a smile
-      if (dist < 5.5 && speed > 6 && closing > 3 && startleCooldown <= 0) {
+      if (dist < 5.5 && speed > 2.4 && closing > 2 && startleCooldown <= 0) {
         startleCooldown = 14;
         actor.flash('surprised', 1.5);
         setState('notice', 3.5);

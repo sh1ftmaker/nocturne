@@ -6,8 +6,8 @@
 // on the ground: standing, walking, running, talking, gesturing, holding the guest, in view or not.
 // modules/mascots.js walk() hands the direction and speed to steer() instead of moving her, and her position
 // follows the pelvis, checked against world.walk so she cannot go through walls or off ledges. Where a hold moves
-// her along itself (holds/engine.js), her body keeps up with that instead (follow). Faster than MASCOT_MAX she is
-// carried along for the rest of the speed (phys.glide). A gesture plays over her upper body (retarget.js upperTo)
+// her along itself (holds/engine.js), her body keeps up with that instead (follow). Nobody goes faster than the
+// controller's own legs carry them (MASCOT_MAX, PLAYER_MAX). A gesture plays over her upper body (retarget.js upperTo)
 // and her simulated arms are told to do the same (phys.arms), so the balance has to cope with them.
 // Rides, long shows and sitting have her on the clips.
 //
@@ -20,8 +20,7 @@
 // The guest's body: core/player.js reads the controls and keeps the camera; the walking is done by this body
 // (player.legs), the crowd's controller in a body that shoulders through (worker.js HERO, TRIP). It is never on
 // the clips while it is on its feet: what it trips over it trips over, and while it is down or getting up the
-// controls wait. The guest's position is where the body has got to, as a walker would get there. Speed the
-// controller does not have is glide. Only a hold that has seized the guest, a ride and the photo mode pose the
+// controls wait. The guest's position is where the body has got to, as a walker would get there. Only a hold that has seized the guest, a ride and the photo mode pose the
 // body themselves.
 //
 // ?physics=0 turns all of it off, ?physics=1 on (the default). Nothing is fetched before the park is entered.
@@ -36,13 +35,11 @@ const FADE = 0.3;              // seconds between clips and physics
 const SETTLE = 0.4;            // seconds a character must stay eligible before it becomes physical again
 const MASCOT_RANGE = 60;       // metres from the guest (she lets go at MASCOT_KEEP)
 const MASCOT_KEEP = 66;
-const MASCOT_MAX = 2.9;        // m/s the mascot controller reaches upright (about 2.85 measured); the rest is glide
+const MASCOT_MAX = 2.9;        // m/s the mascot controller reaches upright (about 2.85 measured), as the guests'
+const PLAYER_MAX = 3.5;        // the most a controller is asked for (it makes about 2.85 of it)
 const CROWD_RANGE = 40;        // metres: a warm body is shown inside this
 const CROWD_WARM = 44;         // ... and simulated (hidden, the instance drawn) inside this
 const CROWD_MAX = 2.3;
-const GLIDE_UP = 9;            // m/s^2 the glide builds up with
-const GLIDE_DOWN = 18;         // ... and goes away with
-const GLIDE_MAX = 4.6;         // m/s of it along the way wanted
 const PLAYER_RADIUS = 0.4;     // as core/player.js
 const DOWN_MAX = 7;            // seconds the guest may lie about before being stood up (it would block the game)
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
@@ -83,7 +80,7 @@ let framed = false;            // this tick's state has been taken (the guest's 
 function character(kind, extra) {
   return {
     kind, id: 0, rig: null, buf: new Float32Array(STRIDE), have: false, on: false, pending: false,
-    px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, fx: 0, fz: 0, gx: 0, gz: 0, sentGx: 0, sentGz: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
+    px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, sx: 0, sz: 0, wallT: 0, pace: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
     ok: 0, onFor: 0, slow: 0, kick: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
     ...extra,
   };
@@ -97,7 +94,6 @@ function spawn(c, pos, yaw) {
   c.ground = c.sentGround = pos.y;
   c.sentSpeed = -1;
   c.slow = c.kick = 0;
-  c.gx = c.gz = c.sentGx = c.sentGz = c.fx = c.fz = 0;
   c.px = pos.x; c.pz = pos.z; c.yaw = yaw;
   return true;
 }
@@ -115,7 +111,6 @@ function reset(c, pos, yaw) {
   c.ground = c.sentGround = pos.y;
   c.sentSpeed = -1;
   c.have = false; // wait for a step that has it there
-  c.gx = c.gz = c.sentGx = c.sentGz = c.fx = c.fz = 0;
   c.px = pos.x; c.pz = pos.z; c.yaw = yaw;
 }
 
@@ -156,19 +151,13 @@ function setGround(c, h) {
   c.sentGround = h;
 }
 
-/** Ease the glide to (x, z) m/s and add what brings the body back from where a walker cannot be (keepOut). */
-function glide(c, x, z, dt, hurry = 1) {
-  const dx = x - c.gx, dz = z - c.gz, d = Math.hypot(dx, dz);
-  const step = (x * x + z * z > c.gx * c.gx + c.gz * c.gz ? GLIDE_UP : GLIDE_DOWN) * hurry * dt;
-  const k = d > step ? step / d : 1;
-  c.gx += dx * k; c.gz += dz * k;
-  const gx = c.gx + c.fx, gz = c.gz + c.fz;
-  if (Math.abs(gx - c.sentGx) < 0.03 && Math.abs(gz - c.sentGz) < 0.03 && (gx || gz || (!c.sentGx && !c.sentGz))) return;
-  phys.glide(c.id, gx, gz);
-  c.sentGx = gx; c.sentGz = gz;
+/** Where she is drawn, off from where her body is: a hold needs her where it put her, and her legs are a step behind. */
+function shift(c, x, z, dt, rate) {
+  const k = Math.min(1, dt * rate);
+  c.sx += (x - c.sx) * k; c.sz += (z - c.sz) * k;
+  if (Math.abs(c.sx) + Math.abs(c.sz) < 1e-3) return;
+  for (let i = 0; i < 15; i++) { c.buf[i * 7] += c.sx; c.buf[i * 7 + 2] += c.sz; }
 }
-/** The body's own speed, without the glide: [x, z]. */
-const own = (c) => [c.buf[OFF_VEL] - c.sentGx, c.buf[OFF_VEL + 2] - c.sentGz];
 
 /** Her (or a guest's) arms do what the clip's arms do while the upper body is the clip's. */
 function arms(c, on, dt) {
@@ -183,10 +172,10 @@ function arms(c, on, dt) {
 
 /**
  * Where the pelvis went, as a walker would get there from c.last (walls, ledges, water, steps up and down):
- * moves `safe` there (y on the ground) and has a body that went where a walker cannot glide back to it.
+ * moves `safe` there (y on the ground) and has a body that went where a walker cannot pushed back, as by a wall.
  * False when it is too far off for that.
  */
-function keepOut(c, safe, radius = RADIUS) {
+function keepOut(c, safe, dt, radius = RADIUS) {
   safe.copy(c.last);
   const w = ctx.world;
   const dx = c.px - safe.x, dz = c.pz - safe.z;
@@ -195,8 +184,12 @@ function keepOut(c, safe, radius = RADIUS) {
     for (let i = 0; i < n; i++) w.walk(safe, dx / n, dz / n, radius);
   } else { safe.x = c.px; safe.z = c.pz; }
   const ex = safe.x - c.px, ez = safe.z - c.pz, err = Math.hypot(ex, ez);
-  const k = err > 0.04 ? 7 : 0;
-  c.fx = ex * k; c.fz = ez * k;
+  if ((c.wallT -= dt) <= 0 && err > 0.04) {
+    c.wallT = 1 / 30;
+    const nx = ex / err, nz = ez / err;
+    const j = Math.max(0, Math.min(2.5, err * 5) - (c.buf[OFF_VEL] * nx + c.buf[OFF_VEL + 2] * nz)) * phys.kinds[c.kind].mass * 0.4;
+    if (j > 0) for (const b of ['pelvis', 'torso']) phys.impulse(c.id, b, [nx * j, 0, nz * j]);
+  }
   return err <= 0.9;
 }
 
@@ -318,7 +311,7 @@ function updateMascot(m, dt, p) {
   arms(c, !!m.actor.shot && !c.down, dt);
   if (BUSY.has(m.state) && c.wantYaw === null) { follow(m, c, dt); return; }
   // her position follows the pelvis, where a walker could be; her ground goes up and down steps with her
-  if (!keepOut(c, _p) || Math.abs(_p.y - c.last.y) > STEP_MAX * 3) { reset(c, c.last, m.yaw); c.pending = true; return; }
+  if (!keepOut(c, _p, dt) || Math.abs(_p.y - c.last.y) > STEP_MAX * 3) { reset(c, c.last, m.yaw); c.pending = true; return; }
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
   m.pos.copy(_p);
   c.last.copy(_p);
@@ -326,22 +319,16 @@ function updateMascot(m, dt, p) {
   c.rig.ground = c.ground;
 
   // steering asked for by last frame's walk(), else stand and face the way the brain wants
-  let gx = 0, gz = 0;
   if (c.wantYaw !== null) {
     command(c, Math.min(c.wantSpeed, MASCOT_MAX), c.wantYaw, dt);
-    if (c.wantSpeed > MASCOT_MAX && !c.down) {
-      const [vx, vz] = own(c);
-      const ux = Math.sin(c.wantYaw), uz = Math.cos(c.wantYaw), along = vx * ux + vz * uz;
-      if (along > 1) { const g = Math.min(GLIDE_MAX, c.wantSpeed - along); gx = ux * g; gz = uz * g; }
-    }
   } else command(c, 0, m.yaw, dt);
-  glide(c, gx, gz, dt);
+  shift(c, 0, 0, dt, 4);
   c.at.copy(m.pos); c.vx = c.vz = 0;
   c.wantYaw = null;
   c.wantSpeed = 0;
 }
 
-/** A hold moves her along itself: the body walks where she is put, the glide makes up the rest. */
+/** A hold moves her along itself: the body walks after where she is put, and is drawn there. */
 function follow(m, c, dt) {
   if (dt > 0) {
     const k = Math.min(1, dt * 8);
@@ -352,18 +339,12 @@ function follow(m, c, dt) {
   c.last.copy(m.pos);
   setGround(c, m.pos.y);
   c.rig.ground = c.ground;
-  c.fx = c.fz = 0;
-  const v = Math.hypot(c.vx, c.vz);
-  if (v > 0.4) command(c, Math.min(v, MASCOT_MAX), Math.atan2(c.vx, c.vz), dt);
+  const dx = m.pos.x - c.px, dz = m.pos.z - c.pz;
+  const wx = c.vx + dx * 2, wz = c.vz + dz * 2;
+  if (Math.hypot(c.vx, c.vz) > 0.4) command(c, Math.min(Math.hypot(wx, wz), PLAYER_MAX), Math.atan2(wx, wz), dt);
   else command(c, 0, m.yaw, dt);
-  const [ox, oz] = own(c);
-  const far = v > 0.4 ? 8 : 4;
-  let gx = (m.pos.x - c.px) * far, gz = (m.pos.z - c.pz) * far;
-  if (v > 0.4) { gx += c.vx - ox; gz += c.vz - oz; }
-  const g = Math.hypot(gx, gz);
-  if (g > 7) { gx *= 7 / g; gz *= 7 / g; }
-  glide(c, gx, gz, dt, 4);
-  if (flat(m.pos.x, m.pos.z, c.px, c.pz) > 1.5) { reset(c, m.pos, m.yaw); c.pending = true; }
+  if (Math.hypot(dx, dz) > 1.5) { reset(c, m.pos, m.yaw); c.pending = true; c.sx = c.sz = 0; return; }
+  shift(c, dx, dz, dt, 12);
 }
 
 // ---------------------------------------------------------------- crowd
@@ -508,7 +489,7 @@ function updateGuest(g, c, dt, p) {
   if (!c.have) return;
 
   // the body follows where the crowd logic puts the guest, over steps and round walls
-  if (!keepOut(c, _p) || Math.abs(_p.y - c.last.y) > STEP_MAX) {
+  if (!keepOut(c, _p, dt) || Math.abs(_p.y - c.last.y) > STEP_MAX) {
     reset(c, _q.set(tx, g.y, tz), g.yaw);
     c.last.copy(_q);
     c.warm = 0;
@@ -518,7 +499,6 @@ function updateGuest(g, c, dt, p) {
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
   c.last.copy(_p);
   setGround(c, _p.y);
-  glide(c, 0, 0, dt);
 
   const dx = tx - c.px, dz = tz - c.pz;
   const dist = Math.hypot(dx, dz);
@@ -571,6 +551,8 @@ function takeFrame() {
 const taken = () => ctx.player.isLocked() || !!ctx.rides?.active || !!ctx.photo?.active;
 
 const legs = {
+  walkSpeed: 2.1, // m/s, for core/player.js
+  runSpeed: PLAYER_MAX,
   yaw: 0,
   low: 0,
   foot: [true, true],
@@ -591,7 +573,7 @@ const legs = {
       c.last.copy(p);
       c.rig.fadeTo(1, 0.2);
     }
-    if (!keepOut(c, _p, PLAYER_RADIUS) || (c.downFor = c.down ? c.downFor + dt : 0) > DOWN_MAX) {
+    if (!keepOut(c, _p, dt, PLAYER_RADIUS) || (c.downFor = c.down ? c.downFor + dt : 0) > DOWN_MAX) {
       reset(c, c.last, c.yaw);
       c.pending = true;
       return false;
@@ -612,21 +594,12 @@ const legs = {
       vx = (_q.x - p.x) * (speed / ahead); vz = (_q.z - p.z) * (speed / ahead);
       speed = Math.hypot(vx, vz);
     }
-    let gx = 0, gz = 0;
-    const [ox, oz] = own(c);
     if (c.down) command(c, 0, c.yaw, dt);
     else if (speed > 0.3) {
-      command(c, speed, Math.atan2(vx, vz), dt);
-      // what the legs do not do of it yet, or cannot
-      const ux = vx / speed, uz = vz / speed;
-      const along = Math.max(0, Math.min(GLIDE_MAX, speed - (ox * ux + oz * uz)));
-      const side = Math.max(-1, Math.min(1, -(ox * uz - oz * ux) * 0.5));
-      gx = ux * along + uz * side; gz = uz * along - ux * side;
-    } else {
-      command(c, 0, face ? Math.atan2(face.x - p.x, face.z - p.z) : c.yaw, dt);
-      gx = -ox * 0.4; gz = -oz * 0.4; // stopping
-    }
-    glide(c, gx, gz, dt);
+      // the controller falls short of what it is asked for now and then: ask for more
+      c.pace += ((c.buf[OFF_VEL] * vx + c.buf[OFF_VEL + 2] * vz) / speed - c.pace) * Math.min(1, dt * 4);
+      command(c, Math.min(PLAYER_MAX, speed + Math.max(0, Math.min(0.7, (speed - c.pace) * 0.6))), Math.atan2(vx, vz), dt);
+    } else { command(c, 0, face ? Math.atan2(face.x - p.x, face.z - p.z) : c.yaw, dt); c.pace = 0; }
     return true;
   },
 
