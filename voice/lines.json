@@ -9950,5 +9950,4357 @@
   "direction": "[quiet, noting it carefully, clearly touched]",
   "context": "physical moment 'gift' (variant 2 of 2), said close up while she is doing it",
   "source": "moments"
+ },
+ {
+  "id": "vrm_erza_m_hugstart_0",
+  "character": "erza",
+  "text": "Stand still. I'm hugging you.",
+  "direction": "[level, leaving no room, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugstart_1",
+  "character": "erza",
+  "text": "Come here.",
+  "direction": "[firm, warm underneath, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugmid_0",
+  "character": "erza",
+  "text": "Quiet. This is nice.",
+  "direction": "[commanding, sure of it, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugmid_1",
+  "character": "erza",
+  "text": "I'm not done.",
+  "direction": "[blunt, then softer, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugwriggle_0",
+  "character": "erza",
+  "text": "No.",
+  "direction": "[level, leaving no room, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugwriggle_1",
+  "character": "erza",
+  "text": "That was a nice try.",
+  "direction": "[firm, warm underneath, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_hugend_0",
+  "character": "erza",
+  "text": "Good. You can go.",
+  "direction": "[commanding, sure of it, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_letgo_0",
+  "character": "erza",
+  "text": "Okay. I'll put my hands away.",
+  "direction": "[firm, warm underneath, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_letgo_1",
+  "character": "erza",
+  "text": "All right, you're free.",
+  "direction": "[level, leaving no room, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrystart_0",
+  "character": "erza",
+  "text": "You're coming with me.",
+  "direction": "[level, leaving no room, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrystart_1",
+  "character": "erza",
+  "text": "Up. No arguing.",
+  "direction": "[firm, warm underneath, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrymid_0",
+  "character": "erza",
+  "text": "Yes, people are looking.",
+  "direction": "[level, leaving no room, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrymid_1",
+  "character": "erza",
+  "text": "Stop counting steps.",
+  "direction": "[firm, warm underneath, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrymid_2",
+  "character": "erza",
+  "text": "We're almost there.",
+  "direction": "[level, leaving no room, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrywriggle_0",
+  "character": "erza",
+  "text": "Kick all you like.",
+  "direction": "[blunt, then softer, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrywriggle_1",
+  "character": "erza",
+  "text": "I won't drop you.",
+  "direction": "[commanding, sure of it, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrydown_0",
+  "character": "erza",
+  "text": "Here. I wanted you to see this.",
+  "direction": "[blunt, then softer, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_carrydown_1",
+  "character": "erza",
+  "text": "There. Mine for a minute.",
+  "direction": "[commanding, sure of it, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dragstart_0",
+  "character": "erza",
+  "text": "Give me your hand.",
+  "direction": "[firm, warm underneath, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dragmid_0",
+  "character": "erza",
+  "text": "Keep up with me.",
+  "direction": "[level, leaving no room, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dragmid_1",
+  "character": "erza",
+  "text": "It's worth it.",
+  "direction": "[firm, warm underneath, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dragheels_0",
+  "character": "erza",
+  "text": "I can carry you instead.",
+  "direction": "[blunt, then softer, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dragend_0",
+  "character": "erza",
+  "text": "Here. Get on.",
+  "direction": "[level, leaving no room, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_placestart_0",
+  "character": "erza",
+  "text": "You're in the wrong place.",
+  "direction": "[firm, warm underneath, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_placeend_0",
+  "character": "erza",
+  "text": "There. Perfect.",
+  "direction": "[firm, warm underneath, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_pinstart_0",
+  "character": "erza",
+  "text": "Stop. Look at me.",
+  "direction": "[firm, warm underneath, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_pinmid_0",
+  "character": "erza",
+  "text": "That's better.",
+  "direction": "[commanding, sure of it, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_pinmid_1",
+  "character": "erza",
+  "text": "You have a nice face. That's all.",
+  "direction": "[blunt, then softer, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_pinwriggle_0",
+  "character": "erza",
+  "text": "Keep pushing. It's cute.",
+  "direction": "[level, leaving no room, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_pinend_0",
+  "character": "erza",
+  "text": "You can go now.",
+  "direction": "[commanding, sure of it, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_selfie_0",
+  "character": "erza",
+  "text": "Smile for me.",
+  "direction": "[blunt, then softer, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_m_dance_0",
+  "character": "erza",
+  "text": "You're dancing with me.",
+  "direction": "[blunt, then softer, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzabark1",
+  "character": "erza",
+  "text": "Hello. Yes, I mean you.",
+  "direction": "[commanding, sure of it, calling out to a passer-by]",
+  "context": "greeting erza_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzabark2",
+  "character": "erza",
+  "text": "Are you lost? I can fix that.",
+  "direction": "[blunt, then softer, calling out to a passer-by]",
+  "context": "greeting erza_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzabark3",
+  "character": "erza",
+  "text": "I saw you looking. Good.",
+  "direction": "[commanding, sure of it, calling out to a passer-by]",
+  "context": "greeting erza_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzabark4",
+  "character": "erza",
+  "text": "Walk with me.",
+  "direction": "[level, leaving no room, calling out to a passer-by]",
+  "context": "greeting erza_bark_4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzagreetfirst",
+  "character": "erza",
+  "text": "I'm Erza. I'm bored. Are you any fun?",
+  "direction": "[blunt, then softer, meeting you for the first time]",
+  "context": "greeting erza_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzagreetagain",
+  "character": "erza",
+  "text": "You again. Good.",
+  "direction": "[firm, warm underneath, glad you came back]",
+  "context": "greeting erza_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzareplya",
+  "character": "erza",
+  "text": "I thought so. Stay close.",
+  "direction": "[commanding, sure of it, pleased by a yes]",
+  "context": "greeting erza_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzareplyb",
+  "character": "erza",
+  "text": "You're staring. I don't mind.",
+  "direction": "[blunt, then softer, patient, no hurry]",
+  "context": "greeting erza_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzareplyc",
+  "character": "erza",
+  "text": "Fine. Your loss.",
+  "direction": "[commanding, sure of it, taking a no kindly]",
+  "context": "greeting erza_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzabye",
+  "character": "erza",
+  "text": "I'll find you later.",
+  "direction": "[level, leaving no room, saying goodbye]",
+  "context": "greeting erza_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_erza_l_erzawalkoff",
+  "character": "erza",
+  "text": "I wasn't finished.",
+  "direction": "[blunt, then softer, calling after you as you leave]",
+  "context": "greeting erza_walkoff",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugstart_0",
+  "character": "jezza",
+  "text": "I bet you can't out-hug me.",
+  "direction": "[cocky, grinning, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugstart_1",
+  "character": "jezza",
+  "text": "Come here. I'm winning this one.",
+  "direction": "[brash, teasing, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugmid_0",
+  "character": "jezza",
+  "text": "You let go first and I win.",
+  "direction": "[swaggering, half cackling, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugmid_1",
+  "character": "jezza",
+  "text": "Okay. This is actually nice.",
+  "direction": "[loud, sure she's winning, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugmid_2",
+  "character": "jezza",
+  "text": "I could do this all night.",
+  "direction": "[swaggering, half cackling, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugwriggle_0",
+  "character": "jezza",
+  "text": "Giving up already?",
+  "direction": "[brash, teasing, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugwriggle_1",
+  "character": "jezza",
+  "text": "Nice try. I've got longer arms.",
+  "direction": "[cocky, grinning, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugend_0",
+  "character": "jezza",
+  "text": "I won. You were close.",
+  "direction": "[swaggering, half cackling, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_hugend_1",
+  "character": "jezza",
+  "text": "Fine, we both won.",
+  "direction": "[loud, sure she's winning, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_letgo_0",
+  "character": "jezza",
+  "text": "Fine, you win that one.",
+  "direction": "[brash, teasing, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_letgo_1",
+  "character": "jezza",
+  "text": "Okay, okay. Hands off.",
+  "direction": "[cocky, grinning, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrystart_0",
+  "character": "jezza",
+  "text": "I bet I can carry you all the way there.",
+  "direction": "[brash, teasing, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrystart_1",
+  "character": "jezza",
+  "text": "You lost. I get to carry you.",
+  "direction": "[cocky, grinning, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrymid_0",
+  "character": "jezza",
+  "text": "Everyone's looking. Good.",
+  "direction": "[cocky, grinning, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrymid_1",
+  "character": "jezza",
+  "text": "Mind the horns, they're real pointy.",
+  "direction": "[brash, teasing, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrymid_2",
+  "character": "jezza",
+  "text": "I'm not even tired yet.",
+  "direction": "[cocky, grinning, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrywriggle_0",
+  "character": "jezza",
+  "text": "Wriggle all you want. I'm not losing this bet.",
+  "direction": "[swaggering, half cackling, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrywriggle_1",
+  "character": "jezza",
+  "text": "Stop it, that tickles.",
+  "direction": "[loud, sure she's winning, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrydown_0",
+  "character": "jezza",
+  "text": "See? All the way. You owe me one.",
+  "direction": "[swaggering, half cackling, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_carrydown_1",
+  "character": "jezza",
+  "text": "Here. Best spot in the park, and I found it.",
+  "direction": "[loud, sure she's winning, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragstart_0",
+  "character": "jezza",
+  "text": "Come on, I'll race you. I'm holding your hand so it's fair.",
+  "direction": "[cocky, grinning, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragstart_1",
+  "character": "jezza",
+  "text": "Give me that hand.",
+  "direction": "[brash, teasing, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragmid_0",
+  "character": "jezza",
+  "text": "Faster, I hate coming second.",
+  "direction": "[loud, sure she's winning, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragmid_1",
+  "character": "jezza",
+  "text": "It's not far. Keep up.",
+  "direction": "[swaggering, half cackling, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragheels_0",
+  "character": "jezza",
+  "text": "You're slowing me down on purpose.",
+  "direction": "[swaggering, half cackling, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dragend_0",
+  "character": "jezza",
+  "text": "First! Get in, you're sitting with me.",
+  "direction": "[loud, sure she's winning, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_placestart_0",
+  "character": "jezza",
+  "text": "No, that's a terrible spot. I'm moving you.",
+  "direction": "[cocky, grinning, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_placeend_0",
+  "character": "jezza",
+  "text": "There. Now I can see you properly.",
+  "direction": "[brash, teasing, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_pinstart_0",
+  "character": "jezza",
+  "text": "Stop right there. I want to look at you.",
+  "direction": "[brash, teasing, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_pinmid_0",
+  "character": "jezza",
+  "text": "You blinked, so I win.",
+  "direction": "[swaggering, half cackling, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_pinmid_1",
+  "character": "jezza",
+  "text": "You're cute when you're stuck.",
+  "direction": "[loud, sure she's winning, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_pinwriggle_0",
+  "character": "jezza",
+  "text": "You can't get past me. I've tried to get past me.",
+  "direction": "[brash, teasing, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_pinend_0",
+  "character": "jezza",
+  "text": "Okay, go. I'm giving you a head start.",
+  "direction": "[swaggering, half cackling, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_selfie_0",
+  "character": "jezza",
+  "text": "Get in close. I want my horns in it.",
+  "direction": "[loud, sure she's winning, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_m_dance_0",
+  "character": "jezza",
+  "text": "Dance with me. Loser buys the popcorn.",
+  "direction": "[loud, sure she's winning, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzabark1",
+  "character": "jezza",
+  "text": "Hey, you! I bet you won't come over here.",
+  "direction": "[cocky, grinning, calling out to a passer-by]",
+  "context": "greeting jezza_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzabark2",
+  "character": "jezza",
+  "text": "I saw you looking at the horns.",
+  "direction": "[brash, teasing, calling out to a passer-by]",
+  "context": "greeting jezza_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzabark3",
+  "character": "jezza",
+  "text": "I'm bored. Come and lose at something.",
+  "direction": "[cocky, grinning, calling out to a passer-by]",
+  "context": "greeting jezza_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzabark4",
+  "character": "jezza",
+  "text": "You walk too slowly. Walk with me.",
+  "direction": "[swaggering, half cackling, calling out to a passer-by]",
+  "context": "greeting jezza_bark_4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzagreetfirst",
+  "character": "jezza",
+  "text": "I'm Jezza. I bet you five Glimmers you want a hug. Do you?",
+  "direction": "[swaggering, half cackling, meeting you for the first time]",
+  "context": "greeting jezza_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzagreetagain",
+  "character": "jezza",
+  "text": "You came back! I had a bet on that.",
+  "direction": "[cocky, grinning, glad you came back]",
+  "context": "greeting jezza_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzareplya",
+  "character": "jezza",
+  "text": "Ha! I knew it. I'm never wrong.",
+  "direction": "[swaggering, half cackling, pleased by a yes]",
+  "context": "greeting jezza_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzareplyb",
+  "character": "jezza",
+  "text": "You're thinking about it. I can tell.",
+  "direction": "[loud, sure she's winning, patient, no hurry]",
+  "context": "greeting jezza_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzareplyc",
+  "character": "jezza",
+  "text": "No? Then I owe you five. Don't tell anyone.",
+  "direction": "[swaggering, half cackling, taking a no kindly]",
+  "context": "greeting jezza_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzabye",
+  "character": "jezza",
+  "text": "Come and find me later. I'll be winning something.",
+  "direction": "[swaggering, half cackling, saying goodbye]",
+  "context": "greeting jezza_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_jezza_l_jezzawalkoff",
+  "character": "jezza",
+  "text": "Hey! I wasn't done!",
+  "direction": "[cocky, grinning, calling after you as you leave]",
+  "context": "greeting jezza_walkoff",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugstart_0",
+  "character": "juno",
+  "text": "Come here. One hug.",
+  "direction": "[low, deadpan, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugstart_1",
+  "character": "juno",
+  "text": "Stand still a moment. Please.",
+  "direction": "[dry, quiet, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugmid_0",
+  "character": "juno",
+  "text": "I don't do this often.",
+  "direction": "[low, deadpan, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugmid_1",
+  "character": "juno",
+  "text": "You can stay there.",
+  "direction": "[dry, quiet, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugmid_2",
+  "character": "juno",
+  "text": "I'm fine. It's warm tonight.",
+  "direction": "[low, deadpan, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugwriggle_0",
+  "character": "juno",
+  "text": "Easy. I've got you.",
+  "direction": "[cool, exact, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugend_0",
+  "character": "juno",
+  "text": "Thank you, I needed that.",
+  "direction": "[low, deadpan, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_hugend_1",
+  "character": "juno",
+  "text": "Right. My hat's crooked now.",
+  "direction": "[dry, quiet, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_letgo_0",
+  "character": "juno",
+  "text": "Understood. I've let go.",
+  "direction": "[restrained, kind underneath, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_letgo_1",
+  "character": "juno",
+  "text": "All right. I'll step back.",
+  "direction": "[cool, exact, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrystart_0",
+  "character": "juno",
+  "text": "You look tired. I'll carry you.",
+  "direction": "[cool, exact, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrystart_1",
+  "character": "juno",
+  "text": "Hold on to my shoulder.",
+  "direction": "[restrained, kind underneath, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrymid_0",
+  "character": "juno",
+  "text": "You're no weight at all.",
+  "direction": "[low, deadpan, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrymid_1",
+  "character": "juno",
+  "text": "Look ahead, not down.",
+  "direction": "[dry, quiet, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrymid_2",
+  "character": "juno",
+  "text": "Let them stare.",
+  "direction": "[low, deadpan, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrywriggle_0",
+  "character": "juno",
+  "text": "Settle down. We're nearly there.",
+  "direction": "[restrained, kind underneath, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrydown_0",
+  "character": "juno",
+  "text": "Here. It's quieter.",
+  "direction": "[dry, quiet, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_carrydown_1",
+  "character": "juno",
+  "text": "Down you go. Mind the step.",
+  "direction": "[low, deadpan, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dragstart_0",
+  "character": "juno",
+  "text": "This way. I'll lead.",
+  "direction": "[restrained, kind underneath, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dragmid_0",
+  "character": "juno",
+  "text": "Stay close to me.",
+  "direction": "[cool, exact, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dragmid_1",
+  "character": "juno",
+  "text": "I checked the queue. It's short.",
+  "direction": "[restrained, kind underneath, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dragheels_0",
+  "character": "juno",
+  "text": "Trust me on this one.",
+  "direction": "[dry, quiet, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dragend_0",
+  "character": "juno",
+  "text": "You go in first.",
+  "direction": "[cool, exact, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_placestart_0",
+  "character": "juno",
+  "text": "You're standing in the draught. Let me.",
+  "direction": "[restrained, kind underneath, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_placeend_0",
+  "character": "juno",
+  "text": "That's better.",
+  "direction": "[dry, quiet, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_pinstart_0",
+  "character": "juno",
+  "text": "Wait. You have something on your collar.",
+  "direction": "[dry, quiet, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_pinmid_0",
+  "character": "juno",
+  "text": "There. Got it.",
+  "direction": "[low, deadpan, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_pinmid_1",
+  "character": "juno",
+  "text": "You've got a good face. I wanted to say that.",
+  "direction": "[dry, quiet, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_pinwriggle_0",
+  "character": "juno",
+  "text": "Hold still. I'm being careful.",
+  "direction": "[cool, exact, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_pinend_0",
+  "character": "juno",
+  "text": "That's it. You can go.",
+  "direction": "[low, deadpan, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_selfie_0",
+  "character": "juno",
+  "text": "One picture. I'll try to smile.",
+  "direction": "[dry, quiet, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_m_dance_0",
+  "character": "juno",
+  "text": "I know one dance. Come here.",
+  "direction": "[dry, quiet, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junobark1",
+  "character": "juno",
+  "text": "Evening. You look lost.",
+  "direction": "[restrained, kind underneath, calling out to a passer-by]",
+  "context": "greeting juno_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junobark2",
+  "character": "juno",
+  "text": "You can stand with me.",
+  "direction": "[cool, exact, calling out to a passer-by]",
+  "context": "greeting juno_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junobark3",
+  "character": "juno",
+  "text": "Nice coat. I mean it.",
+  "direction": "[restrained, kind underneath, calling out to a passer-by]",
+  "context": "greeting juno_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junobark4",
+  "character": "juno",
+  "text": "I've walked the whole park twice.",
+  "direction": "[dry, quiet, calling out to a passer-by]",
+  "context": "greeting juno_bark_4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junogreetfirst",
+  "character": "juno",
+  "text": "I'm Juno. I look after people who wander off. Are you wandering off?",
+  "direction": "[dry, quiet, meeting you for the first time]",
+  "context": "greeting juno_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junogreetagain",
+  "character": "juno",
+  "text": "You again. I was hoping so.",
+  "direction": "[restrained, kind underneath, glad you came back]",
+  "context": "greeting juno_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junoreplya",
+  "character": "juno",
+  "text": "Then I'll walk with you. Nobody bothers you with me here.",
+  "direction": "[cool, exact, pleased by a yes]",
+  "context": "greeting juno_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junoreplyb",
+  "character": "juno",
+  "text": "No hurry. I've got all night.",
+  "direction": "[restrained, kind underneath, patient, no hurry]",
+  "context": "greeting juno_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junoreplyc",
+  "character": "juno",
+  "text": "Good. Then you don't need me. Have a nice evening.",
+  "direction": "[cool, exact, taking a no kindly]",
+  "context": "greeting juno_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junobye",
+  "character": "juno",
+  "text": "Stay where the lamps are.",
+  "direction": "[cool, exact, saying goodbye]",
+  "context": "greeting juno_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_juno_l_junowalkoff",
+  "character": "juno",
+  "text": "Go on, then. I'll keep an eye out.",
+  "direction": "[dry, quiet, calling after you as you leave]",
+  "context": "greeting juno_walkoff",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_noticedlooking_0",
+  "character": "morwenna",
+  "text": "There you are! Come here!",
+  "direction": "[close to laughing, catching you looking]",
+  "context": "moment noticed_looking",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_noticedlooking_1",
+  "character": "morwenna",
+  "text": "You're smiling at me. I saw it.",
+  "direction": "[mischievous, chuckling, catching you looking]",
+  "context": "moment noticed_looking",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_walkedoff_0",
+  "character": "morwenna",
+  "text": "Wait, I hadn't got to the funny part!",
+  "direction": "[theatrical, delighted, calling after you]",
+  "context": "moment walked_off",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_walkedoff_1",
+  "character": "morwenna",
+  "text": "Take a toffee apple with you!",
+  "direction": "[grand, then giggling, calling after you]",
+  "context": "moment walked_off",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_comeback_0",
+  "character": "morwenna",
+  "text": "You came back! I'm so happy, come here.",
+  "direction": "[grand, then giggling, seeing you return]",
+  "context": "moment come_back",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_comeback_1",
+  "character": "morwenna",
+  "text": "I knew it. I saved you a toffee.",
+  "direction": "[theatrical, delighted, seeing you return]",
+  "context": "moment come_back",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_ignored_0",
+  "character": "morwenna",
+  "text": "You didn't laugh. I'll tell it better.",
+  "direction": "[close to laughing, calling across, wanting your attention]",
+  "context": "moment ignored",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_ignored_1",
+  "character": "morwenna",
+  "text": "Are you cold? You've gone quiet.",
+  "direction": "[mischievous, chuckling, calling across, wanting your attention]",
+  "context": "moment ignored",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_jealous_0",
+  "character": "morwenna",
+  "text": "She's lovely. I'm funnier, though.",
+  "direction": "[mischievous, chuckling, pretending not to mind]",
+  "context": "moment jealous",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_jealous_1",
+  "character": "morwenna",
+  "text": "Look at me, I'm doing the voice again.",
+  "direction": "[close to laughing, pretending not to mind]",
+  "context": "moment jealous",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_keepsake_0",
+  "character": "morwenna",
+  "text": "I made you something. It's a bit wonky.",
+  "direction": "[mischievous, chuckling, pressing a small gift on you]",
+  "context": "moment keepsake",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_keepsake_1",
+  "character": "morwenna",
+  "text": "This is for you. I couldn't wait any longer.",
+  "direction": "[close to laughing, pressing a small gift on you]",
+  "context": "moment keepsake",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_stage_0",
+  "character": "morwenna",
+  "text": "Oh, you want to be in the show! Over here, then.",
+  "direction": "[grand, then giggling, pulling you into the show]",
+  "context": "moment stage",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_stage_1",
+  "character": "morwenna",
+  "text": "That's my spot. I'll lift you down.",
+  "direction": "[theatrical, delighted, pulling you into the show]",
+  "context": "moment stage",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugstart_0",
+  "character": "morwenna",
+  "text": "Come here, I've been saving this one up.",
+  "direction": "[mischievous, chuckling, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugstart_1",
+  "character": "morwenna",
+  "text": "Big hug. Mind the sleeves.",
+  "direction": "[close to laughing, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugmid_0",
+  "character": "morwenna",
+  "text": "You're shaking. No, that's me laughing.",
+  "direction": "[grand, then giggling, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugmid_1",
+  "character": "morwenna",
+  "text": "I'm not letting go until you feel better.",
+  "direction": "[theatrical, delighted, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugmid_2",
+  "character": "morwenna",
+  "text": "There's a lot of dress. Are you still in there?",
+  "direction": "[grand, then giggling, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugwriggle_0",
+  "character": "morwenna",
+  "text": "You can't be finished already.",
+  "direction": "[mischievous, chuckling, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugwriggle_1",
+  "character": "morwenna",
+  "text": "Don't, I'm ticklish!",
+  "direction": "[close to laughing, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugend_0",
+  "character": "morwenna",
+  "text": "There. You needed that, and so did I.",
+  "direction": "[grand, then giggling, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_hugend_1",
+  "character": "morwenna",
+  "text": "Off you go. No, wait, one more squeeze.",
+  "direction": "[theatrical, delighted, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_letgo_0",
+  "character": "morwenna",
+  "text": "Oh! Sorry. I'm letting go.",
+  "direction": "[mischievous, chuckling, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_letgo_1",
+  "character": "morwenna",
+  "text": "Okay, you're loose. Mind my skirt.",
+  "direction": "[close to laughing, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrystart_0",
+  "character": "morwenna",
+  "text": "You look worn out. I'm taking you somewhere cosy.",
+  "direction": "[mischievous, chuckling, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrystart_1",
+  "character": "morwenna",
+  "text": "Up! I've carried pumpkins bigger than you.",
+  "direction": "[close to laughing, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrymid_0",
+  "character": "morwenna",
+  "text": "I can't see my feet. It's fine, I never can.",
+  "direction": "[mischievous, chuckling, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrymid_1",
+  "character": "morwenna",
+  "text": "I'm going to show you my favourite bench.",
+  "direction": "[close to laughing, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrymid_2",
+  "character": "morwenna",
+  "text": "Are you laughing? Good.",
+  "direction": "[mischievous, chuckling, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrywriggle_0",
+  "character": "morwenna",
+  "text": "Careful, we'll both end up in the skirt.",
+  "direction": "[close to laughing, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrywriggle_1",
+  "character": "morwenna",
+  "text": "Stop that, you'll make me drop you. I won't really.",
+  "direction": "[mischievous, chuckling, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrydown_0",
+  "character": "morwenna",
+  "text": "Here we are. I come here when my feet hurt.",
+  "direction": "[grand, then giggling, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_carrydown_1",
+  "character": "morwenna",
+  "text": "Down you go. Sit, I'll tell you a story.",
+  "direction": "[theatrical, delighted, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragstart_0",
+  "character": "morwenna",
+  "text": "The wheel's empty! Quick, come with me!",
+  "direction": "[close to laughing, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragstart_1",
+  "character": "morwenna",
+  "text": "Give me your hand, I want to show you the view.",
+  "direction": "[mischievous, chuckling, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragmid_0",
+  "character": "morwenna",
+  "text": "I've been up forty times and I still squeal.",
+  "direction": "[grand, then giggling, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragmid_1",
+  "character": "morwenna",
+  "text": "Nearly there. I can't run in this.",
+  "direction": "[theatrical, delighted, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragheels_0",
+  "character": "morwenna",
+  "text": "Are you scared of heights? I'll hold you.",
+  "direction": "[grand, then giggling, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragheels_1",
+  "character": "morwenna",
+  "text": "Please? I hate going up by myself.",
+  "direction": "[theatrical, delighted, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dragend_0",
+  "character": "morwenna",
+  "text": "Get in, get in! You're next to me.",
+  "direction": "[grand, then giggling, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_placestart_0",
+  "character": "morwenna",
+  "text": "No, not there, you'll miss everything.",
+  "direction": "[close to laughing, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_placeend_0",
+  "character": "morwenna",
+  "text": "There. Now you can see the whole carnival.",
+  "direction": "[close to laughing, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_pinstart_0",
+  "character": "morwenna",
+  "text": "Wait! I've just thought of a joke.",
+  "direction": "[close to laughing, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_pinmid_0",
+  "character": "morwenna",
+  "text": "It's about a ghost. No, I've ruined it.",
+  "direction": "[grand, then giggling, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_pinmid_1",
+  "character": "morwenna",
+  "text": "I can't tell it, I keep laughing.",
+  "direction": "[theatrical, delighted, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_pinwriggle_0",
+  "character": "morwenna",
+  "text": "Stay, it gets better, I promise.",
+  "direction": "[mischievous, chuckling, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_pinend_0",
+  "character": "morwenna",
+  "text": "I'll tell you the ending tomorrow.",
+  "direction": "[grand, then giggling, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_blockstart_0",
+  "character": "morwenna",
+  "text": "You can't go yet, you haven't had a hug.",
+  "direction": "[mischievous, chuckling, close up, playful]",
+  "context": "moment block_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_blockbounce_0",
+  "character": "morwenna",
+  "text": "I'm too wide to get round. I've checked.",
+  "direction": "[mischievous, chuckling, close up, playful]",
+  "context": "moment block_bounce",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_blockyes_0",
+  "character": "morwenna",
+  "text": "Oh good! Come here.",
+  "direction": "[close to laughing, close up, playful]",
+  "context": "moment block_yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_blockno_0",
+  "character": "morwenna",
+  "text": "No? All right, but I'm walking you to the gate.",
+  "direction": "[grand, then giggling, close up, playful]",
+  "context": "moment block_no",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_leadstart_0",
+  "character": "morwenna",
+  "text": "Hold my hand. It's dark and I trip.",
+  "direction": "[grand, then giggling, leading you by the hand]",
+  "context": "moment lead_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_tugmine_0",
+  "character": "morwenna",
+  "text": "I had them first! I was mid joke!",
+  "direction": "[theatrical, delighted, hauling on your arm]",
+  "context": "moment tug_mine",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_tugwin_0",
+  "character": "morwenna",
+  "text": "Ha! Come on, quickly, before she's back.",
+  "direction": "[mischievous, chuckling, triumphant]",
+  "context": "moment tug_win",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_tuglose_0",
+  "character": "morwenna",
+  "text": "Oh, take them. Be nice to them!",
+  "direction": "[mischievous, chuckling, sulking, only half]",
+  "context": "moment tug_lose",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_selfie_0",
+  "character": "morwenna",
+  "text": "Squeeze in under the brim. I'll try not to laugh.",
+  "direction": "[theatrical, delighted, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_dance_0",
+  "character": "morwenna",
+  "text": "I tread on people. I'm telling you now.",
+  "direction": "[theatrical, delighted, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_gift_0",
+  "character": "morwenna",
+  "text": "For me? You're going to make me cry, look.",
+  "direction": "[close to laughing, delighted by a present]",
+  "context": "moment gift",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_m_gift_1",
+  "character": "morwenna",
+  "text": "Is it caramel? Oh, you're wonderful.",
+  "direction": "[mischievous, chuckling, delighted by a present]",
+  "context": "moment gift",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_0",
+  "character": "morwenna",
+  "text": "Come in, come in! It's not that scary.",
+  "direction": "[grand, then giggling, calling out to a passer-by]",
+  "context": "talk 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_1",
+  "character": "morwenna",
+  "text": "I've got toffee apples. Come here.",
+  "direction": "[theatrical, delighted, calling out to a passer-by]",
+  "context": "talk 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_2",
+  "character": "morwenna",
+  "text": "You look like you need a laugh.",
+  "direction": "[grand, then giggling, calling out to a passer-by]",
+  "context": "talk 2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_3",
+  "character": "morwenna",
+  "text": "Come and see the wheel with me!",
+  "direction": "[theatrical, delighted, calling out to a passer-by]",
+  "context": "talk 3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_4",
+  "character": "morwenna",
+  "text": "Boo! Did I get you?",
+  "direction": "[mischievous, chuckling, calling out to a passer-by]",
+  "context": "talk 4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_5",
+  "character": "morwenna",
+  "text": "Hello, you! I like your face.",
+  "direction": "[close to laughing, calling out to a passer-by]",
+  "context": "talk 5",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_6",
+  "character": "morwenna",
+  "text": "It's chilly. Come and stand with me.",
+  "direction": "[mischievous, chuckling, calling out to a passer-by]",
+  "context": "talk 6",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_barks_7",
+  "character": "morwenna",
+  "text": "I'm telling fortunes. They're all nice ones.",
+  "direction": "[close to laughing, calling out to a passer-by]",
+  "context": "talk 7",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_hello_line",
+  "character": "morwenna",
+  "text": "Hello! Come here, let me look at you.",
+  "direction": "[theatrical, delighted, in conversation, close by]",
+  "context": "talk hello",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_about_line",
+  "character": "morwenna",
+  "text": "I'm Morwenna. I run the haunted bit, and I'm terrible at it. Want to know why?",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk about",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_work_line",
+  "character": "morwenna",
+  "text": "I'm meant to frighten people. I see them jump and I have to hug them.",
+  "direction": "[grand, then giggling, in conversation, close by]",
+  "context": "talk work",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_showtip_line",
+  "character": "morwenna",
+  "text": "I read out the good fortunes tonight and hide the rest. Will you sit at the front?",
+  "direction": "[mischievous, chuckling, in conversation, close by]",
+  "context": "talk show_tip",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_yesshow_line",
+  "character": "morwenna",
+  "text": "Good! I'll look for you. I'll wave, I'm not supposed to.",
+  "direction": "[close to laughing, overjoyed you said yes]",
+  "context": "talk yes_show",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_likes_line",
+  "character": "morwenna",
+  "text": "I like caramel and people who laugh at bad jokes. Do you laugh at bad jokes?",
+  "direction": "[theatrical, delighted, in conversation, close by]",
+  "context": "talk likes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_joke_line",
+  "character": "morwenna",
+  "text": "Good. A ghost walks into the manor. No, I can't. I'm already laughing.",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk joke",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_flirt_line",
+  "character": "morwenna",
+  "text": "You have a lovely smile. Can I see it again?",
+  "direction": "[mischievous, chuckling, flirting openly]",
+  "context": "talk flirt",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_smile_line",
+  "character": "morwenna",
+  "text": "There! Now I've forgotten the rest of what I was going to say.",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk smile",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_closer_line",
+  "character": "morwenna",
+  "text": "Come a bit closer. I want to hug you and I can't reach over this skirt.",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk closer",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_favours_line",
+  "character": "morwenna",
+  "text": "I'd like to do something nice for you. Can I?",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk favours",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_selfiedone_line",
+  "character": "morwenna",
+  "text": "My eyes are shut in that. They always are, I was laughing.",
+  "direction": "[mischievous, chuckling, squeezing in for a photo]",
+  "context": "talk selfie_done",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_dancedone_line",
+  "character": "morwenna",
+  "text": "I only stood on you twice! That's my best ever.",
+  "direction": "[mischievous, chuckling, taking both your hands]",
+  "context": "talk dance_done",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_giftthanks_line",
+  "character": "morwenna",
+  "text": "Nobody brings me things! I'm sharing it with you.",
+  "direction": "[mischievous, chuckling, delighted by a present]",
+  "context": "talk gift_thanks",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_followon_line",
+  "character": "morwenna",
+  "text": "I'll walk with you. If I get stuck in a doorway, pull.",
+  "direction": "[grand, then giggling, in conversation, close by]",
+  "context": "talk follow_on",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_returnvisit_line",
+  "character": "morwenna",
+  "text": "You're back! I told everybody about you. Is that all right?",
+  "direction": "[close to laughing, in conversation, close by]",
+  "context": "talk return_visit",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_memory_line",
+  "character": "morwenna",
+  "text": "I said you were my favourite this week. It's every week, really.",
+  "direction": "[theatrical, delighted, in conversation, close by]",
+  "context": "talk memory",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_secret_line",
+  "character": "morwenna",
+  "text": "I'm scared of my own manor. I go in with my eyes shut. Promise you won't laugh?",
+  "direction": "[mischievous, chuckling, whispering a secret]",
+  "context": "talk secret",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_secretkept_line",
+  "character": "morwenna",
+  "text": "You're laughing. It's fine, so am I.",
+  "direction": "[theatrical, delighted, whispering a secret]",
+  "context": "talk secret_kept",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_evening_line",
+  "character": "morwenna",
+  "text": "When we close up I sit behind the hat shop with a hot drink. Will you come?",
+  "direction": "[grand, then giggling, in conversation, close by]",
+  "context": "talk evening",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_stroll_line",
+  "character": "morwenna",
+  "text": "Good. I talk less once it's quiet. A bit less.",
+  "direction": "[theatrical, delighted, in conversation, close by]",
+  "context": "talk stroll",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_vow_line",
+  "character": "morwenna",
+  "text": "I'm happier on the nights you're here. Can I tell you that?",
+  "direction": "[close to laughing, serious for once, tender]",
+  "context": "talk vow",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_vowyes_line",
+  "character": "morwenna",
+  "text": "Then you're mine and I'm yours. Come here, I'm crying, it's the good kind.",
+  "direction": "[mischievous, chuckling, serious for once, tender]",
+  "context": "talk vow_yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_vowfriend_line",
+  "character": "morwenna",
+  "text": "Friends is good! Friends get toffee apples too.",
+  "direction": "[grand, then giggling, serious for once, tender]",
+  "context": "talk vow_friend",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_gracefulno_line",
+  "character": "morwenna",
+  "text": "All right! I'll ask you something easier next time.",
+  "direction": "[grand, then giggling, in conversation, close by]",
+  "context": "talk graceful_no",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_t_nodes_farewell_line",
+  "character": "morwenna",
+  "text": "Off you go and have fun. Come back and tell me about it!",
+  "direction": "[grand, then giggling, saying goodnight]",
+  "context": "talk farewell",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_offer",
+  "character": "morwenna",
+  "text": "I'm finished for tonight. Will you come out with me?",
+  "direction": "[grand, then giggling, asking you out, hopeful]",
+  "context": "date offer",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_yes",
+  "character": "morwenna",
+  "text": "Yes? Oh, I'm so glad. I've been practising asking.",
+  "direction": "[theatrical, delighted, overjoyed you said yes]",
+  "context": "date yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_no",
+  "character": "morwenna",
+  "text": "That's all right! I'll ask again, I'm very stubborn.",
+  "direction": "[close to laughing, taking a no kindly]",
+  "context": "date no",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_letgo",
+  "character": "morwenna",
+  "text": "You let go! I'll trip without you.",
+  "direction": "[close to laughing, noticing you let go of her hand]",
+  "context": "date letgo",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_walk_0",
+  "character": "morwenna",
+  "text": "Tell me if I'm talking too much.",
+  "direction": "[close to laughing, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_walk_1",
+  "character": "morwenna",
+  "text": "I've never been this slow. It's nice.",
+  "direction": "[mischievous, chuckling, alone with you, curious]",
+  "context": "date 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_walk_2",
+  "character": "morwenna",
+  "text": "Everybody's waving at us. Wave back!",
+  "direction": "[close to laughing, alone with you, curious]",
+  "context": "date 2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_arrive",
+  "character": "morwenna",
+  "text": "The Violet Wheel! I get the side with the view, and so do you. Squeeze in.",
+  "direction": "[grand, then giggling, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_close",
+  "character": "morwenna",
+  "text": "We're coming down. Can we pretend we didn't notice?",
+  "direction": "[close to laughing, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_0_line",
+  "character": "morwenna",
+  "text": "It's a long way down and I don't like it. Will you hold my hand?",
+  "direction": "[grand, then giggling, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_0_choices_0_a",
+  "character": "morwenna",
+  "text": "Thank you. I'm not letting go until we're on the ground.",
+  "direction": "[close to laughing, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_0_choices_1_a",
+  "character": "morwenna",
+  "text": "Both! Now I'm not scared at all.",
+  "direction": "[grand, then giggling, answering you, close by]",
+  "context": "date: answering the guest, who said: Both hands",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_0_choices_2_a",
+  "character": "morwenna",
+  "text": "A minute's fine. I'll hold the hat instead.",
+  "direction": "[mischievous, chuckling, answering you, close by]",
+  "context": "date: answering the guest, who said: In a minute",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_1_line",
+  "character": "morwenna",
+  "text": "I always talk the whole way round. Tonight I don't want to. Is that strange?",
+  "direction": "[mischievous, chuckling, alone with you, curious]",
+  "context": "date 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_1_choices_0_a",
+  "character": "morwenna",
+  "text": "Good. Come and lean on me, then.",
+  "direction": "[theatrical, delighted, answering you, close by]",
+  "context": "date: answering the guest, who said: No",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_1_choices_1_a",
+  "character": "morwenna",
+  "text": "It is! I don't know what's got into me.",
+  "direction": "[mischievous, chuckling, answering you, close by]",
+  "context": "date: answering the guest, who said: A little",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_wheel_beats_1_choices_2_a",
+  "character": "morwenna",
+  "text": "Oh, thank goodness. So, there was this ghost.",
+  "direction": "[grand, then giggling, answering you, close by]",
+  "context": "date: answering the guest, who said: Keep talking",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_arrive",
+  "character": "morwenna",
+  "text": "This is the Moon Snug. I've hidden biscuits under the bench.",
+  "direction": "[close to laughing, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_close",
+  "character": "morwenna",
+  "text": "I suppose we should go. One more biscuit first.",
+  "direction": "[close to laughing, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_0_line",
+  "character": "morwenna",
+  "text": "There's enough skirt here for two blankets. Are you cold?",
+  "direction": "[grand, then giggling, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_0_choices_0_a",
+  "character": "morwenna",
+  "text": "There. You're tucked in and you can't leave.",
+  "direction": "[grand, then giggling, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_0_choices_1_a",
+  "character": "morwenna",
+  "text": "A bit is enough. Have some skirt.",
+  "direction": "[close to laughing, answering you, close by]",
+  "context": "date: answering the guest, who said: A bit",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_0_choices_2_a",
+  "character": "morwenna",
+  "text": "You're very warm. I'll tuck myself in, then.",
+  "direction": "[theatrical, delighted, answering you, close by]",
+  "context": "date: answering the guest, who said: I'm warm",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_1_line",
+  "character": "morwenna",
+  "text": "I laugh when I'm nervous. I've been laughing all night. Did you notice?",
+  "direction": "[mischievous, chuckling, alone with you, curious]",
+  "context": "date 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_1_choices_0_a",
+  "character": "morwenna",
+  "text": "And you stayed! I really like you, you know.",
+  "direction": "[mischievous, chuckling, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_1_choices_1_a",
+  "character": "morwenna",
+  "text": "Well, now you know. I like you very much.",
+  "direction": "[theatrical, delighted, answering you, close by]",
+  "context": "date: answering the guest, who said: No",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_nook_beats_1_choices_2_a",
+  "character": "morwenna",
+  "text": "We're both hopeless. Come here.",
+  "direction": "[close to laughing, answering you, close by]",
+  "context": "date: answering the guest, who said: Me too",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_arrive",
+  "character": "morwenna",
+  "text": "Under the Paper Moon. I want one where my eyes are open.",
+  "direction": "[close to laughing, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_close",
+  "character": "morwenna",
+  "text": "My eyes are shut. I don't care, you look wonderful.",
+  "direction": "[theatrical, delighted, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_beats_0_line",
+  "character": "morwenna",
+  "text": "Say something so I don't laugh. Are you ready?",
+  "direction": "[grand, then giggling, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_beats_0_choices_0_a",
+  "character": "morwenna",
+  "text": "No, that made it worse!",
+  "direction": "[theatrical, delighted, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_beats_0_choices_1_a",
+  "character": "morwenna",
+  "text": "I'm hungry now. Quick, take it.",
+  "direction": "[mischievous, chuckling, answering you, close by]",
+  "context": "date: answering the guest, who said: Toffee",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_morwenna_d_scenes_photo_beats_0_choices_2_a",
+  "character": "morwenna",
+  "text": "Hurry up, I can't hold it in.",
+  "direction": "[grand, then giggling, answering you, close by]",
+  "context": "date: answering the guest, who said: Not yet",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugstart_0",
+  "character": "wanderer",
+  "text": "Hold on. Let me get down there.",
+  "direction": "[warm, unhurried, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugstart_1",
+  "character": "wanderer",
+  "text": "Come here. I'll kneel.",
+  "direction": "[gentle, a shy breath, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugmid_0",
+  "character": "wanderer",
+  "text": "You're warm.",
+  "direction": "[gentle, a shy breath, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugmid_1",
+  "character": "wanderer",
+  "text": "One more minute.",
+  "direction": "[warm, unhurried, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugwriggle_0",
+  "character": "wanderer",
+  "text": "Sorry. Too tight?",
+  "direction": "[quiet, a little shy, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugwriggle_1",
+  "character": "wanderer",
+  "text": "Stay. Please.",
+  "direction": "[soft, smiling, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_hugend_0",
+  "character": "wanderer",
+  "text": "Thank you. I needed that.",
+  "direction": "[gentle, a shy breath, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_letgo_0",
+  "character": "wanderer",
+  "text": "Oh. Of course. There you are.",
+  "direction": "[quiet, a little shy, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_letgo_1",
+  "character": "wanderer",
+  "text": "I've let go. Are you all right?",
+  "direction": "[soft, smiling, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrystart_0",
+  "character": "wanderer",
+  "text": "I'm picking you up. Ready?",
+  "direction": "[quiet, a little shy, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrystart_1",
+  "character": "wanderer",
+  "text": "Arms up. I know a good spot.",
+  "direction": "[soft, smiling, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrymid_0",
+  "character": "wanderer",
+  "text": "You weigh nothing.",
+  "direction": "[warm, unhurried, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrymid_1",
+  "character": "wanderer",
+  "text": "We're nearly there.",
+  "direction": "[gentle, a shy breath, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrymid_2",
+  "character": "wanderer",
+  "text": "I do like this.",
+  "direction": "[warm, unhurried, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrywriggle_0",
+  "character": "wanderer",
+  "text": "I've got you.",
+  "direction": "[soft, smiling, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrywriggle_1",
+  "character": "wanderer",
+  "text": "Wriggling won't help.",
+  "direction": "[quiet, a little shy, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrydown_0",
+  "character": "wanderer",
+  "text": "Here. Look at that.",
+  "direction": "[warm, unhurried, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_carrydown_1",
+  "character": "wanderer",
+  "text": "This is the spot.",
+  "direction": "[gentle, a shy breath, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dragstart_0",
+  "character": "wanderer",
+  "text": "Come on. This way.",
+  "direction": "[soft, smiling, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dragmid_0",
+  "character": "wanderer",
+  "text": "Not far now.",
+  "direction": "[gentle, a shy breath, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dragmid_1",
+  "character": "wanderer",
+  "text": "Keep hold of me.",
+  "direction": "[warm, unhurried, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dragheels_0",
+  "character": "wanderer",
+  "text": "Oh, come on. Please?",
+  "direction": "[warm, unhurried, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dragend_0",
+  "character": "wanderer",
+  "text": "Here we are.",
+  "direction": "[gentle, a shy breath, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_placestart_0",
+  "character": "wanderer",
+  "text": "You're in the dark there. Up.",
+  "direction": "[soft, smiling, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_placeend_0",
+  "character": "wanderer",
+  "text": "Better. I can see you now.",
+  "direction": "[gentle, a shy breath, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_pinstart_0",
+  "character": "wanderer",
+  "text": "Wait. I wasn't done.",
+  "direction": "[gentle, a shy breath, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_pinmid_0",
+  "character": "wanderer",
+  "text": "I was working up to something.",
+  "direction": "[gentle, a shy breath, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_pinmid_1",
+  "character": "wanderer",
+  "text": "I like it when you stop for me.",
+  "direction": "[warm, unhurried, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_pinwriggle_0",
+  "character": "wanderer",
+  "text": "Just a second.",
+  "direction": "[quiet, a little shy, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_pinend_0",
+  "character": "wanderer",
+  "text": "That was it. Off you go.",
+  "direction": "[gentle, a shy breath, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_selfie_0",
+  "character": "wanderer",
+  "text": "Closer. I'm tall.",
+  "direction": "[warm, unhurried, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_orla_m_dance_0",
+  "character": "wanderer",
+  "text": "Dance with me?",
+  "direction": "[gentle, a shy breath, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugstart_0",
+  "character": "ottoline",
+  "text": "You get to hug the queen. Come here.",
+  "direction": "[imperious, purring, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugstart_1",
+  "character": "ottoline",
+  "text": "I want a hug, and I'm in charge.",
+  "direction": "[regal, savouring it, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugmid_0",
+  "character": "ottoline",
+  "text": "You're very good at this. I'm promoting you.",
+  "direction": "[grand, pleased with herself, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugmid_1",
+  "character": "ottoline",
+  "text": "Nobody hugs me, they all bow. This is better.",
+  "direction": "[stately, amused, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugmid_2",
+  "character": "ottoline",
+  "text": "Keep going. I'll say when.",
+  "direction": "[grand, pleased with herself, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugwriggle_0",
+  "character": "ottoline",
+  "text": "I haven't said stop yet.",
+  "direction": "[grand, pleased with herself, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugend_0",
+  "character": "ottoline",
+  "text": "That was excellent. You're a duke now.",
+  "direction": "[grand, pleased with herself, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_hugend_1",
+  "character": "ottoline",
+  "text": "You may go. Come back soon, though.",
+  "direction": "[stately, amused, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_letgo_0",
+  "character": "ottoline",
+  "text": "Very well, you may go.",
+  "direction": "[regal, savouring it, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_letgo_1",
+  "character": "ottoline",
+  "text": "Fine. I'm letting go now.",
+  "direction": "[imperious, purring, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrystart_0",
+  "character": "ottoline",
+  "text": "My favourite doesn't walk. Up.",
+  "direction": "[grand, pleased with herself, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrystart_1",
+  "character": "ottoline",
+  "text": "I'm stealing you. I'm allowed.",
+  "direction": "[stately, amused, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrymid_0",
+  "character": "ottoline",
+  "text": "Wave at them. They love it.",
+  "direction": "[imperious, purring, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrymid_1",
+  "character": "ottoline",
+  "text": "They're all jealous of you.",
+  "direction": "[regal, savouring it, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrymid_2",
+  "character": "ottoline",
+  "text": "I've got very strong arms under all this.",
+  "direction": "[imperious, purring, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrywriggle_0",
+  "character": "ottoline",
+  "text": "Sit still, you'll knock my crown off.",
+  "direction": "[regal, savouring it, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrydown_0",
+  "character": "ottoline",
+  "text": "This is your throne. It's a bench, but still.",
+  "direction": "[grand, pleased with herself, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_carrydown_1",
+  "character": "ottoline",
+  "text": "There. I declare this spot yours.",
+  "direction": "[stately, amused, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dragstart_0",
+  "character": "ottoline",
+  "text": "Come along. I want you next to me on this one.",
+  "direction": "[imperious, purring, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dragmid_0",
+  "character": "ottoline",
+  "text": "Queens don't queue.",
+  "direction": "[grand, pleased with herself, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dragmid_1",
+  "character": "ottoline",
+  "text": "Everyone's getting out of the way. See?",
+  "direction": "[stately, amused, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dragheels_0",
+  "character": "ottoline",
+  "text": "You're coming. I've already told people.",
+  "direction": "[grand, pleased with herself, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dragend_0",
+  "character": "ottoline",
+  "text": "Here. You sit on my right.",
+  "direction": "[grand, pleased with herself, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_placestart_0",
+  "character": "ottoline",
+  "text": "You should be standing over there, where people can see you.",
+  "direction": "[stately, amused, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_placeend_0",
+  "character": "ottoline",
+  "text": "Perfect. I have an eye for this.",
+  "direction": "[regal, savouring it, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_pinstart_0",
+  "character": "ottoline",
+  "text": "Stay there. I'm deciding something about you.",
+  "direction": "[regal, savouring it, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_pinmid_0",
+  "character": "ottoline",
+  "text": "I've decided. You're my favourite.",
+  "direction": "[grand, pleased with herself, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_pinmid_1",
+  "character": "ottoline",
+  "text": "Don't tell the others.",
+  "direction": "[stately, amused, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_pinwriggle_0",
+  "character": "ottoline",
+  "text": "You can't leave in the middle of this.",
+  "direction": "[grand, pleased with herself, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_pinend_0",
+  "character": "ottoline",
+  "text": "You can go now. Walk proudly.",
+  "direction": "[grand, pleased with herself, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_selfie_0",
+  "character": "ottoline",
+  "text": "Get my good side. Both of them are.",
+  "direction": "[stately, amused, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_m_dance_0",
+  "character": "ottoline",
+  "text": "I'll let you lead. Once.",
+  "direction": "[stately, amused, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinebark1",
+  "character": "ottoline",
+  "text": "Yes, you! Come here.",
+  "direction": "[stately, amused, calling out to a passer-by]",
+  "context": "greeting ottoline_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinebark2",
+  "character": "ottoline",
+  "text": "You forgot to bow. I forgive you.",
+  "direction": "[grand, pleased with herself, calling out to a passer-by]",
+  "context": "greeting ottoline_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinebark3",
+  "character": "ottoline",
+  "text": "I need a favourite. You'll do.",
+  "direction": "[stately, amused, calling out to a passer-by]",
+  "context": "greeting ottoline_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinebark4",
+  "character": "ottoline",
+  "text": "Did you see the crown? Come and look.",
+  "direction": "[regal, savouring it, calling out to a passer-by]",
+  "context": "greeting ottoline_bark_4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinegreetfirst",
+  "character": "ottoline",
+  "text": "I'm Ottoline. I'm the queen here. Nobody voted, but do you see anyone else with a crown?",
+  "direction": "[imperious, purring, meeting you for the first time]",
+  "context": "greeting ottoline_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinegreetagain",
+  "character": "ottoline",
+  "text": "My favourite's back! I told everyone you would be.",
+  "direction": "[grand, pleased with herself, glad you came back]",
+  "context": "greeting ottoline_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinereplya",
+  "character": "ottoline",
+  "text": "Good answer. You're a knight now.",
+  "direction": "[regal, savouring it, pleased by a yes]",
+  "context": "greeting ottoline_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinereplyb",
+  "character": "ottoline",
+  "text": "You're shy. I like that, it's very polite.",
+  "direction": "[imperious, purring, patient, no hurry]",
+  "context": "greeting ottoline_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinereplyc",
+  "character": "ottoline",
+  "text": "You said no to me. I'm impressed. Off you go.",
+  "direction": "[regal, savouring it, taking a no kindly]",
+  "context": "greeting ottoline_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinebye",
+  "character": "ottoline",
+  "text": "I'll send for you later.",
+  "direction": "[stately, amused, saying goodbye]",
+  "context": "greeting ottoline_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_ottoline_l_ottolinewalkoff",
+  "character": "ottoline",
+  "text": "I didn't say you could go! Fine. Go.",
+  "direction": "[grand, pleased with herself, calling after you as you leave]",
+  "context": "greeting ottoline_walkoff",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugstart_0",
+  "character": "plush",
+  "text": "Hug! Come here!",
+  "direction": "[thrilled, affectionate, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugstart_1",
+  "character": "plush",
+  "text": "You look huggable.",
+  "direction": "[squealing with joy, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugmid_0",
+  "character": "plush",
+  "text": "You're so warm.",
+  "direction": "[squealing with joy, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugmid_1",
+  "character": "plush",
+  "text": "Five more seconds. Maybe ten.",
+  "direction": "[thrilled, affectionate, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugwriggle_0",
+  "character": "plush",
+  "text": "Nope, still hugging.",
+  "direction": "[thrilled, affectionate, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_hugend_0",
+  "character": "plush",
+  "text": "Okay! I feel better.",
+  "direction": "[squealing with joy, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrystart_0",
+  "character": "plush",
+  "text": "I'm taking you with me!",
+  "direction": "[thrilled, affectionate, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrystart_1",
+  "character": "plush",
+  "text": "Up you go!",
+  "direction": "[squealing with joy, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrymid_0",
+  "character": "plush",
+  "text": "You're not even heavy.",
+  "direction": "[thrilled, affectionate, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrymid_1",
+  "character": "plush",
+  "text": "This is the best part.",
+  "direction": "[squealing with joy, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrymid_2",
+  "character": "plush",
+  "text": "Wave at everybody!",
+  "direction": "[thrilled, affectionate, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrywriggle_0",
+  "character": "plush",
+  "text": "Hold on to me!",
+  "direction": "[thrilled, affectionate, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_carrydown_0",
+  "character": "plush",
+  "text": "Here we are!",
+  "direction": "[giddy, bouncing, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_grouphugstart_0",
+  "character": "plush",
+  "text": "Let's all hug you!",
+  "direction": "[squealing with joy, calling her friends over]",
+  "context": "moment grouphug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_grouphugstart_1",
+  "character": "plush",
+  "text": "Everybody come hug!",
+  "direction": "[thrilled, affectionate, calling her friends over]",
+  "context": "moment grouphug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_grouphugmid_0",
+  "character": "plush",
+  "text": "We're squishing you!",
+  "direction": "[thrilled, affectionate, squashed in a group hug]",
+  "context": "moment grouphug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_grouphugmid_1",
+  "character": "plush",
+  "text": "Nobody let go yet.",
+  "direction": "[squealing with joy, squashed in a group hug]",
+  "context": "moment grouphug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrystart_0",
+  "character": "plush",
+  "text": "Got your feet! Ready?",
+  "direction": "[squealing with joy, lifting you with her friends]",
+  "context": "moment groupcarry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrystart_1",
+  "character": "plush",
+  "text": "Okay, lift on three!",
+  "direction": "[thrilled, affectionate, lifting you with her friends]",
+  "context": "moment groupcarry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrymid_0",
+  "character": "plush",
+  "text": "You're flying!",
+  "direction": "[squealing with joy, carrying you along together]",
+  "context": "moment groupcarry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrymid_1",
+  "character": "plush",
+  "text": "Excuse us, we're coming through!",
+  "direction": "[thrilled, affectionate, carrying you along together]",
+  "context": "moment groupcarry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrymid_2",
+  "character": "plush",
+  "text": "We've got you!",
+  "direction": "[squealing with joy, carrying you along together]",
+  "context": "moment groupcarry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrymid_3",
+  "character": "plush",
+  "text": "Look who we found!",
+  "direction": "[thrilled, affectionate, carrying you along together]",
+  "context": "moment groupcarry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrydown_0",
+  "character": "plush",
+  "text": "We delivered you!",
+  "direction": "[sunny, giggling, setting you down together]",
+  "context": "moment groupcarry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_groupcarrydown_1",
+  "character": "plush",
+  "text": "Again! Again!",
+  "direction": "[giddy, bouncing, setting you down together]",
+  "context": "moment groupcarry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsstart_0",
+  "character": "plush",
+  "text": "Walk with us!",
+  "direction": "[giddy, bouncing, taking your hands]",
+  "context": "moment hands_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsstart_1",
+  "character": "plush",
+  "text": "Hold my hand?",
+  "direction": "[sunny, giggling, taking your hands]",
+  "context": "moment hands_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsmid_0",
+  "character": "plush",
+  "text": "Your hand's nice.",
+  "direction": "[sunny, giggling, swinging your hand as you walk]",
+  "context": "moment hands_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsmid_1",
+  "character": "plush",
+  "text": "Swing your arms!",
+  "direction": "[giddy, bouncing, swinging your hand as you walk]",
+  "context": "moment hands_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsend_0",
+  "character": "plush",
+  "text": "That was nice.",
+  "direction": "[sunny, giggling, letting your hand go]",
+  "context": "moment hands_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_handsend_1",
+  "character": "plush",
+  "text": "Thanks for walking with us.",
+  "direction": "[giddy, bouncing, letting your hand go]",
+  "context": "moment hands_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_letgo_0",
+  "character": "plush",
+  "text": "Okay! Letting go.",
+  "direction": "[sunny, giggling, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_letgo_1",
+  "character": "plush",
+  "text": "Oh! Okay, okay.",
+  "direction": "[giddy, bouncing, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_dragstart_0",
+  "character": "plush",
+  "text": "Give me your hand!",
+  "direction": "[thrilled, affectionate, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_dragmid_0",
+  "character": "plush",
+  "text": "Come on, come on!",
+  "direction": "[sunny, giggling, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_dragheels_0",
+  "character": "plush",
+  "text": "It's really close, I promise.",
+  "direction": "[giddy, bouncing, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_dragend_0",
+  "character": "plush",
+  "text": "This one! Get on!",
+  "direction": "[sunny, giggling, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_selfie_0",
+  "character": "plush",
+  "text": "Squish in for a picture!",
+  "direction": "[thrilled, affectionate, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_m_dance_0",
+  "character": "plush",
+  "text": "I love this song!",
+  "direction": "[squealing with joy, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushbark1",
+  "character": "plush",
+  "text": "Hi! Hi, over here!",
+  "direction": "[sunny, giggling, calling out to a passer-by]",
+  "context": "greeting plush_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushbark2",
+  "character": "plush",
+  "text": "I need a hug. Are you free?",
+  "direction": "[giddy, bouncing, calling out to a passer-by]",
+  "context": "greeting plush_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushbark3",
+  "character": "plush",
+  "text": "You came to the Circuit!",
+  "direction": "[sunny, giggling, calling out to a passer-by]",
+  "context": "greeting plush_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushgreetfirst",
+  "character": "plush",
+  "text": "Hi! I'm Plush. Do you like hugs?",
+  "direction": "[thrilled, affectionate, meeting you for the first time]",
+  "context": "greeting plush_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushgreetagain",
+  "character": "plush",
+  "text": "You're back! Do you want a hug?",
+  "direction": "[giddy, bouncing, glad you came back]",
+  "context": "greeting plush_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushreplya",
+  "character": "plush",
+  "text": "Yes! Good answer!",
+  "direction": "[giddy, bouncing, pleased by a yes]",
+  "context": "greeting plush_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushreplyb",
+  "character": "plush",
+  "text": "Take your time. I'm patient.",
+  "direction": "[sunny, giggling, patient, no hurry]",
+  "context": "greeting plush_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushreplyc",
+  "character": "plush",
+  "text": "Okay, we won't hug you. Have fun!",
+  "direction": "[giddy, bouncing, taking a no kindly]",
+  "context": "greeting plush_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushbye",
+  "character": "plush",
+  "text": "Stay near us, okay?",
+  "direction": "[thrilled, affectionate, saying goodbye]",
+  "context": "greeting plush_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_plush_l_plushwalkoff",
+  "character": "plush",
+  "text": "Bye! Come back later!",
+  "direction": "[giddy, bouncing, calling after you as you leave]",
+  "context": "greeting plush_walkoff",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_noticedlooking_0",
+  "character": "sunniva",
+  "text": "You're looking at me! Do you need rescuing?",
+  "direction": "[proud and eager, catching you looking]",
+  "context": "moment noticed_looking",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_noticedlooking_1",
+  "character": "sunniva",
+  "text": "Hello! I'm coming over!",
+  "direction": "[breathless, beaming, catching you looking]",
+  "context": "moment noticed_looking",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_walkedoff_0",
+  "character": "sunniva",
+  "text": "Wait! I haven't rescued you yet!",
+  "direction": "[proud and eager, calling after you]",
+  "context": "moment walked_off",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_walkedoff_1",
+  "character": "sunniva",
+  "text": "I'll be right here if anything happens!",
+  "direction": "[breathless, beaming, calling after you]",
+  "context": "moment walked_off",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_comeback_0",
+  "character": "sunniva",
+  "text": "You're back! Are you hurt? You look great.",
+  "direction": "[proud and eager, seeing you return]",
+  "context": "moment come_back",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_comeback_1",
+  "character": "sunniva",
+  "text": "I counted the minutes! It was four.",
+  "direction": "[breathless, beaming, seeing you return]",
+  "context": "moment come_back",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_ignored_0",
+  "character": "sunniva",
+  "text": "Did you hear me? I can say it louder.",
+  "direction": "[bright, words tumbling, calling across, wanting your attention]",
+  "context": "moment ignored",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_ignored_1",
+  "character": "sunniva",
+  "text": "I'll wait. I'm bad at it.",
+  "direction": "[keen, a little too loud, calling across, wanting your attention]",
+  "context": "moment ignored",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_jealous_0",
+  "character": "sunniva",
+  "text": "I could lift you higher than she can.",
+  "direction": "[keen, a little too loud, pretending not to mind]",
+  "context": "moment jealous",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_jealous_1",
+  "character": "sunniva",
+  "text": "Look at me, I've got a cape.",
+  "direction": "[bright, words tumbling, pretending not to mind]",
+  "context": "moment jealous",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_keepsake_0",
+  "character": "sunniva",
+  "text": "I want you to have this. I polished it.",
+  "direction": "[bright, words tumbling, pressing a small gift on you]",
+  "context": "moment keepsake",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_keepsake_1",
+  "character": "sunniva",
+  "text": "This is for you! Open your hand!",
+  "direction": "[keen, a little too loud, pressing a small gift on you]",
+  "context": "moment keepsake",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_stage_0",
+  "character": "sunniva",
+  "text": "You're on my mark! I'll move you, I'm very careful.",
+  "direction": "[breathless, beaming, pulling you into the show]",
+  "context": "moment stage",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_stage_1",
+  "character": "sunniva",
+  "text": "Stand with me, not in front of me.",
+  "direction": "[proud and eager, pulling you into the show]",
+  "context": "moment stage",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugstart_0",
+  "character": "sunniva",
+  "text": "Hugging you now! Ready?",
+  "direction": "[bright, words tumbling, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugstart_1",
+  "character": "sunniva",
+  "text": "I'm so glad you're here. Come here!",
+  "direction": "[keen, a little too loud, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugmid_0",
+  "character": "sunniva",
+  "text": "Is the armour cold? It warms up.",
+  "direction": "[proud and eager, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugmid_1",
+  "character": "sunniva",
+  "text": "This is my favourite part of the job.",
+  "direction": "[breathless, beaming, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugmid_2",
+  "character": "sunniva",
+  "text": "I won't squeeze too hard. Is this too hard?",
+  "direction": "[proud and eager, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugcount_0",
+  "character": "sunniva",
+  "text": "Five more seconds!",
+  "direction": "[breathless, beaming, counting, mid hug]",
+  "context": "moment hug_count",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugcount_1",
+  "character": "sunniva",
+  "text": "Two, one, and I'm starting again.",
+  "direction": "[proud and eager, counting, mid hug]",
+  "context": "moment hug_count",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugwriggle_0",
+  "character": "sunniva",
+  "text": "Am I squashing you? Only a bit more.",
+  "direction": "[bright, words tumbling, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugwriggle_1",
+  "character": "sunniva",
+  "text": "You're strong! I'm stronger.",
+  "direction": "[keen, a little too loud, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugend_0",
+  "character": "sunniva",
+  "text": "Done! That was a really good one.",
+  "direction": "[proud and eager, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_hugend_1",
+  "character": "sunniva",
+  "text": "You've got a dent from my buckle. Sorry!",
+  "direction": "[breathless, beaming, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_letgo_0",
+  "character": "sunniva",
+  "text": "Sorry! I got carried away.",
+  "direction": "[keen, a little too loud, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_letgo_1",
+  "character": "sunniva",
+  "text": "Okay! You're rescued from me.",
+  "direction": "[bright, words tumbling, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrystart_0",
+  "character": "sunniva",
+  "text": "Don't worry, I've got you! Nothing's wrong, I just like it.",
+  "direction": "[bright, words tumbling, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrystart_1",
+  "character": "sunniva",
+  "text": "I'm rescuing you! Arms up!",
+  "direction": "[keen, a little too loud, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrymid_0",
+  "character": "sunniva",
+  "text": "You're my ninth rescue tonight.",
+  "direction": "[bright, words tumbling, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrymid_1",
+  "character": "sunniva",
+  "text": "I could run the whole way. I'm being sensible.",
+  "direction": "[keen, a little too loud, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrymid_2",
+  "character": "sunniva",
+  "text": "Everyone can see you're safe now.",
+  "direction": "[bright, words tumbling, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrywriggle_0",
+  "character": "sunniva",
+  "text": "You're all right! I've never dropped anyone. Today.",
+  "direction": "[keen, a little too loud, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrywriggle_1",
+  "character": "sunniva",
+  "text": "Hold on to my neck, not the ribbon!",
+  "direction": "[bright, words tumbling, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrydown_0",
+  "character": "sunniva",
+  "text": "Safe! That makes nine.",
+  "direction": "[breathless, beaming, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_carrydown_1",
+  "character": "sunniva",
+  "text": "There you go. You were very brave.",
+  "direction": "[proud and eager, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dragstart_0",
+  "character": "sunniva",
+  "text": "The carousel's starting! Run with me!",
+  "direction": "[bright, words tumbling, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dragmid_0",
+  "character": "sunniva",
+  "text": "Come on, come on! I want the white horse!",
+  "direction": "[breathless, beaming, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dragmid_1",
+  "character": "sunniva",
+  "text": "I'm holding on, don't worry.",
+  "direction": "[proud and eager, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dragheels_0",
+  "character": "sunniva",
+  "text": "I can just pick you up. I'd love to.",
+  "direction": "[breathless, beaming, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dragend_0",
+  "character": "sunniva",
+  "text": "We made it! You're on the horse next to mine.",
+  "direction": "[breathless, beaming, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_placestart_0",
+  "character": "sunniva",
+  "text": "You can't see from there. I'll fix it.",
+  "direction": "[keen, a little too loud, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_placeend_0",
+  "character": "sunniva",
+  "text": "Perfect! I'm standing right next to you.",
+  "direction": "[keen, a little too loud, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_pinstart_0",
+  "character": "sunniva",
+  "text": "Wait, stay there! I'm guarding you.",
+  "direction": "[keen, a little too loud, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_pinmid_0",
+  "character": "sunniva",
+  "text": "I'm checking for danger. There isn't any.",
+  "direction": "[proud and eager, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_pinmid_1",
+  "character": "sunniva",
+  "text": "You have really nice eyes. Sorry, I'm on duty.",
+  "direction": "[breathless, beaming, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_pinwriggle_0",
+  "character": "sunniva",
+  "text": "Nearly done! I haven't checked behind you.",
+  "direction": "[bright, words tumbling, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_pinend_0",
+  "character": "sunniva",
+  "text": "All clear! Off you go!",
+  "direction": "[proud and eager, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_leadstart_0",
+  "character": "sunniva",
+  "text": "Hold my hand. I know a place!",
+  "direction": "[breathless, beaming, leading you by the hand]",
+  "context": "moment lead_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_tugmine_0",
+  "character": "sunniva",
+  "text": "I'm rescuing them! Let go!",
+  "direction": "[proud and eager, hauling on your arm]",
+  "context": "moment tug_mine",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_tugwin_0",
+  "character": "sunniva",
+  "text": "Got you! That's ten!",
+  "direction": "[bright, words tumbling, triumphant]",
+  "context": "moment tug_win",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_tuglose_0",
+  "character": "sunniva",
+  "text": "I lost. I'm not upset. I'm a bit upset.",
+  "direction": "[keen, a little too loud, sulking, only half]",
+  "context": "moment tug_lose",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_selfie_0",
+  "character": "sunniva",
+  "text": "Can I hold you up for this one? Say yes!",
+  "direction": "[breathless, beaming, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_dance_0",
+  "character": "sunniva",
+  "text": "I learned this yesterday! Watch my feet!",
+  "direction": "[proud and eager, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_gift_0",
+  "character": "sunniva",
+  "text": "For me? I'm going to keep it forever!",
+  "direction": "[keen, a little too loud, delighted by a present]",
+  "context": "moment gift",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_m_gift_1",
+  "character": "sunniva",
+  "text": "You thought about me! Thank you!",
+  "direction": "[bright, words tumbling, delighted by a present]",
+  "context": "moment gift",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_0",
+  "character": "sunniva",
+  "text": "Hello! Do you need any help?",
+  "direction": "[breathless, beaming, calling out to a passer-by]",
+  "context": "talk 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_1",
+  "character": "sunniva",
+  "text": "I can carry that! I can carry you!",
+  "direction": "[proud and eager, calling out to a passer-by]",
+  "context": "talk 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_2",
+  "character": "sunniva",
+  "text": "Over here! Come and see the steps!",
+  "direction": "[breathless, beaming, calling out to a passer-by]",
+  "context": "talk 2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_3",
+  "character": "sunniva",
+  "text": "Are you lost? Please be lost.",
+  "direction": "[proud and eager, calling out to a passer-by]",
+  "context": "talk 3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_4",
+  "character": "sunniva",
+  "text": "I've got a cape and everything. Come here!",
+  "direction": "[keen, a little too loud, calling out to a passer-by]",
+  "context": "talk 4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_5",
+  "character": "sunniva",
+  "text": "You look nice today! Come and say hi!",
+  "direction": "[bright, words tumbling, calling out to a passer-by]",
+  "context": "talk 5",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_6",
+  "character": "sunniva",
+  "text": "Eight rescues tonight! Want to be nine?",
+  "direction": "[keen, a little too loud, calling out to a passer-by]",
+  "context": "talk 6",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_barks_7",
+  "character": "sunniva",
+  "text": "I can see your house from up here. Maybe.",
+  "direction": "[bright, words tumbling, calling out to a passer-by]",
+  "context": "talk 7",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_hello_line",
+  "character": "sunniva",
+  "text": "Hi! I hoped you'd come over!",
+  "direction": "[bright, words tumbling, in conversation, close by]",
+  "context": "talk hello",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_about_line",
+  "character": "sunniva",
+  "text": "I'm Sunniva. I'm the knight, and I've had the job for three weeks. Can you tell?",
+  "direction": "[proud and eager, in conversation, close by]",
+  "context": "talk about",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_work_line",
+  "character": "sunniva",
+  "text": "I rescue people. Mostly from benches. Do you want to be rescued?",
+  "direction": "[proud and eager, in conversation, close by]",
+  "context": "talk work",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_rescued_line",
+  "character": "sunniva",
+  "text": "Really? People never say yes! I'm going to pick you up in a minute.",
+  "direction": "[breathless, beaming, in conversation, close by]",
+  "context": "talk rescued",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_likes_line",
+  "character": "sunniva",
+  "text": "I like almonds, the white horse, and winning. Do you want to see the white horse?",
+  "direction": "[bright, words tumbling, in conversation, close by]",
+  "context": "talk likes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_horse_line",
+  "character": "sunniva",
+  "text": "He's on the carousel. I've named him and I'm not telling anyone the name.",
+  "direction": "[keen, a little too loud, in conversation, close by]",
+  "context": "talk horse",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_flirt_line",
+  "character": "sunniva",
+  "text": "I practised something to say to you and I've forgotten it. Can I just say you're pretty?",
+  "direction": "[breathless, beaming, flirting openly]",
+  "context": "talk flirt",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_pretty_line",
+  "character": "sunniva",
+  "text": "You're pretty! I said it! My face is so hot right now.",
+  "direction": "[bright, words tumbling, in conversation, close by]",
+  "context": "talk pretty",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_closer_line",
+  "character": "sunniva",
+  "text": "Can you come closer? I want to hug you, and I'm meant to stay on this step.",
+  "direction": "[breathless, beaming, in conversation, close by]",
+  "context": "talk closer",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_favours_line",
+  "character": "sunniva",
+  "text": "Give me something to do for you! Anything! Yes?",
+  "direction": "[proud and eager, in conversation, close by]",
+  "context": "talk favours",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_selfiedone_line",
+  "character": "sunniva",
+  "text": "I'm putting that on my shield. On the inside.",
+  "direction": "[breathless, beaming, squeezing in for a photo]",
+  "context": "talk selfie_done",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_dancedone_line",
+  "character": "sunniva",
+  "text": "We were amazing! I was mostly amazing. You were very amazing.",
+  "direction": "[proud and eager, taking both your hands]",
+  "context": "talk dance_done",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_giftthanks_line",
+  "character": "sunniva",
+  "text": "A present! I've never had one on duty before!",
+  "direction": "[breathless, beaming, delighted by a present]",
+  "context": "talk gift_thanks",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_followon_line",
+  "character": "sunniva",
+  "text": "I'm your guard now! I'll walk right next to you.",
+  "direction": "[breathless, beaming, in conversation, close by]",
+  "context": "talk follow_on",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_returnvisit_line",
+  "character": "sunniva",
+  "text": "You remembered me! Do you want to know how many I'm up to?",
+  "direction": "[breathless, beaming, in conversation, close by]",
+  "context": "talk return_visit",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_memory_line",
+  "character": "sunniva",
+  "text": "Forty one. Thirty of them are you.",
+  "direction": "[keen, a little too loud, in conversation, close by]",
+  "context": "talk memory",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_secret_line",
+  "character": "sunniva",
+  "text": "The armour squeaks, so I hum all night to hide it. Can you keep that quiet?",
+  "direction": "[proud and eager, whispering a secret]",
+  "context": "talk secret",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_secretkept_line",
+  "character": "sunniva",
+  "text": "Thank you! Now I can stop humming near you.",
+  "direction": "[bright, words tumbling, whispering a secret]",
+  "context": "talk secret_kept",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_evening_line",
+  "character": "sunniva",
+  "text": "There's a place with roses where nobody needs rescuing. Will you come with me?",
+  "direction": "[keen, a little too loud, in conversation, close by]",
+  "context": "talk evening",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_stroll_line",
+  "character": "sunniva",
+  "text": "I'm taking the long way. I want people to see us.",
+  "direction": "[keen, a little too loud, in conversation, close by]",
+  "context": "talk stroll",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_vow_line",
+  "character": "sunniva",
+  "text": "I'd stop counting if I could just have you. Would that be all right?",
+  "direction": "[keen, a little too loud, serious for once, tender]",
+  "context": "talk vow",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_vowyes_line",
+  "character": "sunniva",
+  "text": "Yes? You said yes! I need to lift something. I'm going to lift you.",
+  "direction": "[proud and eager, serious for once, tender]",
+  "context": "talk vow_yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_vowfriend_line",
+  "character": "sunniva",
+  "text": "Then I'll be the best friend you've ever had. I'm starting now!",
+  "direction": "[bright, words tumbling, serious for once, tender]",
+  "context": "talk vow_friend",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_gracefulno_line",
+  "character": "sunniva",
+  "text": "That's okay! I've got loads more ideas.",
+  "direction": "[keen, a little too loud, in conversation, close by]",
+  "context": "talk graceful_no",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_t_nodes_farewell_line",
+  "character": "sunniva",
+  "text": "Bye! Shout if you need me, or if you don't!",
+  "direction": "[breathless, beaming, saying goodnight]",
+  "context": "talk farewell",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_offer",
+  "character": "sunniva",
+  "text": "My shift's over! Can I take you out? Properly?",
+  "direction": "[proud and eager, asking you out, hopeful]",
+  "context": "date offer",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_yes",
+  "character": "sunniva",
+  "text": "Yes! I'll try to walk at a normal speed!",
+  "direction": "[proud and eager, overjoyed you said yes]",
+  "context": "date yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_no",
+  "character": "sunniva",
+  "text": "Okay! I'm still really happy I asked.",
+  "direction": "[proud and eager, taking a no kindly]",
+  "context": "date no",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_letgo",
+  "character": "sunniva",
+  "text": "You let go! I'm getting that hand back.",
+  "direction": "[keen, a little too loud, noticing you let go of her hand]",
+  "context": "date letgo",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_walk_0",
+  "character": "sunniva",
+  "text": "I'm walking slowly. This is me walking slowly.",
+  "direction": "[keen, a little too loud, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_walk_1",
+  "character": "sunniva",
+  "text": "Can you hear that? It's the armour. I'm sorry.",
+  "direction": "[bright, words tumbling, alone with you, curious]",
+  "context": "date 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_walk_2",
+  "character": "sunniva",
+  "text": "I told the gate I'm busy for an hour. Maybe two.",
+  "direction": "[keen, a little too loud, alone with you, curious]",
+  "context": "date 2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_arrive",
+  "character": "sunniva",
+  "text": "That's my horse, and the one next to him is yours!",
+  "direction": "[breathless, beaming, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_close",
+  "character": "sunniva",
+  "text": "It stopped! Can we go again? I'll lift you down first.",
+  "direction": "[bright, words tumbling, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_beats_0_line",
+  "character": "sunniva",
+  "text": "I've told you I named him. Do you want to know what it is?",
+  "direction": "[keen, a little too loud, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_beats_0_choices_0_a",
+  "character": "sunniva",
+  "text": "It's Gerald. You're the only one who knows.",
+  "direction": "[proud and eager, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_beats_0_choices_1_a",
+  "character": "sunniva",
+  "text": "You'll never guess. It's Gerald.",
+  "direction": "[keen, a little too loud, answering you, close by]",
+  "context": "date: answering the guest, who said: Guess",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_carousel_beats_0_choices_2_a",
+  "character": "sunniva",
+  "text": "You're so thoughtful! It's Gerald, though.",
+  "direction": "[breathless, beaming, answering you, close by]",
+  "context": "date: answering the guest, who said: Keep it",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_arrive",
+  "character": "sunniva",
+  "text": "The Rose Alcove! I've checked it. There's nobody in it and one beetle.",
+  "direction": "[proud and eager, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_close",
+  "character": "sunniva",
+  "text": "I have to go back to being tall now. Walk with me?",
+  "direction": "[breathless, beaming, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_0_line",
+  "character": "sunniva",
+  "text": "I've never sat still this long. Is it all right if I put my head on your shoulder?",
+  "direction": "[breathless, beaming, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_0_choices_0_a",
+  "character": "sunniva",
+  "text": "Oh. That's really nice. I'm not moving.",
+  "direction": "[keen, a little too loud, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_0_choices_1_a",
+  "character": "sunniva",
+  "text": "This side! Good, the buckle's on the other one.",
+  "direction": "[proud and eager, answering you, close by]",
+  "context": "date: answering the guest, who said: Other side",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_0_choices_2_a",
+  "character": "sunniva",
+  "text": "Your lap? I'm going to fall asleep in about ten seconds.",
+  "direction": "[bright, words tumbling, answering you, close by]",
+  "context": "date: answering the guest, who said: My lap",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_1_line",
+  "character": "sunniva",
+  "text": "I say I'm rescuing people, but I just want them to stay. Is that silly?",
+  "direction": "[keen, a little too loud, alone with you, curious]",
+  "context": "date 1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_1_choices_0_a",
+  "character": "sunniva",
+  "text": "You're staying, aren't you? I'm so happy.",
+  "direction": "[breathless, beaming, answering you, close by]",
+  "context": "date: answering the guest, who said: No",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_1_choices_1_a",
+  "character": "sunniva",
+  "text": "I know! I'm still doing it.",
+  "direction": "[bright, words tumbling, answering you, close by]",
+  "context": "date: answering the guest, who said: A bit",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_nook_beats_1_choices_2_a",
+  "character": "sunniva",
+  "text": "You did stay. Come here.",
+  "direction": "[proud and eager, answering you, close by]",
+  "context": "date: answering the guest, who said: I stayed",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_arrive",
+  "character": "sunniva",
+  "text": "There's music and nobody's watching! I've been practising with a broom!",
+  "direction": "[bright, words tumbling, arriving somewhere pretty, alone with you]",
+  "context": "date arrive",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_close",
+  "character": "sunniva",
+  "text": "You're so much better than the broom.",
+  "direction": "[bright, words tumbling, the evening ending, reluctant]",
+  "context": "date close",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_beats_0_line",
+  "character": "sunniva",
+  "text": "I want to dip you. I've only ever dipped the broom. Do you trust me?",
+  "direction": "[proud and eager, alone with you, curious]",
+  "context": "date 0",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_beats_0_choices_0_a",
+  "character": "sunniva",
+  "text": "Got you! I did it! Did you see that?",
+  "direction": "[keen, a little too loud, answering you, close by]",
+  "context": "date: answering the guest, who said: Yes",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_beats_0_choices_1_a",
+  "character": "sunniva",
+  "text": "Very slowly. There. You're safe.",
+  "direction": "[proud and eager, answering you, close by]",
+  "context": "date: answering the guest, who said: Slowly",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_sunniva_d_scenes_dance_beats_0_choices_2_a",
+  "character": "sunniva",
+  "text": "You're going to dip me? In armour? Try it!",
+  "direction": "[bright, words tumbling, answering you, close by]",
+  "context": "date: answering the guest, who said: You first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugstart_0",
+  "character": "wren",
+  "text": "Come here. I need something to lean on.",
+  "direction": "[drowsy, amused, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugstart_1",
+  "character": "wren",
+  "text": "Get under the poncho, it's warm.",
+  "direction": "[lazy, warm, opening her arms]",
+  "context": "moment hug_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugmid_0",
+  "character": "wren",
+  "text": "I could fall asleep right here.",
+  "direction": "[slow, unhurried drawl, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugmid_1",
+  "character": "wren",
+  "text": "No rush. I'm not going anywhere.",
+  "direction": "[half asleep, smiling, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugmid_2",
+  "character": "wren",
+  "text": "I hugged a bear once. You're nicer.",
+  "direction": "[slow, unhurried drawl, murmured close, mid hug]",
+  "context": "moment hug_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugwriggle_0",
+  "character": "wren",
+  "text": "Shh. I'm resting.",
+  "direction": "[half asleep, smiling, holding on tighter]",
+  "context": "moment hug_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugend_0",
+  "character": "wren",
+  "text": "Well, I'm awake now.",
+  "direction": "[slow, unhurried drawl, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_hugend_1",
+  "character": "wren",
+  "text": "That was a good one. Top three.",
+  "direction": "[half asleep, smiling, letting go, contented]",
+  "context": "moment hug_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_letgo_0",
+  "character": "wren",
+  "text": "Sure thing. Off you go.",
+  "direction": "[lazy, warm, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_letgo_1",
+  "character": "wren",
+  "text": "Okay. I was getting sleepy anyway.",
+  "direction": "[drowsy, amused, letting go at once, no hard feelings]",
+  "context": "moment let_go",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrystart_0",
+  "character": "wren",
+  "text": "Your feet hurt. I can tell. Up you come.",
+  "direction": "[half asleep, smiling, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrystart_1",
+  "character": "wren",
+  "text": "I'm going that way anyway. Get on.",
+  "direction": "[slow, unhurried drawl, scooping you up]",
+  "context": "moment carry_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrymid_0",
+  "character": "wren",
+  "text": "I carried a piano once. Uphill.",
+  "direction": "[drowsy, amused, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrymid_1",
+  "character": "wren",
+  "text": "We'll get there when we get there.",
+  "direction": "[lazy, warm, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrymid_2",
+  "character": "wren",
+  "text": "Are you comfy? I am.",
+  "direction": "[drowsy, amused, walking with you in her arms]",
+  "context": "moment carry_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrywriggle_0",
+  "character": "wren",
+  "text": "Careful, I'm half asleep.",
+  "direction": "[lazy, warm, steadying you as you wriggle]",
+  "context": "moment carry_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrydown_0",
+  "character": "wren",
+  "text": "This'll do. Look at that view.",
+  "direction": "[slow, unhurried drawl, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_carrydown_1",
+  "character": "wren",
+  "text": "Here we are. I think.",
+  "direction": "[half asleep, smiling, setting you down]",
+  "context": "moment carry_down",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dragstart_0",
+  "character": "wren",
+  "text": "Come on. I'll show you my favourite.",
+  "direction": "[lazy, warm, taking your hand, off already]",
+  "context": "moment drag_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dragmid_0",
+  "character": "wren",
+  "text": "It's this way. Or it was on Tuesday.",
+  "direction": "[drowsy, amused, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dragmid_1",
+  "character": "wren",
+  "text": "I've been on it forty times.",
+  "direction": "[lazy, warm, over her shoulder, towing you]",
+  "context": "moment drag_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dragheels_0",
+  "character": "wren",
+  "text": "You can't be slower than me. That's my job.",
+  "direction": "[slow, unhurried drawl, pulling against your heels]",
+  "context": "moment drag_heels",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dragend_0",
+  "character": "wren",
+  "text": "Told you I'd find it. Hop on.",
+  "direction": "[drowsy, amused, arriving, pleased]",
+  "context": "moment drag_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_placestart_0",
+  "character": "wren",
+  "text": "You want the good spot? I'll put you in it.",
+  "direction": "[slow, unhurried drawl, moving you where she wants you]",
+  "context": "moment place_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_placeend_0",
+  "character": "wren",
+  "text": "There you go. I nap there.",
+  "direction": "[lazy, warm, stepping back to admire it]",
+  "context": "moment place_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_pinstart_0",
+  "character": "wren",
+  "text": "Hold up. I've got a story for you.",
+  "direction": "[lazy, warm, leaning over you against a wall]",
+  "context": "moment pin_start",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_pinmid_0",
+  "character": "wren",
+  "text": "So there were nine of them and one of me.",
+  "direction": "[slow, unhurried drawl, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_pinmid_1",
+  "character": "wren",
+  "text": "All right, it was two of them.",
+  "direction": "[half asleep, smiling, close, low, leaning in]",
+  "context": "moment pin_mid",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_pinwriggle_0",
+  "character": "wren",
+  "text": "I'm getting to the good part.",
+  "direction": "[half asleep, smiling, not budging, teasing]",
+  "context": "moment pin_wriggle",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_pinend_0",
+  "character": "wren",
+  "text": "Anyway, I won. Go and have fun.",
+  "direction": "[slow, unhurried drawl, straightening up, letting you go]",
+  "context": "moment pin_end",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_selfie_0",
+  "character": "wren",
+  "text": "Wake me up when you press the button.",
+  "direction": "[half asleep, smiling, squeezing in for a photo]",
+  "context": "moment selfie",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_m_dance_0",
+  "character": "wren",
+  "text": "A slow one, though. My boots are heavy.",
+  "direction": "[slow, unhurried drawl, taking both your hands]",
+  "context": "moment dance",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenbark1",
+  "character": "wren",
+  "text": "Hey there. Got a minute?",
+  "direction": "[lazy, warm, calling out to a passer-by]",
+  "context": "greeting wren_bark_1",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenbark2",
+  "character": "wren",
+  "text": "You've got a kind face. Come here.",
+  "direction": "[drowsy, amused, calling out to a passer-by]",
+  "context": "greeting wren_bark_2",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenbark3",
+  "character": "wren",
+  "text": "I'm leaving tomorrow. I said that yesterday too.",
+  "direction": "[lazy, warm, calling out to a passer-by]",
+  "context": "greeting wren_bark_3",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenbark4",
+  "character": "wren",
+  "text": "Come and sit down. I'm going to.",
+  "direction": "[slow, unhurried drawl, calling out to a passer-by]",
+  "context": "greeting wren_bark_4",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrengreetfirst",
+  "character": "wren",
+  "text": "I'm Wren. I'm only passing through. I've been passing through since March. Do you want company?",
+  "direction": "[drowsy, amused, meeting you for the first time]",
+  "context": "greeting wren_greet_first",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrengreetagain",
+  "character": "wren",
+  "text": "Well, look who's back. I saved you half my bench.",
+  "direction": "[half asleep, smiling, glad you came back]",
+  "context": "greeting wren_greet_again",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenreplya",
+  "character": "wren",
+  "text": "Good. I walk slowly, so you'll have to as well.",
+  "direction": "[drowsy, amused, pleased by a yes]",
+  "context": "greeting wren_reply_a",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenreplyb",
+  "character": "wren",
+  "text": "Take your time. I do.",
+  "direction": "[lazy, warm, patient, no hurry]",
+  "context": "greeting wren_reply_b",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenreplyc",
+  "character": "wren",
+  "text": "Fair enough. I'll be right here if you change your mind.",
+  "direction": "[drowsy, amused, taking a no kindly]",
+  "context": "greeting wren_reply_c",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenbye",
+  "character": "wren",
+  "text": "See you around. I'm always around.",
+  "direction": "[lazy, warm, saying goodbye]",
+  "context": "greeting wren_bye",
+  "source": "vrm"
+ },
+ {
+  "id": "vrm_wren_l_wrenwalkoff",
+  "character": "wren",
+  "text": "All right. I'll finish the story next time.",
+  "direction": "[half asleep, smiling, calling after you as you leave]",
+  "context": "greeting wren_walkoff",
+  "source": "vrm"
  }
 ]
