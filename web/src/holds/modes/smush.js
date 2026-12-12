@@ -81,7 +81,7 @@ export default {
       };
 
       let left$ = style.seconds, tries = 0, mid$ = 0, waved = false;
-      const off = ctx.bus.on('guest:verb', (e) => { if (e.verb === 'wave') waved = true; });
+      const off = ctx.bus.on('guest:verb', (e) => { if (e.verb === 'tap') waved = true; });
       await h.until(() => {
         left$ -= h.dt;
         const busy = ctx.together.caption.busy;

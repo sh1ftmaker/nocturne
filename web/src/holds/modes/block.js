@@ -57,7 +57,7 @@ export default {
     h.tick = null;
     rig.rest();
     if (answer === 'leave' || answer === 'ignored') return;
-    const yes = ['yes', 'closer', 'touch', 'offer', 'wave', 'bow'].includes(answer);
+    const yes = answer === 'yes' || answer === 'love';
     await h.say(yes ? 'block_yes' : 'block_no');
     const then = yes ? style.yes : style.no;
     if (then && ctx.holds.mode(then)) h.next = { kind: then };

@@ -40,7 +40,7 @@ The action, in order:
 | `web/src/core/interact.js` | The one action (`act(how)`), and what is in reach |
 | `web/src/core/touch.js`, `web/touch.css` | Touch screens: stick, look, tap, ☰ (below) |
 | `web/src/talk/caption.js` | One line at a time by her head, timed by length; nod / shake marks under the first three questions of a session |
-| `web/src/talk/gestures.js` | Reads the guest: nod, shake (mouse, or Y / N), gaze; wave, offer, bow, touch arrive by `verb()` from the action; `answer(m)` for a line that waits |
+| `web/src/talk/gestures.js` | Reads the guest: nod, shake (mouse, or Y / N), gaze; a tap arrives by `verb()` from the action; `answer(m)` for a line that waits |
 | `web/src/talk/heart.js` | `ctx.heart`: warmth, times met, deeds, walked off, per mascot, in the save under `heart`; `tier(id)` 0-3; `sentence(id)` for the journal |
 | `web/src/talk/converse.js` | `ctx.talk`: plays `data/dialogue.json` as yes / no beats; she picks the topic |
 | `web/src/holds/engine.js` | `ctx.holds`: runs a mode on a mascot; guest attach, her movement, camera, struggle, lines |
@@ -63,26 +63,24 @@ The action, in order:
 
 ## The guest's answers
 
-| The guest does | On a touch screen | It means |
-|---|---|---|
-| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks) | yes; with no question open, an invitation (below) |
-| Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left | no |
-| Step towards her | stick towards her | yes |
-| Step back | stick back | no |
-| Walk away (7 m) | the same | ends it; she says so, and may come after you |
-| Stand and look at her | the same | go on |
-| The action, 3 m or more from her with no question waiting, or in any hold | a tap, the same | wave (yes, if a line waits; knight, princess and pirate answer it with a hug; it wakes her on the smush bench) |
-| The action, 3 m or more from her, a question waiting | a tap, the same | bow (yes) |
-| The action, 1.6 to 3 m from her | a tap, the same | offer a hand (yes; the knight picks you up at tier 1) |
-| The action, within 1.6 m | a tap, the same | reach out / touch (yes; every one of them answers it with a hug) |
+Three things can be said to a mascot, and they mean the same everywhere (`talk/gestures.js`):
 
-The action goes through `gestures.verb(name, how)`, which obeys the same quiet rules as the Y / N keys
-(nothing during a sheet, a ride, photo mode or a booth game). Every verb that existed before (nod, shake,
-wave, offer, bow, touch) is still reachable; wave, offer, bow and touch are now picked by distance rather
-than by their own keys.
+| The guest does | On a touch screen | Verb | It means |
+|---|---|---|---|
+| Click, or E | a tap | `tap` | positive: yes to a question; otherwise hello, and she comes over or starts talking. It never starts a hold |
+| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up | `nod` | enthusiastic: yes to a question, and an invitation to be held (below) |
+| Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left | `shake` | negative: no to a question, ends a hold or a conversation, and keeps her hands off for 75 s |
 
-The VRM mascots take the same answers. After a shake or a step back she starts no hold for 75 seconds; walking away
-ends it as it does with the six, and one of them alone may come after you (a crew does not). She stands still while a question is open, so a step back or closer is the guest's and not hers.
+Not answering is possible too: standing there looking at her is "go on", looking away is being ignored, walking off (7 m)
+ends it, and she may come after you. Steps towards or away from her are no answers.
+
+`bus 'guest:verb' { verb, how, id }`: `id` is whom it was for (`gestures.target()`: who holds the guest or waits for an
+answer, else the one looked at, the one talking, the nearest). Only she reacts. `answer(m)` resolves to yes (tap), love (nod),
+no (shake), leave, goon or ignored; a tap or shake given while she is still speaking is kept for her question.
+Nothing is read during a sheet, a ride, photo mode or a booth game.
+
+The VRM mascots take the same answers. After a shake she starts no hold for 75 seconds; walking away
+ends it as it does with the six, and one of them alone may come after you (a crew does not).
 
 A crew takes one no for all of them: whoever it was given to, all give the guest room (about 3 m) and none of them
 starts a hold for 75 seconds. A step back from the ring or walking off from it is a no even when nothing was asked.
@@ -91,10 +89,10 @@ Walking hand in hand with them, pulling back (S twice) is a no as well.
 **A nod at a mascot is an invitation** (`holds/director.js` `invitation`): the one talking to the guest, or the one they
 face within 9 m, hugs them, carries them off or takes them by the hand, at random and never the same twice running. It
 needs no warmth and no waiting. Nodding to a question of hers is a yes first; she then does the same, if the last hold was
-over 22 s ago, and carries on talking. An evening out or a thing she has offered to do stays just that.
+over 6 s ago, and carries on talking. An evening out or a thing she has offered to do stays just that.
 
 **A shake of the head ends any hold** (`h.no`): she says `let_go`, puts the guest on their feet, and starts nothing for 75
-seconds unless asked (a nod, a wave, a hand, a touch). Modes marked `lets` (hug, carry, drag, hands and the crew's) watch
+seconds unless asked (a nod or a tap). Modes marked `lets` (hug, carry, drag, hands and the crew's) watch
 `h.no` and end their own way; the others are cut short and end in the engine's `letGo()`. Modes marked `asks` (block,
 evening), and any open question, take the shake as an answer. In a hold a slower, sloppier shake will do.
 

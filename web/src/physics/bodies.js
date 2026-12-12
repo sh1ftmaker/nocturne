@@ -97,6 +97,7 @@ function spawn(c, pos, yaw) {
   c.ground = c.sentGround = pos.y;
   c.sentSpeed = -1;
   c.slow = c.kick = 0;
+  c.steady = false;
   c.px = pos.x; c.pz = pos.z; c.yaw = yaw;
   return true;
 }
@@ -222,7 +223,7 @@ function mascotFor(m) {
     c = character('mascot', { m, at: new THREE.Vector3(), vx: 0, vz: 0 });
     // called by modules/mascots.js walk(): true when the body takes the step
     c.steer = (ux, uz, len, speed, dt) => {
-      if (!c.on) return false;
+      if (!c.on || (c.down && BUSY.has(m.state))) return false; // (sure())
       if (c.pending) { m.stuck = 0; return true; }
       // round whatever is in the way, as world.walk would slide her
       _q.copy(m.pos);
@@ -304,6 +305,7 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     c.rig.fadeTo(1, FADE);
   }
+  if (!sure(m, c, dt)) return;
   if (BUSY.has(m.state) && c.wantYaw === null) { follow(m, c, dt); return; }
   c.pin = 0;
   // something else moved her (teleport, rescue, a show's mark): the body starts again there
@@ -330,6 +332,28 @@ function updateMascot(m, dt, p) {
   c.at.copy(m.pos); c.vx = c.vz = 0;
   c.wantYaw = null;
   c.wantSpeed = 0;
+}
+
+/**
+ * In a hold she is sure of her feet: the body is kept upright (phys.steady), and if it is down all the same it starts
+ * again standing, with her on her clips till it does. Kneeling and crouching are the hold's own (people/mascotRig.js),
+ * on the clips' legs: a body that keeps its balance standing has no say in them. False while there is no body to use.
+ */
+function sure(m, c, dt) {
+  const busy = BUSY.has(m.state);
+  if (c.steady !== busy) { c.steady = busy; phys.steady(c.id, busy); }
+  const w = busy ? ctx.holds?.rigOf?.(m).want : null;
+  const clips = busy && (c.down || w.kneel + w.knees + w.crouch > 0.02);
+  if (c.rig.target !== (clips ? 0 : 1)) c.rig.fadeTo(clips ? 0 : 1, c.down ? 0.15 : FADE);
+  c.riseT = (c.riseT || 0) - dt;
+  if (!busy || !c.down) return true;
+  if (c.riseT <= 0) { c.riseT = 0.4; reset(c, m.pos, m.yaw); }
+  c.at.copy(m.pos);
+  c.last.copy(m.pos);
+  c.pin = 0;
+  // her walk is the clips' meanwhile (modules/mascots.js walk())
+  c.wantYaw = null;
+  return false;
 }
 
 /** A hold moves her along itself: the body walks after where she is put, and is drawn there. */

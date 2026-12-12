@@ -1,7 +1,7 @@
 // Who grabs the guest, and when. Three kinds of reason:
 //   initiative  she has been talking to you for a while and wants more than talk
 //   reaction    you walked off mid-sentence, ignored her twice, looked at somebody else, stood on her stage,
-//               waved, offered a hand, reached out
+//               or came back after you left
 //   invitation  you nodded at her: a hug, a ride in her arms or a walk by the hand, whichever comes up
 //   place       you are by the bench in her corner, her ride, the way out of her land
 // Holds are the point of the game, so one comes along every minute or two while you are near mascots, but
@@ -24,9 +24,6 @@ const REACT = {
   walkedOff: { knight: 'hug', roxy: 'carry', witch: null, pirate: 'carry', princess: 'block', valkyrie: 'pin' },
   ignored: { knight: 'pin', roxy: 'block', witch: 'pin', pirate: 'hug', princess: 'preen', valkyrie: 'pin' },
   jealous: { knight: 'wrap', roxy: 'armrest', witch: 'hat', pirate: 'carry', princess: 'preen', valkyrie: 'hug' },
-  wave: { knight: 'hug', princess: 'hug', pirate: 'hug' },
-  offer: { knight: 'carry' },
-  touch: { knight: 'hug', roxy: 'hug', witch: 'hug', pirate: 'hug', princess: 'hug', valkyrie: 'hug' },
   stage: { knight: 'place', roxy: 'place', witch: 'place', pirate: 'place', princess: 'place', valkyrie: 'carry' },
   leaving: { witch: 'block', princess: 'block', roxy: 'block' },
 };
@@ -102,23 +99,6 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     return result;
   }
 
-  /** Whom a nod is meant for: the one talking to the guest, or whoever they are facing, or who stands right by them. */
-  function nodded() {
-    if (talk.active) return talk.active;
-    let best = null, least = Infinity;
-    const p = player.position, f = player.forward();
-    for (const id of EVERYONE_HERE()) {
-      const m = ctx.mascots.get(id);
-      if (!near(id, 9) || m.state === 'held' || m.state === 'hold' || !m.root.visible) continue;
-      const d = flatDist(m.pos, p) || 0.01;
-      const off = Math.acos(Math.min(1, Math.max(-1, ((m.pos.x - p.x) * f.x + (m.pos.z - p.z) * f.z) / d)));
-      if (off > (d < 3 ? 0.9 : 0.35)) continue;
-      if (d + off * 4 < least) { least = d + off * 4; best = id; }
-    }
-    return best;
-  }
-  const EVERYONE_HERE = () => ctx.mascots.list().map((m) => m.id).filter((id) => EVERYONE.has(id));
-
   /** What she makes of it: a hug, a carry or a hand, not the same as last time. */
   function invitation(id) {
     const has = repertoire(id).map(([kind]) => kind);
@@ -139,8 +119,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     let kind = opts.kind || reaction(why, id);
     if (TOGETHER[kind] && can(TOGETHER[kind], id) && Math.random() < WITH_OTHERS) kind = TOGETHER[kind];
     if (!kind || !EVERYONE.has(id) || !can(kind, id, opts)) return false;
-    if (why === 'touch' || why === 'wave' || why === 'offer') refused.delete(memoryOf(id)); else if (saidNo(id)) return false;
-    if (queued && queued.until > clock && queued.why !== 'touch') return false;
+    if (saidNo(id)) return false;
+    if (queued && queued.until > clock) return false;
     // walking off on her is answered even right after a hold: that is the moment it matters
     queued = { kind, id, opts, why, until: clock + (why === 'walkedOff' ? 14 : 9) };
     return true;
@@ -167,7 +147,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   bus.on('photo:start', () => holds.abort());
   bus.on('talk:left', ({ id, mid }) => { if (mid || heart.rel(id).walkedOff > 1) react('walkedOff', id); });
   bus.on('talk:ignored', ({ id, times }) => { if (times >= 2 || heart.rel(id).ignored >= 2) react('ignored', id); });
-  bus.on('talk:back', ({ id }) => { if (id === 'knight' || id === 'princess') react('touch', id); });
+  bus.on('talk:back', ({ id }) => { if (id === 'knight' || id === 'princess') react('back', id, { kind: 'hug' }); });
   bus.on('talk:cue', ({ id, kind }) => {
     if (can(kind, id)) queued = { kind, id, opts: {}, why: 'cue', until: clock + 25 };
   });
@@ -185,20 +165,21 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     }
     queued = null;
   });
-  bus.on('guest:verb', ({ verb }) => {
+  // the three things the guest can say (talk/gestures.js); an answer to a question is talk/converse.js's
+  bus.on('guest:verb', ({ verb, id }) => {
     if (verb === 'shake' && queued?.why === 'nod') queued = null; // changed their mind
+    if (!id || !EVERYONE.has(id) || holds.active || blocked() || (talk.active && gestures.waiting)) return;
     if (verb === 'nod') {
-      // a yes to a question is talk/converse.js's, which asks invite() itself
-      if (holds.active || blocked() || (talk.active && gestures.waiting)) return;
-      const id = nodded();
-      const kind = id && invitation(id);
+      const kind = invitation(id);
       if (kind) queued = { kind, id, opts: {}, why: 'nod', at: clock + 0.55, until: clock + 6 }; // the nod is seen first
-      return;
+    } else if (verb === 'shake') {
+      refused.set(memoryOf(id), clock + REFUSED_FOR);
+      if (queued?.id === id) queued = null;
+      if (talk.active === id) talk.dismiss();
+    } else {
+      refused.delete(memoryOf(id));
+      if (!talk.active && near(id, 6)) talk.begin(id, 'tap');
     }
-    const id = talk.active || (gestures.gaze.seconds > 0.3 ? gestures.gaze.id : null) || company()?.id;
-    if (!id || !near(id, 9) || !reaction(verb, id)) return;
-    if (verb === 'touch' && !near(id, 2.6)) return;
-    if (heart.tier(id) >= (verb === 'offer' ? 1 : 0)) react(verb, id);
   });
   bus.on('zone:enter', ({ zone }) => {
     // walking out of her land after ignoring her: she is in the arch before you are
@@ -211,9 +192,9 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   return {
     run,
     react,
-    /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (not every time). */
+    /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (right after another hold). */
     invite(id) {
-      if (holds.active || blocked() || holds.quiet < MIN_GAP) return null;
+      if (holds.active || blocked() || holds.quiet < 6) return null;
       const kind = invitation(id);
       if (kind) { remember(id, kind); nextAt = clock + rand(70, 105); }
       return kind;

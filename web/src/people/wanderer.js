@@ -208,9 +208,9 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   }
 
   // ---------------------------------------------------------------- the short greeting
-  // Her greeting, then one thing she can be told with the body: a nod (or a step closer, a wave, a touch)
-  // is "I like you", a shake or a step back is "just passing", standing there listening is "go on".
-  const YES = ['yes', 'closer', 'touch', 'wave', 'offer', 'bow'];
+  // Her greeting, then one thing she can be told: a tap (or a nod) is "I like you", a shake is "just
+  // passing", standing there listening is "go on".
+  const YES = ['yes', 'love'];
   let said = false; // has greeted the guest tonight (a crew: each says hello once when they crowd round)
   let talk = null; // { token }
   let liked = false; // the guest's last answer to her was a yes
@@ -224,6 +224,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     const mine = talk.token;
     const live = () => talk && talk.token === mine;
     setState('talk');
+    greetedAt = age;
     path = [];
     actor.play('wave');
     ctx.state?.set?.(metKey, true);
@@ -235,14 +236,14 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     }).then((answer) => {
       if (!live() || !answer) return null;
       if (answer === 'leave') { endTalk(true); return null; }
-      if (answer === 'no' || answer === 'back') { m.declined = 75; feel.verb('shake'); }
+      if (answer === 'no') { m.declined = 75; feel.verb('shake'); }
       if (answer === 'ignored') { ctx.heart?.note(id, 'ignored'); feel.event('ignored'); }
       liked = YES.includes(answer);
-      const reply = YES.includes(answer) ? replies[0] : answer === 'no' || answer === 'back' ? replies[replies.length - 1] : replies[Math.min(1, replies.length - 1)];
+      const reply = YES.includes(answer) ? replies[0] : answer === 'no' ? replies[replies.length - 1] : replies[Math.min(1, replies.length - 1)];
       if (!reply) return null;
       if (reply.anim) actor.play(reply.anim);
       if (reply.mood) actor.flash(reply.mood, 3);
-      ctx.heart?.warm(id, YES.includes(answer) ? 5 : answer === 'goon' ? 2 : 0);
+      ctx.heart?.warm(id, answer === 'love' ? 7 : answer === 'yes' ? 5 : answer === 'goon' ? 2 : 0);
       return say(reply.line).then(() => reply);
     }).then((reply) => {
       if (!live()) return null;
@@ -295,24 +296,27 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   // whatever the guest does with their body at her gets an answer: her face (people/vrmFeel.js) and a gesture.
   // What she does about it with her hands is the director's (holds/director.js guest:verb).
   let warmIn = 0;
-  ctx.bus?.on?.('guest:verb', ({ verb }) => {
+  let greetedAt = -99; // when she last said hello (in her own seconds)
+  ctx.bus?.on?.('guest:verb', ({ verb, id: whom }) => {
     if (m.state === 'hold') { feel.verb(verb); return; }
     if (m.state === 'held' || ctx.talk?.active) return;
+    if (whom !== id) return;
     const d = flatDist(m.pos, ctx.player.position);
-    const gaze = ctx.together?.gestures.gaze;
-    if (!(gaze?.id ? gaze.id === id && d < 14 : d < 3.2)) return;
     feel.verb(verb);
     if (verb === 'shake') {
       m.declined = 75;
       if (!talk && m.state !== 'travel') partWays();
       return;
     }
-    if (warmIn <= 0 && verb !== 'nod') { warmIn = 20; ctx.heart?.warm(id, 1); }
+    m.declined = aloof = 0;
+    crew?.welcome();
+    if (warmIn <= 0) { warmIn = 20; ctx.heart?.warm(id, verb === 'nod' ? 2 : 1); }
     if (talk) return; // her reply has its own gesture
-    if (m.state === 'travel') setState('notice', 4);
-    const shy = def.temper.shy > 0.5;
-    const act = { wave: 'wave', bow: 'curtsy', offer: shy ? 'shy' : 'beckon', touch: shy ? 'shy' : 'giggle' }[verb];
-    if (act) actor.play(act);
+    if (verb === 'nod') { if (m.state === 'travel') setState('notice', 4); actor.play('cheer'); return; } // and then the director's
+    actor.play(d > 3 ? 'wave' : def.temper.shy > 0.5 ? 'shy' : 'giggle');
+    if (env.riding()) return;
+    // a hello: she says hers, or comes over for it; if she just has, she keeps the guest company for a bit
+    if (age - greetedAt < 40) { if (m.state !== 'beside') stroll(rand(14, 24)); } else if (d < 6) beginTalk(); else { path = []; setState('visit', 10); }
   });
 
   // a hold takes over from whatever she was saying
@@ -362,7 +366,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   // ---- round the guest with the others (people/crew.js)
   if (crew) {
     m.wants = () => !talk && aloof <= 0 && ['travel', 'along', 'pause', 'notice', 'visit', 'wait'].includes(m.state);
-    m.comeRound = (run) => { path = []; setState('gather'); if (run) { actor.play('cheer'); feel.verb('wave'); } };
+    m.comeRound = (run) => { path = []; setState('gather'); if (run) { actor.play('cheer'); feel.verb('tap'); } };
     m.giveRoom = (after, friendly = false) => {
       if (talk) endTalk(false, true);
       if (m.state === 'held' || flatDist(m.pos, ctx.player.position) > 9) return;
@@ -435,7 +439,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         waveIn = rand(18, 30);
         setState('notice', 3);
         actor.play('wave');
-        feel.verb('wave');
+        feel.verb('tap');
       }
       // now and then she comes over herself; the bold ones more often
       if (visitIn <= 0 && dist > 4.5 && dist < 17 && env.lingering() > 0.8 && env.quiet() && actor.level > 0 && m.declined <= 0
@@ -629,7 +633,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
 
       case 'talk':
         // she comes to a talking distance, as the six do (mascots.js beginTalk); but not while she waits for an
-        // answer: the guest stepping back or closer is one, and following would undo it
+        // answer: the guest walking off is one, and following would undo it
         if (!ctx.together?.gestures.waiting && dist > 2.7 && dist < 7.5 && m.stuck < 0.8) env.walk(m, p, dist > 4 ? 1.9 : 1.3, dt, 2.2);
         faceP(6);
         if (dist > 7.5 || env.riding()) endTalk(true);

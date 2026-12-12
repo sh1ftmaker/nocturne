@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
 };
 
 export const KEYS = [
-  ['Mouse', 'look'], ['W A S D', 'walk (Shift: run)'], ['E or click', 'use, talk, touch'], ['Nod / shake the mouse', 'yes, hold me / no, let go'],
+  ['Mouse', 'look'], ['W A S D', 'walk (Shift: run)'], ['Click or E', 'use, or be friendly to her'], ['Nod the mouse', 'yes please, hold me'], ['Shake it', 'no, let go'],
   ['Esc', 'pause, map, journal'],
 ];
 /** The control list for whatever the guest is holding. */

@@ -1,6 +1,6 @@
 // Conversation without a box. She speaks one line at a time by her head; the guest answers with the body
 // (talk/gestures.js). The trees in data/dialogue.json are played as beats: a node that used to offer choice
-// buttons becomes a yes / no (closer / back / leave) moment, and where a node offered several topics she
+// buttons becomes a yes / no moment, and where a node offered several topics she
 // picks one herself from what you have done tonight and what the two of you have already been through.
 // Publishes ctx.talk. Game time only: a pause sheet stops it mid-line.
 import { CAST } from '../people/data.js';
@@ -13,7 +13,7 @@ const DECLINES = /(_no|graceful_no|_friend|_lose)$/;
 const TOPICS = ['vow', 'evening', 'return_visit', 'favours', 'flirt', 'about'];
 // what she says she is about to do, she does (holds/director.js hears the cue)
 const CUES = [[/\bhug/i, 'hug'], [/\b(carry|carrying|pick(ing)? you up|lift(ing)? you)\b/i, 'carry'], [/\bsit (next to|with|by) me\b/i, 'smush']];
-const YES = new Set(['yes', 'closer', 'goon', 'wave', 'bow', 'touch', 'offer']);
+const YES = new Set(['yes', 'love', 'goon']);
 
 export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, holds }) {
   const { bus, player } = ctx;
@@ -171,10 +171,10 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
     const key = `${id}|${nodeId}|${c.next}`;
     if (!s.granted.has(key)) {
       s.granted.add(key);
-      heart.warm(id, Math.max(0, c.affection || 0) * (answer === 'goon' ? 0.5 : 1) + (answer === 'closer' || answer === 'touch' ? 1 : 0));
+      heart.warm(id, Math.max(0, c.affection || 0) * (answer === 'goon' ? 0.5 : 1) + (answer === 'love' ? 2 : 0));
     }
     if (c.action) await act(s, c.action);
-    else if (answer === 'yes') {
+    else if (answer === 'love') {
       // a nod is an invitation too (holds/director.js): she takes it, and then goes on with what she was saying
       const kind = ctx.together.director.invite(id);
       const r = kind && await guard(s, holds.start(kind, id));
@@ -279,6 +279,14 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
     begin,
     /** Stop the conversation without a word (a hold is about to start). */
     interrupt() { if (S) finish(S, 'cut'); },
+    /** The guest shook their head while she was talking: a goodbye, and she leaves them be. */
+    dismiss() {
+      const s = S;
+      if (!s) return;
+      finish(s, 'no');
+      ctx.mascots.get(s.id).talkCooldown = 60;
+      caption.say(head(s.m), lineOf(s.id, 'farewell') || moment(s.id, 'let_go'), { who: s.id });
+    },
     moment,
     update(dt) {
       const s = S;
