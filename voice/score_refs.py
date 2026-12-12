@@ -40,6 +40,14 @@ TARGETS = {
     "valkyrie":  (0.85, 0.65, 0.95, None),
     "wanderer":  (0.90, 0.90, 0.90, "scotland"),
     "announcer": (0.95, 0.85, 1.00, "england"),
+    "sunniva":   (1.10, 1.20, 1.10, None),
+    "morwenna":  (0.90, 1.20, 1.00, "england"),
+    "erza":      (0.86, 0.80, 0.95, "us"),
+    "jezza":     (1.00, 1.25, 1.12, "us"),
+    "juno":      (0.84, 0.70, 0.92, "us"),
+    "wren":      (0.88, 0.90, 0.82, "us"),
+    "plush":     (1.14, 1.30, 1.12, "us"),
+    "ottoline":  (0.94, 1.10, 0.84, None),
 }
 SCALE = (0.08, 0.15, 0.08)  # one unit of mismatch: 8 % off the pitch target, 15 % off the spread, 8 % off the pace
 

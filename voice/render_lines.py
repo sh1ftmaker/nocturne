@@ -32,7 +32,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--collect", action="store_true", help="rebuild lines.json (keeps directions.json) and exit")
     ap.add_argument("--only", action="append", help="character id (repeatable)")
-    ap.add_argument("--source", action="append", choices=["dialogue", "dates", "wanderer", "moments"])
+    ap.add_argument("--source", action="append", choices=["dialogue", "dates", "wanderer", "moments", "vrm"])
     ap.add_argument("--ids", help="comma-separated line ids")
     ap.add_argument("--limit", type=int, help="stop after this many lines")
     ap.add_argument("--takes", type=int, default=CONFIG["render"]["takes_per_line"])
