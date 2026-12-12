@@ -582,7 +582,9 @@ export default {
       // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
       const dist = m.state === 'hold' ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
       m.feel?.(dt, dist); // her face (a VRM: people/vrmFeel.js)
-      m.root.rotation.y = m.phys?.on && !m.phys.pending ? m.phys.yaw : m.yaw; // hook: a physical body faces where its pelvis does
+      // hook: a physical body faces where its pelvis does. Not in a hold: that places the guest by her heading, and every
+      // knock to her pelvis would swing them round her
+      m.root.rotation.y = m.phys?.on && !m.phys.pending && m.state !== 'hold' && m.state !== 'held' ? m.phys.yaw : m.yaw;
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);
       m.root.visible = visible;
