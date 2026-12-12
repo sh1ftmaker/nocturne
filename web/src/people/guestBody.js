@@ -327,6 +327,8 @@ export async function createGuestBody(world, root = new THREE.Group(), { type = 
     height: 1.78,
     get pose() { return pose; },
     get clip() { return base.name; },
+    /** The arms or the head are doing something of their own (a wave, a pose, a hand held): not for the walk to swing. */
+    get gesture() { return !!(over || pose || arms.L.want || arms.R.want || headNod > 0 || headShake > 0); },
 
     /** Loop a clip as the base motion: idle, walk_m, sit, talk, dance... (`time`: where in it to start) */
     play(name, { fade = 0.25, rate = 1, restart = false, time = 0 } = {}) {

@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end();
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/?auto&physics=0${opts.query ? `&${opts.query}` : ''}`;
+const url = `http://127.0.0.1:${server.address().port}/?auto${/physics=/.test(opts.query || '') ? '' : '&physics=0'}${opts.query ? `&${opts.query}` : ''}`;
 
 const tab = await (await fetch(`${CDP}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
