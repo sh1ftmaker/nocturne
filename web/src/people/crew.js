@@ -215,7 +215,7 @@ export function createCrew(ctx, env, def, join) {
   /** Where each group starts: spread over their lanes, and not under the guest's nose. */
   function starts(roam) {
     const p = ctx.player.position;
-    const pool = roam.street(def.land).filter((n) => !n.ride);
+    const pool = def.beat ? roam.around(def.beat) : roam.street(def.land).filter((n) => !n.ride);
     const open = pool.filter((n) => flatDist(n.p, p) > 24);
     const from = open.length > groups.length ? open : pool;
     const out = [];

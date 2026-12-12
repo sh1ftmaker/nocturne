@@ -1,8 +1,8 @@
 diff --git a/mimickit/envs/deepmimic_env.py b/mimickit/envs/deepmimic_env.py
-index 5d93781..fb3224c 100644
+index 5d93781..c23c52a 100644
 --- a/mimickit/envs/deepmimic_env.py
 +++ b/mimickit/envs/deepmimic_env.py
-@@ -83,6 +83,25 @@ class DeepMimicEnv(char_env.CharEnv):
+@@ -83,6 +83,39 @@ class DeepMimicEnv(char_env.CharEnv):
          self._fall_tumble_vel = env_config.get("fall_tumble_vel", 0.0) # m/s, and rad/s
          self._fall_init_motions = env_config.get("fall_init_motions", [])
          self._fall_states = None
@@ -25,35 +25,58 @@ index 5d93781..fb3224c 100644
 +        self._grab_spring_force_max = env_config.get("grab_spring_force_max", [700.0] * num_grab_bodies)
 +        self._grab_anchor_vel_max = env_config.get("grab_anchor_vel_max", 1.0) # m/s
 +        self._grab_anchor_lift_max = env_config.get("grab_anchor_lift_max", 0.2) # m
++
++        # arm commands (nocturne): for a few seconds the targets of the arms (and sometimes the neck) come from
++        # elsewhere, a pose the arms are told to take (reaching, holding, waving), and the policy has to keep its
++        # balance with what is left. A share of the poses in front of the body also carries a load in both hands
++        self._arm_cmd_prob = env_config.get("arm_cmd_prob", 0.0) # share of the environments that ever get them
++        self._arm_cmd_interval_min = env_config.get("arm_cmd_interval_min", 1.0) # seconds
++        self._arm_cmd_interval_max = env_config.get("arm_cmd_interval_max", 4.0)
++        self._arm_cmd_time_min = env_config.get("arm_cmd_time_min", 1.0)
++        self._arm_cmd_time_max = env_config.get("arm_cmd_time_max", 8.0)
++        self._arm_cmd_blend = env_config.get("arm_cmd_blend", 0.3) # seconds
++        self._arm_cmd_wave = env_config.get("arm_cmd_wave", 0.5) # share of the poses that keep moving
++        self._arm_load_prob = env_config.get("arm_load_prob", 0.0) # share of the two-armed holds with a load
++        self._arm_load_max = env_config.get("arm_load_max", 300.0) # N, both hands together
++        self._arm_cmd_min_root_h = env_config.get("arm_cmd_min_root_h", 0.0) # m, a body that is down has its arms back
          
          super().__init__(env_config=env_config, engine_config=engine_config,
                           num_envs=num_envs, device=device, visualize=visualize,
-@@ -339,6 +358,8 @@ class DeepMimicEnv(char_env.CharEnv):
+@@ -339,6 +372,11 @@ class DeepMimicEnv(char_env.CharEnv):
  
          if (len(env_ids) > 0):
              self._reset_push(env_ids)
 +            if (self._enable_grab()):
 +                self._reset_grab(env_ids)
++
++            if (self._enable_arm_cmd()):
++                self._reset_arm_cmd(env_ids)
  
          if (self._has_aux_obs() and len(env_ids) > 0):
              self._reset_aux_obs(env_ids)
-@@ -452,6 +473,9 @@ class DeepMimicEnv(char_env.CharEnv):
+@@ -452,6 +490,12 @@ class DeepMimicEnv(char_env.CharEnv):
          if (self._enable_push()):
              self._update_push()
  
 +        if (self._enable_grab()):
 +            self._update_grab()
 +
++        if (self._enable_arm_cmd()):
++            self._update_arm_cmd()
++
          if (self._enable_ref_char()):
              self._update_ref_char()
          return
-@@ -554,6 +578,111 @@ class DeepMimicEnv(char_env.CharEnv):
+@@ -554,6 +598,239 @@ class DeepMimicEnv(char_env.CharEnv):
          self._push_timer = torch.zeros([num_envs], device=self._device, dtype=torch.float)
          self._pushed_buf = torch.zeros([num_envs], device=self._device, dtype=torch.bool)
          self._fall_grace_time = torch.zeros([num_envs], device=self._device, dtype=torch.float)
 +
 +        if (self._enable_grab()):
 +            self._build_grab_buffers()
++
++        if (self._enable_arm_cmd()):
++            self._build_arm_cmd_buffers()
 +        return
 +
 +    def _enable_grab(self):
@@ -156,6 +179,131 @@ index 5d93781..fb3224c 100644
 +            force = torch.where(self._grab_is_spring[ids].unsqueeze(-1), spring_f, self._grab_force[ids])
 +            # the force is applied on every simulation step of the next timestep
 +            self._engine.set_body_forces(ids, char_id, body_ids, force)
++        return
++
++    def _enable_arm_cmd(self):
++        return self._arm_cmd_prob > 0.0
++
++    def _arm_dofs(self, name):
++        kin = self._kin_char_model
++        j = kin.get_body_names().index(name)
++        i = kin.get_joint_dof_idx(j)
++        return list(range(i, i + kin.get_joint_dof_dim(j)))
++
++    def _build_arm_cmd_buffers(self):
++        n = self.get_num_envs()
++        dev = self._device
++        d = self._kin_char_model.get_dof_size()
++        self._arm_r = self._arm_dofs("right_upper_arm") + self._arm_dofs("right_lower_arm")
++        self._arm_l = self._arm_dofs("left_upper_arm") + self._arm_dofs("left_lower_arm")
++        self._arm_neck = self._arm_dofs("head")
++        self._arm_hand_ids = self._build_body_ids_tensor(["right_hand", "left_hand"])
++        self._arm_enabled = torch.zeros([n], device=dev, dtype=torch.bool)
++        self._arm_timer = torch.zeros([n], device=dev)
++        self._arm_left = torch.zeros([n], device=dev)
++        self._arm_len = torch.ones([n], device=dev)
++        self._arm_load = torch.zeros([n], device=dev)
++        self._arm_from = torch.zeros([n, d], device=dev)
++        self._arm_to = torch.zeros([n, d], device=dev)
++        self._arm_freq = torch.zeros([n], device=dev)
++        self._arm_mask = torch.zeros([n, d], device=dev)
++        return
++
++    def _reset_arm_cmd(self, env_ids):
++        n = len(env_ids)
++        dev = self._device
++        self._arm_enabled[env_ids] = torch.rand([n], device=dev) < self._arm_cmd_prob
++        self._arm_timer[env_ids] = self._arm_cmd_interval_max * torch.rand([n], device=dev)
++        self._arm_left[env_ids] = 0.0
++        self._arm_load[env_ids] = 0.0
++        return
++
++    def _sample_arm_pose(self, n, side, front):
++        # targets [x, y, z exponential map, elbow] of one arm: the direction the upper arm points in, a twist
++        # about it and the bend of the elbow. side: -1 right, +1 left. front: hands in front of the chest
++        dev = self._device
++        u = lambda lo, hi: lo + (hi - lo) * torch.rand([n], device=dev)
++        az = torch.where(front, u(-0.5, 0.35), u(-0.4, 1.7)) # 0 forward, pi / 2 out to the side
++        el = torch.where(front, u(-1.2, 0.25), u(-1.5, 1.25))
++        bend = torch.where(front, u(0.5, 2.2), u(0.0, 2.2))
++        twist = torch.where(front, u(-0.5, 0.9), u(-1.2, 1.2))
++        dst = torch.stack([torch.cos(el) * torch.cos(az), side * torch.cos(el) * torch.sin(az), torch.sin(el)], dim=-1)
++        src = torch.zeros_like(dst)
++        src[:, 1] = side
++        axis = torch.cross(src, dst, dim=-1)
++        ang = torch.atan2(torch.linalg.norm(axis, dim=-1), torch.sum(src * dst, dim=-1))
++        axis = axis / torch.linalg.norm(axis, dim=-1, keepdim=True).clamp_min(1e-5)
++        q = torch_util.quat_mul(torch_util.axis_angle_to_quat(dst, side * twist), torch_util.axis_angle_to_quat(axis, ang))
++        return torch.cat([torch_util.quat_to_exp_map(q), (-side * bend).unsqueeze(-1)], dim=-1)
++
++    @torch.compiler.disable
++    def _update_arm_cmd(self):
++        dt = self._engine.get_timestep()
++        dev = self._device
++        active = self._arm_left > 0.0
++        self._arm_left[active] -= dt
++        self._arm_timer[~active] -= dt
++        if (self._arm_cmd_min_root_h > 0.0):
++            down = self._engine.get_root_pos(self._get_char_id())[:, 2] < self._arm_cmd_min_root_h
++            self._arm_left[down] = 0.0
++            self._arm_timer[down] = torch.clamp_min(self._arm_timer[down], 1.0)
++        start = torch.logical_and(torch.logical_and(~active, self._arm_timer <= 0.0), self._arm_enabled)
++        ids = start.nonzero(as_tuple=False).flatten()
++        n = ids.shape[0]
++        if (n > 0):
++            r = lambda: torch.rand([n], device=dev)
++            t = self._arm_cmd_time_min + (self._arm_cmd_time_max - self._arm_cmd_time_min) * r()
++            self._arm_left[ids] = t
++            self._arm_len[ids] = t
++            self._arm_timer[ids] = self._arm_cmd_interval_min + (self._arm_cmd_interval_max - self._arm_cmd_interval_min) * r()
++            front = r() < 0.5
++            which = r()     # both arms 60 %, one of them 20 % each
++            poses = []
++            for _ in range(2):
++                pose = torch.zeros([n, self._arm_from.shape[-1]], device=dev)
++                right = self._sample_arm_pose(n, -1.0, front)
++                left = self._sample_arm_pose(n, 1.0, front)
++                # half of the two-armed poses are symmetric
++                mirror = right * torch.tensor([-1.0, 1.0, -1.0, -1.0], device=dev)
++                left = torch.where((self._arm_freq[ids] * 0.0 + which < 0.3).unsqueeze(-1), mirror, left)
++                pose[:, self._arm_r] = right
++                pose[:, self._arm_l] = left
++                pose[:, self._arm_neck] = 0.5 * (2.0 * torch.rand([n, len(self._arm_neck)], device=dev) - 1.0)
++                poses.append(pose)
++            near = poses[0] + 0.35 * (poses[1] - poses[0])
++            self._arm_from[ids] = poses[0]
++            self._arm_to[ids] = torch.where((r() < 0.5).unsqueeze(-1), near, poses[1])
++            self._arm_freq[ids] = torch.where(r() < self._arm_cmd_wave, 0.2 + 1.6 * r(), torch.zeros([n], device=dev))
++            mask = torch.zeros_like(self._arm_mask[ids])
++            mask[:, self._arm_r] = (which < 0.8).float().unsqueeze(-1)
++            mask[:, self._arm_l] = torch.logical_or(which < 0.6, which >= 0.8).float().unsqueeze(-1)
++            mask[:, self._arm_neck] = (r() < 0.5).float().unsqueeze(-1)
++            self._arm_mask[ids] = mask
++            load = torch.logical_and(torch.logical_and(front, which < 0.6), r() < self._arm_load_prob)
++            self._arm_load[ids] = torch.where(load, self._arm_load_max * r(), torch.zeros([n], device=dev))
++            self._arm_freq[ids] = torch.where(load, torch.zeros([n], device=dev), self._arm_freq[ids])
++
++        ids = torch.logical_and(self._arm_left > 0.0, self._arm_load > 0.0).nonzero(as_tuple=False).flatten()
++        if (ids.shape[0] > 0):
++            force = torch.zeros([ids.shape[0], 3], device=dev)
++            force[:, 2] = -0.5 * self._arm_load[ids] * self._arm_weight()[ids]
++            for k in range(2):
++                self._engine.set_body_forces(ids, self._get_char_id(), self._arm_hand_ids[k], force)
++        return
++
++    def _arm_weight(self):
++        # eases in and out over arm_cmd_blend seconds
++        b = self._arm_cmd_blend
++        return torch.clamp(torch.minimum(self._arm_left, self._arm_len - self._arm_left) / b, 0.0, 1.0)
++
++    @torch.compiler.disable
++    def _apply_action(self, actions):
++        if (self._enable_arm_cmd()):
++            w = self._arm_weight().unsqueeze(-1) * self._arm_mask
++            s = 0.5 - 0.5 * torch.cos(2.0 * np.pi * self._arm_freq * (self._arm_len - self._arm_left))
++            pose = self._arm_from + s.unsqueeze(-1) * (self._arm_to - self._arm_from)
++            actions = actions + w * (pose - actions)
++        super()._apply_action(actions)
          return
  
      def _enable_push(self):
