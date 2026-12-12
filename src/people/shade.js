@@ -2,6 +2,7 @@
 // and a soft shape lying away from the lamps nearby, as long as the lowest strong lamp makes it (the light of the
 // park's lamps has no shadow maps, and the moon's holds only what stands still). docs/light/CHARACTERS.md.
 import * as THREE from 'three';
+import { put as castFor } from './cast.js';
 
 const VERT = /* glsl */`
 attribute vec4 aCast; // length of the shadow, its darkness, the darkness at the feet, half width
@@ -54,8 +55,10 @@ export function createShade(ctx, most, name) {
   return {
     mesh,
     begin() { mesh.count = 0; },
-    /** Feet at x, y, z; tall and wide (half) in metres. near: 0..1, fades the long part out in the distance. */
-    put(x, y, z, tall, wide, near = 1) {
+    /** Feet at x, y, z; tall and wide (half) in metres. near: 0..1, fades the long part out in the distance. who, what: near
+     *  the camera their real shadow takes the long part's place (people/cast.js). */
+    put(x, y, z, tall, wide, near = 1, who = null, what = null) {
+      if (who) near *= 1 - castFor(who, x, y, z, what);
       if (mesh.count >= most) return;
       const i = mesh.count++;
       let length = 0.05, dark = 0, yaw = 0;

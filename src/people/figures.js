@@ -264,7 +264,7 @@ async function readMotion() {
   return { meta, data };
 }
 
-const SKIN_PARS = /* glsl */`
+export const SKIN_PARS = /* glsl */`
 uniform sampler2D uPose;
 attribute vec3 aBones;
 attribute vec3 aAnim; // pose row now, pose row of the clip being left, how much of it remains

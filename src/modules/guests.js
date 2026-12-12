@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { loadFigures, figureMaterial } from '../people/figures.js';
 import { createShade } from '../people/shade.js';
+import { crowd as castCrowd } from '../people/cast.js';
 import { CAST, MASCOT_IDS } from '../people/data.js';
 import { damp, dampAngle, pick, rand } from '../people/util.js';
 
@@ -477,6 +478,7 @@ function buildMeshes() {
     mesh.setColorAt(0, new THREE.Color('#ffffff'));
     mesh.count = 0;
     ctx.scene.add(mesh);
+    castCrowd(mesh, anim, type.pose);
     return { mesh, anim };
   });
 
@@ -714,7 +716,7 @@ function draw() {
     if (!frustum.intersectsSphere(sphere)) continue;
     if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
     if (g.phys) { // drawn as a physical body (physics/bodies.js): its contact shadow, and a cup or phone in its hand
-      shade.put(g.phys.px, g.phys.ground + 0.07, g.phys.pz, 1.78 * g.scale, 0.33, SHADOW(d2));
+      shade.put(g.phys.px, g.phys.ground + 0.07, g.phys.pz, 1.78 * g.scale, 0.33, SHADOW(d2), g, { root: g.phys.fig?.root, body: g.phys.fig?.body.mesh });
       const hand = g.phys.fig?.hand;
       const prop = g.clip === 'drink' || (g.role === 'queue' && g.front) ? cups : g.clip === 'phone' ? phones : null;
       if (hand && prop && d2 < 40 * 40) {
@@ -743,7 +745,7 @@ function draw() {
       else if (g.clip === 'phone') hold(phones, type, g, frame, PHONE_AT);
     }
     if (d2 < 60 * 60) {
-      shade.put(x, g.y + 0.07, z, (g.role === 'sit' ? 1.2 : 1.78) * g.scale, 0.33, SHADOW(d2));
+      shade.put(x, g.y + 0.07, z, (g.role === 'sit' ? 1.2 : 1.78) * g.scale, 0.33, SHADOW(d2), g, { mesh, index });
     }
   }
 
