@@ -591,7 +591,7 @@ const MOODS = {
   chat: ['idle', 'talk', 'talk', 'talk', 'nod', 'happy', 'laugh', 'shift', 'drink'],
   queue: ['idle', 'idle', 'shift', 'shift', 'phone', 'phone', 'drink', 'nod'],
   counter: ['talk', 'talk', 'nod', 'happy', 'drink', 'drink'],
-  fan: ['idle', 'shift', 'wave', 'wave', 'cheer', 'clap', 'phone', 'phone', 'laugh'],
+  fan: ['idle', 'shift', 'wave', 'wave', 'cheer', 'clap', 'phone', 'phone', 'laugh', 'dance'],
   audience: ['idle', 'idle', 'shift', 'nod', 'phone', 'drink'],
   showing: ['clap', 'clap', 'cheer', 'cheer', 'dance', 'wave', 'idle'],
   pause: ['phone', 'phone', 'drink', 'wave', 'happy'],

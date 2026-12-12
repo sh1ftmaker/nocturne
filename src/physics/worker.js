@@ -2,6 +2,7 @@
 // physics substeps. Driven by physics.js; see the protocol there. Everything here is in the physics frame
 // (Z-up) except the pose records sent back, which are already in the game frame.
 import { extractOnnxMetadata, buildModel } from './model.js';
+import { parseMoves, share } from './moves.js';
 import { createWorld, createCharacter, CONTROL_DT, DT, SUBSTEPS, GROUND_GROUPS } from './character.js';
 
 // Pose record per character: previous and current step, each 15 x (pos3, quat4) + root velocity 3, then flags.
@@ -9,6 +10,7 @@ const NB = 15, POSE = NB * 7 + 3, REC = 2 * POSE + 2;
 // Catch-up limit per tick: beyond this the worker falls behind real time instead of stalling.
 const MAX_STEPS_PER_TICK = 4;
 // Down: root below this share of the standing root height. Up again: above UP_FRAC with an upright torso for UP_TIME.
+const MOVERS = 12; // characters of a kind that can play a clip at a time
 const DOWN_FRAC = 0.5, UP_FRAC = 0.85, UP_TIME = 0.3;
 
 let ort = null, world = null;
@@ -57,6 +59,25 @@ async function init(m) {
     info[kind] = kindInfo(model);
   }
   post({ type: 'ready', kinds: info });
+}
+
+// The whole-body clips of a kind (moves.js), fetched when the game asks for them, long after the start.
+async function loadMoves(m) {
+  for (const [kind, f] of Object.entries(m.files)) {
+    const k = kinds[kind];
+    if (!k || k.moves) continue;
+    try {
+      const [model, clips] = await Promise.all([f.model, f.clips].map(async (url) => {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+        return r.arrayBuffer();
+      }));
+      const set = parseMoves(clips, k.model);
+      const session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
+      k.moves = { ...set, session, inName: session.inputNames[0], outName: session.outputNames[0], obs: new Float32Array(MOVERS * set.head.obs) };
+      post({ type: 'moves', kind, list: set.list });
+    } catch (err) { report(err); }
+  }
 }
 
 // Body names, masses and collision geoms in the game frame, for debug drawing and the integrator.
@@ -149,6 +170,11 @@ function applyOp(o) {
       }
       break;
     }
+    case 'move': {
+      const set = kinds[c.kind].moves, clip = set?.clips.get(o.clip);
+      c.move = clip && !c.held && !c.fallen ? { clip, k: 0 } : null;
+      break;
+    }
     case 'steady': c.steady = o.on; break;
     case 'arms': c.setArms(o.to, o.sides); break;
     case 'teleport': c.teleport(o.x, o.y, o.h, o.heading); break;
@@ -168,6 +194,7 @@ async function controlStep() {
   const outs = await Promise.all(kl.map(k => k.live.length
     ? k.session.run({ [k.inName]: new ort.Tensor('float32', k.obs.subarray(0, k.live.length * k.model.obs_dim), [k.live.length, k.model.obs_dim]) })
     : null));
+  for (let j = 0; j < kl.length; j++) if (outs[j]) await playMoves(kl[j], outs[j][kl[j].outName].data);
   const t2 = performance.now();
   for (let j = 0; j < kl.length; j++) {
     const k = kl[j];
@@ -209,6 +236,33 @@ async function controlStep() {
   }
   stats.steps++;
   stats.obs += t1 - t0; stats.infer += t2 - t1; stats.apply += t3 - t2; stats.physics += t4 - t3; stats.total += t4 - t0;
+}
+
+// Those who are playing a clip: the tracker's joint targets in place of the walking controller's, eased in and out.
+// Somebody who is knocked over leaves off, and the walking controller gets them up as always.
+async function playMoves(k, act) {
+  const set = k.moves;
+  if (!set) return;
+  const D = k.model.obs_dim, A = k.model.act_dim, M = set.head.obs, own = M - set.head.tar;
+  const who = [];
+  for (let i = 0; i < k.live.length; i++) {
+    const c = k.live[i], m = c.move;
+    if (!m) continue;
+    if (c.held || c.fallen || c.down || m.k >= m.clip.n) { c.move = null; continue; }
+    if (who.length >= MOVERS) continue;
+    const at = who.length * M;
+    set.obs.set(k.obs.subarray(i * D, i * D + own), at);
+    set.target(m.clip, m.k, set.obs, at + own);
+    who.push(i);
+  }
+  if (!who.length) return;
+  const out = await set.session.run({ [set.inName]: new ort.Tensor('float32', set.obs.subarray(0, who.length * M), [who.length, M]) });
+  const to = out[set.outName].data;
+  for (let n = 0; n < who.length; n++) {
+    const i = who[n], m = k.live[i].move, w = share(m.k, m.clip.n);
+    for (let a = 0; a < A; a++) act[i * A + a] += (to[n * A + a] - act[i * A + a]) * w;
+    m.k++;
+  }
 }
 
 // The guest among the others. The guest's body is one of the crowd's (67 kg, the same controller), so what it
@@ -318,6 +372,7 @@ function report(err) { post({ type: 'error', message: String(err && err.stack ||
 async function handle(m) {
   if (m.buf) spare.push(m.buf);
   if (m.ops) for (const o of m.ops) { try { applyOp(o); } catch (err) { report(err); } }
+  if (m.type === 'loadMoves') { loadMoves(m); return; } // (the steps go on meanwhile)
   if (m.type !== 'go') return;
   let steps = 0;
   if (m.advance) steps = m.advance;

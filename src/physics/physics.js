@@ -28,6 +28,10 @@
 //   phys.arms(id, to, sides)               joint targets for the arms instead of the controller's: right shoulder
 //                                          x y z and elbow, then left (rad, retarget.js readArms); sides 1 right,
 //                                          2 left, 3 both; null gives them back. The legs keep the balance
+//   phys.loadMoves(kinds)                  fetches the whole-body clips (moves.js) of these kinds; about 5.4 MB each
+//   phys.moves[kind]                       once they are there: [{ name, as, seconds }], as: what it is good for
+//   phys.move(id, name)                    play that clip with the whole body from where it stands, balancing; null
+//                                          leaves off. It stops by itself at the end, or when knocked over
 //   spawn(..., hero: true)                 the guest's own body: shoulders through (worker.js HERO)
 //   phys.frame(now) -> state               call once per rendered frame with performance.now(); advances the
 //                                          worker in real time and interpolates between the last two physics steps.
@@ -64,6 +68,7 @@ export const CONTROL_DT = 1 / 30;
 // Worker record layout (worker.js): prev pose (108), cur pose (108), down, gettingUp.
 const POSE = 108, REC = 2 * POSE + 2;
 const HEADING_OFFSET = Math.PI / 2;
+const BODY = { mascot: 'mascot', guest: 'guest178' }; // the trained body of a kind
 
 export async function createPhysics(opts = {}) {
   const base = new URL('../../', import.meta.url);
@@ -99,7 +104,7 @@ export async function createPhysics(opts = {}) {
   const rowOf = new Map();
   out.row = id => { const r = rowOf.get(id); return r === undefined ? -1 : r; };
   // frames that wanted a time before the previous step (early) or after the latest one (late, motion holds)
-  const api = { kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
+  const api = { moves: {}, kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
 
   worker.onmessage = e => {
     const m = e.data;
@@ -111,6 +116,7 @@ export async function createPhysics(opts = {}) {
       const w = waiters.get(m.seq);
       if (w) { waiters.delete(m.seq); w(); }
     } else if (m.type === 'idle') tickPending = false;
+    else if (m.type === 'moves') api.moves[m.kind] = m.list;
     else if (m.type === 'error') console.error('physics worker:', m.message);
   };
 
@@ -184,6 +190,13 @@ export async function createPhysics(opts = {}) {
     /** Kept on its feet, whatever runs into it (a mascot who has hold of the guest). */
     steady(id, on) { if (alive.has(id)) op({ op: 'steady', id, on }); },
     arms(id, to, sides = 3) { if (alive.has(id)) op({ op: 'arms', id, to: to ? to.slice() : null, sides }); },
+    loadMoves(which = Object.keys(kinds)) {
+      const url = (f) => new URL(`assets/physics/${f}`, base).href;
+      const files = {};
+      for (const kind of which) files[kind] = { model: url(`moves_${BODY[kind]}.onnx`), clips: url(`moves_${BODY[kind]}.bin`) };
+      worker.postMessage({ type: 'loadMoves', files });
+    },
+    move(id, clip) { if (alive.has(id)) op({ op: 'move', id, clip }); },
     command(id, { speed = 0, yaw = 0 } = {}) {
       const k = kinds[alive.get(id)];
       if (!k) return;
