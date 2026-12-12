@@ -14,6 +14,8 @@ import { viewFor } from './views.js';
 class Cancelled extends Error {}
 class Refused extends Cancelled {} // the guest shook their head
 const OWNER = 'hold';
+/** m/s: as fast as a mascot's own legs go (physics/bodies.js MASCOT_MAX); no hold takes anybody along faster. */
+export const LEGS = 2.8;
 const MOVE_KEYS = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/;
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const UP = new THREE.Vector3(0, 1, 0);
@@ -236,8 +238,8 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
           const goal = path.points[path.points.length - 1];
           const stop = Math.max(0.3, path.length - to);
           await c.until(() => {
-            const v = typeof speed === 'function' ? speed() : speed;
-            return ctx.mascots.walk(m, goal, Math.min(v, 6), c.dt, stop) || m.stuck > 1.5 || c.no;
+            const v = Math.min(LEGS, typeof speed === 'function' ? speed() : speed);
+            return ctx.mascots.walk(m, goal, v, c.dt, stop) || m.stuck > 1.5 || c.no;
           }, 60);
           m.moving = 0;
           return;
@@ -245,7 +247,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
         let s = from;
         const dir = new THREE.Vector3();
         await c.until(() => {
-          const v = typeof speed === 'function' ? speed() : speed;
+          const v = Math.min(LEGS, typeof speed === 'function' ? speed() : speed);
           s = Math.min(to, s + v * c.dt);
           path.at(s, _v, dir);
           m.pos.set(_v.x, world.ground(_v.x, _v.z, _v.y + 0.5), _v.z);

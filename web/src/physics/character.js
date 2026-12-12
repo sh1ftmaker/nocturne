@@ -196,7 +196,6 @@ export function createCharacter(w, model, characterCollision) {
     impulses: [],         // { link, f }
     fallen: false, upTime: 0, down: false, gettingUp: false,
     fresh: true,          // no previous pose to interpolate from
-    glide: [0, 0],        // m/s, see carry()
     groundTo: 0,          // the height the ground is on its way to
     arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
@@ -226,24 +225,20 @@ export function createCharacter(w, model, characterCollision) {
     const p = pose.get_p(), q = pose.get_q();
     teleport(p.get_x(), p.get_y(), h, calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]));
   }
-  // Before a substep: the ground moves at the glide's speed (a moving walkway) and with what is left of a ground
-  // change, and when that speed changes the whole character gets the change as well: relative to its ground
-  // nothing has happened, so the controller never notices (buildObservation takes it off), while everybody
-  // else meets the speed it really has.
-  const riding = [0, 0, 0];
+  // Before a substep: the ground goes up or down with what is left of a ground change (a step, a slope), and the
+  // whole character with it: relative to its ground nothing has happened, so the controller never notices
+  // (buildObservation takes it off).
+  let riding = 0;
   function carry() {
     let vz = (c.groundTo - ground.h) / DT;
     vz = Math.abs(vz) < 1e-3 ? 0 : Math.max(-LIFT, Math.min(LIFT, vz));
-    const dx = c.glide[0] - riding[0], dy = c.glide[1] - riding[1], dz = vz - riding[2];
-    if (dx || dy || dz) {
-      for (const link of links) {
-        const m = link.getMass();
-        link.addForce(setVec(w.tmp.v, dx * m, dy * m, dz * m), E.F_IMPULSE, true);
-      }
-      riding[0] = c.glide[0]; riding[1] = c.glide[1]; riding[2] = vz;
+    const dz = vz - riding;
+    if (dz) {
+      for (const link of links) link.addForce(setVec(w.tmp.v, 0, 0, dz * link.getMass()), E.F_IMPULSE, true);
+      riding = vz;
     }
-    if (!riding[0] && !riding[1] && !vz) return;
-    ground.h += vz * DT; ground.cx += riding[0] * DT; ground.cy += riding[1] * DT;
+    if (!vz) return;
+    ground.h += vz * DT;
     ground.actor.setKinematicTarget(setTf(w, [ground.cx, ground.cy, ground.h - 0.5], [0, 0, 0, 1]));
   }
   function followGround() {
@@ -304,7 +299,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
     c.pushes.length = 0; c.impulses.length = 0; c.limp = 0;
-    c.glide[0] = c.glide[1] = 0; riding[0] = riding[1] = riding[2] = 0; c.arms = null;
+    riding = 0; c.arms = null;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
   }
@@ -344,7 +339,7 @@ export function createCharacter(w, model, characterCollision) {
     const rootPos = [rpx.get_x(), rpx.get_y(), rpx.get_z()];
     const rootRot = [rqx.get_x(), rqx.get_y(), rqx.get_z(), rqx.get_w()];
     const rv = links[0].getLinearVelocity();
-    const rootVel = [rv.get_x() - riding[0], rv.get_y() - riding[1], rv.get_z() - riding[2]];
+    const rootVel = [rv.get_x(), rv.get_y(), rv.get_z() - riding];
     const ra = links[0].getAngularVelocity();
     const rootAngVel = [ra.get_x(), ra.get_y(), ra.get_z()];
 

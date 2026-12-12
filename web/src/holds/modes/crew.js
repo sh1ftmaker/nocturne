@@ -3,7 +3,7 @@
 // side. The one the hold was started on leads; h.also() brings in the others. A no ends any of them for all
 // (h.no, holds/engine.js).
 import * as THREE from 'three';
-import { carriedQuat } from '../engine.js';
+import { LEGS, carriedQuat } from '../engine.js';
 import { dampAngle, wrapAngle, yawTo } from '../../people/util.js';
 import hug from './hug.js';
 
@@ -229,7 +229,7 @@ export const groupcarry = {
 
     // off they go
     const path = ctx.together.route(m.pos, nook.stand(1.15));
-    const speed = Math.min(4.2, Math.max(h.style.speed, path.length / 24));
+    const speed = Math.min(LEGS, Math.max(h.style.speed, path.length / 24));
     let said = 0, gone = 0, eased = 0;
     await h.herAlong(path, () => {
       eased = Math.min(1, eased + h.dt / 0.8); // not off like a shot with somebody overhead

@@ -3,6 +3,7 @@
 // them down there, or where they are if the guest shakes their head.
 import { yawTo } from '../../people/util.js';
 import { around } from '../embrace.js';
+import { LEGS } from '../engine.js';
 
 // how each grip holds the body: hips in her frame [left, up, ahead], which way the head and chest point,
 // the guest's pose, and what her hands hold (points on the guest); into: her hands go in between the guest's
@@ -71,7 +72,7 @@ export default {
     // across the park
     const goal = nook.stand(1.15);
     const path = ctx.together.route(m.pos, goal);
-    const speed0 = Math.min(7.5, Math.max(style.speed, path.length / 22));
+    const speed0 = Math.min(LEGS - 0.4, Math.max(style.speed, path.length / 22));
     let hurry = 0, said = 0, wriggles = 0, hitch = 0;
     const marks = [0.22, 0.52, 0.8];
     let travelled = 0;
@@ -84,7 +85,7 @@ export default {
         h.say('carry_wriggle');
         // she takes a better grip and steps out
         hitch = h.t + 0.5;
-        hurry = 1.2;
+        hurry = 0.4;
       }
       rig.want.bend = grip.bend + (h.t < hitch ? 0.25 : 0);
       return speed0 + hurry;
