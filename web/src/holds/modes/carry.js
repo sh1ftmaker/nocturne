@@ -65,7 +65,7 @@ export default {
       if (grip.L) rig.L.to(held(grip.L));
       if (grip.neck) guest.arm('R', h.at(grip.neck[0], grip.neck[1] - rig.drop, grip.neck[2])); // an arm round her neck
       // her arms go round the guest's body, not through it (by the armpits her hands are meant to be in there)
-      if (!grip.into) around(rig, guest);
+      if (!grip.into) around(rig, guest, m.actor.body ? 0.03 : undefined); // (a person's sleeves are no plush)
     };
     await h.wait(0.45);
     rig.want.bend = grip.bend;

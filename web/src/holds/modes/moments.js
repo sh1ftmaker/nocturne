@@ -16,6 +16,7 @@ export function handInHand(h, { back = 0.25, side = 0.62 } = {}) {
   const at = new THREE.Vector3();
   const grip = new THREE.Vector3();
   rig.R.curl = 0.8;
+  rig.R.grip = true;
   ctx.player.autopilot = () => at;
   h.tick = () => {
     // the guest is on her right, half a pace behind
