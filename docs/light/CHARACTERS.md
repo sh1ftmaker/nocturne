@@ -65,4 +65,6 @@ One mascot filling most of a 4096 x 2304 picture: 0.6 to 0.8 ms before and after
 themselves: the sheen, the toon pass and the reflections on cloth are gone. Textures: one of 256 px.
 
 A mascot's first sight: 5 to 20 ms (it was some 50): her shaders are compiled (mostly shared: a newcomer brings none)
-and her textures sent to the card, one a frame, before she steps out.
+and her textures sent to the card, one a frame, before she steps out. Pictures over 2048 px are halved
+on the way (Orla and both Erzas came with three or four of 4096 px each): all the mascots' textures together take 0.8 GB
+on the card instead of 1.6.
