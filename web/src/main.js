@@ -179,6 +179,17 @@ async function boot() {
     }
   }
   engine.resize();
+  // The shaders are made while the title's bar still runs: made by the first frame they freeze the page, for seconds where
+  // the browser has not kept them from the last visit (after every change to core/lighting.js, for everybody).
+  if (!params.has('nowarm')) {
+    title.progress(0.99, 'Painting the night');
+    const t = performance.now();
+    try {
+      await Promise.race([(async () => { await ctx.materials?.dressed; await ctx.post?.warm(); })(), new Promise((r) => { setTimeout(r, 30000); })]);
+    } catch (e) { console.warn('[main] shaders ahead of time:', e); }
+    ctx.warmed = Math.round(performance.now() - t);
+  }
+  last = performance.now();
   requestAnimationFrame(frame);
   ctx.enter = enter;
   // debugging: advance frames by hand (the browser pauses rAF while a page is hidden)

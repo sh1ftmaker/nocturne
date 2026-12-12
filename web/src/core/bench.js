@@ -31,7 +31,7 @@ export async function bench(ctx) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:12px;background:#120a24cc;color:#fff;font:15px system-ui;text-align:center';
-  box.textContent = 'Measuring starts in a moment. Leave the phone alone, please.';
+  box.textContent = 'Measuring starts in a moment, and will stutter on purpose. Please leave it alone until it is done.';
   document.body.append(box);
   await wait(12000); // the mascots come in
   const own = engine.render, basic = new THREE.MeshBasicMaterial({ color: 0x8877aa });
