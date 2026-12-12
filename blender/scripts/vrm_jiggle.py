@@ -29,8 +29,11 @@ MODELS = [
 # Model-space spring settings. The runtime multiplies stiffness, gravity and
 # radii by the avatar's scale, so these are tuned on the unscaled file.
 # Gravity stays 0: a pull downward would sag the sculpted rest pose.
-BREAST = dict(stiff=1.5, drag=0.5, hit=0.02)
-BUTT = dict(stiff=1.7, drag=0.55, hit=0.032)
+# Stiffness is a fixed pull in metres per second, not a Hooke spring. 1.5
+# barely leaves rest on a walk (about 5°). These are soft enough that a
+# 2 cm step shows, and a turn does not throw the bone past 30°.
+BREAST = dict(stiff=0.18, drag=0.30, hit=0.02)
+BUTT = dict(stiff=0.24, drag=0.34, hit=0.032)
 
 TORSO_KEYS = ("hips", "spine", "chest", "upperChest", "neck",
               "leftUpperArm", "rightUpperArm", "leftShoulder", "rightShoulder",
