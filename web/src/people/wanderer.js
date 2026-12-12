@@ -155,9 +155,12 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   let lookPoint = null; // what she turns to while paused
   const _p = new THREE.Vector3();
   const _f = new THREE.Vector3();
+  // a watch over every state: wanting to walk and getting nowhere for seconds is being stuck, whatever the state
+  // thinks (it may reset its own count each time it gives up and tries again)
+  const watch = { x: 0, z: 0, t: 0, stuck: 0, tried: false };
 
   function plan() {
-    const from = roam.nearest(m.pos, { walkable: true, main: true });
+    const from = roam.nearest(m.pos, { walkable: true, main: true }) || roam.nearest(m.pos, { main: true, max: 12, maxDy: 2 });
     if (!from) return false;
     for (let tries = 0; tries < 5; tries++) {
       const to = roam.pick(from, recent, def.land);
@@ -192,8 +195,11 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
 
   /** Off the lanes and nothing walkable near: step back onto the nearest lane (only when no one is looking). */
   function rescue() {
-    const n = roam.nearest(m.pos, { maxDy: 6, max: 200, main: true }) || roam.nearest(m.pos, { maxDy: 40, max: 400, main: true });
+    const lead = crew?.leader(m);
+    const at = lead && lead.state !== 'held' ? lead.pos : m.pos; // a follower comes back to the one she walks with
+    const n = roam.nearest(at, { maxDy: 6, max: 200, main: true }) || roam.nearest(at, { maxDy: 40, max: 400, main: true });
     if (!n) return;
+    watch.stuck = 0;
     env.teleport(m, n.p, m.yaw, actor.level > 0);
     actor.resetSprings();
     path = [];
@@ -349,6 +355,8 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   const _along = new THREE.Vector3();
   const _place = new THREE.Vector3();
   const _apart = new THREE.Vector3();
+  let slotCheck = 0, slotOk = true, crawl = 0, crawlT = 0, restUntil = 0;
+  const crawlAt = new THREE.Vector3();
 
   // ---- round the guest with the others (people/crew.js)
   if (crew) {
@@ -374,6 +382,12 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     lastDist = dist;
     const free = !env.busy() && !talk;
     const speed = env.playerSpeed();
+    // out of view she is not animated (modules/mascots.js), so a gesture or a line begun just before would never end and she
+    // would stand there for good: the clocks of both run on here
+    if (!m.root.visible) {
+      if (actor.shot && (actor.shot.left -= dt) <= 0) actor.shot = null;
+      if (actor.speech && (actor.speech.t += dt) > actor.speech.duration + 0.15) actor.speech = null;
+    }
     m.timer -= dt;
     m.barkCooldown -= dt;
     stareCooldown -= dt;
@@ -495,7 +509,8 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         const lead = crew.leader(m);
         if (!lead) { setState('pause', rand(0.3, 1.5)); break; }
         chatIn -= dt;
-        const far = flatDist(m.pos, lead.pos);
+        // (one storey off is far: a stair or a ramp she took on the way leaves her above or below the others)
+        const far = flatDist(m.pos, lead.pos) + Math.max(0, Math.abs(m.pos.y - lead.pos.y) - 0.8) * 8;
         if (path.length) { // catching up by the lanes
           if (far < 6) { path = []; break; }
           if (env.walk(m, path[0].p, 2.4, dt, 0.7)) path.shift();
@@ -504,15 +519,28 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         }
         if (far > 11 || m.stuck > 1.6) {
           m.stuck = 0;
-          const a = roam.nearest(m.pos, { walkable: true, main: true }), b = roam.nearest(lead.pos, { main: true });
+          const a = roam.nearest(m.pos, { walkable: true, main: true }) || roam.nearest(m.pos, { main: true, max: 12, maxDy: 2 }), b = roam.nearest(lead.pos, { main: true });
           path = (a && b && roam.route(a, b, def.land)) || [];
           if (!path.length) { if (actor.level === 0) rescue(); else setState('pause', 2); }
           break;
         }
         crew.beside(m, lead, _along, age);
+        ctx.world.collide?.(_along, 0.5); // her place beside the leader may be in a wall
+        // ... or behind one: a place she cannot walk to from the leader is not hers (a wall between, a pocket on the far side)
+        if ((slotCheck -= dt) <= 0) {
+          slotCheck = 0.5;
+          slotOk = roam.canWalk(lead.pos, _along);
+        }
+        if (!slotOk) crew.behind(m, lead, _along);
         const gap = flatDist(m.pos, _along);
         if (lead.moving > 0.2 ? gap > 0.45 : gap > 1.3) m.catching = true;
         if (gap < (lead.moving > 0.2 ? 0.15 : 0.6)) m.catching = false;
+        // walking and not arriving (the others in her way, pressing her back): she stops trying for a while
+        crawl = m.catching && m.moving > 0.3 && flatDist(m.pos, crawlAt) < 0.12 * Math.max(crawlT, 0.01) ? crawl + dt : 0;
+        crawlT += dt;
+        if (crawlT >= 1) { crawlT = 0; crawlAt.copy(m.pos); }
+        if (crawl > 1.2) { m.catching = false; restUntil = age + 4; crawl = 0; }
+        if (age < restUntil && gap < 3) m.catching = false;
         if (m.catching && !actor.shot) env.walk(m, _along, clamp((lead.moving || 0.5) * 0.9 + gap * 0.8, 0.6, 2.6) * (0.5 + pace * 0.5), dt, 0.1);
         else if (!lead.moving) {
           // standing about together: turned to one another, now and then something to do
@@ -614,6 +642,24 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
       default: // 'return', 'idle' and the like, set by the shared mascot API: carry on roaming from here
         path = [];
         setState('pause', Math.max(1.2, m.timer));
+    }
+
+    // ---- the watch: seconds spent walking (in any state) within 0.8 m of where she was
+    if (Math.hypot(m.pos.x - watch.x, m.pos.z - watch.z) > 0.8 || m.state === 'held') {
+      watch.x = m.pos.x; watch.z = m.pos.z; watch.stuck = 0; watch.tried = false;
+    } else if (m.moving > 0.3 && (m.state === 'travel' || m.state === 'along' || m.state === 'gather' || m.state === 'leave')) {
+      watch.stuck += dt;
+      if (watch.stuck >= 4 && !watch.tried) {
+        // first a try of her own: to the nearest lane node, sliding along what is in the way
+        watch.tried = true;
+        const n = roam.nearest(m.pos, { maxDy: 2, max: 25, walkable: true, tries: 40 }) || roam.nearest(m.pos, { maxDy: 2, max: 14 });
+        path = n ? [n] : [];
+        dest = null;
+        setState('travel');
+      } else if (watch.stuck >= 9) {
+        failures = 0;
+        rescue();
+      }
     }
 
     if (crew && m.state !== 'held' && m.state !== 'talk' && !m.phys?.on) {

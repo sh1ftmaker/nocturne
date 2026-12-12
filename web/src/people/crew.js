@@ -80,14 +80,29 @@ export function createCrew(ctx, env, def, join) {
       const s = side * (1 + 0.18 * Math.sin(t * 0.31 + m.nth * 2.1));
       const a = ahead + 0.35 * Math.sin(t * 0.23 + m.nth * 1.3);
       const sin = Math.sin(lead.yaw), cos = Math.cos(lead.yaw);
-      return out.set(lead.pos.x + cos * s + sin * a, lead.pos.y, lead.pos.z - sin * s + cos * a);
+      out.set(lead.pos.x + cos * s + sin * a, lead.pos.y, lead.pos.z - sin * s + cos * a);
+      // in a narrow place that is in a wall: then she follows behind the leader, in single file
+      if (ctx.world.blocked?.(out, 0.45)) {
+        const back = 1.3 + 0.75 * (m.nth % 3);
+        out.set(lead.pos.x - sin * back, lead.pos.y, lead.pos.z - cos * back);
+      }
+      return out;
+    },
+
+    /** Single file, behind the leader (where the place beside her cannot be walked to). */
+    behind(m, lead, out) {
+      const back = 1.3 + 0.75 * (m.nth % 3), sin = Math.sin(lead.yaw), cos = Math.cos(lead.yaw);
+      out.set(lead.pos.x - sin * back, lead.pos.y, lead.pos.z - cos * back);
+      ctx.world.collide?.(out, 0.5);
+      return out;
     },
 
     /** They do not walk through one another: which way to step aside, as a length in metres (0: nobody close). */
     apart(m, out) {
       out.set(0, 0, 0);
       for (const o of members) {
-        if (o === m || o.state === 'hold' || Math.abs(o.pos.y - m.pos.y) > 1.5) continue;
+        // (the one who leads is not pushed by those who follow her; they give way to her)
+        if (o === m || o.state === 'hold' || Math.abs(o.pos.y - m.pos.y) > 1.5 || crew.leader(o) === m) continue;
         const dx = m.pos.x - o.pos.x, dz = m.pos.z - o.pos.z, d = Math.hypot(dx, dz);
         if (d >= APART) continue;
         const k = (APART - d) / Math.max(d, 0.01);
