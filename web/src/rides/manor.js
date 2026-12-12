@@ -365,7 +365,7 @@ export function createManor(ctx) {
       if (!m) { m = buildManor(); ctx.scene.add(m.root); }
       m.root.visible = true;
       m.doors.forEach((d) => { d.hinge.rotation.y = 0; });
-      ride = { t: 0, z: 3, at: null, holdT: 0, passed: new Set(), skipped: new Set(), done: [false, false, false], skipping: -1, skipT: 0, fired: new Set(), end: 0, session };
+      ride = { t: 0, z: 3, was: 3, at: null, holdT: 0, passed: new Set(), skipped: new Set(), done: [false, false, false], skipping: -1, skipT: 0, fired: new Set(), end: 0, session };
       window.addEventListener('click', onClick);
       session.fade(1, true);
       session.say('The Manor of Maybe', 'Come in. Nothing in here will touch you. Something might make you jump.', 4.5);
@@ -450,6 +450,11 @@ export function createManor(ctx) {
         const d = m.doors[r.skipping];
         const to = v3(d.side * (W / 2), 1.5, d.z).add(BASE).sub(eye).normalize();
         fwd.normalize().lerp(to, smooth(0, 0.8, r.skipT));
+      }
+      if (session.company) { // a pace ahead of you on the carpet
+        const on = dt > 0 ? (r.was - r.z) / dt : 0;
+        r.was = r.z;
+        session.seat(on > 0.15 ? 'walk' : 'stand', v3(0.8, 0, r.z - 1.5).add(BASE), v3(on > 0.15 ? 0 : -0.5, 0, on > 0.15 ? -1 : 0.6), UP, on);
       }
       session.view(eye, fwd.normalize(), UP, 2);
       const i = room();

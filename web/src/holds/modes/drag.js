@@ -1,7 +1,7 @@
 // Drag: she takes the guest's wrist and tows them to her ride, a show or the quest board at her pace. The
 // guest's own legs do the walking (player.autopilot) and the guest's own camera stays, but steering is
 // ignored; pulling back only makes her pull harder, a shake of the head makes her let go. Ends when you are there, and if "there" is a ride, you
-// are on it.
+// are on it, and so is she (modules/rides.js).
 import * as THREE from 'three';
 import { RIDE_OF } from '../director.js';
 
@@ -108,7 +108,7 @@ export default {
     if (goal.ride) {
       h.result.ride = goal.ride;
       // in the front row before you can turn round
-      setTimeout(() => ctx.rides?.board(goal.ride), 50);
+      setTimeout(() => ctx.rides?.board(goal.ride, m.id), 50);
     }
   },
 };

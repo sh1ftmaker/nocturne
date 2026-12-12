@@ -234,6 +234,7 @@ export function createFerris(ctx) {
       ride = { cabin: best, t: 0, theta0: theta, said: new Set(), curtain: false };
       cabins[best].visible = false;
       rig.visible = true;
+      if (session.company) rig.scale.setScalar(1.35);
       curtains.forEach((c) => { c.visible = false; });
       session.say('Delyth Glynn', 'Up we go. Don\'t rock it.', 4);
       session.sfx('bell');
@@ -250,6 +251,12 @@ export function createFerris(ctx) {
       theta = r.theta0 + turn;
       pose(t);
       rig.position.copy(cabins[r.cabin].position);
+      const pivot = cabins[r.cabin].position;
+      if (session.company) { // at the rail beside you, in the roomier cabin
+        rig.position.y += floorY * (1 - rig.scale.y);
+        session.seat('stand', pivot.clone().addScaledVector(UP, floorY).addScaledVector(out, 0.6).addScaledVector(along, 0.85),
+          out.clone().addScaledVector(along, -0.75), UP);
+      }
 
       const once = (key, at, fn) => { if (r.t >= at && !r.said.has(key)) { r.said.add(key); fn(); } };
       once('mid', 12, () => session.say('Delyth Glynn', 'That\'s the whole park under us. The plaza and all five lands.', 4.5));
@@ -262,7 +269,8 @@ export function createFerris(ctx) {
       once('down', RISE + HOLD + 3, () => session.say('Delyth Glynn', 'Going down. That was the best bit.', 4.5));
 
       const atTop = smooth(RISE - 7, RISE, r.t) * (1 - smooth(RISE + HOLD, RISE + HOLD + 7, r.t));
-      const eye = rig.position.clone().addScaledVector(out, 0.3).addScaledVector(UP, floorY + 1.5);
+      const eye = pivot.clone().addScaledVector(out, session.company ? -0.45 : 0.3).addScaledVector(UP, floorY + (session.company ? 1.62 : 1.5));
+      if (session.company) eye.addScaledVector(along, -0.35);
       const pan = atTop * Math.sin((r.t - RISE) * 0.25) * 0.65;
       const fwd = v3().addScaledVector(out, Math.cos(pan)).addScaledVector(along, Math.sin(pan)).setY(lerp(-0.08, -0.26, atTop)).normalize();
       session.view(eye, fwd, UP, atTop * 9);

@@ -249,7 +249,7 @@ const evening = {
       m.yaw = yawTo(m.pos, p);
       await beats(h, scene, lines);
       reward(h, type, scene);
-      setTimeout(() => ctx.rides?.board(RIDES[type]), 50);
+      setTimeout(() => ctx.rides?.board(RIDES[type], m.id), 50);
       return;
     }
     if (stall) {
