@@ -10,7 +10,7 @@
 // 3. Moon. One directional light whose shadow map covers the whole park and is drawn only when the static
 //    scenery changes, so shadows cost one texture lookup per fragment and no extra geometry per frame.
 // 4. Characters. Materials with defines.NK_CHARACTER get wrapped (plush) diffuse, a soft fill from the
-//    viewer's side and a rim, so faces always read.
+//    viewer's side and a fuzzy edge, all in the light of the place (docs/light/CHARACTERS.md).
 //
 // The shader code is added to every built-in lit material when it is compiled (see installHook), after the
 // material's own onBeforeCompile, so modules do not need to know about it.
@@ -34,8 +34,8 @@ const uniforms = {
   uNkAmb: { value: null },
   // x0, z0, 1 / cell, most lights shaded per fragment
   uNkGrid: { value: new THREE.Vector4(GRID.x0, GRID.z0, 1 / GRID.cell, 12) },
-  // rgb fill colour for characters, w rim strength
-  uNkChar: { value: new THREE.Vector4(1.2, 1.06, 1.02, 1.2) },
+  // rgb fill for characters (where the park is bright; it falls with the light), w strength of the fuzzy edge
+  uNkChar: { value: new THREE.Vector4(1.15, 1.06, 1.02, 1) },
   // x bounce strength, y time, z strength of the lands' top fill and haze (rises a little with the camera)
   uNkParams: { value: new THREE.Vector4(1, 0, 1, 0) },
   uNkDynPos: { value: Array.from({ length: DYNAMIC }, () => new THREE.Vector4(0, -100, 0, 1)) },
@@ -83,6 +83,16 @@ float nkFalloff( float d2, float r2 ) {
 `;
 
 const BODY = /* glsl */`
+#ifdef NK_CHARACTER
+  // how bright it is where she stands, for what her metal and gems reflect (people/cloth.js)
+  vec3 nkPlace = vec3( 1.0 );
+  #ifndef NK_CLOTH
+    // something she holds (holds/props.js): her light, without the plush
+    const float nkClo = 0.0, nkMetal = 0.0, nkPileH = 0.5;
+    const vec4 uNkClo = vec4( 0.0 );
+    const vec4 uNkPile = vec4( 1.0 );
+  #endif
+#endif
 #if defined( RE_Direct )
 {
   mat3 nkR = transpose( mat3( viewMatrix ) );
@@ -125,15 +135,26 @@ const BODY = /* glsl */`
       nkL.color = COL * nkFalloff( nkD2, nkR2 ); \\
       NK_APPLY \\
     } }
-  #define NK_DIFFUSE reflectedLight.directDiffuse += saturate( dot( nkN, nkL.direction ) ) * nkL.color * BRDF_Lambert( material.diffuseColor );
   #ifdef NK_CHARACTER
-    // plush: light wraps round the form, no hard terminator, no sparkle. Generated character textures
-    // often carry a metal map, which would leave nothing to light: use the base colour as it is.
-    vec3 nkAlbedo = diffuseColor.rgb * RECIPROCAL_PI;
-    #define NK_APPLY reflectedLight.directDiffuse += saturate( ( dot( nkN, nkL.direction ) + 0.5 ) / 1.5 ) * nkL.color * nkAlbedo;
-    #undef NK_DIFFUSE
-    #define NK_DIFFUSE NK_APPLY
+    // plush: light wraps round the form, no hard terminator, no sparkle. Metal keeps some colour of its own,
+    // since it has only a small room to reflect.
+    material.diffuseColor = diffuseColor.rgb * ( 1.0 - 0.5 * nkMetal );
+    vec3 nkAlbedo = material.diffuseColor * RECIPROCAL_PI;
+    // all the light that comes by, and the part of it that comes through the pile towards the eye
+    vec3 nkCame = vec3( 0.0 ), nkThrough = vec3( 0.0 );
+    nkFloorK = 1.0 - nkLTop.a * 0.6; // (like the floor she stands on)
+    #define NK_DIFFUSE { \
+      reflectedLight.directDiffuse += saturate( ( dot( nkN, nkL.direction ) + 0.45 ) / 1.45 ) * nkL.color * nkAlbedo; \
+      nkCame += nkL.color; \
+      nkThrough += nkL.color * saturate( 0.4 - 0.6 * dot( nkV, nkL.direction ) ); }
+    #if defined( NK_CLOTH ) && defined( USE_METALNESSMAP )
+      #define NK_APPLY { NK_DIFFUSE \
+        if ( nkClo < 0.9 ) reflectedLight.directSpecular += saturate( dot( nkN, nkL.direction ) ) * nkL.color * BRDF_GGX( nkL.direction, nkV, nkN, material ); }
+    #else
+      #define NK_APPLY NK_DIFFUSE
+    #endif
   #else
+    #define NK_DIFFUSE reflectedLight.directDiffuse += saturate( dot( nkN, nkL.direction ) ) * nkL.color * BRDF_Lambert( material.diffuseColor );
     #define NK_APPLY RE_Direct( nkL, nkP, nkN, nkV, nkCN, material, reflectedLight );
   #endif
   #ifdef STANDARD
@@ -218,13 +239,32 @@ const BODY = /* glsl */`
     }
     #endif
     #ifdef NK_CHARACTER
+      // docs/light/CHARACTERS.md. Nothing here is a light of her own: each part scales with what reaches this spot, so
+      // she is dark where the park is dark and takes its colour
+      const vec3 nkLw = vec3( 0.2126, 0.7152, 0.0722 );
       float nkNV = saturate( dot( nkN, nkV ) );
-      // a fill from where the viewer stands, the sky and the bounce on the base colour, and a rim in the
-      // colour of the place
-      vec3 nkFill = uNkChar.rgb * ( 0.35 + 0.65 * nkNV ) + ( irradiance - nkBounce ) * 0.6 + nkBounce;
-      reflectedLight.directDiffuse += nkFill * max( nkAlbedo - material.diffuseColor * RECIPROCAL_PI, vec3( 0.0 ) );
-      reflectedLight.directDiffuse += uNkChar.rgb * ( 0.35 + 0.65 * nkNV ) * material.diffuseColor * RECIPROCAL_PI;
-      reflectedLight.directDiffuse += ( nkBounce * 2.0 + vec3( 0.16, 0.13, 0.3 ) ) * pow( 1.0 - nkNV, 3.0 ) * uNkChar.w * nkAlbedo;
+      vec3 nkNear = nkBounce * 2.0 + nkCame * 0.07 + irradiance * 0.5;
+      float nkNearL = dot( nkNear, nkLw ) + 1e-4;
+      // less from below, less near the ground, less down between the tufts
+      float nkShade = 0.58 + 0.42 * smoothstep( -0.9, 0.4, nkN.y );
+      #ifdef NK_CLOTH
+        nkShade *= mix( 1.0, 0.6 + 0.4 * smoothstep( 0.0, 0.55, vNkB.y * uNkUnit.x ), uNkUnit.y );
+        nkShade *= 0.8 + 0.4 * nkPileH;
+      #endif
+      // coloured lamps keep a little off her own colours, and more off a face: green light, not a green witch
+      vec3 nkGrey = nkAlbedo * ( dot( reflectedLight.directDiffuse, nkLw ) / max( dot( nkAlbedo, nkLw ), 1e-4 ) );
+      reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, nkGrey, 0.12 + 0.26 * uNkClo.w );
+      // ... and the light of lamps at arm's length rolls off, so that white cloth stays cloth
+      reflectedLight.directDiffuse *= ( 0.55 + 0.45 * nkShade ) / ( 1.0 + 0.05 * dot( nkCame, nkLw ) );
+      // the light that comes back off the one who looks at her, in the colour of the place; a face never goes without
+      vec3 nkHue = mix( vec3( 1.0 ), nkNear / nkNearL, 0.4 );
+      vec3 nkFill = uNkChar.rgb * nkHue * ( ( 0.07 + 0.5 * ( 1.0 - exp( - 1.6 * nkNearL ) ) ) * ( 0.3 + 0.7 * nkNV ) + 0.12 * uNkClo.w );
+      irradiance = ( irradiance + nkFill ) * nkShade;
+      // the pile catches what comes from behind and beside her: a soft edge in the colours of those lamps
+      float nkEdge = pow( 1.0 - nkNV, 2.6 ) * uNkChar.w * uNkPile.z * mix( 0.25, uNkClo.z, nkClo ) * ( 0.35 + 1.3 * nkPileH );
+      vec3 nkFur = mix( vec3( dot( nkAlbedo, nkLw ) ), nkAlbedo, 0.7 ) * 0.9 + 0.014;
+      reflectedLight.directDiffuse += ( nkThrough * 0.5 + nkBounce * 1.5 + irradiance * 0.6 ) * nkEdge * nkFur * nkShade;
+      nkPlace = min( nkCame * 0.10 + irradiance * 0.5, vec3( 1.4 ) );
     #endif
   #endif
   #undef NK_APPLY
@@ -504,6 +544,30 @@ export function createLighting({ renderer, scene }) {
       dyn.push(d);
       d.index = i;
       return d;
+    },
+    /** Where most lamp light at a point comes from, for a shadow on the ground: out.x, out.z the way to it, share 0..1
+     *  how one-sided it is (0: all round, or none worth a shadow), rise its height over its distance. The lamps are
+     *  the cell's brightest, as the shader has them. */
+    from(x, y, z, out) {
+      const i = Math.floor((x - GRID.x0) / GRID.cell), j = Math.floor((z - GRID.z0) / GRID.cell);
+      if (i < 0 || j < 0 || i >= GRID.w || j >= GRID.h || !listData) return false;
+      const k = (j * GRID.w + i) * 4, first = cellData[k], n = Math.min(8, cellData[k + 1]);
+      let sx = 0, sy = 0, sz = 0, all = 0;
+      for (let e = first; e < first + n; e++) {
+        const o = e * 8, dx = listData[o] - x, dy = listData[o + 1] - y, dz = listData[o + 2] - z;
+        const d2 = dx * dx + dy * dy + dz * dz, r2 = listData[o + 3] ** 2;
+        if (d2 >= r2) continue;
+        const win = 1 - (d2 / r2) ** 2;
+        const v = (listData[o + 4] * 0.2126 + listData[o + 5] * 0.7152 + listData[o + 6] * 0.0722) * win * win / (d2 + 2), d = Math.sqrt(d2) + 1e-3;
+        all += v; sx += (dx / d) * v; sy += (Math.max(0, dy) / d) * v; sz += (dz / d) * v;
+      }
+      const flat = Math.hypot(sx, sz);
+      if (flat < 1e-4) return false;
+      out.x = sx / flat; out.z = sz / flat;
+      out.rise = sy / flat;
+      // (against what comes from the sky and the walls)
+      out.share = flat / (all + 0.7);
+      return true;
     },
     get count() { return lights.length; },
     /** every fixed light: { x, y, z, color, power (intensity * unit), radius } (read only) */

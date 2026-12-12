@@ -7,21 +7,14 @@
 // model's own metres, so those four are multiplied by the same factor here (otherwise the hair would
 // hang softer and fall through her shoulders at 1.47x).
 //
-// Lighting. Her materials are three-vrm MToon ShaderMaterials, which core/lighting.js cannot patch (its
-// code expects the built-in BRDF). patchMToon() below edits each material's fragment source before the
-// first compile: the same light-grid lookup, fed by the same uniforms (ctx.lights.uniforms), but every
-// lamp goes through MToon's own toon ramp (lit / shade colour), and the bounce map plus a soft fill go
-// into MToon's indirect term. Nothing in core/lighting.js changes.
-//
-// A model with ordinary glTF materials instead gets the same character light as the six and something to
-// reflect (vrmLoad.js dressPBR).
+// Lighting. Whatever materials the file has become the park's plush (vrmLoad.js dressMesh, people/cloth.js).
 //
 // Cost. update() does nothing but timers while she is out of the camera's view; beyond FULL_RANGE she
 // is posed without springs, face or eyes. One of a crew is cheaper still: see LEAN.
 import * as THREE from 'three';
 import { HEIGHT } from './actor.js';
 import { retargetClips } from './vrmRetarget.js';
-import { dressPBR, frame, openVRM, uploadTextures } from './vrmLoad.js';
+import { dressMesh, frame, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { isTouch } from '../core/touch.js';
 
@@ -131,100 +124,6 @@ const _m = new THREE.Matrix4();
 const _frustum = new THREE.Frustum();
 const _sphere = new THREE.Sphere();
 
-// ------------------------------------------------------------------ MToon in Nocturne's light grid
-
-// Gains for lamps, bounce and fill. Lamps: MToon's ramp has no 1/pi (three's Lambert term does), so the
-// same lamp would read about three times hotter on her than on a plush mascot. Fill: tuned by eye beside them.
-export const TOON = { value: new THREE.Vector3(0.3, 1, 0.55) };
-
-/** Adds the park's lamp grid, bounce light and character fill to one three-vrm MToon material. */
-export function patchMToon(material, lights) {
-  if (!material?.isShaderMaterial || material.userData.nkMToon || typeof material.fragmentShader !== 'string') return false;
-  let fs = material.fragmentShader;
-  const ANCHOR = '#include <lights_fragment_maps>';
-  if (!fs.includes(ANCHOR) || !fs.includes('RE_Direct_MToon') || !lights?.uniforms?.uNkList?.value) return false;
-  const u = lights.uniforms;
-  const { w, h } = lights.GRID;
-  const listW = u.uNkList.value.image.width;
-  const shift = Math.round(Math.log2(listW));
-  const dyn = u.uNkDynPos.value.length;
-  const pars = /* glsl */`
-uniform sampler2D uNkCells;
-uniform sampler2D uNkList;
-uniform sampler2D uNkAmb;
-uniform vec4 uNkGrid;
-uniform vec4 uNkChar;
-uniform vec4 uNkParams;
-uniform vec3 uNkToon; // gains: lamps, bounce, fill
-uniform vec4 uNkDynPos[ ${dyn} ];
-uniform vec3 uNkDynCol[ ${dyn} ];
-float nkFalloff( float d2, float r2 ) {
-  float w = d2 / r2;
-  w = saturate( 1.0 - w * w );
-  return w * w / ( d2 + 2.0 );
-}
-`;
-  const body = /* glsl */`
-  { // NOCTURNE light grid (people/vrmActor.js): every lamp through the toon ramp
-    mat3 nkR = transpose( mat3( viewMatrix ) );
-    vec3 nkP = nkR * ( geometryPosition - viewMatrix[ 3 ].xyz );
-    vec3 nkN = nkR * geometryNormal;
-    vec2 nkG = ( nkP.xz - uNkGrid.xy ) * uNkGrid.z;
-    ivec2 nkC = ivec2( floor( nkG ) );
-    IncidentLight nkL;
-    nkL.visible = true;
-    if ( nkC.x >= 0 && nkC.y >= 0 && nkC.x < ${w} && nkC.y < ${h} ) {
-      vec4 nkCell = texelFetch( uNkCells, nkC, 0 );
-      int nkFirst = int( nkCell.r );
-      int nkCount = min( int( nkCell.g ), int( uNkGrid.w ) );
-      for ( int i = 0; i < nkCount; i ++ ) {
-        int e = ( nkFirst + i ) * 2;
-        vec4 nkA = texelFetch( uNkList, ivec2( e & ${listW - 1}, e >> ${shift} ), 0 );
-        vec3 nkD = nkA.xyz - nkP;
-        float nkD2 = dot( nkD, nkD );
-        float nkR2 = nkA.w * nkA.w;
-        if ( nkD2 < nkR2 ) {
-          vec3 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${listW - 1}, e >> ${shift} ), 0 ).rgb;
-          nkL.direction = nkD * inversesqrt( nkD2 );
-          nkL.color = nkB * nkFalloff( nkD2, nkR2 ) * uNkToon.x;
-          RE_Direct_MToon( nkL, nkP, nkN, nkN, nkN, material, 1.0, reflectedLight );
-        }
-      }
-    }
-    for ( int i = 0; i < ${dyn}; i ++ ) {
-      vec3 nkD = uNkDynPos[ i ].xyz - nkP;
-      float nkD2 = dot( nkD, nkD );
-      float nkR2 = uNkDynPos[ i ].w * uNkDynPos[ i ].w;
-      if ( nkD2 < nkR2 ) {
-        nkL.direction = nkD * inversesqrt( nkD2 );
-        nkL.color = uNkDynCol[ i ] * nkFalloff( nkD2, nkR2 ) * uNkToon.x;
-        RE_Direct_MToon( nkL, nkP, nkN, nkN, nkN, material, 1.0, reflectedLight );
-      }
-    }
-    #if defined( RE_IndirectDiffuse )
-      // light bounced off the lit ground nearby, and the same viewer-side fill the plush mascots get,
-      // flattened a little because a toon face should not model like a ball
-      vec3 nkBounce = texture2D( uNkAmb, nkG / vec2( ${w}.0, ${h}.0 ) ).rgb * uNkParams.x;
-      irradiance += nkBounce * ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 ) * uNkToon.y;
-      float nkNV = saturate( dot( geometryNormal, geometryViewDir ) );
-      irradiance += uNkChar.rgb * ( 0.6 + 0.4 * nkNV ) * uNkToon.z;
-    #endif
-  }
-  ${ANCHOR}`;
-  fs = fs
-    // the commented-out include would make core/lighting.js try to patch this shader as a built-in one
-    .replace('// #include <lights_fragment_begin>', '// (three lights_fragment_begin, inlined by three-vrm)')
-    .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${pars}`)
-    .replace(ANCHOR, body)
-    .replace('gl_FragColor = vec4( col, diffuseColor.a );\n  postCorrection();\n}', 'gl_FragColor = vec4( min( col, vec3( 48.0 ) ), diffuseColor.a );\n  postCorrection();\n}');
-  material.fragmentShader = fs;
-  material.uniforms.uNkToon = TOON;
-  for (const k of ['uNkCells', 'uNkList', 'uNkAmb', 'uNkGrid', 'uNkChar', 'uNkParams', 'uNkDynPos', 'uNkDynCol']) material.uniforms[k] = u[k];
-  material.userData.nkMToon = true;
-  material.needsUpdate = true;
-  return true;
-}
-
 // ------------------------------------------------------------------ the actor
 
 export class VrmActor {
@@ -275,8 +174,8 @@ export class VrmActor {
   }
 
   /** opts: { url, motion (a mascot GLB with the 13 clips), armDrop, crew (one of several bodies of this file),
-   *  crown (metres from her soles to the top of her head, if something covers it), fine (names of meshes only worth drawing close up: shell fur) } */
-  async load(world, { url, motion, armDrop = 0, crew = false, fine = [], crown: told = null }) {
+   *  crown (metres from her soles to the top of her head, if something covers it), fine (names of meshes only worth drawing close up: shell fur), cloth (people/cloth.js) } */
+  async load(world, { url, motion, armDrop = 0, crew = false, fine = [], crown: told = null, cloth = {} }) {
     const [{ vrm, pack }, source] = await Promise.all([openVRM(url, crew), motion ? world.load(motion) : null]);
     const known = pack?.known; // an earlier body of the same file has been through all this
     this.vrm = vrm;
@@ -400,20 +299,15 @@ export class VrmActor {
 
     // ---- meshes: one generous culling sphere each (skinned bounds do not follow the pose), park lighting
     const bound = new THREE.Sphere(new THREE.Vector3(0, (crown + floor) / 2, 0), (crown - floor) * 0.85);
-    let patched = 0;
-    let materials = 0;
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.frustumCulled = true;
       o.castShadow = false;
       if (o.isSkinnedMesh) o.boundingSphere = bound.clone();
       else { o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= 2; }
-      for (const m of [].concat(o.material)) {
-        materials++;
-        if (patchMToon(m, this.ctx.lights) || dressPBR(m, this.ctx.renderer)) patched++;
-      }
+      dressMesh(o, this.ctx.renderer, cloth);
     });
-    this.stats.materials = { seen: materials, patched };
+    vrm.materials = null; // (what MToon wanted updated every frame)
     if (pack && !known) await uploadTextures(this.ctx.renderer, model);
     this.lean = pack ? LEAN : null;
 

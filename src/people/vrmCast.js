@@ -32,6 +32,8 @@ const DEFAULTS = {
   takes: ['view', 'nook'], // where a carry ends: a viewpoint, a quiet corner nobody is using
   eager: 5,         // seconds of the guest's company before she has ideas of her own
   fine: [],         // names of meshes drawn only close up (shell fur)
+  // how plush she is, by material name ('*' for all of them): { Outfit: { cloth, nap, fuzz, face } } (people/cloth.js)
+  cloth: {},
   // count: so many bodies of her, as a crew who share one file and one mind (people/crew.js); land: the one they
   // keep to. Their ids are <id>_1, <id>_2 and so on.
   count: 0, land: null,
@@ -73,7 +75,7 @@ const ALL = [
   // one character, two hair builds (hair cards and modelled hair)
   vrm({ ...ERZA, id: 'erza', model: 'assets/vrm/erza.vrm', start: 14 }),
   vrm({ ...ERZA, id: 'erza_sculpted', model: 'assets/vrm/erza-sculpted.vrm', start: 30 }),
-  // seven of her, in the Circuit. Her materials are ordinary glTF ones, not MToon (people/vrmLoad.js dressPBR)
+  // seven of her, in the Circuit.
   vrm({
     id: 'plush', name: 'Plush', title: 'Circuit Crew', age: 25, color: '#ff6fb8',
     model: 'assets/vrm/plush.vrm', words: 'data/vrm/plush.json',

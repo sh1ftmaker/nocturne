@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { buildStandin, buildPoster } from './standin.js';
 import { findSprings, restoreSprings, updateSprings } from './springs.js';
 import { clamp, damp, wrapAngle, webURL } from './util.js';
+import { dressCloth } from './cloth.js';
 
 // Mascot height: 2.15 m plus one foot (the guests are 1.78 m).
 export const HEIGHT = 2.455;
@@ -82,6 +83,10 @@ export class Actor {
     this.holder = holder;
     this.holderY = holder.position.y;
 
+    // metres per unit of her meshes
+    const own = new THREE.Vector3();
+    model.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); own.max(o.geometry.boundingBox.getSize(new THREE.Vector3())); } });
+    const unit = 1.7 / Math.max(own.x, own.y, own.z);
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
@@ -92,12 +97,12 @@ export class Actor {
         o.boundingSphere.radius *= 1.6;
       }
       for (const m of [].concat(o.material)) {
-        // plush shading from core/lighting.js: wrapped light, a fill from the viewer's side and a rim,
-        // so faces read at twilight without glowing
-        if (m.isMeshStandardMaterial && !m.defines?.NK_CHARACTER) {
-          m.defines = { ...m.defines, NK_CHARACTER: '' };
-          m.needsUpdate = true;
-        }
+        // the park's plush (people/cloth.js); her metal map is made up (it would leave nothing to light), and her
+        // face is part of the one texture, so the nap stays shallow
+        if (!m.isMeshStandardMaterial || m.userData.cloth) continue;
+        m.metalnessMap = m.roughnessMap = null;
+        m.metalness = 0; m.roughness = 1;
+        dressCloth(m, { nap: 0.45, face: 0.5, unit, ground: 0 });
       }
     });
 

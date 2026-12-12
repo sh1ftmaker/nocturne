@@ -10,8 +10,7 @@
 import * as THREE from 'three';
 import { bodiesOf } from './vrmCast.js';
 import { createWanderer, roamOf } from './wanderer.js';
-import { setSheen } from './vrmLoad.js';
-import { flatDist, rand, webURL } from './util.js';
+import { flatDist, rand } from './util.js';
 import { isTouch } from '../core/touch.js';
 
 const FETCH = 45;       // metres from their land at which the file is fetched
@@ -44,7 +43,6 @@ export function createCrew(ctx, env, def, join) {
   let roundFor = 0;
   const stood = new THREE.Vector3(); // where the guest stood when they came: the ring keeps to it, not to the guest
   let strayed = 0;
-  let wasLow = null;
   let streets = null;  // people/roam.js
 
   const groups = [];
@@ -152,7 +150,6 @@ export function createCrew(ctx, env, def, join) {
       declined = Math.max(0, declined - dt);
       const low = isTouch() || ctx.post?.quality === 'low';
       crew.lean = low ? 0.6 : 1;
-      if (low !== wasLow) { wasLow = low; setSheen(webURL(def.model), !low); }
       if ((pick -= dt) <= 0) {
         pick = 0.5;
         const p = ctx.player.position;
