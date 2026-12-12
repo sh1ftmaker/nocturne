@@ -570,6 +570,28 @@ export function createLighting({ renderer, scene }) {
       out.share = flat / (all + 0.7);
       return true;
     },
+    /** The one lamp that throws somebody's shadow at a point on the ground: out.x, y, z its place, dark 0..1 how much light
+     *  it takes away. Between two lamps of like strength it is a place between them, so a shadow swings and never jumps. */
+    lampAt(x, y, z, out) {
+      const i = Math.floor((x - GRID.x0) / GRID.cell), j = Math.floor((z - GRID.z0) / GRID.cell);
+      if (i < 0 || j < 0 || i >= GRID.w || j >= GRID.h || !listData) return false;
+      const k = (j * GRID.w + i) * 4, first = cellData[k], n = Math.min(8, cellData[k + 1]);
+      let sx = 0, sy = 0, sz = 0, sw = 0, sv = 0, all = 0;
+      for (let e = first; e < first + n; e++) {
+        const o = e * 8, dx = listData[o] - x, dy = listData[o + 1] - y - 1, dz = listData[o + 2] - z;
+        const d2 = dx * dx + dy * dy + dz * dz, r2 = listData[o + 3] ** 2;
+        if (d2 >= r2) continue;
+        const win = 1 - (d2 / r2) ** 2, high = Math.min(1, Math.max(0, (dy - 0.2) / 1.2)); // (one at chest height throws no shadow on the ground)
+        const v = (listData[o + 4] * 0.2126 + listData[o + 5] * 0.7152 + listData[o + 6] * 0.0722) * win * win / (d2 + 2);
+        all += v;
+        const w = (v * high) ** 3;
+        sx += listData[o] * w; sy += listData[o + 1] * w; sz += listData[o + 2] * w; sv += v * high * w; sw += w;
+      }
+      if (sw < 1e-9) return false;
+      out.x = sx / sw; out.y = sy / sw; out.z = sz / sw;
+      out.dark = Math.min(0.72, 1.25 * (sv / sw / (all + 0.5)) ** 0.7);
+      return true;
+    },
     get count() { return lights.length; },
     /** every fixed light: { x, y, z, color, power (intensity * unit), radius } (read only) */
     get all() { return lights; },

@@ -71,3 +71,15 @@ A mascot's first sight: 5 to 20 ms (it was some 50): her shaders are compiled (m
 and her textures sent to the card, one a frame, before she steps out. Pictures over 2048 px are halved
 on the way (Orla and both Erzas came with three or four of 4096 px each): all the mascots' textures together take 0.8 GB
 on the card instead of 1.6.
+
+## Real shadows on the ground (people/cast.js)
+
+Everybody near the camera (the guest's own figure, mascots, physical guests, the crowd) is drawn once more per frame, flattened onto the ground away from ONE
+lamp, into a picture of the ground seen from above (1024, phone 640; 40 m, phone 28 m across). `modules/post.js` darkens the ground with it, so the lit
+materials need no texture for it (an iPhone's 16 are all taken) and their shader text stays as it is.
+
+- The lamp: `ctx.lights.lampAt()`, a place between the lamps around, weighted by strength cubed: one lamp's shadow nearly everywhere, and it swings to the next
+  one while somebody walks. It follows with 3.5 / s on top of that.
+- Mascots cast with their coarse copy (`people/farbody.js`), at most 16 bodies with a skeleton (phone 8); a crowd type is one draw call.
+- The shadow lies on ground within half a metre of the feet's height; it does not climb walls. Further off, and with `?cast=0`, the soft shape of `people/shade.js` stays.
+- Cost, measured in the crowded court at 1920 x 1080: 0.1 ms of graphics time on the desktop. Not timed on a phone.
