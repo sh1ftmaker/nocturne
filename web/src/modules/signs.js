@@ -1,6 +1,6 @@
 // SIGN marks drawn to canvas in eight styles, and framed BILLBOARD art.
 import * as THREE from 'three';
-import { SCENERY, smaller } from '../core/phone.js';
+import { PHONE, SCENERY, smaller } from '../core/phone.js';
 import { postOf } from '../people/vrmCast.js';
 import { recast } from '../people/recast.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -340,37 +340,64 @@ function doubleFace(w, h, gap) {
   return mergeGeometries([front, back]);
 }
 
-const signs = [];
-let timer = 0;
 let ctxRef = null;
 
+// All signs are painted into a few shared pictures and drawn as one mesh a picture (they were one texture, one
+// material and one draw call each). A sign further off than it can be read folds up in the vertex shader.
+const PAGE = { w: PHONE ? 2048 : 4096, h: PHONE ? 2048 : 4096, pad: 6 };
+function packed(items) {
+  const area = items.reduce((a, q) => a + (q.c.width + PAGE.pad * 2) * (q.c.height + PAGE.pad * 2), 0);
+  const k = Math.min(1, Math.sqrt((PAGE.w * PAGE.h * (PHONE ? 0.8 : 1.6)) / area)); // at most this many pixels in all
+  for (const q of items) { q.pw = Math.max(24, Math.round(q.c.width * k)); q.ph = Math.max(16, Math.round(q.c.height * k)); }
+  const pages = []; let x = 0, y = 0, row = 0, page = null;
+  for (const q of [...items].sort((a, b) => b.ph - a.ph)) {
+    const w = q.pw + PAGE.pad * 2, h = q.ph + PAGE.pad * 2;
+    if (!page || x + w > PAGE.w) { x = 0; y += row; row = 0; }
+    if (!page || y + h > PAGE.h) { page = { list: [], h: 0 }; pages.push(page); x = y = 0; }
+    q.x = x + PAGE.pad; q.y = y + PAGE.pad; x += w; row = Math.max(row, h); page.h = Math.max(page.h, y + h); page.list.push(q);
+  }
+  return pages;
+}
 function buildSigns(ctx, holder) {
-  const textures = new Map();
-  for (const m of ctx.world.marks('SIGN')) {
-    const w = m.props.w || 3, h = m.props.h || 1;
-    const style = STYLES[m.props.style] ? m.props.style : 'gold';
-    const sub = m.props.sub || '';
-    const key = `${style}|${w.toFixed(2)}|${h.toFixed(2)}|${m.id}|${sub}`;
-    let mat = textures.get(key);
-    if (!mat) {
+  const painted = new Map(), W3 = new THREE.Vector3();
+  const put = (pos, yaw, w, h, style, text, sub, gap = 0.08) => {
+    const key = `${style}|${w.toFixed(2)}|${h.toFixed(2)}|${text}|${sub}`;
+    let q = painted.get(key);
+    if (!q) {
       const c = canvasFor(w, h);
-      seed = 7 + m.id.length * 13;
-      STYLES[style](c.getContext('2d'), c.width, c.height, recast(String(m.id)), sub);
-      mat = new THREE.MeshBasicMaterial({
-        map: toTexture(c),
-        color: new THREE.Color().setScalar(GLOW[style]),
-        alphaTest: style === 'banner' ? 0.5 : 0,
-      });
-      textures.set(key, mat);
+      seed = 7 + text.length * 13;
+      STYLES[style](c.getContext('2d'), c.width, c.height, recast(String(text)), sub);
+      painted.set(key, q = { c: smaller(c, 768), glow: GLOW[style], at: [] });
     }
-    const mesh = new THREE.Mesh(doubleFace(w, h, 0.08), mat);
-    mesh.position.copy(m.pos);
-    mesh.rotation.y = m.yaw;
-    mesh.updateMatrix();
-    mesh.matrixAutoUpdate = false;
-    mesh.name = `sign_${m.id}`;
-    holder.add(mesh);
-    signs.push({ mesh, far: Math.min(260, 35 + Math.max(w, h * 2) * 22) });
+    q.at.push({ pos, yaw, w, h, gap, far: Math.min(260, 35 + Math.max(w, h * 2) * 22) });
+  };
+  const marks = ctx.world.marks('SIGN');
+  for (const m of marks) put(m.pos, m.yaw, m.props.w || 3, m.props.h || 1, STYLES[m.props.style] ? m.props.style : 'gold', m.id, m.props.sub || '');
+  // a generated shop writes its own name over the door where the land has not hung a sign there (gen/place.js)
+  for (const s of ctx.buildings?.signs || []) if (!marks.some((m) => m.pos.distanceTo(s.pos) < 3.2)) put(s.pos, s.yaw, s.w, s.h, 'gold', s.text, '', 0.004);
+  for (const page of packed([...painted.values()])) {
+    const c = document.createElement('canvas'); c.width = PAGE.w; c.height = Math.min(PAGE.h, Math.ceil(page.h / 4) * 4);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    const pos = [], uv = [], col = [], at = [], idx = [];
+    for (const q of page.list) {
+      g.drawImage(q.c, q.x - 3, q.y - 3, q.pw + 6, q.ph + 6); // a rim of itself, for the smaller mip levels
+      g.clearRect(q.x, q.y, q.pw, q.ph); g.drawImage(q.c, q.x, q.y, q.pw, q.ph);
+      const u0 = q.x / c.width, u1 = (q.x + q.pw) / c.width, v0 = 1 - (q.y + q.ph) / c.height, v1 = 1 - q.y / c.height;
+      for (const s of q.at) for (const f of [1, -1]) { // readable from both sides
+        const b = pos.length / 3, cs = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+        for (const [x, y, u, v] of [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) { const lx = (x * f * s.w) / 2, lz = f * s.gap; W3.set(lx * cs + lz * sn, (y * s.h) / 2, lz * cs - lx * sn).add(s.pos); pos.push(W3.x, W3.y, W3.z); uv.push(u, v); col.push(q.glow, q.glow, q.glow); at.push(s.pos.x, s.pos.y, s.pos.z, s.far); }
+        idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      }
+      q.c = null;
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const geo = new THREE.BufferGeometry();
+    for (const [k, d, n] of [['position', pos, 3], ['uv', uv, 2], ['color', col, 3], ['aAt', at, 4]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(d, n));
+    geo.setIndex(idx);
+    const mat = new THREE.MeshBasicMaterial({ name: 'sign_boards', map: t, vertexColors: true, alphaTest: 0.5 });
+    mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aAt;').replace('#include <project_vertex>', '#include <project_vertex>\n\tif ( distance( aAt.xyz, cameraPosition ) > aAt.w ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );'); };
+    mat.customProgramCacheKey = () => 'nk-signs';
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'signs_all'; mesh.matrixAutoUpdate = false; holder.add(mesh);
   }
 }
 
@@ -552,12 +579,5 @@ export default {
     try { await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]); } catch { /* system fonts */ }
     buildSigns(ctx, holder);
     buildBillboards(ctx, holder);
-  },
-  update(dt) {
-    timer -= dt;
-    if (timer > 0 || !ctxRef) return;
-    timer = 0.35;
-    const cam = ctxRef.camera.position;
-    for (const s of signs) s.mesh.visible = s.mesh.position.distanceTo(cam) < s.far;
   },
 };

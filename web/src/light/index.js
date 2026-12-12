@@ -178,7 +178,7 @@ function dressExisting(ctx) {
   if (catalog) {
     const Y = new THREE.Vector3(0, 1, 0);
     for (const m of W.marks('BUILDING')) {
-      const entry = catalog[m.id];
+      const entry = ctx.buildings.entryOf?.(m) || catalog[m.id];
       if (!entry?.lights) continue;
       const scale = m.props.scale || 1;
       entry.lights.forEach((p, i) => {

@@ -12,6 +12,7 @@ import { PHONE, SCENERY, capTextures } from '../core/phone.js';
 import { BASE_FOV } from '../core/player.js';
 import { OUT1, IN1, OUT2, lodVariant, setLod } from '../core/lod.js';
 import { initFar } from './far.js';
+import { placeHouses, plots, isHouse } from '../gen/place.js';
 
 const BASE = 'assets/glb/lt/';
 const CELL = 20; // metres: a street block, so buildings behind the camera leave the frustum
@@ -196,7 +197,8 @@ export default {
 
   async init(ctx) {
     ctxRef = ctx;
-    const marks = ctx.world.marks('BUILDING');
+    const all = ctx.world.marks('BUILDING'), made = all.filter((m) => isHouse(m.id)), marks = all.filter((m) => !isHouse(m.id));
+    plots(made);
     let catalog = null;
     try {
       const r = await fetch(`${BASE}catalog.json`, { cache: 'no-cache' });
@@ -205,6 +207,13 @@ export default {
     if (!catalog) { console.warn('[buildings] assets/glb/lt/catalog.json missing: no buildings'); return; }
     ctx.buildings = { catalog };
     initFar(ctx); // the far lands load beside the buildings; nothing waits for them
+    const holder = new THREE.Group();
+    holder.name = 'buildings';
+    ctx.scene.add(holder);
+    if (made.length) {
+      const town = await placeHouses(ctx, made, holder);
+      Object.assign(ctx.buildings, { entryOf: (m) => town.entries.get(m), signs: town.signs, stats: town.stats });
+    }
     if (!marks.length) return;
     // reduced models: optional. Without the list every building is full at every distance, as before.
     let lodCatalog = {};
@@ -222,10 +231,6 @@ export default {
       byName.get(m.id).push(m);
     }
     if (missing.size) console.warn('[buildings] not in the catalogue:', [...missing].join(', '));
-
-    const holder = new THREE.Group();
-    holder.name = 'buildings';
-    ctx.scene.add(holder);
 
     const loader = sharedLoader();
     const anisotropy = Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy());
