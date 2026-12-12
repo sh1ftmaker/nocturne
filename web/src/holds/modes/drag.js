@@ -59,6 +59,7 @@ export default {
     h.say('drag_start');
     guest.setPose('dragged');
     rig.L.curl = 0.8; // fingers closed on the wrist
+    rig.L.grip = true;
     const trail = [m.pos.clone()];
     const behind = new THREE.Vector3().copy(p);
     const grip = new THREE.Vector3();

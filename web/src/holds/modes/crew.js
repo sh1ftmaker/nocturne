@@ -316,6 +316,7 @@ export const hands = {
         _c.set(line.pos.x + cos1 * s1 * BESIDE * 0.6 + sin1 * (0.2 + swing), who.pos.y + 1.12, line.pos.z - sin1 * s1 * BESIDE * 0.6 + cos1 * (0.2 + swing));
       }
       r[mine].curl = 0.7;
+      r[mine].grip = true;
       r[mine].to(_c);
       guest.arm(yours, _c);
       return who;
