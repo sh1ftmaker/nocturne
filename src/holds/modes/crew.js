@@ -11,6 +11,45 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 const _q = new THREE.Quaternion();
 const helpers = (ctx, id) => { const m = ctx.mascots.get(id); return m?.crew ? m.crew.helpers(m) : []; };
 
+// ---------------------------------------------------------------- keeping together
+// With the guest between them they go as one, along a route that is known to be clear: nobody looks for her own
+// way, so nobody is left hanging behind a lamp post with the guest's hand in hers.
+
+/** Of a few places to go, the one with a proper way there that is not far: { goal, path }, or null. */
+function wayTo(ctx, from, next, { tries = 4, near = 60 } = {}) {
+  let best = null;
+  for (let i = 0; i < tries; i++) {
+    const goal = next();
+    if (!goal) break;
+    const path = ctx.together.route(from, goal.stand ? goal.stand(1.15) : goal);
+    if (path.direct || path.length < 3) continue; // no way there on foot
+    if (!best || path.length < best.path.length) best = { goal, path };
+    if (path.length < near) break;
+  }
+  return best;
+}
+
+/** How far to a side (1 left, -1 right) of a point somebody can walk there: one of `steps`, or 0 for nowhere. */
+function besides(ctx, p, yaw, side, steps) {
+  for (const o of steps) {
+    const x = p.x + Math.cos(yaw) * side * o, z = p.z - Math.sin(yaw) * side * o;
+    if (ctx.world.hasFloor && !ctx.world.hasFloor(x, z)) continue;
+    const y = ctx.world.ground(x, z, p.y + 0.3);
+    if (Math.abs(y - p.y) < 0.4 && ctx.together.room(x, y, z, 0.3)) return o;
+  }
+  return 0;
+}
+
+/** Straight there at no more than `speed`: the places given out above are clear, and so is the way between them. */
+function glide(ctx, who, to, speed, dt) {
+  const dx = to.x - who.pos.x, dz = to.z - who.pos.z, d = Math.hypot(dx, dz);
+  const k = d > 1e-4 ? Math.min(1, (speed * dt) / d) : 0;
+  who.pos.x += dx * k; who.pos.z += dz * k;
+  who.pos.y = ctx.world.ground(who.pos.x, who.pos.z, to.y + 0.4);
+  who.stuck = 0;
+  return d * (1 - k);
+}
+
 // ---------------------------------------------------------------- group hug
 // where the others stand, in radians round the guest from the one who hugs (she is at 0), and how far from them:
 // at the guest's sides, so behind the guest stays open, for the camera and as the way out (their hair hides
@@ -45,6 +84,8 @@ function joiner(h, o, rig, angle) {
       // round to her side first, not through the two of them
       slot(1.5, _a);
       ctx.mascots.walk(o, _a, 3.4, dt, 0.25);
+      slot(SNUG, _b);
+      if (!ctx.together.room(_b.x, _b.y, _b.z, 0.2)) return; // a wall there: she looks on
       if (h.seized && (Math.hypot(o.pos.x - _a.x, o.pos.z - _a.z) < 0.45 || t > 5)) { stage = 'in'; from.copy(o.pos); yaw0 = o.yaw; }
       return;
     }
@@ -108,8 +149,13 @@ export const groupcarry = {
   styles: { default: { speed: 2.8 } },
   async run(h) {
     const { m, rig, guest, ctx } = h;
-    const nook = h.opts.to || m.corner?.();
-    if (!nook) return;
+    let there = h.opts.to ? { goal: h.opts.to } : wayTo(ctx, m.pos, () => m.corner?.(), { near: 70 });
+    if (!h.opts.to && !(there?.path.length < 110)) { // every corner is a long way round: somewhere down their own street will do
+      const street = wayTo(ctx, m.pos, () => { const p = m.crew.stroll(m); return p && { stand: () => p }; });
+      if (street && !(there?.path.length < street.path.length)) there = street;
+    }
+    if (!there) { h.result.fled = true; return; }
+    const nook = there.goal;
     const all = helpers(ctx, h.id);
     const back = all[0];
     const rigB = back && h.also(back);
@@ -125,12 +171,38 @@ export const groupcarry = {
     let lifted = 0, down = false;
 
     // those who run alongside, fists in the air
+    const back2 = (d, out) => { // a point d metres back along the way they came
+      out.copy(m.pos);
+      for (let i = trail.length - 1; i >= 0 && d > 0; i--) {
+        const n = out.distanceTo(trail[i]);
+        if (n >= d) { out.lerp(trail[i], d / n); d = 0; } else { d -= n; out.copy(trail[i]); }
+      }
+      return out;
+    };
     const beside = (f, i, dt) => {
+      if (trail.length && h.lifted) {
+        // at her side where there is room, else behind the two of them
+        back2(0.75 - i * 0.4, _a);
+        f.out = (f.out || 0) + (besides(ctx, _a, m.yaw, f.side, [1.45, 1.2]) - (f.out || 0)) * Math.min(1, dt * 4);
+        const inside = f.out > 0.9;
+        if (!inside) back2(APART + 0.95 + i * 0.85, _a);
+        _a.x += Math.cos(m.yaw) * f.side * (inside ? f.out : 0); _a.z -= Math.sin(m.yaw) * f.side * (inside ? f.out : 0);
+        const far = Math.hypot(f.o.pos.x - _a.x, f.o.pos.z - _a.z);
+        const v = THREE.MathUtils.clamp(far * 3 + (m.moving || 0) * 0.9, 0.5, 6.5);
+        const left = glide(ctx, f.o, _a, v, dt);
+        f.o.moving = m.moving || (left > 0.15 ? v : 0);
+        f.o.yaw = dampAngle(f.o.yaw, m.yaw, 6, dt);
+        fists(f, i);
+        return;
+      }
       if (trail.length) rig.local(f.side * 1.45, 0, -0.55 + i * 0.5, _a);
       else _a.set(q0.x + lx0 * f.side * 1.6, f.o.pos.y, q0.z + lz0 * f.side * 1.6); // not in the way of the lift
       const gap = Math.hypot(f.o.pos.x - _a.x, f.o.pos.z - _a.z);
       if (gap > 0.25) ctx.mascots.walk(f.o, _a, THREE.MathUtils.clamp(gap * 2.2 + (m.moving || 0) * 0.7, 1, 5.5), dt, 0.1);
       if (gap < 0.6 || !m.moving) f.o.yaw = dampAngle(f.o.yaw, m.moving ? m.yaw : yawTo(f.o.pos, m.pos), 6, dt);
+      fists(f, i);
+    };
+    const fists = (f, i) => {
       const beat = Math.sin(h.t * 7 + i * 1.7);
       for (const [arm, s] of [[f.rig.L, 1], [f.rig.R, -1]]) {
         f.rig.local(s * 0.34, b.shoulder + b.arm * 0.86 + beat * s * 0.1, 0.16, _a);
@@ -166,7 +238,11 @@ export const groupcarry = {
 
     // one at each end, both facing the way they will go
     const centre = guest.root.position.clone();
-    const yaw = yawTo(centre, m.pos);
+    let yaw = yawTo(centre, m.pos);
+    for (const turn of [0, 0.5, -0.5, 1, -1, 1.57, -1.57]) { // the way there is room for both of them
+      const a = yaw + turn, x = Math.sin(a) * APART * 0.5, z = Math.cos(a) * APART * 0.5;
+      if (ctx.together.room(centre.x + x, m.pos.y, centre.z + z, 0.3) && ctx.together.room(centre.x - x, m.pos.y, centre.z - z, 0.3)) { yaw = a; break; }
+    }
     const ahead = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const fromM = m.pos.clone(), fromB = back.pos.clone(), yM = m.yaw, yB = back.yaw;
     const toM = centre.clone().addScaledVector(ahead, APART * 0.5).setY(m.pos.y), toB = centre.clone().addScaledVector(ahead, -APART * 0.5).setY(back.pos.y);
@@ -214,13 +290,8 @@ export const groupcarry = {
       // the one behind follows in the steps of the one ahead
       if (down) return;
       if (trail[trail.length - 1].distanceTo(m.pos) > 0.12) trail.push(m.pos.clone());
-      let left = APART;
-      _a.copy(m.pos);
-      for (let i = trail.length - 1; i >= 0 && left > 0; i--) {
-        const d = _a.distanceTo(trail[i]);
-        if (d >= left) { _a.lerp(trail[i], left / d); left = 0; } else { left -= d; _a.copy(trail[i]); }
-      }
-      while (trail.length > 40) trail.shift();
+      back2(APART, _a);
+      while (trail.length > 48) trail.shift();
       back.pos.x = _a.x; back.pos.z = _a.z;
       back.pos.y = ctx.world.ground(_a.x, _a.z, _a.y + 0.4);
       back.yaw = dampAngle(back.yaw, yawTo(back.pos, m.pos), 9, dt);
@@ -232,6 +303,7 @@ export const groupcarry = {
 
     // off they go
     const path = ctx.together.route(m.pos, nook.stand(1.15));
+    h.lifted = true;
     const speed = Math.min(LEGS, Math.max(h.style.speed, path.length / 24));
     let said = 0, gone = 0, eased = 0;
     await h.herAlong(path, () => {
@@ -274,6 +346,8 @@ export const groupcarry = {
 
 // ---------------------------------------------------------------- hand in hand
 const BESIDE = 0.74; // metres from the guest's middle to hers
+const WIDTHS = [BESIDE, 0.6, 0.48]; // and closer, where it is narrow
+const FILE = 0.85;   // metres ahead of the guest and behind them, in single file
 export const hands = {
   kind: 'hands',
   lets: true,
@@ -282,58 +356,89 @@ export const hands = {
   styles: { default: { speed: 1.55 } },
   async run(h) {
     const { m, rig, guest, ctx } = h;
-    const goal = h.opts.to || m.crew.stroll(m) || m.corner?.()?.stand(1.15);
-    if (!goal) return;
+    const any = () => m.crew.stroll(m) || m.corner?.()?.stand(1.15);
     const player = ctx.player;
     const p = player.position;
     const got = await h.until(() => h.no || ctx.mascots.walk(m, p, 3, h.dt, 1.0) || m.stuck > 1, 7);
     if (h.no || (!got && Math.hypot(p.x - m.pos.x, p.z - m.pos.z) > 2)) { h.result.fled = true; return; }
     const mate = helpers(ctx, h.id)[0];
     const rig2 = mate ? h.also(mate) : null;
+    // the guest is in the middle: the leader on their left, the other on their right. The three of them are places
+    // on one route, `s` metres along it
+    const way = h.opts.to ? { path: ctx.together.route(p, h.opts.to) } : wayTo(ctx, p, any);
+    const path = way?.path;
+    if (!path || path.direct) { h.result.fled = true; return; }
     h.say('hands_start');
-    // the guest walks in the middle on their own legs: the leader on their left, the other on their right
-    const path = ctx.together.route(p, goal);
-    const line = { pos: p.clone(), yaw: player.heading };
-    const at = new THREE.Vector3();
-    const place = (who, s, dt) => {
-      const sin = Math.sin(line.yaw), cos = Math.cos(line.yaw);
-      _a.set(line.pos.x + cos * s * BESIDE + sin * 0.12, who.pos.y, line.pos.z - sin * s * BESIDE + cos * 0.12);
+    const line = { pos: p.clone(), yaw: player.heading, speed: 0 };
+    const at = new THREE.Vector3(), dir = new THREE.Vector3(), ahead = new THREE.Vector3(), dir2 = new THREE.Vector3();
+    let s = 0;
+    // side: metres beside the guest; along: metres ahead on the route (single file, where there is no room beside them)
+    const trio = [{ who: m, r: rig, side: 1, mine: 'R', yours: 'L' }];
+    if (rig2) trio.push({ who: mate, r: rig2, side: -1, mine: 'L', yours: 'R' });
+    for (const o of trio) Object.assign(o, { out: BESIDE, along: 0, with: false, held: false, file: false, roomy: 0, t: 0 });
+    const place = (o, dt) => {
+      const { who, side } = o;
+      // beside the guest as wide as there is room here and a step further on, hand in hand all the same
+      let room = besides(ctx, line.pos, line.yaw, side, WIDTHS);
+      if (room && line.speed > 0.1) {
+        path.at(Math.min(path.length, s + 0.9), ahead, dir2);
+        ahead.y = ctx.world.ground(ahead.x, ahead.z, ahead.y + 0.5);
+        room = Math.min(room, besides(ctx, ahead, Math.atan2(dir2.x, dir2.z), side, WIDTHS));
+      }
+      if (!room) { o.file = true; o.roomy = 0; } else if ((o.roomy += dt) > 0.5) o.file = false; // not in and out between two posts
+      const file = o.file;
+      const k = Math.min(1, dt * 5);
+      o.out += ((file ? 0 : room) - o.out) * k;
+      o.along += ((file ? side * FILE : 0.12) - o.along) * k;
+      if (!file && Math.abs(o.along - 0.12) < 0.02) o.along = 0.12;
+      const on = s + o.along;
+      if (on > 0 && on < path.length) path.at(on, _a, dir2); else _a.copy(line.pos).addScaledVector(dir2.set(Math.sin(line.yaw), 0, Math.cos(line.yaw)), o.along);
+      _a.x += Math.cos(line.yaw) * side * o.out; _a.z -= Math.sin(line.yaw) * side * o.out;
+      _a.y = line.pos.y;
       const gap = Math.hypot(_a.x - who.pos.x, _a.z - who.pos.z);
-      if (gap > 0.04) ctx.mascots.walk(who, _a, THREE.MathUtils.clamp(gap * 3 + line.speed, 0.4, 4), dt, 0.02);
+      o.t += dt;
+      if (!o.with) { // still coming
+        if (gap > 0.3 && o.t < 2.2) ctx.mascots.walk(who, _a, THREE.MathUtils.clamp(gap * 3, 0.6, 4), dt, 0.02);
+        else o.with = true;
+      }
+      if (o.with) {
+        glide(ctx, who, _a, Math.max(2.5, gap * 6), dt);
+        who.moving = line.speed > 0.1 ? line.speed : gap > 0.15 ? 1 : 0;
+      }
       who.yaw = dampAngle(who.yaw, line.yaw, 8, dt);
-      who.moving = line.speed > 0.1 ? line.speed : gap > 0.15 ? 1 : 0;
       return gap;
     };
-    const clasp = (r, side, mine, yours, who) => {
+    const clasp = (o) => {
       // the joined hands hang between them and a little ahead, clear of her hair, and swing as they walk
+      const { who, r, mine, yours } = o;
       const sin = Math.sin(line.yaw), cos = Math.cos(line.yaw);
-      r.point(`shoulder${mine}`, _c).lerp(guest.point(`shoulder${yours}`, _b), 0.52);
       const swing = line.speed > 0.1 ? Math.sin(h.t * 4.6) * 0.1 : 0;
-      _c.x += sin * (0.2 + swing); _c.z += cos * (0.2 + swing);
-      _c.y = guest.root.position.y + 1.0 + Math.abs(swing) * 0.4;
       if (player.legs?.held) { // limp between them, by the wrists
-        const cos1 = Math.cos(line.yaw), sin1 = Math.sin(line.yaw), s1 = yours === 'L' ? 1 : -1;
-        _c.set(line.pos.x + cos1 * s1 * BESIDE * 0.6 + sin1 * (0.2 + swing), who.pos.y + 1.12, line.pos.z - sin1 * s1 * BESIDE * 0.6 + cos1 * (0.2 + swing));
+        _c.copy(line.pos).lerp(who.pos, 0.6);
+        _c.y = who.pos.y + 1.12;
+      } else {
+        r.point(`shoulder${mine}`, _c).lerp(guest.point(`shoulder${yours}`, _b), 0.52);
+        _c.y = guest.root.position.y + 1.0 + Math.abs(swing) * 0.4;
       }
+      const lead = (o.out / BESIDE) * 0.2 + swing;
+      _c.x += sin * lead; _c.z += cos * lead;
       r[mine].curl = 0.7;
       r[mine].grip = true;
       r[mine].to(_c);
       guest.arm(yours, _c);
-      return who;
     };
-    line.speed = 0;
     player.autopilot = () => at.copy(line.pos);
-    let near = 9, near2 = 9;
     h.tick = (dt) => {
-      near = place(m, 1, dt);
-      if (mate) near2 = place(mate, -1, dt);
-      if (near < 0.35) clasp(rig, 1, 'R', 'L', m);
-      if (mate && near2 < 0.35) clasp(rig2, -1, 'L', 'R', mate);
+      for (const o of trio) {
+        o.gap = place(o, dt);
+        if (o.with && o.gap < 0.5) o.held = true;
+        if (o.held) clasp(o); // and from then on always: where her hand is, the guest's is
+      }
     };
-    await h.until(() => near < 0.2 && (!mate || near2 < 0.2), 3.5);
-    h.limp = mate ? ['left_hand', 'right_hand'] : ['left_hand'];
-    let s = 0, said = 0;
-    const dir = new THREE.Vector3();
+    await h.until(() => trio.every((o) => o.held), 4);
+    h.limp = trio.filter((o) => o.held).map((o) => (o.yours === 'L' ? 'left_hand' : 'right_hand'));
+    if (!h.limp.length) { h.result.fled = true; return; }
+    let said = 0;
     const len = Math.min(path.length, 45);
     await h.until(() => {
       if (h.no || h.struggle.back > 1) { h.no = h.result.no = true; return true; } // pulling back is a no here
@@ -341,13 +446,8 @@ export const hands = {
       const lag = Math.hypot(p.x - line.pos.x, p.z - line.pos.z);
       line.speed += ((lag > 0.9 ? 0.2 : h.style.speed) - line.speed) * Math.min(1, h.dt * 3);
       s += line.speed * h.dt;
-      if (path.direct) {
-        const end = path.points[path.points.length - 1];
-        const d = Math.hypot(end.x - line.pos.x, end.z - line.pos.z);
-        dir.set((end.x - line.pos.x) / (d || 1), 0, (end.z - line.pos.z) / (d || 1));
-        ctx.world.walk?.(line.pos, dir.x * line.speed * h.dt, dir.z * line.speed * h.dt, 0.5);
-        if (d < 0.5) return true;
-      } else { path.at(Math.min(s, path.length), _b, dir); line.pos.set(_b.x, ctx.world.ground(_b.x, _b.z, _b.y + 0.5), _b.z); }
+      path.at(Math.min(s, path.length), _b, dir);
+      line.pos.set(_b.x, ctx.world.ground(_b.x, _b.z, _b.y + 0.5), _b.z);
       if (dir.lengthSq() > 1e-6) line.yaw = dampAngle(line.yaw, Math.atan2(dir.x, dir.z), 4, h.dt);
       if (said < 2 && s > len * [0.3, 0.7][said] && !ctx.together.caption.busy) h.say('hands_mid', { who: said++ && mate ? mate : m });
       return s >= len;
