@@ -12,7 +12,10 @@ void main() {
   float r = aCast.w * 1.9;
   // the quad reaches behind the heels and as far as the shadow does (x across, z along it)
   vAt = vec2( position.x * 2.0 * r, mix( - r, aCast.x + r, position.z + 0.5 ) );
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4( vAt.x, 0.0, vAt.y, 1.0 );
+  vec4 eye = modelViewMatrix * instanceMatrix * vec4( vAt.x, 0.0, vAt.y, 1.0 );
+  // flat, on ground that slopes and is paved: a little towards the eye along the line of sight, so it lies on top
+  eye.xyz *= 1.0 - 0.16 / max( length( eye.xyz ), 1.0 );
+  gl_Position = projectionMatrix * eye;
 }`;
 const FRAG = /* glsl */`
 varying vec2 vAt;
@@ -41,7 +44,6 @@ export function createShade(ctx, most, name) {
   geometry.setAttribute('aCast', cast);
   const mesh = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   }), most);
   mesh.name = name;
   mesh.frustumCulled = false;
@@ -60,11 +62,11 @@ export function createShade(ctx, most, name) {
       if (near > 0.02 && ctx.lights.from?.(x, y + tall * 0.6, z, lamp)) {
         yaw = Math.atan2(-lamp.x, -lamp.z);
         length = Math.min(tall * 1.15, Math.max(0.05, tall / Math.max(0.35, lamp.rise)));
-        dark = 0.85 * lamp.share ** 0.7 * near;
+        dark = Math.min(0.62, 1.15 * lamp.share ** 0.7) * near;
       }
       _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _one);
       mesh.setMatrixAt(i, _m);
-      cast.setXYZW(i, length, dark, 0.86, wide);
+      cast.setXYZW(i, length, dark, 0.9, wide);
     },
     end() { mesh.instanceMatrix.needsUpdate = true; cast.needsUpdate = true; },
   };

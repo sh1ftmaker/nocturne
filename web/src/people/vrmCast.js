@@ -69,6 +69,7 @@ const ERZA = {
   holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
   react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
   rides: ['coaster', 'swingship', 'carousel'],
+  cloth: { 'tripo_mat_01a25232.002': { steel: 0.85 }, 'tripo_mat_01a25232.003': { steel: 0.85 } }, // her armour is painted on
 };
 
 const ALL = [

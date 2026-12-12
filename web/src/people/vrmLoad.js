@@ -90,7 +90,7 @@ export async function compileShaders({ renderer, scene, camera }, root) {
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
   // without this extension nobody can ask whether a shader is done: give them a moment instead
   const askable = !!renderer.getContext().getExtension('KHR_parallel_shader_compile');
-  const ready = [];
+  const ready = [], known = renderer.info.programs.length;
   for (const mesh of meshes(root)) {
     const was = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
@@ -101,7 +101,8 @@ export async function compileShaders({ renderer, scene, camera }, root) {
     await frame();
   }
   const moment = (ms) => new Promise((r) => setTimeout(r, ms));
-  await (askable ? Promise.race([Promise.all(ready), moment(8000)]) : moment(1500));
+  // (they share a handful: after the first few mascots there is nothing left to wait for)
+  if (renderer.info.programs.length > known) await (askable ? Promise.race([Promise.all(ready), moment(8000)]) : moment(1500));
   target.dispose();
 }
 

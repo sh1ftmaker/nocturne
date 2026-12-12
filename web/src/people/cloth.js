@@ -104,7 +104,7 @@ varying vec3 vNkBN;
 uniform sampler2D uNkNap;
 uniform vec4 uNkPile;  // relief, contrast, fuzz, all of it
 uniform vec4 uNkClo;   // how much of this material is cloth, depth of its nap, its fuzz, light a face never goes without
-uniform vec2 uNkUnit;  // metres per unit of the mesh; 1: y is up and 0 is the ground
+uniform vec3 uNkUnit;  // metres per unit of the mesh; 1: y is up and 0 is the ground; how much of the grey is steel
 vec4 nkNapAt( vec2 p, vec2 dx, vec2 dy ) { return textureGrad( uNkNap, p, dx, dy ); }
 `;
 // after the normal is known and before the material is put together
@@ -115,6 +115,12 @@ float nkMetal = 0.0;
   // what the maps call metal, and what they call smooth (gems, glass, lacquer, polished leather), is not cloth
   nkMetal = metalnessFactor;
   nkClo *= ( 1.0 - smoothstep( 0.15, 0.6, nkMetal ) ) * smoothstep( 0.17, 0.36, roughnessFactor );
+#else
+  // a file without such maps, whose armour is painted: its bright greys are the steel (the entry's steel)
+  if ( uNkUnit.z > 0.0 ) {
+    float nkHi = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), nkLo = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
+    nkClo *= 1.0 - uNkUnit.z * smoothstep( 0.05, 0.16, nkHi ) * ( 1.0 - smoothstep( 0.12, 0.3, ( nkHi - nkLo ) / max( nkHi, 1e-3 ) ) );
+  }
 #endif
 float nkPileH = 0.5;
 {
@@ -164,14 +170,15 @@ material.specularF90 *= 1.0 - nkClo;
 material.roughness = max( material.roughness, 0.28 );
 `;
 
-const DEFAULTS = { cloth: 1, nap: 1, fuzz: 1, face: 0, unit: 1, ground: 1 };
+const DEFAULTS = { cloth: 1, nap: 1, fuzz: 1, face: 0, unit: 1, ground: 1, steel: 0 };
 
 /** look: { cloth 0..1 how much of it is cloth, nap 0..2 how deep, fuzz 0..2 soft edge, face 0..1 light it never
- *  goes without, unit metres per unit of the mesh, ground 1 if the mesh stands on y = 0 }. */
+ *  goes without, unit metres per unit of the mesh, ground 1 if the mesh stands on y = 0,
+ *  steel 0..1 for painted armour: its greys are not cloth }. */
 export function dressCloth(material, look = {}) {
   const l = { ...DEFAULTS, ...look };
   NAP.value = napPicture();
-  const own = { uNkClo: { value: new THREE.Vector4(l.cloth, l.nap, l.fuzz, l.face) }, uNkUnit: { value: new THREE.Vector2(l.unit, l.ground) } };
+  const own = { uNkClo: { value: new THREE.Vector4(l.cloth, l.nap, l.fuzz, l.face) }, uNkUnit: { value: new THREE.Vector3(l.unit, l.ground, l.steel) } };
   const before = l.before;
   material.userData.cloth = own.uNkClo.value;
   material.onBeforeCompile = function nkCloth(shader) {
@@ -202,7 +209,7 @@ export function dressCloth(material, look = {}) {
 const KINDS = [
   [/eye|facedetail|lash|brow|mouth|teeth/i, { cloth: 0, nap: 0, fuzz: 0, face: 1 }],
   [/chain|steel|metal|gem|glass/i, { cloth: 0, nap: 0, fuzz: 0 }],
-  [/headskin|face|skin/i, { nap: 0.4, fuzz: 0.8, face: 1 }],
+  [/headskin|face|skin/i, { nap: 0.32, fuzz: 0.8, face: 1 }],
   [/hair/i, { nap: 0.6, fuzz: 1.15, face: 0.3 }],
   [/leather|boot(?!plush)/i, { nap: 0.6, fuzz: 0.7 }],
   [/./, {}],

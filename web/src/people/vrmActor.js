@@ -308,7 +308,7 @@ export class VrmActor {
       dressMesh(o, this.ctx.renderer, cloth);
     });
     vrm.materials = null; // (what MToon wanted updated every frame)
-    if (pack && !known) await uploadTextures(this.ctx.renderer, model);
+    if (!known) await uploadTextures(this.ctx.renderer, model);
     this.lean = pack ? LEAN : null;
 
     // ---- expressions blend instead of switching (a "block" override pops the blink and the mouth)
