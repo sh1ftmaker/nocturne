@@ -9,6 +9,7 @@ Conventions are nk's: Blender metres, +X east, +Y north, +Z up; yaw 0 faces sout
 A local frame made by frame(pos, yaw) has its FRONT toward local -Y and the viewer's right toward local +X.
 """
 import math
+import os
 import random
 
 from mathutils import Matrix, Vector
@@ -995,12 +996,13 @@ def window_bay(M, w, h, z0, curtains=True, chand=None, mullions=False, depth=0.4
 
 
 def arcade_face(a, b, z0, z1, face_yaw, bay=3.2, collide=True, thick=0.8, wall=True, bulbs=True, every=1, spill=False,
-                lite=False, lod=0):
+                lite=False, lod=0, foot=0.5):
     """An arcaded ivory wall from a to b (2D) between z0 and z1, facing face_yaw: lit window bays between
-    marble pilasters, a gold string course, a bulb over each bay. wall=False dresses an existing wall face.
+    marble pilasters, a gold string course, a bulb over each bay. foot: how far the wall goes below z0 (0 for a storey
+    stacked on another, so its panel does not overlap the one below). wall=False dresses an existing wall face.
     lod=1: the bays as window_bay(lod=1) (faces seen only from far off)."""
     if wall:
-        wall_face(a, b, z0 - 0.5, z0 - 0.5, z1, z1, "revue_ivory", thick=thick, collide=collide)
+        wall_face(a, b, z0 - foot, z0 - foot, z1, z1, "revue_ivory", thick=thick, collide=collide)
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     n = max(1, int(L / bay))
     d = V((b[0] - a[0]) / L, (b[1] - a[1]) / L)
@@ -1021,7 +1023,7 @@ def arcade_face(a, b, z0, z1, face_yaw, bay=3.2, collide=True, thick=0.8, wall=T
     if spill and nklight is not None and hasattr(nklight, "window_spill"):
         nklight.window_spill(a, b, z0, count=n, depth=3.0, out=tuple(out.xy), intensity=0.45)
     if wall:
-        nk.occluder(a, b, z0 - 0.5, z1)
+        nk.occluder(a, b, z0 - foot, z1)
 
 
 def barrel_roof(w, d, rise, M, mat=ROOF, ribs=True, bulbs=True, front=True):
@@ -1652,4 +1654,228 @@ def drop_hidden_twins(report="REVUE"):
         b["f"] = [b["f"][i] for i in keep]
         b["s"] = [b["s"][i] for i in keep]
     print(f"{report} hidden twin faces dropped: {sum(len(v) for v in drop.values())} ({tris} triangles)")
+    return tris
+
+
+# ================================================================ export hygiene: no two surfaces in one plane
+def _clip_area(P, Q):
+    """Area of the overlap of two convex 2D polygons (Sutherland-Hodgman); Q is wound either way."""
+    def area(pts):
+        return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    if area(Q) < 0:
+        Q = Q[::-1]
+    out = P if area(P) >= 0 else P[::-1]
+    for i in range(len(Q)):
+        a, b = Q[i], Q[(i + 1) % len(Q)]
+        inp, out = out, []
+        if not inp:
+            break
+        def side(p):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        for j in range(len(inp)):
+            p, q = inp[j], inp[(j + 1) % len(inp)]
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                out.append(p)
+            if (sp >= 0) != (sq >= 0):
+                t = sp / (sp - sq)
+                out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return abs(area(out)) if len(out) >= 3 else 0.0
+
+
+SAME_PIECE = []
+FOUND = []
+
+
+def lift_coplanar(passes=3, **kw):
+    """lift_coplanar_once until nothing lies in another's plane (a lift can bring a piece into the plane of a third)."""
+    total = 0
+    for _ in range(passes):
+        n = _lift_once(**kw)
+        total += n
+        if not n:
+            break
+    return total
+
+
+def _lift_once(lift=0.02, gap=0.008, min_area=0.002, report="REVUE", dry=False):
+    """Z-fighting at the source: wherever two faces of one facing lie in one plane (within `gap`) and really overlap,
+    the smaller connected piece (fewer faces; the later one on a tie) is moved `lift` m along its own normal, so it
+    stands proud of what it lies on. Pieces are connected components of shared vertices, so a trim, carpet, panel or
+    box moves whole, with no crack at its edge, and only once. Static buckets only. Returns the number of pieces lifted."""
+    import collections
+    tris, par = [], {}
+    pieces, parea = {}, {}
+    for key, b in nk._buckets.items():
+        if key[0] is not None or not b["f"]:
+            continue
+        V, F = b["v"], b["f"]
+        p = list(range(len(V)))
+
+        def root(i, p=p):
+            while p[i] != i:
+                p[i] = p[p[i]]
+                i = p[i]
+            return i
+        for f in F:
+            for i in f[1:]:
+                ra, rb = root(f[0]), root(i)
+                if ra != rb:
+                    p[ra] = rb
+        par[key] = p
+        for fi, f in enumerate(F):
+            pc = (key, root(f[0]))
+            pieces[pc] = pieces.get(pc, 0) + 1
+            for i in range(1, len(f) - 1):
+                A, B, C = V[f[0]], V[f[i]], V[f[i + 1]]
+                n = (B - A).cross(C - A)
+                ln = n.length
+                if ln < 1e-9:
+                    continue
+                n = n / ln
+                tris.append((pc, key[1], n, n.dot(A), (A, B, C)))
+                parea[pc] = parea.get(pc, 0.0) + ln / 2
+    bins = collections.defaultdict(list)
+    for ti, t in enumerate(tris):
+        n = t[2]
+        bins[(round(n.x * 100), round(n.y * 100), round(n.z * 100))].append((t[3], ti))
+    victims, under, nbrs = {}, {}, {}
+    for k, lst in bins.items():
+        lst.sort()
+        cl = [lst[0]]
+        for e in lst[1:] + [None]:
+            if e is not None and e[0] - cl[-1][0] <= gap:
+                cl.append(e)
+                continue
+            if len(cl) > 1 and cl[-1][0] - cl[0][0] <= 2 * gap:
+                grid = collections.defaultdict(list)
+                for _d, ti in cl:
+                    pts = tris[ti][4]
+                    for gx in range(int(min(p.x for p in pts) // 2), int(max(p.x for p in pts) // 2) + 1):
+                        for gy in range(int(min(p.y for p in pts) // 2), int(max(p.y for p in pts) // 2) + 1):
+                            grid[(gx, gy)].append(ti)
+                seen = set()
+                for cell in grid.values():
+                    for ia in range(len(cell)):
+                        for ib in range(ia + 1, len(cell)):
+                            ta, tb = cell[ia], cell[ib]
+                            if (ta, tb) in seen:
+                                continue
+                            seen.add((ta, tb))
+                            n = tris[ta][2]
+                            ax = max(range(3), key=lambda i: abs(n[i]))
+                            u, v = [i for i in range(3) if i != ax]
+                            P = [(q[u], q[v]) for q in tris[ta][4]]
+                            Q = [(q[u], q[v]) for q in tris[tb][4]]
+                            if _clip_area(P, Q) * abs(n[ax]) < min_area:
+                                continue
+                            pa, pb = tris[ta][0], tris[tb][0]
+                            FOUND.append((round(_clip_area(P, Q) * abs(n[ax]), 3), tris[ta][1], tris[tb][1], tuple(round(c, 1) for c in tris[ta][4][0]), pa == pb))
+                            if pa == pb:                      # within one piece: nothing to lift, reported for the source
+                                SAME_PIECE.append((round(_clip_area(P, Q) * abs(n[ax]), 2), tris[ta][1], tuple(round(c, 2) for c in tris[ta][4][0])))
+                                continue
+                            rank = lambda c: (-round(parea[c], 2), str(c[0]), c[1])     # one total order: the piece of less area is above
+                            hi_, lo_ = (pa, pb) if rank(pa) > rank(pb) else (pb, pa)
+                            under.setdefault(hi_, set()).add(lo_)
+                            nbrs.setdefault(hi_, set()).add(lo_)
+                            nbrs.setdefault(lo_, set()).add(hi_)
+                            nn = tris[ta][2] if hi_ == pa else tris[tb][2]
+                            ent = victims.setdefault(hi_, {}).setdefault((round(nn.x, 2), round(nn.y, 2), round(nn.z, 2)), [nn, 0.0])
+                            ent[1] += _clip_area(P, Q) * abs(n[ax])
+            cl = [e] if e is not None else []
+    involved = set(nbrs)
+    if dry:
+        return 0
+    # layers: a piece goes above every different-material piece it lies on (a carpet on a floor), and takes a layer
+    # of its own against same-material neighbours (stacked wall panels), working from the largest piece down
+    level = {}
+    for c in sorted(involved, key=lambda c: (-round(parea[c], 2), str(c[0]), c[1])):
+        L = max([level[u] + 1 for u in under.get(c, ()) if u in level and u[0][1] != c[0][1]], default=0)
+        taken = {level[u] for u in nbrs[c] if u in level and u[0][1] == c[0][1]}
+        while L in taken:
+            L += 1
+        level[c] = L
+
+    def lev(c):
+        return level[c]
+    if os.environ.get('REVUE_DBG'):
+        import collections as _c
+        print('LEVELS', sorted(_c.Counter(lev(c) for c in victims).items()))
+        for c in sorted(victims, key=lev, reverse=True)[:6]:
+            print('DEEP', lev(c), c[0][1], round(parea[c], 1), [(u[0][1], round(parea[u], 1), lev(u)) for u in list(under[c])[:4]])
+    moved = set()
+    for (key, rt), n in victims.items():
+        b = nk._buckets[key]
+        p = par[key]
+
+        def root(i, p=p):
+            while p[i] != i:
+                i = p[i]
+            return i
+        done = set()
+        for f in b["f"]:
+            if root(f[0]) == rt:
+                done.update(f)
+        amount = lift * min(lev((key, rt)), 4)
+        chosen, grow = [], []                           # off every plane it lies on at once; a slab with both faces on
+        for nn, _ar in sorted(n.values(), key=lambda e: -e[1]):          # something grows along that axis instead
+            if any(nn.dot(c) < -0.9 for c in chosen):
+                grow.append(next(c for c in chosen if nn.dot(c) < -0.9))
+                chosen = [c for c in chosen if nn.dot(c) >= -0.9]
+            elif not any(nn.dot(g) < -0.9 or nn.dot(g) > 0.9 for g in grow):
+                chosen.append(nn)
+        ctr = sum((b["v"][i] for i in done), Vector((0.0, 0.0, 0.0))) / max(1, len(done))
+        for g in list(grow):                            # a flat card has no slab to grow: it simply stands proud
+            ext = [(b["v"][i] - ctr).dot(g) for i in done]
+            if max(ext) - min(ext) < 0.005:
+                grow.remove(g)
+                chosen.append(g)
+        shift = sum(chosen, Vector((0.0, 0.0, 0.0))) * amount
+        pass
+        for i in done:
+            d_ = shift.copy()
+            for g in grow:
+                d_ += g * (amount if (b["v"][i] - ctr).dot(g) > 0 else -amount)
+            b["v"][i] = b["v"][i] + d_
+        moved.add((key, rt))
+    print(f"{report} coplanar pieces lifted {lift * 100:.0f} cm a layer: {len(moved)}, deepest {max(level.values(), default=0)}")
+    return len(moved)
+
+
+def drop_duplicate_faces(report="REVUE"):
+    """Remove faces that are given twice, same corners and same facing, in one bucket: the post at the joint of two
+    balustrade runs, a box laid twice. The second copy lies exactly on the first (it z-fights with it for ever).
+    Static buckets only. Returns the number of triangles removed."""
+    seen, drop = {}, {}
+    for key, b in nk._buckets.items():
+        if key[0] is not None or not b["f"]:
+            continue
+        V = b["v"]
+        for fi, f in enumerate(b["f"]):
+            if len(f) < 3:
+                continue
+            pk = frozenset((round(V[i][0], 3), round(V[i][1], 3), round(V[i][2], 3)) for i in f)
+            if len(pk) != len(f):
+                continue
+            n = (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]])
+            if n.length < 1e-12:
+                continue
+            k = (key, pk)
+            if k in seen and seen[k].dot(n) > 0:
+                drop.setdefault(key, set()).add(fi)
+            else:
+                seen.setdefault(k, n)
+    tris = 0
+    for key, idx in drop.items():
+        b = nk._buckets[key]
+        keep = [i for i in range(len(b["f"])) if i not in idx]
+        tris += sum(len(b["f"][i]) - 2 for i in idx)
+        if b.get("nkbake_x"):
+            before = [0]
+            for i in range(len(b["f"])):
+                before.append(before[-1] + (0 if i in idx else 1))
+            b["nkbake_x"] = [(before[n0], before[min(n1, len(b["f"]))], r_, c_) for n0, n1, r_, c_ in b["nkbake_x"]]
+        b["f"] = [b["f"][i] for i in keep]
+        b["s"] = [b["s"][i] for i in keep]
+    print(f"{report} duplicate faces dropped: {sum(len(v) for v in drop.values())} ({tris} triangles)")
     return tris

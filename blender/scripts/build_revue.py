@@ -744,7 +744,7 @@ def encore_walk():
         z0 = min(park.base(0, y_a), park.base(0, y_b)) if y_b > SOUTH_Y else SUP
         rp.arcade_face((SEAM_X, y_b), (SEAM_X, y_a), z0, z0 + 5.5, WEST, bay=3.0, thick=0.4, every=1, spill=True)
         rp.arcade_face((SEAM_X, y_b), (SEAM_X, y_a), z0 + 5.5, z0 + 10.0, WEST, bay=3.0, thick=0.4, every=1, collide=False,
-                       lite=True, lod=P["outer_lod"])          # (the storey over the guests' heads: light bays)
+                       lite=True, lod=P["outer_lod"], foot=0.0)          # (the storey over the guests' heads: light bays)
     y = ya - 1.0
     while y > SOUTH_Y + 0.5:
         z = park.base(0, y)
@@ -1392,6 +1392,8 @@ except Exception as e:
     print("REVUE nkbake not configured:", e)
 nk.mat_def("revue_soffit", "#ffe4b8", 0.5, 0.0, "#ffbf6a", P["soffit_glow"])   # under the bloom threshold: the soffit's
                                                                                  # bulb rows read instead of one white slab
+rp.drop_duplicate_faces()     # a face given twice (the post at a rail joint)
+rp.lift_coplanar()           # faces in one plane: the smaller piece stands 2 cm proud
 rp.drop_hidden_twins()        # wall-segment end caps inside the masonry (they exported as invalid meshes)
 nk.export("revue", preview=[
     ((-27.5, -40.0, 6.0), (-60.0, -40.0, 7.0)),        # in at the hub gate, up Marquee Row
