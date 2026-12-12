@@ -86,7 +86,7 @@ export default {
       if (trail.length > 40) trail.shift();
     };
     await h.wait(0.5);
-    const path = ctx.together.route(p, goal.pos);
+    const path = await h.guard(ctx.together.way(p, goal.pos));
     const stop = Math.max(0, path.length - 2.2);
     await h.herAlong(path, () => {
       slow = Math.max(0, slow - h.dt * 0.8);

@@ -16,12 +16,13 @@ const helpers = (ctx, id) => { const m = ctx.mascots.get(id); return m?.crew ? m
 // way, so nobody is left hanging behind a lamp post with the guest's hand in hers.
 
 /** Of a few places to go, the one with a proper way there that is not far: { goal, path }, or null. */
-function wayTo(ctx, from, next, { tries = 4, near = 60 } = {}) {
+async function wayTo(h, from, next, { tries = 4, near = 60 } = {}) {
+  const { ctx } = h;
   let best = null;
   for (let i = 0; i < tries; i++) {
     const goal = next();
     if (!goal) break;
-    const path = ctx.together.route(from, goal.stand ? goal.stand(1.15) : goal);
+    const path = await h.guard(ctx.together.way(from, goal.stand ? goal.stand(1.15) : goal));
     if (path.direct || path.length < 3) continue; // no way there on foot
     if (!best || path.length < best.path.length) best = { goal, path };
     if (path.length < near) break;
@@ -149,9 +150,9 @@ export const groupcarry = {
   styles: { default: { speed: 2.8 } },
   async run(h) {
     const { m, rig, guest, ctx } = h;
-    let there = h.opts.to ? { goal: h.opts.to } : wayTo(ctx, m.pos, () => m.corner?.(), { near: 70 });
+    let there = h.opts.to ? { goal: h.opts.to } : await wayTo(h, m.pos, () => m.corner?.(), { near: 70 });
     if (!h.opts.to && !(there?.path.length < 110)) { // every corner is a long way round: somewhere down their own street will do
-      const street = wayTo(ctx, m.pos, () => { const p = m.crew.stroll(m); return p && { stand: () => p }; });
+      const street = await wayTo(h, m.pos, () => { const p = m.crew.stroll(m); return p && { stand: () => p }; });
       if (street && !(there?.path.length < street.path.length)) there = street;
     }
     if (!there) { h.result.fled = true; return; }
@@ -302,7 +303,8 @@ export const groupcarry = {
     for (const f of friends) f.o.actor.flash?.('joy', 2);
 
     // off they go
-    const path = ctx.together.route(m.pos, nook.stand(1.15));
+    const path = await h.guard(ctx.together.way(m.pos, nook.stand(1.15)));
+    if (!h.opts.to) path.length = Math.min(path.length, 75); // from some decks everything is a long way round: far enough is far enough
     h.lifted = true;
     const speed = Math.min(LEGS, Math.max(h.style.speed, path.length / 24));
     let said = 0, gone = 0, eased = 0;
@@ -365,7 +367,7 @@ export const hands = {
     const rig2 = mate ? h.also(mate) : null;
     // the guest is in the middle: the leader on their left, the other on their right. The three of them are places
     // on one route, `s` metres along it
-    const way = h.opts.to ? { path: ctx.together.route(p, h.opts.to) } : wayTo(ctx, p, any);
+    const way = h.opts.to ? { path: await h.guard(ctx.together.way(p, h.opts.to)) } : await wayTo(h, p, any);
     const path = way?.path;
     if (!path || path.direct) { h.result.fled = true; return; }
     h.say('hands_start');

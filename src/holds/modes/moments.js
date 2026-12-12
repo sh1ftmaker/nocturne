@@ -226,7 +226,7 @@ const evening = {
     // a treat is shared at her stall (the nearest one to her post if the park has moved it)
     const stall = type === 'treat' ? stallFor(ctx, m, data.mascots[m.id].stall) : null;
     const goal = ride ? ride.pos.clone() : stall ? stall.pos.clone() : nook.stand(1.5);
-    const path = ctx.together.route(p, goal);
+    const path = await h.guard(ctx.together.way(p, goal));
     const letGo = handInHand(h);
     const walks = [1, 2, 3].map((i) => lines[`${m.id}_date_walk${i}`]).filter(Boolean);
     let said = 0, pulled = 0;

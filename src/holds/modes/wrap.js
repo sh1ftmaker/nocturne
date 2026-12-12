@@ -62,7 +62,7 @@ export default {
 
     // a walk, you inside
     const ahead = h.at(0, 0, style.walk);
-    const path = ctx.together.route(m.pos, ahead);
+    const path = await h.guard(ctx.together.way(m.pos, ahead));
     let said = 0, outs = 0, early = false;
     const length = Math.min(path.length, style.walk * 1.6);
     const walking = h.herAlong(path, () => {

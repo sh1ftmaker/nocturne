@@ -5,6 +5,7 @@
 // on the card), nearest first, up to BUDGET bytes; what has been left behind goes back to the small one and the card's
 // memory is freed. So a walk round the park costs no more than standing in one place.
 import * as THREE from 'three';
+import { scaledPicture } from './backroom.js';
 
 const MINI = 128;
 const BUDGET = 130e6;
@@ -16,16 +17,7 @@ const kept = new WeakMap(); // bitmap -> what is known of the picture
 const known = new Set();
 export const stats = { full: 0, bytes: 0, up: 0, down: 0 };
 
-const scaled = async (blob, how, max) => {
-  const big = await createImageBitmap(blob, how);
-  const k = max / Math.max(big.width, big.height);
-  if (k >= 1) return big;
-  const small = await createImageBitmap(big, {
-    ...how, resizeWidth: Math.max(1, Math.round(big.width * k)), resizeHeight: Math.max(1, Math.round(big.height * k)), resizeQuality: 'medium',
-  });
-  big.close();
-  return small;
-};
+const scaled = (blob, how, max) => scaledPicture(blob, how, max, 'medium'); // (in a worker: core/backroom.js)
 
 /** The small copy of a picture, remembered with all it takes to get the full one (max pixels) later. */
 export async function picture(blob, how, max) {

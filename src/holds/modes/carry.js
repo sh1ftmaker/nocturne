@@ -74,7 +74,7 @@ export default {
 
     // across the park
     const goal = nook.stand(1.15);
-    const path = ctx.together.route(m.pos, goal);
+    const path = await h.guard(ctx.together.way(m.pos, goal));
     const speed0 = Math.min(LEGS - 0.4, Math.max(style.speed, path.length / 22));
     let hurry = 0, said = 0, wriggles = 0, hitch = 0;
     const marks = [0.22, 0.52, 0.8];

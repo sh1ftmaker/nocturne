@@ -123,8 +123,7 @@ export function createRouter(ctx) {
   function level(x, z, from, most) {
     const w = ctx.world;
     if (!w.ground) return from;
-    if (w.hasFloor && !w.hasFloor(x, z)) return null;
-    const y = w.ground(x, z, from);
+    const y = w.floorAt(x, z, from);
     return Number.isFinite(y) && Math.abs(y - from) <= most ? y : null;
   }
   /** Up or down from one cell to the next (0.2 m at a time: stairs as steep as a walker takes them, no ledges): the height there, or null. */
@@ -153,7 +152,8 @@ export function createRouter(ctx) {
 
   // ------------------------------------------------------------ local grid search
 
-  function gridPath(from, to, r, margin = 24, limit = 60000, CELL = CELLS) {
+  // (a generator, as everything that calls it: it stops now and then, so that a long search can be spread over frames)
+  function* gridPath(from, to, r, margin = 24, limit = 60000, CELL = CELLS) {
     const x0 = Math.min(from.x, to.x) - margin;
     const z0 = Math.min(from.z, to.z) - margin;
     const w = Math.ceil((Math.abs(from.x - to.x) + 2 * margin) / CELL) + 1;
@@ -195,7 +195,7 @@ export function createRouter(ctx) {
       const i = heap.pop();
       if (closed[i]) continue;
       closed[i] = 1;
-      seen++;
+      if (++seen % 24 === 0) yield;
       if (i === goal) { found = true; break; }
       const cx = i % w;
       const cz = Math.floor(i / w);
@@ -229,7 +229,10 @@ export function createRouter(ctx) {
     return [from.clone(), ...out, to.clone()];
   }
 
-  const search = (from, to, margin) => gridPath(from, to, WIDE, margin) || gridPath(from, to, NARROW, margin) || gridPath(from, to, TIGHT, margin);
+  function* search(from, to, margin, limit) {
+    for (const r of [WIDE, NARROW, TIGHT]) { const way = yield* gridPath(from, to, r, margin, limit); if (way) return way; }
+    return null;
+  }
 
   // ------------------------------------------------------------ lane graph
 
@@ -262,8 +265,11 @@ export function createRouter(ctx) {
       p.y = there;
       return flat(p, pt) < 1.6 && !ctx.world.blocked(p, NARROW) ? p : null;
     };
-    const mend = (a, b) => (clearLine(a.p, b.p, NARROW) ? { cost: flat(a.p, b.p), via: null }
-      : flat(a.p, b.p) < 9 && (v => v && { cost: lengthOf(v) * 1.1, via: v })(search(a.p, b.p, 8)));
+    const mend = function* (a, b) {
+      if (clearLine(a.p, b.p, NARROW)) return { cost: flat(a.p, b.p), via: null };
+      const via = flat(a.p, b.p) < 9 && (yield* search(a.p, b.p, 8));
+      return via ? { cost: lengthOf(via) * 1.1, via } : null;
+    };
     for (const [lane, mark] of marks.entries()) {
       yield;
       const path = ctx.world.path?.(mark.id);
@@ -273,21 +279,22 @@ export function createRouter(ctx) {
       let first = null;
       let prev = null;
       for (let i = 0; i < pts.length - (path.closed ? 1 : 0); i++) {
+        yield;
         const sp = stand(pts[i]);
         if (!sp) { prev = null; continue; }
         const n = add(sp, lane);
-        const e = prev && mend(prev, n);
+        const e = prev && (yield* mend(prev, n));
         if (e) join(prev, n, e.cost, e.via);
         if (!first) first = n;
         prev = n;
       }
-      if (path.closed && first && prev && prev !== first) { const e = mend(prev, first); if (e) join(prev, first, e.cost, e.via); }
+      if (path.closed && first && prev && prev !== first) { const e = yield* mend(prev, first); if (e) join(prev, first, e.cost, e.via); }
     }
 
     // short hops between lanes
     let hops = 0;
     for (const a of nodes) {
-      if (++hops % 60 === 0) yield;
+      if (++hops % 8 === 0) yield;
       const cx = Math.floor(a.p.x / LINK);
       const cz = Math.floor(a.p.z / LINK);
       const best = new Map(); // other lane -> nearest node with a clear way
@@ -328,6 +335,7 @@ export function createRouter(ctx) {
       if (n < 2) break;
       let best = null;
       for (let i = 0; i < nodes.length; i += 2) {
+        if (i % 64 === 0) yield;
         for (let j = 1; j < nodes.length; j += 2) {
           const a = nodes[i];
           const b = nodes[j];
@@ -338,7 +346,7 @@ export function createRouter(ctx) {
       }
       if (!best) break;
       tried.push(best, { a: best.b, b: best.a });
-      const via = search(best.a.p, best.b.p, 30);
+      const via = yield* search(best.a.p, best.b.p, 30);
       if (via) join(best.a, best.b, lengthOf(via) * 1.1, via);
     }
     graph = { nodes };
@@ -365,7 +373,7 @@ export function createRouter(ctx) {
   }
 
   /** Reach the lanes from p: the nearest nodes, first one that can be walked to (a straight line, then a search round things). */
-  function enter(at) {
+  function* enter(at) {
     // a mark may stand inside the counter or the rail it belongs to: the way in starts from the nearest open floor
     let p = at;
     if (ctx.world.blocked(at, 0.3)) {
@@ -390,24 +398,25 @@ export function createRouter(ctx) {
     for (const n of pick) if (clearLine(p, n.p, NARROW)) return { node: n, lead: lead([p.clone(), n.p.clone()]) };
     for (const [count, margin] of [[5, 14], [4, 34]]) {
       for (const n of pick.slice(0, count)) {
-        const way = search(p, n.p, margin);
+        const way = yield* search(p, n.p, margin);
         if (way) return { node: n, lead: lead(way) };
       }
     }
     // standing among chairs and counters: a finer grid, a short way, the narrowest body
     for (const n of pick.slice(0, 6)) {
       if (flat(n.p, p) > 14) break;
-      const way = gridPath(p, n.p, TIGHT, 6, 30000, 0.35);
+      const way = yield* gridPath(p, n.p, TIGHT, 6, 30000, 0.35);
       if (way) return { node: n, lead: lead(way) };
     }
     return null;
   }
 
-  function lanePath(from, to) {
-    if (!graph) buildGraph();
+  function* lanePath(from, to) {
+    if (!building) building = buildSteps();
+    while (!graph) { building.next(); yield; } // (wherever warm() has got to)
     if (!graph.nodes.length) return null;
-    const a = enter(from);
-    const b = enter(to);
+    const a = yield* enter(from);
+    const b = yield* enter(to);
     if (!a || !b) return null;
     const { nodes } = graph;
     const g = new Float32Array(nodes.length).fill(Infinity);
@@ -525,31 +534,43 @@ export function createRouter(ctx) {
     };
   }
 
+  function* finding(from, to) {
+    let pts = null;
+    if (flat(from, to) < 26 && Math.abs(from.y - to.y) < 1) pts = yield* search(from, to, 16);
+    if (!pts) pts = yield* lanePath(from, to);
+    if (!pts) pts = yield* search(from, to, 60, 12000);
+    const direct = !pts;
+    if (direct) {
+      console.warn('[route] no walking route, going straight');
+      pts = [from.clone(), to.clone()];
+    }
+    yield;
+    const path = measure(settle(smooth(resample(shortcut(pts, 9)))));
+    path.direct = direct;
+    return path;
+  }
+
   return {
     free,
     ground,
     clearLine,
-    /** A walk from `from` to `to` ({points, length, at}). Straight if nothing better can be found. */
-    find(from, to) {
-      let pts = null;
-      if (flat(from, to) < 26 && Math.abs(from.y - to.y) < 1) pts = search(from, to, 16);
-      if (!pts) pts = lanePath(from, to);
-      if (!pts) pts = search(from, to, 60);
-      let direct = false;
-      if (!pts) {
-        console.warn('[route] no walking route, going straight');
-        pts = [from.clone(), to.clone()];
-        direct = true;
+    /** A walk from `from` to `to` ({points, length, at}). Straight if nothing better can be found. All at once: for
+     *  anything that happens in the open use way(). */
+    find(from, to) { const steps = finding(from, to); let r; do r = steps.next(); while (!r.done); return r.value; },
+    /** The same, some milliseconds a frame: a promise of it. */
+    async way(from, to) {
+      const steps = finding(from, to);
+      for (;;) {
+        const end = performance.now() + 4;
+        while (performance.now() < end) { const r = steps.next(); if (r.done) return r.value; }
+        await new Promise((r) => setTimeout(r, 8));
       }
-      const path = measure(settle(smooth(resample(shortcut(pts, 9)))));
-      path.direct = direct;
-      return path;
     },
     /** Read the water now, while its triangles are in memory (a phone lets go of some of them later). */
     readWater,
     warm,
     /** Debugging (the park's console): the lane graph and the way into it from a point. */
-    debug: () => { buildGraph(); return { graph, enter, search, gridPath, clearLine, free }; },
+    debug: () => { buildGraph(); return { graph, clearLine, free }; },
     reset() { water = null; graph = null; building = null; },
   };
 }
