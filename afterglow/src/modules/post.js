@@ -17,8 +17,8 @@ import { bakedUniforms } from '../light/baked.js';
 import { CARE, PHONE } from '../core/phone.js';
 
 const QUALITY = {
-  high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, ao: 0.9, air: 10, taps: 2, label: 'High' },
-  medium: { ratio: 1.25, samples: 4, lights: 8, ssr: 16, grow: 1.46, shadow: 4096, bloom: 6, ao: 0.9, air: 7, taps: 2, label: 'Medium' },
+  high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, ao: 0.9, aoSize: 2, air: 10, taps: 2, label: 'High' },
+  medium: { ratio: 1.25, samples: 4, lights: 8, ssr: 16, grow: 1.46, shadow: 4096, bloom: 6, ao: 0.9, aoSize: 3, air: 7, haze: true, taps: 2, label: 'Medium' },
   low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, ao: 0, air: 5, haze: true, taps: 1, label: 'Low' },
 };
 const DEFAULT = 'medium';
@@ -192,7 +192,7 @@ void main() {
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }`;
 
-// the haze alone at a quarter of the size, for phones: a sixteenth of the work, and haze has no edges of its own
+// the haze alone at a quarter of the size (all but High): a sixteenth of the work, and haze has no edges of its own
 const HAZE = /* glsl */`
 uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform vec3 uCamPos;
 uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
@@ -202,7 +202,7 @@ void main() {
   vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).r * 2.0 - 1.0, 1.0);
   gl_FragColor = vec4(lampAir((uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz), 1.0);
 }`;
-// contact shade at half size, from the depth alone: eight looks round each point, then a 4x4 blur that stops at edges
+// contact shade at half size (a third on Medium), from the depth alone: eight looks round each point, then a 4x4 blur that stops at edges
 const AO = /* glsl */`
 uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale;
 varying vec2 vUv;
@@ -374,7 +374,8 @@ function build() {
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   sceneRT = target(width, height, { samples: q.samples, depthBuffer: true, depthTexture: depth });
   resolveRT = target(width, height);
-  aoRT = q.ao ? target(width >> 1, height >> 1) : null; aoRT2 = q.ao ? target(width >> 1, height >> 1) : null;
+  const aw = Math.round(width / (q.aoSize || 2)), ah = Math.round(height / (q.aoSize || 2));
+  aoRT = q.ao ? target(aw, ah) : null; aoRT2 = q.ao ? target(aw, ah) : null;
   hazeRT = q.haze ? target(width >> 2, height >> 2) : null; ru.uHaze.value = q.haze ? 1 : 0; if (!q.haze) ru.tHaze.value = black;
   resolve.material.uniforms.uAo.value = q.ao; resolve.material.uniforms.uAir.value.x = q.air;
   if (bakedUniforms.uNkBake.value.x) bakedUniforms.uNkBake.value.x = q.taps; else bakedUniforms.uNkBake.want = q.taps;
@@ -608,7 +609,8 @@ function adapt() {
     if (load > a.before * 0.93) { scale = Math.min(1, scale + 0.15); a.hold = a.vain; a.vain = Math.min(3600, a.vain * 4); a.before = 0; a.warm = 2; build(); return; }
     a.before = 0;
   }
-  const slow = gpu.ms ? gpu.ms > 14.5 : frame > 19.5;
+  // (the timer alone does not say it: a chip with time to spare clocks itself down and fills the frame all the same)
+  const slow = gpu.ms ? gpu.ms > 14.5 && frame > 17.8 : frame > 19.5;
   const fast = gpu.ms ? gpu.ms < 8.5 && frame < 17.5 : frame < 17.6;
   a.over = slow ? a.over + 1 : 0;
   a.under = fast ? a.under + 1 : 0;
@@ -665,6 +667,12 @@ export default {
       get quality() { return level; },
       get gpuMs() { return gpu.ms; },
       get scale() { return scale; },
+      /** Makes the shaders of everything in the scene without holding up the page; resolves when the card has them. */
+      warm() {
+        const { renderer, scene, camera } = ctx, was = renderer.getRenderTarget();
+        renderer.setRenderTarget(sceneRT); // (a program depends on what it draws into)
+        try { return renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(was); }
+      },
       set scale(v) { if (v !== scale) { scale = v; build(); } },
       set bare(v) { bare = !!v; }, // the scene alone, without what comes after it (core/bench.js)
       get size() { return [width, height]; },
