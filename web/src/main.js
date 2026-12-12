@@ -110,6 +110,8 @@ async function boot() {
     bus.emit('park:ready', {});
     ctx.ui.captureMouse();
     ctx.ui.showHint();
+    // what does this device wait for? Only where the answer can go (tools/phone/serve.mjs)
+    if (params.has('bench') && window.__probe) import('./core/bench.js').then((m) => m.bench(ctx));
   }
 
   // ---------------------------------------------------------- loop
@@ -124,7 +126,7 @@ async function boot() {
     requestAnimationFrame(frame);
     tick(now);
   }
-  const probe = window.__probe; // frame times by part, only on a device that asked for it (core/telemetry.js)
+  const probe = window.__probe; // frame times by part, only in the copy served by tools/phone/serve.mjs
   function tick(now) {
     probe?.frame();
     const real = (now - last) / 1000;

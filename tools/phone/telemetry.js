@@ -1,25 +1,7 @@
-// What happens on somebody's own phone: errors, frame times, memory, and a sign of life, sent to the address in their
-// own link. A plain script before everything else, so that it also sees a start that fails.
-//
-// Off for everybody who has not opened a ?telemetry=<https address> link on this device and said yes. The device then
-// remembers it (?telemetry=off forgets). Nothing about the person is sent: the browser's name, the screen, the graphics
-// card, where in the park, and what went wrong.
+// What happens on a real phone: errors, frame times, memory, and a sign of life. A plain script before everything else,
+// so that it also sees a start that fails. tools/phone/serve.mjs puts it into the page it serves and takes what it
+// sends; the published park has none of it.
 (() => {
-  const KEY = 'nk-telemetry', params = new URLSearchParams(location.search), asked = params.get('telemetry');
-  const store = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch { /* private window */ } } };
-  let to = store.get();
-  if (asked !== null) {
-    params.delete('telemetry');
-    const rest = params.toString();
-    history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
-    if (!/^https:\/\//.test(asked)) store.set(to = null);
-    else if (asked !== to) {
-      const yes = confirm(`Send errors and frame times from this device to ${new URL(asked).host} whenever you visit?\n\nTurn it off with ?telemetry=off`);
-      store.set(to = yes ? asked : null);
-    }
-  }
-  if (!to) return;
-
   const id = Math.random().toString(36).slice(2, 10), EVERY = 4000, now = () => performance.now();
   let n = 0, events = [];
   const texts = new Map(); // the same message is sent once, then counted
@@ -41,6 +23,7 @@
   let gaps = [], steps = [], parts = {}, slow = [], laps = null, from = 0, mark = 0, before = 0, gap = 0;
   const round = (v) => Math.round(v * 100) / 100;
   window.__probe = {
+    tell: (kind, what) => say(kind, what),
     frame() { const t = now(); gap = before ? t - before : 0; before = from = mark = t; laps = {}; },
     lap(name) { const t = now(), d = t - mark; mark = t; laps[name] = (laps[name] || 0) + d; },
     done() {
@@ -98,8 +81,7 @@
       body.slow = slow.sort((a, b) => b.gap - a.gap).slice(0, 8);
     }
     gaps = []; steps = []; parts = {}; slow = [];
-    // (no-cors: the answer is of no interest, and nothing else needs to be allowed)
-    try { fetch(to, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: why !== 'beat', body: JSON.stringify(body) }).catch(() => {}); } catch { /* no net */ }
+    try { fetch('telemetry', { method: 'POST', keepalive: why !== 'beat', body: JSON.stringify(body) }).catch(() => {}); } catch { /* no net */ }
   }
   send('open');
   setInterval(() => { if (!document.hidden) send('beat'); }, EVERY);

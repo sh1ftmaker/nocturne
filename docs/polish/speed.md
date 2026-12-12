@@ -82,6 +82,8 @@ Left: first use of a texture or shader (5-8 ms each, several at once make one fr
   clean-up every 4 s; the shadow scan twice a second) are spread over frames.
 
 ## Numbers from a real device
-`core/telemetry.js` sends errors, frame times by part of the frame, slow frames with what took the time, and what the graphics card holds, every 4 s.
-Only from a device on which a `?telemetry=<https address>` link was opened and agreed to (`?telemetry=off` ends it); `window.__probe` does not exist
-elsewhere. The address is in the link, not in the code. A visit that ends without `closed` or `hidden` was killed, crashed or lost its net.
+`node tools/phone/serve.mjs --port <n>` serves web/ with `tools/phone/telemetry.js` in the page and writes down what it sends every 4 s: errors, frame
+times by part of the frame, slow frames with what took the time, what the graphics card holds. Open it on the phone through the terminal's proxy
+(`https://terminal.sels.tech/lp/<n>/`; same origin, behind the login); `?bench` also times the park without one thing after another
+(`core/bench.js`, a minute and a half). `node tools/phone/read.mjs [visit|last]` reads it. A visit that ends without `closed` or `hidden` was killed,
+crashed or lost its net. The published park has no telemetry.
