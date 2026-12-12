@@ -584,9 +584,10 @@ export default {
       m.feel?.(dt, dist); // her face (a VRM: people/vrmFeel.js)
       // hook: a physical body faces where its pelvis does. Not in a hold: that places the guest by her heading, and every
       // knock to her pelvis would swing them round her
-      m.root.rotation.y = m.phys?.on && !m.phys.pending && m.state !== 'hold' && m.state !== 'held' ? m.phys.yaw : m.yaw;
+      if (m.riding) m.root.rotation.set(0, m.yaw, 0); // posed upright; modules/rides.js then sits her in the car
+      else m.root.rotation.y = m.phys?.on && !m.phys.pending && m.state !== 'hold' && m.state !== 'held' ? m.phys.yaw : m.yaw;
       const camDist = flatDist(ctx.camera.position, m.pos);
-      const visible = camDist < 150 && worthDrawing(m) && !(riding && follower === m);
+      const visible = camDist < 150 && worthDrawing(m) && (!(riding && follower === m) || !!m.riding);
       m.root.visible = visible;
       farBody(m.root, camDist, ctx.world.vis.lod?.scale, m.crew ? m.crew.lean : 0); // from 14 m on a coarse copy: a seventh of her triangles
       if (visible && dist < nearestDist && Math.abs(m.pos.y - p.y) < 3) { nearest = m; nearestDist = dist; }

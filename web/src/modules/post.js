@@ -52,6 +52,7 @@ vec3 worldAt(vec2 uv, float d) {
 vec2 parkUv(vec2 xz) { return (xz - uPark.xy) * uPark.zw; }
 
 vec3 fog(vec3 col, vec3 P) {
+  if (uCamPos.y < -100.0) return col; // the manor's rooms, far below the park: the fog has no end down there
   vec3 d = P - uCamPos;
   float L = length(d);
   float b = uFog.y, py = max(P.y, -12.0);

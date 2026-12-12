@@ -207,6 +207,12 @@ export function createBoat(ctx) {
       const tan = course.tangent(r.s + 2);
       const eye = boats[0].position.clone().add(v3(0, 1.3, 0)).addScaledVector(course.tangent(r.s), -len * 0.18);
       const fwd = tan.setY(-0.04).normalize();
+      if (session.company) { // on the thwart ahead of yours, facing you; the course stays in sight beside her
+        const b = boats[0], on = v3(0, 0, 1).applyQuaternion(b.quaternion), side = v3(1, 0, 0).applyQuaternion(b.quaternion);
+        const at = b.position.clone().addScaledVector(UP, 0.58).addScaledVector(on, 0.82 - len * 0.18).addScaledVector(side, 0.2);
+        eye.addScaledVector(on, -0.5).addScaledVector(side, -0.15);
+        session.seat('sit', at, v3().subVectors(eye, at).setY(0), UP);
+      }
       session.view(eye, fwd, UP, 0);
       flies.position.set(eye.x, boats[0].position.y, eye.z);
       flies.rotation.y = Math.sin(r.t * 0.13) * 0.5 + Math.atan2(fwd.x, fwd.z);

@@ -166,6 +166,11 @@ export function createSwingShip(ctx) {
       const side = axis;
       const fwd = longDir.clone().negate().addScaledVector(side, 0.18).setY(-0.1).normalize().applyQuaternion(q);
       const up = v3(0, 1, 0).applyQuaternion(q);
+      if (session.company) { // on the bench with you, across the middle of it
+        const on = longDir.clone().negate().applyQuaternion(q);
+        session.seat('sit', eye.clone().addScaledVector(on, 0.6).addScaledVector(up, -0.83).addScaledVector(axis, 0.8), on, up);
+        eye.addScaledVector(on, 0.3);
+      }
       session.view(eye, fwd, up, amp * 11);
       session.hud(`${Math.round((Math.abs(angle) * 180) / Math.PI)}° swing`, r.t / DURATION);
       return r.t >= DURATION;

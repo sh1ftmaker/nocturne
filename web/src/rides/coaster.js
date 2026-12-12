@@ -371,6 +371,11 @@ export function createCoaster(ctx) {
       if (!r.up) r.up = want.clone();
       else if (r.up.lerp(want, Math.min(1, dt * 9)).lengthSq() > 1e-6) r.up.normalize();
       else r.up.copy(want);
+      if (session.company) { // the front row for two: you on the left, her on the right
+        const side = v3().crossVectors(tan, up).normalize();
+        session.seat('sit', eye.clone().addScaledVector(side, 0.38).addScaledVector(up, -0.8).addScaledVector(tan, -0.08), tan, up);
+        eye.addScaledVector(side, -0.36);
+      }
       session.view(eye, look, r.up, 27 * smooth(8, 25, r.v));
 
       if (lift[i] && r.v > 0.5) {
