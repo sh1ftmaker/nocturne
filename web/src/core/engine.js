@@ -1,5 +1,6 @@
 // Renderer, scene, camera and resize. Lights live in core/lighting.js; the HDR pipeline in modules/post.js.
 import * as THREE from 'three';
+import { onlyTheShown } from './matrices.js';
 import { BASE_FOV } from './player.js';
 
 // 24-bit depth steps at distance z are z^2 / (NEAR * 2^24): 6 mm at 100 m with 0.1, 3 mm with 0.2. The body keeps 0.4 m from walls
@@ -20,6 +21,7 @@ export function createEngine(canvas) {
   scene.background = new THREE.Color(0x1d1440);
   const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, NEAR, 1400);
   camera.position.set(0, 7, 168);
+  onlyTheShown(scene, camera);
 
   const resizers = new Set();
   function resize() {

@@ -6,6 +6,7 @@
 // memory is freed. So a walk round the park costs no more than standing in one place.
 import * as THREE from 'three';
 import { scaledPicture } from './backroom.js';
+import { each, inSlices } from './slices.js';
 
 const MINI = 128;
 const BUDGET = 130e6;
@@ -40,10 +41,11 @@ function distance(o, eye) {
   return Math.max(0, _s.center.distanceTo(eye) - _s.radius);
 }
 
-function look(scene, eye) {
+/** The distance of every picture, p.d: some 20 ms on a phone, so over several frames, and all of them new at the end. */
+async function look(scene, eye) {
   const of = new Map(); // material -> its textures
-  for (const p of known) p.d = Infinity;
-  const visit = (o, shown) => {
+  const near = new Map();
+  await inSlices(each(scene, true, (o, shown) => {
     shown &&= o.visible;
     if (o.material && o.geometry) {
       let d = -1;
@@ -60,13 +62,13 @@ function look(scene, eye) {
           if (!shown) continue;
           if (d < 0) d = distance(o, eye);
           if (o.isSkinnedMesh) p.body = true;
-          if (d < p.d) p.d = d;
+          if (d < (near.get(p) ?? Infinity)) near.set(p, d);
         }
       }
     }
-    for (const c of o.children) visit(c, shown);
-  };
-  visit(scene, true);
+    return shown;
+  }));
+  for (const p of known) p.d = near.get(p) ?? Infinity;
 }
 
 /** Everybody who draws with it takes the new picture at the next frame; the card's copy of the old one is freed. */
@@ -99,9 +101,11 @@ export function startPictures(ctx) {
   const { scene, camera, renderer } = ctx;
   ctx.pictures = stats;
   const eye = new THREE.Vector3();
-  setInterval(() => {
-    if (document.hidden) return;
-    look(scene, camera.getWorldPosition(eye));
+  let looking = false;
+  setInterval(async () => {
+    if (document.hidden || looking) return;
+    looking = true;
+    try { await look(scene, camera.getWorldPosition(eye)); } finally { looking = false; }
     let bytes = 0, busy = 0;
     for (const p of known) {
       if (p.busy) { busy++; continue; }
