@@ -15,7 +15,8 @@ const DEFAULTS = {
   title: 'Wanderer', color: '#f3d98a',
   motion: 'assets/glb/mascot_knight.glb', // whose baked clips are retargeted onto her
   armDrop: 0,
-  start: 22,        // metres from the gate she starts the evening at
+  start: 22,        // metres from the gate she starts the evening at, without a beat
+  beat: null,       // { x, z, r }: she walks round here (the start of a land, a stretch of the promenade); null: the whole park
   data: null,       // her greeting and call-outs (the wanderer.json format), if not in her words file
   words: null,      // her words file
   persona: null,    // two files that are the same character share one: lines, memory and temperament
@@ -53,6 +54,14 @@ export function vrm(def) {
   };
 }
 
+// Where the wanderers walk: one at the start of each land, two along the promenade, so there is somebody wherever
+// the guest goes. (A carry or a drag takes her anywhere; she strolls back.)
+const BEATS = {
+  gate: { x: 0, z: 70, r: 24 }, promenade: { x: 0, z: 14, r: 26 },
+  court: { x: 0, z: -54, r: 20 }, hexwood: { x: -48, z: -4, r: 22 }, circuit: { x: 50, z: -4, r: 28 },
+  lagoon: { x: 40, z: 42, r: 22 }, revue: { x: -40, z: 42, r: 22 },
+};
+
 const ERZA = {
   persona: 'erza', name: 'Erza', title: 'Wanderer', age: 27, color: '#e0553f', words: 'data/vrm/erza.json',
   temper: { bold: 0.9, shy: 0.25, playful: 0.45 },
@@ -64,7 +73,7 @@ const ERZA = {
 
 const ALL = [
   vrm({
-    id: 'darkness', name: 'Orla Calder', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
+    id: 'darkness', beat: BEATS.gate, name: 'Orla Calder', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
     model: 'assets/vrm/darkness.vrm', data: 'data/wanderer.json', words: 'data/vrm/orla.json',
     temper: { bold: 0.35, shy: 0.75, playful: 0.6 },
     hug: 'kneel', grip: 'bridal', hurry: 2.4,
@@ -73,11 +82,11 @@ const ALL = [
     rides: ['carousel', 'ferris', 'boat'],
   }),
   // one character, two hair builds (hair cards and modelled hair)
-  vrm({ ...ERZA, id: 'erza', model: 'assets/vrm/erza.vrm', start: 14 }),
-  vrm({ ...ERZA, id: 'erza_sculpted', model: 'assets/vrm/erza-sculpted.vrm', start: 30 }),
+  vrm({ ...ERZA, id: 'erza', beat: BEATS.court, model: 'assets/vrm/erza.vrm' }),
+  vrm({ ...ERZA, id: 'erza_sculpted', beat: BEATS.hexwood, model: 'assets/vrm/erza-sculpted.vrm' }),
   // seven of her, in the Circuit.
   vrm({
-    id: 'plush', name: 'Plush', title: 'Circuit Crew', age: 25, color: '#ff6fb8',
+    id: 'plush', beat: BEATS.circuit, name: 'Plush', title: 'Circuit Crew', age: 25, color: '#ff6fb8',
     model: 'assets/vrm/plush.vrm', words: 'data/vrm/plush.json',
     count: 7, land: 'circuit',
     temper: { bold: 1, shy: 0, playful: 0.95 }, eager: 2.5,
@@ -113,8 +122,8 @@ const ALL = [
   }),
   // Horns and a crown of her own making: bets on everything.
   vrm({
-    id: 'jezza', name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
-    model: 'assets/vrm/jezza.vrm', words: 'data/vrm/jezza.json', start: 40,
+    id: 'jezza', beat: BEATS.revue, name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
+    model: 'assets/vrm/jezza.vrm', words: 'data/vrm/jezza.json',
     temper: { bold: 1, shy: 0.2, playful: 0.9 }, eager: 3.5,
     hug: 'lift', grip: 'shoulder', hurry: 3.6,
     holds: [['hug', 0], ['pin', 0], ['place', 0], ['carry', 0], ['drag', 1], ['selfie', 1], ['dance', 2]],
@@ -123,8 +132,8 @@ const ALL = [
   }),
   // Silver hair, black hat, red tie.
   vrm({
-    id: 'juno', name: 'Juno Ransom', title: 'Finds People', age: 31, color: '#c9d0de',
-    model: 'assets/vrm/juno.vrm', crown: 1.56, words: 'data/vrm/juno.json', start: 55,
+    id: 'juno', beat: BEATS.promenade, name: 'Juno Ransom', title: 'Finds People', age: 31, color: '#c9d0de',
+    model: 'assets/vrm/juno.vrm', crown: 1.56, words: 'data/vrm/juno.json',
     temper: { bold: 0.5, shy: 0.65, playful: 0.15 }, eager: 7,
     hug: 'stand', grip: 'bridal', hurry: 2.8,
     views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } },
@@ -134,8 +143,8 @@ const ALL = [
   }),
   // Brown hair, red poncho.
   vrm({
-    id: 'wren', name: 'Wren Calloway', title: 'Passing Through', age: 28, color: '#c8763a',
-    model: 'assets/vrm/wren.vrm', crown: 1.558, words: 'data/vrm/wren.json', start: 70,
+    id: 'wren', beat: BEATS.lagoon, name: 'Wren Calloway', title: 'Passing Through', age: 28, color: '#c8763a',
+    model: 'assets/vrm/wren.vrm', crown: 1.558, words: 'data/vrm/wren.json',
     temper: { bold: 0.6, shy: 0.1, playful: 0.75 }, eager: 6,
     hug: 'stand', grip: 'shoulder', hurry: 2.1,
     holds: [['hug', 0], ['pin', 0], ['place', 0], ['selfie', 0], ['drag', 1], ['carry', 1], ['dance', 1]],
@@ -144,9 +153,9 @@ const ALL = [
   }),
   // Crown, fur and a cape to the floor. There was no vote.
   vrm({
-    id: 'ottoline', name: 'Ottoline Roux', title: 'Queen of the Park', age: 33, color: '#ff3f9f',
+    id: 'ottoline', beat: BEATS.promenade, name: 'Ottoline Roux', title: 'Queen of the Park', age: 33, color: '#ff3f9f',
     ready: false, // her file is not here yet
-    model: 'assets/vrm/ottoline.vrm', words: 'data/vrm/ottoline.json', start: 85,
+    model: 'assets/vrm/ottoline.vrm', words: 'data/vrm/ottoline.json',
     temper: { bold: 0.95, shy: 0.3, playful: 0.85 }, eager: 4,
     hug: 'lift', grip: 'bridal', hurry: 2.5,
     holds: [['place', 0], ['pin', 0], ['hug', 0], ['selfie', 0], ['carry', 1], ['drag', 1], ['dance', 1]],

@@ -3,7 +3,7 @@
 // exact words and the speaker, so a line whose text has changed since it was recorded stays silent. Only the index is fetched up front; each file is fetched when its
 // line is first said (core/audio.js keeps the last few decoded).
 import { webURL } from '../people/util.js';
-import { postOf } from '../people/vrmCast.js';
+import { personaOf } from '../people/vrmCast.js';
 
 export function createVoices(ctx) {
   const byText = new Map(); // text -> [{ id, who, file, seconds }]
@@ -19,7 +19,9 @@ export function createVoices(ctx) {
   }).catch(() => {});
 
   function find(text, who) {
-    if (postOf(who)) who = postOf(who).persona; // the recordings of the one who had her post are not hers
+    // her persona: two bodies of one character share a voice, and the one who has a post is not who had it before
+    who = who && personaOf(who);
+    if (who === 'darkness') who = 'wanderer'; // Orla's recordings were made under that name
     const list = byText.get(text);
     if (!list) return null;
     // never in someone else's voice

@@ -237,10 +237,21 @@ export function createRoam(ctx) {
     return streets[land];
   }
 
-  /** Somewhere to go next: another land for preference, never beside a ride, with something to look at. `land`: only there, on the street. */
-  function pick(from, recent = [], land = null) {
+  /** The connected nodes of a beat, on the level of the one in the middle of it, nearest the middle first. */
+  function around(beat) {
+    if (beat.nodes) return beat.nodes;
+    const d = (n) => Math.hypot(n.p.x - beat.x, n.p.z - beat.z);
+    const all = nodes.filter((n) => n.main && n.edges.length && !n.ride && d(n) < beat.r).sort((a, b) => d(a) - d(b));
+    const list = all.filter((n) => Math.abs(n.p.y - all[0].p.y) < 3);
+    if (settled) beat.nodes = list;
+    return list;
+  }
+
+  /** Somewhere to go next: another land for preference, never beside a ride, with something to look at. `land`: only there, on the street. `beat`: { x, z, r }, only round that point. */
+  function pick(from, recent = [], land = null, beat = null) {
     const here = from?.zone;
-    const pool = (land ? street(land) : nodes).filter((n) => n.main && !n.ride && n.edges.length && n !== from && (!from || flat(n.p, from.p) > (land ? 14 : 25)));
+    const least = beat ? 8 : land ? 14 : 25;
+    const pool = (beat ? around(beat) : land ? street(land) : nodes).filter((n) => n.main && !n.ride && n.edges.length && n !== from && (!from || flat(n.p, from.p) > least));
     if (!pool.length) return null;
     const score = (n) => (n.zone !== here ? 2 : 0) + (recent.includes(n.zone) ? 0 : 2) + (n.sight ? 1.5 : 0) + Math.random() * 3 - n.tried * 2;
     let best = null;
@@ -254,7 +265,7 @@ export function createRoam(ctx) {
   }
 
   return {
-    nodes, canWalk, route, nearest, pick, street,
+    nodes, canWalk, route, nearest, pick, street, around,
     get ready() { return jobs.length === 0; },
     get progress() { return total ? 1 - jobs.length / total : 1; },
     /** Test joins for up to `ms` milliseconds. Returns true when the graph is finished. */

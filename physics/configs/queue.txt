@@ -2,3 +2,5 @@
 configs/chains/base.yaml
 configs/chains/guest178.yaml
 configs/chains/mascot.yaml
+configs/chains/mascot2.yaml
+configs/chains/guest178b.yaml

@@ -4,6 +4,8 @@ Line ids are the game's own keys, so an output file maps straight back:
   dialogue  web/data/dialogue.json  lines[<id>]            id = e.g. knight_hello, show_cabaret_3, pa_07
   dates     web/data/dates.json     lines[<id>]            id = e.g. knight_date_nook_b0c1
   wanderer  web/data/wanderer.json  lines[<id>]            id = e.g. darkness_bark_1
+  vrm       web/data/vrm/<persona>.json                    id = vrm_<persona>_<path to the words in the file>, the
+                                                           game finds them by their words (talk/voices.js)
   moments   web/data/moments.json   [char][moment][index]  id = moment_<char>_<moment>_<index>  (no id in the game:
                                                            the game looks these up as together.lines[char][moment][i])
 """
@@ -131,6 +133,44 @@ def collect_lines():
                     add(f"moment_{c}_{moment}_{i}", c, text,
                         f"physical moment '{moment}' (variant {i + 1} of {len(arr)}), said close up while she is doing it",
                         "moments")
+    # ---- vrm/<persona>.json: the VRM mascots' own words
+    spoken = {"line", "lines", "barks", "arrive", "close", "offer", "yes", "no", "letgo", "walk", "levels"}
+    for path in sorted((DATA / "vrm").glob("*.json")):
+        c = path.stem
+        who = "wanderer" if c == "orla" else c
+        f = json.loads(path.read_text(encoding="utf-8"))
+        ids = set(f.get("lines", {}))
+        texts = {}                     # the same words twice are one recording
+
+        def say(trail, text, context):
+            if not isinstance(text, str) or text in ids or text in texts or len(text) < 2:
+                return
+            texts[text] = True
+            add("vrm_" + c + "_" + "_".join(re.sub(r"[^a-z0-9]+", "", str(t).lower()) for t in trail), who, text, context, "vrm")
+
+        for moment, arr in f.get("moments", {}).items():
+            for i, text in enumerate(arr if isinstance(arr, list) else [arr]):
+                say(["m", moment, i], text, f"moment {moment}")
+        for k, text in f.get("lines", {}).items():
+            say(["l", k], text, f"greeting {k}")
+
+        def talk(node, trail, where, key=None):
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    if k in ("keepsake", "favourite", "start", "title", "anim", "next", "mood"):
+                        continue
+                    talk(v, trail + [k], where, k)
+            elif isinstance(node, list):
+                # a date's choices: [what the guest picks, what she answers]
+                if len(node) == 2 and key == "choice":
+                    say(trail + ["a"], node[1], f"{where}: answering the guest, who said: {node[0]}")
+                    return
+                for i, v in enumerate(node):
+                    talk(v, trail + [i], where, "choice" if key == "choices" and isinstance(v, list) else key)
+            elif isinstance(node, str) and key in spoken:
+                say(trail, node, f"{where} {trail[-1] if key != 'line' else trail[-2]}")
+        talk(f.get("talk", {}), ["t"], "talk")
+        talk(f.get("dates", {}), ["d"], "date")
     return out
 
 
