@@ -6,13 +6,16 @@
 //                              two at a time, so the full-size pictures never pile up
 //   phoneFile(url)             the reduced copy of a VRM (tools/phone_vrm.py makes them; run it for a new one)
 //   turns(n)                   at most n of these loads at once
-//   keepInMemory(ctx)          a decoded picture is let go once the graphics card has it; and if the tab dies or
+//   keepInMemory(ctx)          a decoded picture is let go once the graphics card has it, and so are the vertex arrays
+//                              of the lands, the buildings and the mascots (the card holds them; the page need not
+//                              hold them a second time); and if the tab dies or
 //                              the card gives up, the next start is SAFE: no VRM characters, no physics bodies
 //
-// ?safe=1 tries the safe start, ?safe=0 leaves it. ?touch=1 gives a desktop browser the phone's loading.
+// ?safe=1 tries the safe start, ?safe=0 leaves it. ?vertices=keep keeps the vertex arrays (to measure what letting go saves). ?touch=1 gives a desktop browser the phone's loading.
 import * as THREE from 'three';
 import { ImageBitmapLoader } from 'three';
 import { isTouch } from './touch.js';
+import { hasCopy } from '../people/farbody.js';
 
 export const PHONE = isTouch(); // as the page opened: a laptop's touch screen used later changes nothing here
 
@@ -132,10 +135,63 @@ function freePictures({ scene, renderer }, waiting) {
   }
 }
 
+// ------------------------------------------------------------------ vertex arrays
+
+// Every attribute the card has taken (core of three: BufferAttribute.onUploadCallback is called after each upload; the
+// default does nothing). A phone only: the page keeps the lands' vertices, 190 MB of them, for nothing once the card
+// has its own copy of each.
+const uploaded = new Set();
+if (PHONE) {
+  THREE.BufferAttribute.prototype.onUploadCallback = function nkUploaded() {
+    if (this.usage === THREE.StaticDrawUsage && this.array) uploaded.add(this);
+  };
+}
+// what stands still and is never read again once drawn: the lands' own meshes, the catalogue buildings, the far meshes
+// (modules/far.js); not their moving parts (DYN__), nor water (holds/route.js reads it, water/ reshapes it)
+const STATIC_ROOT = /^(zone_|buildings$|far_lands$)/;
+const KEEP = /water|foam|waterfall/i;
+
+/** Lets go of the vertex arrays of everything the card has taken. Returns the bytes freed. */
+function freeVertices({ scene }, ready) {
+  if (!uploaded.size) return 0;
+  let freed = 0;
+  const geometries = new Set();
+  const walk = (o, still) => {
+    if (o.name.startsWith('DYN__')) still = false;
+    const g = o.geometry;
+    if (g && still && o.isMesh && !o.isSkinnedMesh && !o.userData.nkWater && !KEEP.test(o.name) && !(o.material && KEEP.test([].concat(o.material)[0]?.name || ''))) geometries.add(g);
+    else if (g && o.isMesh && (o.isSkinnedMesh ? hasCopy(g) : /_farbody$/.test(o.name))) geometries.add(g);
+    for (const c of o.children) walk(c, still);
+  };
+  for (const c of scene.children) walk(c, STATIC_ROOT.test(c.name));
+  for (const g of geometries) {
+    const list = [...Object.values(g.attributes)];
+    if (g.index) list.push(g.index);
+    if (!list.length || !list.every((a) => !a.array || uploaded.has(a))) continue;
+    if (!list.some((a) => a.array)) continue;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (!g.boundingBox) g.computeBoundingBox();
+    for (const a of list) {
+      if (!a.array || a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute) continue;
+      freed += a.array.byteLength;
+      uploaded.delete(a);
+      a.array = null;
+    }
+  }
+  for (const a of uploaded) if (!a.array) uploaded.delete(a);
+  return freed;
+}
+
 export function keepInMemory(ctx) {
   if (!PHONE) return;
   const waiting = new Set();
-  const sweep = () => { if (!document.hidden) freePictures(ctx, waiting); };
+  let calm = 0;
+  const sweep = () => {
+    if (document.hidden) return;
+    freePictures(ctx, waiting);
+    // once every module has read what it wants of the geometry (main.js sets ctx.modules last), and two sweeps on
+    if (ctx.modules && ++calm > 1 && new URLSearchParams(location.search).get('vertices') !== 'keep') ctx.vertexBytesFreed = (ctx.vertexBytesFreed || 0) + freeVertices(ctx);
+  };
   setInterval(sweep, 4000);
 
   const alive = () => store.set(ALIVE, document.hidden ? 0 : Date.now());

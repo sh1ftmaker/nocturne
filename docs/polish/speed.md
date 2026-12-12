@@ -1,0 +1,36 @@
+# Speed (I1): phone memory, stalls, triangles
+
+Measured with `tools/speed/run.sh '?auto' 20 tools/speed/tour.js` (iPhone emulation in headless Chrome, 844x390 at 3x, three laps of the six
+lands; `inject.js` counts GPU textures/buffers/bitmaps). `NK_PORT` picks the Chrome (default 9351). `&vertices=keep` is the old behaviour.
+`tools/speed/stalls.js` (frames over 50 ms) and `tools/speed/budget.mjs` (check_park on port 9351/NK_PORT, not 9222) are the other two.
+
+## I1-a  Vertex arrays held twice  (fixed)
+Where: core/phone.js (`freeVertices`), people/farbody.js (`hasCopy`).
+Wrong: every land, building and mascot mesh kept its position/normal/uv/index arrays in the page after the graphics card had its copy:
+243 MB of typed arrays (zones 111 MB, buildings 45, far meshes 27, mascots 36).
+Done: on a phone only, three's `BufferAttribute.onUploadCallback` notes each uploaded static attribute; the 4 s sweep in `keepInMemory`
+(after boot, from the second sweep) nulls the arrays of the lands' static meshes (not DYN__ parts, water, skinned bodies without a far copy).
+Bounds are computed first. Result (same tour, `&vertices=keep` vs default): arrays held 250 MB -> 103 MB at the end of lap 3, V8 "arrays"
+286-312 MB -> 159-165 MB, JS heap 390-520 MB -> 245-330 MB. Frame rates equal (45-60 fps in this software GPU), no console errors.
+
+## I1-b  Wet-ground map kept its depth buffer  (fixed, all devices)
+modules/post.js `bakeWet`: the 2048x2048 map was drawn into a target that kept a 16.8 MB depth renderbuffer for good. Now drawn into a
+temporary target with depth, copied 1:1 into a colour-only one, temporary freed. Desktop shots at three viewpoints before/after look the same
+(only the crowd differs).
+
+## Stalls over 50 ms (tools/speed/stalls.js, phone, after start)
+First sight of each of six lands and each of the seven shows forced to start at its mark: 3 frames over 50 ms in all (50, 67, 67 ms, first
+sight of the Court). Nothing to fix.
+
+## Triangles per view (tools/speed/budget.mjs, desktop)
+Worst settled view 1.36 M (hub top), worst frame of the teleport sweep 1.37 M, of the gate walks 1.33 M; none over 1.5 M. Not changed.
+
+## Left
+* ~100 MB of vertex arrays still held: catalogue buildings (45 MB) of models not yet drawn (their upload has not happened; freed once seen).
+* 1024-pixel Tripo prop textures (map, normal, specularIntensity, 5.6 MB GPU each, 4 MB decoded) in the mascots' props; capping them at 512 or
+  dropping the specular map would change the look: not done.
+* Shadow map 2048x2048 (33 MB) and the 1024 character textures are the next largest GPU items; physics wasm was not loaded in these runs
+  (`wasm 0`), so its heap is unmeasured.
+* The 4 s sweep is time based: lands that are drawn first thing are freed some 8 s after boot.
+* Files outside the list touched by one hunk each: modules/post.js (I1-b). Real-device memory (PSS) is not measurable here: the shared headless
+  Chrome's numbers include other agents' tabs.
