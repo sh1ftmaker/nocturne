@@ -256,6 +256,17 @@ export function createCarousel(ctx) {
       const eye = v3(center.x + radial.x * (rr + 0.12), center.y + eyeY + bob, center.z + radial.z * (rr + 0.12))
         .addScaledVector(tangent, -0.35);
       const fwd = tangent.clone().addScaledVector(radial, 0.35).setY(-0.1).normalize();
+      if (session.company && horses.length > 2) { // side-saddle on the horse ahead, half turned to you
+        const next = horses[(horses.indexOf(r.horse) + dir + horses.length) % horses.length];
+        const b = Math.atan2(next.center.x, next.center.z) + angle, far = Math.hypot(next.center.x, next.center.z);
+        const outward = v3(Math.sin(b), 0, Math.cos(b));
+        const at = outward.clone().multiplyScalar(far).add(center);
+        at.y = center.y + next.center.y + 0.14 + Math.sin(bobT + next.phase) * AMP;
+        // you lean to the inside of your own pole, which would stand between you, and look along the ring at her
+        eye.addScaledVector(radial, -0.42);
+        fwd.copy(tangent).addScaledVector(radial, -0.12).setY(-0.08).normalize();
+        session.seat('sit', at, outward.addScaledVector(v3(Math.cos(b), 0, -Math.sin(b)), -dir * 0.45), UP);
+      }
       session.view(eye, fwd, UP, 4);
 
       r.chime -= dt;
