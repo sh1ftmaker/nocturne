@@ -350,7 +350,7 @@ function render() {
         btn('Tilt', tilt), btn('Close', exit))
       : row(btn('Shutter · Space', shutter, 'primary'), btn('3-second timer', timed), btn('Close · Esc', exit)),
     h('div', { class: 'nk-muted' }, touch
-      ? 'Left thumb moves the camera · right thumb looks'
+      ? 'The stick moves the camera · right thumb looks'
       : 'In frame: drag to look · WASD move · Q/E lower/raise · scroll to zoom · R tilt'),
   );
   ctx.renderer.domElement.style.filter = FILTERS[s.filter][2] === 'none' ? '' : FILTERS[s.filter][2];

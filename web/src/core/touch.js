@@ -1,7 +1,7 @@
 // Touch screens (phones, tablets). Everything a mouse and keyboard do, by thumb:
 //
-//   left half      a stick that appears where the thumb lands; pushed past 85 % of its ring the guest runs
-//   right half     drag to look (the same look path as the mouse, so gestures.js reads nods and shakes from a
+//   the stick      always in the bottom left corner, and it stays there; pushed past 85 % of its ring the guest runs
+//   anywhere else  drag to look (the same look path as the mouse, so gestures.js reads nods and shakes from a
 //                  quick flick up-down or left-right-left); a tap is the action (core/interact.js act(): use,
 //                  talk, touch, the ride's action) and a click on the view (the manor's doors)
 //   ☰              the pause sheet: map, journal, photo, settings, and Step off on a ride
@@ -21,7 +21,7 @@ export const isTouch = () => on;
 
 /** The control list on a touch screen (core/ui.js shows it at the start, core/pause.js on the sheet). */
 export const TOUCH_KEYS = [
-  ['Left thumb', 'walk, push far to run'], ['Right thumb', 'drag to look, tap to use'], ['Nod / shake with it', 'yes, hold me / no, let go'], ['☰', 'pause, map, journal'],
+  ['Stick', 'walk, push far to run'], ['Anywhere else', 'drag to look, tap to use'], ['Nod / shake with it', 'yes, hold me / no, let go'], ['☰', 'pause, map, journal'],
 ];
 
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -62,6 +62,7 @@ document.addEventListener('gesturestart', (e) => { if (on) e.preventDefault(); }
 document.addEventListener('contextmenu', (e) => { if (on && !(e.target instanceof HTMLInputElement)) e.preventDefault(); });
 
 const STICK_R = 54;       // px, the stick's ring
+const GRAB = 1.9;         // of the ring: a thumb landing this near its middle takes the stick
 const DEAD = 0.14;        // of the ring: nothing
 const RUN_AT = 0.85;      // of the ring: run
 const LOOK = 0.0056;      // radians per px dragged (the mouse drag is 0.0042; a thumb travels less)
@@ -79,7 +80,7 @@ export function createTouch(ctx) {
   const menu = el('button', 'nk-t-menu', '☰');
   menu.setAttribute('aria-label', 'Pause');
   pad.append(menu);
-  // the stick is its own child of #ui, so photo mode (which hides the rest of the HUD) still shows it
+  // the stick never moves (touch.css places it). It is its own child of #ui, so photo mode (which hides the rest of the HUD) still shows it
   const stickEl = el('div', 'nk-stick');
   const knob = el('i');
   stickEl.append(knob);
@@ -106,30 +107,21 @@ export function createTouch(ctx) {
   let wasLocked = false;
 
   function paintStick() {
-    if (!stick) { stickEl.classList.remove('on', 'run'); return; }
-    stickEl.style.transform = `translate(${stick.cx - STICK_R}px, ${stick.cy - STICK_R}px)`;
+    if (!stick) { stickEl.classList.remove('held', 'run'); knob.style.transform = ''; return; }
     const dx = stick.x - stick.cx, dy = stick.y - stick.cy;
     const len = Math.hypot(dx, dy) || 1;
     const k = Math.min(1, STICK_R / len);
     knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-    stickEl.classList.add('on');
+    stickEl.classList.add('held');
     stickEl.classList.toggle('run', player.stick.run);
   }
 
   function feedStick() {
     const s = player.stick;
     if (!stick) { s.on = false; s.x = s.z = 0; s.run = false; releaseKeys(); paintStick(); return; }
-    let dx = stick.x - stick.cx, dy = stick.y - stick.cy;
-    let len = Math.hypot(dx, dy);
-    // the ring follows a thumb that slides past it, so turning back never needs a long trip
-    if (len > STICK_R) {
-      const over = (len - STICK_R) / len;
-      stick.cx += dx * over;
-      stick.cy += dy * over;
-      dx = stick.x - stick.cx; dy = stick.y - stick.cy;
-      len = STICK_R;
-    }
-    const raw = len / STICK_R;
+    const dx = stick.x - stick.cx, dy = stick.y - stick.cy;
+    const len = Math.hypot(dx, dy);
+    const raw = Math.min(1, len / STICK_R); // past the ring is full speed; the ring stays where it is
     const walk = raw <= DEAD ? 0 : Math.min(1, (raw - DEAD) / (RUN_AT - DEAD));
     const nx = len ? dx / len : 0, nz = len ? -dy / len : 0;
     s.on = true;
@@ -147,24 +139,24 @@ export function createTouch(ctx) {
     paintStick();
   }
 
-  const leftSide = (x) => x < window.innerWidth * (window.innerWidth < window.innerHeight ? 0.5 : 0.45);
   const live = () => ctx.started && !ui.isModalOpen();
 
+  /** Takes the stick if the thumb landed on or near it. */
   function startStick(t) {
-    // keep the whole ring on screen, clear of a notch
-    const m = STICK_R + 10;
-    const cx = Math.max(m, Math.min(window.innerWidth - m, t.clientX));
-    const cy = Math.max(m, Math.min(window.innerHeight - m, t.clientY));
+    const r = stickEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (Math.hypot(t.clientX - cx, t.clientY - cy) > STICK_R * GRAB) return false;
     stick = { id: t.identifier, cx, cy, x: t.clientX, y: t.clientY };
     feedStick();
+    return true;
   }
 
   function onStart(e) {
     if (e.cancelable) e.preventDefault();
     if (!live()) return;
     for (const t of e.changedTouches) {
-      if (!stick && (leftSide(t.clientX) || look || ctx.photo?.active)) startStick(t);
-      else if (!look && !ctx.photo?.active) look = { id: t.identifier, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: e.timeStamp, moved: 0 };
+      if (!stick && startStick(t)) continue;
+      if (!look && !ctx.photo?.active) look = { id: t.identifier, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: e.timeStamp, moved: 0 };
     }
   }
 
@@ -245,7 +237,7 @@ export function createTouch(ctx) {
   });
 
   // ------------------------------------------------------------ what shows when
-  const shown = { pad: null, menu: null };
+  const shown = { pad: null, stick: null, menu: null };
   const flip = (name, node, v) => {
     if (shown[name] === v) return;
     shown[name] = v;
@@ -269,6 +261,7 @@ export function createTouch(ctx) {
       const ride = !!ctx.rides?.active;
       const hold = !!ctx.holds?.active;
       flip('pad', pad, ctx.started && !modal && !photo);
+      flip('stick', stickEl, ctx.started && !modal);
       // the sheet opens on a ride (it has Step off) and in a hold, not while led by the hand
       flip('menu', menu, ride || hold || !(locked || player.autopilot));
       if (!ctx.started || modal) { if (stick || look) drop(); }
