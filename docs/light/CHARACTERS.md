@@ -1,5 +1,8 @@
 # Characters: plush, and lit by the park
 
+**2026-12-12: the fleece texture (the nap) is out.** It read as blotches and dirt on skin, white cloth and armour. Do not put a
+grain over the mascots' own pictures again. The light, the soft edge and the shadows stay; what is said about the nap below is history.
+
 Every mascot (VRM or old GLB) and every guest (the instanced crowd, its physical copies, the guest's own body) is one
 kind of surface: cloth with a nap, lit only by what reaches the place where it stands.
 
