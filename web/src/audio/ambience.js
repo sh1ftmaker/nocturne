@@ -151,7 +151,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // stone air, the wood is crickets and wind, the circuit hums, the lagoon laps, the revue is a murmur with a faint hum.
 const SIGNATURE = {
   hub: [['fountain', 0.1]],
-  court: [['wind', 0.16]],
+  court: [['wind', 0.1]],
   hexwood: [['crickets', 0.12], ['wind', 0.1]],
   circuit: [['neon', 0.14], ['crowd', 0.06]],
   lagoon: [['lapping', 0.2]],
@@ -247,7 +247,7 @@ export function layOut(w) {
   // so at a border the two lands' beds cross over (hub rectangles overlap; the type cap in update() keeps that level)
   for (const [id, z] of Object.entries(w.layout?.zones || {})) {
     for (const [type, level] of SIGNATURE[id] || []) {
-      for (const [x0, x1, z0, z1] of z.rects || []) bed(type, { x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 }, level, 4, 28, { x0, x1, z0, z1, y: null });
+      for (const [x0, x1, z0, z1] of z.rects || []) bed(type, { x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 }, level, 4, 12, { x0, x1, z0, z1, y: null });
     }
   }
 
