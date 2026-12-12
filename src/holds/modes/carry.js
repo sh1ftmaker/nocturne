@@ -8,19 +8,21 @@ import { LEGS } from '../engine.js';
 // how each grip holds the body: hips in her frame [left, up, ahead], which way the head and chest point,
 // the guest's pose, and what her hands hold (points on the guest); into: her hands go in between the guest's
 // arms and body, so they are not kept out of it
+// limp: where she has hold of the guest; whatever else there is of them dangles (engine.js)
 const GRIPS = {
   // across both arms, head at her left shoulder
-  bridal: { hips: [-0.06, 1.34, 0.5], up: [0.9, 0.42, 0.05], front: [-0.15, 0.75, 0.6], pose: 'cradle', R: 'kneeR', L: 'back', bend: 0.06, bob: 0.03, camSide: 0.75 },
+  bridal: { hips: [-0.06, 1.34, 0.5], up: [0.9, 0.42, 0.05], front: [-0.15, 0.75, 0.6], pose: 'cradle', limp: ['pelvis', 'torso', 'right_shin', 'left_shin'], R: 'kneeR', L: 'back', bend: 0.06, bob: 0.03, camSide: 0.75 },
   // over her right shoulder, head down her back
-  shoulder: { hips: [-0.36, 1.98, 0.02], up: [0, -0.93, -0.36], front: [0, -0.36, 0.93], pose: 'fold', R: 'kneeR', L: null, bend: 0.1, bob: 0.06, camSide: -2.3 },
+  shoulder: { hips: [-0.36, 1.98, 0.02], up: [0, -0.93, -0.36], front: [0, -0.36, 0.93], pose: 'fold', limp: ['pelvis', 'right_shin', 'left_shin'], R: 'kneeR', L: null, bend: 0.1, bob: 0.06, camSide: -2.3 },
   // under her right arm like a parcel, face down, head first
-  underarm: { hips: [-0.5, 1.2, 0.02], up: [0, 0.1, 1], front: [0.25, -1, 0.1], pose: 'parcel', R: 'chest', L: null, bend: 0.04, bob: 0.05, camSide: -0.9 },
+  underarm: { hips: [-0.5, 1.2, 0.02], up: [0, 0.1, 1], front: [0.25, -1, 0.1], pose: 'parcel', limp: ['torso', 'pelvis'], R: 'chest', L: null, bend: 0.04, bob: 0.05, camSide: -0.9 },
   // by the armpits at arm's length, face to face
-  armpits: { hips: [0, 1.52, 0.8], up: [0, 1, 0], front: [0, 0, -1], pose: 'dangle', R: 'armpitL', L: 'armpitR', bend: 0, bob: 0.02, camSide: 1.25, into: true },
+  armpits: { hips: [0, 1.52, 0.8], up: [0, 1, 0], front: [0, 0, -1], pose: 'dangle', limp: ['torso'], R: 'armpitL', L: 'armpitR', bend: 0, bob: 0.02, camSide: 1.25, into: true },
 };
 
 export default {
   kind: 'carry',
+  limp: true,
   warmth: 4,
   lets: true,
   GRIPS,
@@ -55,6 +57,7 @@ export default {
     // up
     guest.setPose(grip.pose, null, 0.5);
     h.carry(grip.hips, grip.up, grip.front, 0.7, grip.bob);
+    h.limp = grip.limp;
     const held = (what) => (typeof what === 'function' ? what(guest, rig) : guest.point(what)); // (a fitted grip works its point out)
     h.tick = () => {
       if (grip.hold) grip.hold(rig, guest);

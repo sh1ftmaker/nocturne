@@ -20,6 +20,9 @@
 //   phys.reset(id, pos, yaw)               start standing again at pos
 //   phys.despawn(id)
 //
+//   phys.hold(id, points, by)              somebody has hold of the character: it goes limp and all but weightless and hangs from
+//                                          points = [{ link: body name, p: [x, y, z], q: [x, y, z, w] or null, k: stiffness }]
+//                                          (game frame, sent every frame); by: ids it does not collide with. null lets go
 //   phys.arms(id, to, sides)               joint targets for the arms instead of the controller's: right shoulder
 //                                          x y z and elbow, then left (rad, retarget.js readArms); sides 1 right,
 //                                          2 left, 3 both; null gives them back. The legs keep the balance
@@ -172,6 +175,9 @@ export async function createPhysics(opts = {}) {
       alive.set(id, kind);
       op({ op: 'spawn', id, kind, ...toP(pos), heading: yaw - HEADING_OFFSET, state, hero });
       return id;
+    },
+    hold(id, points, by = []) {
+      if (alive.has(id)) op({ op: 'hold', id, by, points: points && points.map((h) => ({ link: h.link, k: h.k, p: [h.p[0], -h.p[2], h.p[1]], q: h.q && [h.q[0], -h.q[2], h.q[1], h.q[3]] })) });
     },
     arms(id, to, sides = 3) { if (alive.has(id)) op({ op: 'arms', id, to: to ? to.slice() : null, sides }); },
     command(id, { speed = 0, yaw = 0 } = {}) {

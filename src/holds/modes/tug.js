@@ -8,6 +8,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 export default {
   kind: 'tug',
+  limp: true,
   warmth: 3,
   can: (ctx, id, opts) => !!(opts?.other ? ctx.mascots.get(opts.other) : true),
 
@@ -50,6 +51,7 @@ export default {
       tr.pos.copy(centre).addScaledVector(line, x * 0.42);
       tr.quat.setFromAxisAngle(UP, yaw).multiply(lean.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -x * 0.32));
     }, 0.3);
+    h.limp = ['left_hand', 'right_hand'];
     h.tick = (dt) => {
       pullT += dt;
       if (pullT > 0.85) { pullT = 0; pulling = -pulling; }
@@ -75,6 +77,7 @@ export default {
     const won = x >= 0 ? m : o;
     const lost = won === m ? o : m;
     h.tick = null;
+    h.limp = ['pelvis', 'torso'];
     (won === m ? rig2 : rig).rest();
     guest.arm(won === m ? 'R' : 'L', null);
     h.squash(1, 1, 1);

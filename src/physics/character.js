@@ -10,13 +10,17 @@ export const DT = 1 / 120, CONTROL_DT = 1 / 30, SUBSTEPS = 4;
 // Collision filter bits (word0 = own bits, word1 = bits it collides with; a pair collides when each side's
 // word0 meets the other's word1). Bit 0: character links. Bit 1: props. Bits 2..30: ground groups, one per
 // character up to 29 characters, shared above that.
-export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 29;
+// Bit 31: somebody being held (hold()), who passes through the one holding them but nobody else.
+export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 29, BIT_HELD = 0x80000000;
 export const groundBit = g => (1 << (2 + g)) >>> 0;
 
 // Ground box: half extents, and how far the root may drift from its centre before it is moved under it again.
 const GROUND_HALF = 4, GROUND_RECENTRE = 1.5;
 // Ground height changes carry the character with them, LIFT m/s at the most; above GROUND_JUMP (m) at once.
 const GROUND_JUMP = 1.5, LIFT = 5;
+
+// Held (the guest in a mascot's arms or dragged by the hand): next to no weight, slack joints, air that slows what flaps.
+const HELD = { weight: 0.1, air: 0.9, stiff: 0.03, damp: 0.12 };
 
 const ARM_EASE = CONTROL_DT / 0.3; // per control step
 
@@ -197,13 +201,15 @@ export function createCharacter(w, model, characterCollision) {
     fallen: false, upTime: 0, down: false, gettingUp: false,
     fresh: true,          // no previous pose to interpolate from
     groundTo: 0,          // the height the ground is on its way to
+    held: null,           // the hands that have hold of it (hold())
+    holding: false,       // it has hold of somebody (worker.js), whom it does not collide with
     arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
 
   function setFilter(group) {
     const gb = groundBit(group);
-    const own = (BIT_CHAR | gb) >>> 0;
-    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR : 0)) >>> 0;
+    const own = ((c.held ? BIT_HELD : BIT_CHAR) | gb) >>> 0;
+    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR | (c.holding ? 0 : BIT_HELD) : 0)) >>> 0;
     // self collision goes through the same mask, so it is on only together with character collision
     filter.set_word0(own); filter.set_word1(mask);
     for (const s of shapes) s.setSimulationFilterData(filter);
@@ -232,6 +238,7 @@ export function createCharacter(w, model, characterCollision) {
   function carry() {
     let vz = (c.groundTo - ground.h) / DT;
     vz = Math.abs(vz) < 1e-3 ? 0 : Math.max(-LIFT, Math.min(LIFT, vz));
+    if (c.held) { dangle(); riding = vz; } // (the ground moves by itself: somebody else has hold of this one)
     const dz = vz - riding;
     if (dz) {
       for (const link of links) link.addForce(setVec(w.tmp.v, 0, 0, dz * link.getMass()), E.F_IMPULSE, true);
@@ -256,6 +263,8 @@ export function createCharacter(w, model, characterCollision) {
   }
   function removeFromScene() {
     if (!c.inScene) return;
+    hold(null);
+    c.holding = false;
     scene.removeArticulation(articulation);
     scene.removeActor(ground.actor);
     c.inScene = false;
@@ -462,6 +471,80 @@ export function createCharacter(w, model, characterCollision) {
     for (let i = 0; i < nDof; i++) dofJoint[i].setDriveTarget(dofAxis[i], dofJoint[i].getJointPosition(dofAxis[i]));
   }
 
+  // Held by somebody: points = [{ link, p, q (or null), k }] in the physics frame, each a hand that has hold of that
+  // link (a driven joint to a body without a shape that goes where the point goes); null lets go, and the
+  // controller has to catch the balance from wherever that leaves it.
+  function slack(on) {
+    for (const j of hd.joints) {
+      const joint = linkByName[j.child_body].getInboundJoint();
+      j.axes.forEach((ax, i) => joint.setDriveParams(j.jointType === 'spherical' ? E.AXES[j.axisMap[i]] : E.TWIST,
+        new PhysX.PxArticulationDrive(ax.stiffness * (on ? HELD.stiff : 1), ax.damping * (on ? HELD.damp : 1), ax.maxForce, E.FORCE)));
+    }
+  }
+  function grab(pt) {
+    const link = linkByName[pt.link];
+    const q = link.getGlobalPose().get_q(), at = link.getGlobalPose().get_p();
+    const g = { link: pt.link, p: [at.get_x(), at.get_y(), at.get_z()], q: pt.q || [q.get_x(), q.get_y(), q.get_z(), q.get_w()] };
+    g.actor = physics.createRigidDynamic(setTf(w, g.p, g.q));
+    g.actor.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eKINEMATIC, true);
+    scene.addActor(g.actor);
+    const frames = [0, 1].map(() => new PhysX.PxTransform(new PhysX.PxVec3(0, 0, 0), new PhysX.PxQuat(0, 0, 0, 1)));
+    const J = PhysX.PxTopLevelFunctions.prototype.D6JointCreate(physics, g.actor, frames[0], link, frames[1]);
+    const A = PhysX.PxD6AxisEnum, D = PhysX.PxD6DriveEnum;
+    for (const a of [A.eX, A.eY, A.eZ, A.eTWIST, A.eSWING1, A.eSWING2]) J.setMotion(a, PhysX.PxD6MotionEnum.eFREE);
+    const drive = new PhysX.PxD6JointDrive(pt.k, 2 * Math.sqrt(pt.k), 1e6, true);
+    for (const a of [D.eX, D.eY, D.eZ]) J.setDrive(a, drive);
+    if (pt.q) J.setDrive(D.eSLERP, new PhysX.PxD6JointDrive(60, 14, 1e6, true));
+    g.joint = J;
+    return g;
+  }
+  const letGo = (g) => { g.joint.release(); scene.removeActor(g.actor); g.actor.release(); return false; };
+  function hold(points) {
+    if (!points) {
+      if (!c.held) return;
+      c.held.forEach(letGo);
+      c.held = null;
+      slack(false);
+      setFilter(ground.group);
+      c.gpc = { hist: null, phase: null };
+      c.fallen = false; c.upTime = 0;
+      return;
+    }
+    if (!c.held) {
+      c.held = [];
+      c.limp = 0; c.arms = null; c.pushes.length = 0; c.impulses.length = 0;
+      slack(true);
+      setFilter(ground.group);
+      const rest = hd.stand_states[0].pose;
+      for (let i = 0; i < nDof; i++) dofJoint[i].setDriveTarget(dofAxis[i], rest[6 + i]);
+    }
+    c.held = c.held.filter((g) => points.some((pt) => pt.link === g.link) || letGo(g));
+    for (const pt of points) {
+      let g = c.held.find((x) => x.link === pt.link);
+      if (!g) c.held.push(g = grab(pt));
+      g.to = pt.p; g.toQ = pt.q;
+    }
+  }
+  // one substep of it
+  function dangle() {
+    for (const g of c.held) {
+      for (let i = 0; i < 3; i++) g.p[i] += (g.to[i] - g.p[i]) * 0.25;
+      if (g.toQ) {
+        const s = g.q[0] * g.toQ[0] + g.q[1] * g.toQ[1] + g.q[2] * g.toQ[2] + g.q[3] * g.toQ[3] < 0 ? -1 : 1;
+        let n = 0;
+        for (let i = 0; i < 4; i++) { g.q[i] += (g.toQ[i] * s - g.q[i]) * 0.25; n += g.q[i] ** 2; }
+        n = Math.sqrt(n);
+        for (let i = 0; i < 4; i++) g.q[i] /= n;
+      }
+      g.actor.setKinematicTarget(setTf(w, g.p, g.q));
+    }
+    for (const link of links) {
+      const m = link.getMass(), v = link.getLinearVelocity();
+      const x = v.get_x(), y = v.get_y(), z = v.get_z(), a = HELD.air * m;
+      link.addForce(setVec(w.tmp.v, -x * a, -y * a, 9.81 * (1 - HELD.weight) * m - z * a), E.F_FORCE, true);
+    }
+  }
+
   // External forces for one substep; pushes last whole control steps.
   function applyForces() {
     for (const p of c.pushes) p.link.addForce(setVec(w.tmp.v, p.f[0], p.f[1], p.f[2]), E.F_FORCE, true);
@@ -498,6 +581,6 @@ export function createCharacter(w, model, characterCollision) {
 
   return Object.assign(c, {
     linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
-    buildObservation, applyActions, relax, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+    buildObservation, applyActions, relax, hold, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }
