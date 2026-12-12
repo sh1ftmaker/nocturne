@@ -14,6 +14,9 @@ You own ONE area. The list is `docs/polish/CHECKLIST.md`; write what you find, f
   tool is wrong, say so in your report.
 * The worst and most visible first: main streets, gates, centres, then alleys.
 
+* `tools/qa.sh` starts the test browser itself and starts it again if it died. Do not start a browser of your own.
+* NEVER run `sbg stop --all`: all agents share one session, so it kills everybody's programs. Stop yours by name.
+
 ## Lands
 * A land is `blender/scripts/build_<land>.py` with `<land>_parts.py`. Never edit a GLB or a manifest. Rebuild (20 s):
   `cd blender/scripts && NK_OUT=<checkout>/web blender -b --factory-startup --python-exit-code 1 -P build_<land>.py -- --no-preview`
