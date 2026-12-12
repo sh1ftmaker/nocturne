@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GRID } from '../core/lighting.js';
 import { shared as water, WAVES } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
+import { CARE, PHONE } from '../core/phone.js';
 
 const QUALITY = {
   high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, label: 'High' },
@@ -20,10 +21,11 @@ const QUALITY = {
   low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, label: 'Low' },
 };
 const DEFAULT = 'medium';
-// a phone or tablet starts on the lightest preset and never draws more than 1.5 pixels per CSS pixel
+// a phone or tablet starts on the lightest preset, with more pixels than a desktop gets from it (its screen has 3 for
+// every CSS pixel); if those turn out to be what its frames wait for, adapt() takes them back. After a crash: 1.
 const TOUCH_DEFAULT = 'low';
-const TOUCH_RATIO = 1.5;
-const WET_SIZE = 2048;
+const TOUCH_RATIO = CARE ? { low: 1, medium: 1, high: 1.25 } : { low: 1.5, medium: 1.5, high: 2 };
+const WET_SIZE = PHONE ? 1024 : 2048;
 const PARK = { x0: GRID.x0, z0: GRID.z0, w: GRID.w * GRID.cell, h: GRID.h * GRID.cell };
 
 const VERT = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -295,7 +297,7 @@ function target(w, h, extra = {}) {
 function build() {
   const { renderer } = ctxRef;
   const q = QUALITY[level];
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.ratio, isTouch() ? TOUCH_RATIO : Infinity));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch() ? TOUCH_RATIO[level] : q.ratio));
   renderer.setSize(window.innerWidth, window.innerHeight);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
@@ -484,9 +486,11 @@ function pollGpu() {
   gl.deleteQuery(q);
 }
 
-// Resolution follows the load. With a GPU timer it can go back up; a step down that does not help (the
-// scene is limited by geometry, not pixels) is undone.
-const adaptState = { last: 0, warm: 6, frames: 0, spent: 0, over: 0, under: 0, before: 0, hold: 0 };
+// Resolution follows the load. A step down that does not help (the scene is limited by geometry, by the processor or
+// by a phone saving power, not by pixels) is undone, and each time the next try waits four times as long: every step
+// makes all the render targets anew. It goes back up when there is room: with a GPU timer (no iPhone has one) soon,
+// without one after half a minute of full frame rate, and more rarely each time that turned out too much.
+const adaptState = { last: 0, warm: 6, frames: 0, spent: 0, over: 0, under: 0, before: 0, hold: 0, vain: 30, patience: 30, raised: 0 };
 let adaptive = true;
 function adapt() {
   pollGpu();
@@ -507,19 +511,22 @@ function adapt() {
   const load = gpu.ms || frame;
   if (a.before) {
     // did the last step down buy anything?
-    if (load > a.before * 0.93) { scale = Math.min(1, scale + 0.15); a.hold = 30; a.before = 0; a.warm = 2; build(); return; }
+    if (load > a.before * 0.93) { scale = Math.min(1, scale + 0.15); a.hold = a.vain; a.vain = Math.min(3600, a.vain * 4); a.before = 0; a.warm = 2; build(); return; }
     a.before = 0;
   }
   const slow = gpu.ms ? gpu.ms > 14.5 : frame > 19.5;
-  const fast = gpu.ms ? gpu.ms < 8.5 && frame < 17.5 : false;
+  const fast = gpu.ms ? gpu.ms < 8.5 && frame < 17.5 : frame < 17.6;
   a.over = slow ? a.over + 1 : 0;
   a.under = fast ? a.under + 1 : 0;
+  if (a.raised > 0) a.raised--;
   if (a.over >= 3 && scale > 0.61) {
+    if (a.raised > 0) { a.patience = Math.min(3600, a.patience * 4); a.raised = 0; }
     a.before = load;
     scale = Math.max(0.6, scale - 0.15);
     a.over = 0; a.warm = 2;
     build();
-  } else if (a.under >= 5 && scale < 1) {
+  } else if (a.under >= (gpu.ms ? 5 : a.patience) && scale < 1) {
+    a.raised = 20;
     scale = Math.min(1, scale + 0.15);
     a.under = 0; a.warm = 2;
     build();
@@ -530,7 +537,7 @@ function setQuality(next) {
   if (!QUALITY[next]) return;
   level = next;
   scale = 1;
-  Object.assign(adaptState, { warm: 3, over: 0, under: 0, before: 0, hold: 0 });
+  Object.assign(adaptState, { warm: 3, over: 0, under: 0, before: 0, hold: 0, vain: 30, patience: 30, raised: 0 });
   ctxRef.state.set('quality2', level);
   build();
 }

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { FAMILY, inject } from './shader.js';
 import { createCatalogue } from './catalogue.js';
+import { SCENERY, smaller } from '../core/phone.js';
 
 const baseName = (n) => String(n || '').replace(/[._]\d{3}$/, '');
 const lin = (hex) => new THREE.Color(hex.startsWith('#') ? hex : `#${hex}`);
@@ -321,6 +322,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
       if (!set?.a) return;
       try {
         const tex = await loader.loadAsync(base + set.a);
+        tex.image = smaller(tex.image, SCENERY);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = anisotropy;

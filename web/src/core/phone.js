@@ -2,8 +2,8 @@
 // included) and kills the tab without a word when it goes over. On a phone or tablet (a coarse pointer; desktop is
 // untouched by all of this):
 //
-//   capTextures(loader, max)   every texture a GLTFLoader reads is scaled down to max pixels as it is decoded,
-//                              two at a time, so the full-size pictures never pile up
+//   capTextures(loader, max)   every picture a GLTFLoader reads comes in small, two at a time, and gets its max pixels
+//                              only while something near the camera shows it (core/pictures.js)
 //   phoneFile(url)             the reduced copy of a VRM (tools/phone_vrm.py makes them; run it for a new one)
 //   turns(n)                   at most n of these loads at once
 //   keepInMemory(ctx)          a decoded picture is let go once the graphics card has it, and so are the vertex arrays
@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { ImageBitmapLoader } from 'three';
 import { isTouch } from './touch.js';
+import { picture, startPictures, streamed } from './pictures.js';
 import { hasCopy } from '../people/farbody.js';
 
 export const PHONE = isTouch(); // as the page opened: a laptop's touch screen used later changes nothing here
@@ -67,16 +68,7 @@ class SmallBitmaps extends ImageBitmapLoader {
     decoding(async () => {
       const blob = await (await fetch(this.manager.resolveURL((this.path || '') + url))).blob();
       const how = { ...this.options, colorSpaceConversion: 'none' };
-      const full = await createImageBitmap(blob, how);
-      const k = this.max / Math.max(full.width, full.height);
-      if (k >= 1) return full;
-      try {
-        const small = await createImageBitmap(full, {
-          ...how, resizeWidth: Math.max(1, Math.round(full.width * k)), resizeHeight: Math.max(1, Math.round(full.height * k)), resizeQuality: 'medium',
-        });
-        full.close();
-        return small;
-      } catch { return full; }
+      return picture(blob, how, this.max); // small at first (core/pictures.js)
     }).then((b) => { onLoad?.(b); }, (e) => { onError?.(e); this.manager.itemError(url); }).finally(() => this.manager.itemEnd(url));
   }
 }
@@ -119,7 +111,7 @@ function freePictures({ scene, renderer }, waiting) {
   const note = (t) => {
     if (!t?.isTexture || seen.has(t)) return;
     seen.add(t);
-    if (!(t.source?.data instanceof ImageBitmap) || t.source.nkFreed) return;
+    if (!(t.source?.data instanceof ImageBitmap) || t.source.nkFreed || streamed(t.source)) return;
     if (!bySource.has(t.source)) bySource.set(t.source, []);
     bySource.get(t.source).push(t);
   };
@@ -170,19 +162,39 @@ if (PHONE) {
   };
 }
 
+/** Normals of 12 bytes -> 4: the lands were exported with floats (the catalogue and the far meshes already come small). */
+function slimNormals(g) {
+  const n = g.attributes.normal;
+  if (!(n?.array instanceof Float32Array) || n.itemSize !== 3 || n.isInterleavedBufferAttribute || n.usage !== THREE.StaticDrawUsage) return;
+  const from = n.array, to = new Int8Array(n.count * 4);
+  for (let i = 0, j = 0; i < from.length; i += 3, j += 4) {
+    to[j] = Math.round(from[i] * 127); to[j + 1] = Math.round(from[i + 1] * 127); to[j + 2] = Math.round(from[i + 2] * 127);
+  }
+  g.dispose(); // what the card has of it goes, and it is sent again when next drawn
+  uploaded.delete(n);
+  g.setAttribute('normal', new THREE.BufferAttribute(to, 4, true));
+}
+
 /** Lets go of the vertex arrays of everything the card has taken. Returns the bytes freed. */
 function freeVertices({ scene }, ready) {
   if (!uploaded.size) return 0;
   let freed = 0;
-  const geometries = new Set();
+  const geometries = new Set(), lands = new Set();
   const walk = (o, still) => {
     if (o.name.startsWith('DYN__')) still = false;
     const g = o.geometry;
-    if (g && still && o.isMesh && !o.isSkinnedMesh && !o.userData.nkWater && !KEEP.test(o.name) && !(o.material && KEEP.test([].concat(o.material)[0]?.name || ''))) geometries.add(g);
+    if (g && still && o.isMesh && !o.isSkinnedMesh && !o.userData.nkWater && !KEEP.test(o.name) && !(o.material && KEEP.test([].concat(o.material)[0]?.name || ''))) { geometries.add(g); if (!o.isInstancedMesh) lands.add(g); }
     else if (g && o.isMesh && (o.isSkinnedMesh ? hasCopy(g) : /_farbody$/.test(o.name))) geometries.add(g);
     for (const c of o.children) walk(c, still);
   };
   for (const c of scene.children) walk(c, STATIC_ROOT.test(c.name));
+  let slimmed = 0;
+  for (const g of lands) {
+    if (g.nkSlim) continue;
+    g.nkSlim = true;
+    slimNormals(g);
+    if (++slimmed >= 40) break; // a few at a time
+  }
   for (const g of geometries) {
     const list = [...Object.values(g.attributes)];
     if (g.index) list.push(g.index);
@@ -203,6 +215,7 @@ function freeVertices({ scene }, ready) {
 
 export function keepInMemory(ctx) {
   if (!PHONE) return;
+  startPictures(ctx);
   const waiting = new Set();
   let calm = 0;
   const sweep = () => {

@@ -474,11 +474,15 @@ export function createCharacter(w, model, characterCollision) {
   // Held by somebody: points = [{ link, p, q (or null), k }] in the physics frame, each a hand that has hold of that
   // link (a driven joint to a body without a shape that goes where the point goes); null lets go, and the
   // controller has the balance again. firm: being put down, the body pulls itself together into standing first.
+  const IDENTITY = new PhysX.PxTransform(new PhysX.PxVec3(0, 0, 0), new PhysX.PxQuat(0, 0, 0, 1));
   function slack(on) {
     for (const j of hd.joints) {
       const joint = linkByName[j.child_body].getInboundJoint();
-      j.axes.forEach((ax, i) => joint.setDriveParams(j.jointType === 'spherical' ? E.AXES[j.axisMap[i]] : E.TWIST,
-        new PhysX.PxArticulationDrive(ax.stiffness * (on ? HELD.stiff : 1), ax.damping * (on ? HELD.damp : 1), ax.maxForce, E.FORCE)));
+      j.axes.forEach((ax, i) => {
+        const drive = new PhysX.PxArticulationDrive(ax.stiffness * (on ? HELD.stiff : 1), ax.damping * (on ? HELD.damp : 1), ax.maxForce, E.FORCE);
+        joint.setDriveParams(j.jointType === 'spherical' ? E.AXES[j.axisMap[i]] : E.TWIST, drive);
+        PhysX.destroy(drive); // (copied)
+      });
     }
   }
   function grab(pt) {
@@ -488,13 +492,14 @@ export function createCharacter(w, model, characterCollision) {
     g.actor = physics.createRigidDynamic(setTf(w, g.p, g.q));
     g.actor.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eKINEMATIC, true);
     scene.addActor(g.actor);
-    const frames = [0, 1].map(() => new PhysX.PxTransform(new PhysX.PxVec3(0, 0, 0), new PhysX.PxQuat(0, 0, 0, 1)));
+    const frames = [IDENTITY, IDENTITY];
     const J = PhysX.PxTopLevelFunctions.prototype.D6JointCreate(physics, g.actor, frames[0], link, frames[1]);
     const A = PhysX.PxD6AxisEnum, D = PhysX.PxD6DriveEnum;
     for (const a of [A.eX, A.eY, A.eZ, A.eTWIST, A.eSWING1, A.eSWING2]) J.setMotion(a, PhysX.PxD6MotionEnum.eFREE);
-    const drive = new PhysX.PxD6JointDrive(pt.k, 2 * Math.sqrt(pt.k), 1e6, true);
+    let drive = new PhysX.PxD6JointDrive(pt.k, 2 * Math.sqrt(pt.k), 1e6, true);
     for (const a of [D.eX, D.eY, D.eZ]) J.setDrive(a, drive);
-    if (pt.q) J.setDrive(D.eSLERP, new PhysX.PxD6JointDrive(60, 14, 1e6, true));
+    PhysX.destroy(drive);
+    if (pt.q) { drive = new PhysX.PxD6JointDrive(60, 14, 1e6, true); J.setDrive(D.eSLERP, drive); PhysX.destroy(drive); }
     g.joint = J;
     return g;
   }
