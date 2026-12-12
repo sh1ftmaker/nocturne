@@ -3,8 +3,6 @@
 // (Z-up) except the pose records sent back, which are already in the game frame.
 import { extractOnnxMetadata, buildModel } from './model.js';
 import { createWorld, createCharacter, CONTROL_DT, DT, SUBSTEPS, GROUND_GROUPS } from './character.js';
-import { createPuppet, DRIVE } from './puppet.js';
-import { calcHeading } from './model.js';
 
 // Pose record per character: previous and current step, each 15 x (pos3, quat4) + root velocity 3, then flags.
 const NB = 15, POSE = NB * 7 + 3, REC = 2 * POSE + 2;
@@ -17,7 +15,7 @@ let ort = null, world = null;
 let maxBodies = 32, characterCollision = true;
 const kinds = {};            // kind -> { model, session, inName, outName, live: [], pool: [], obs }
 const byId = new Map();      // id -> character
-const puppets = new Set();   // characters with a puppet body (the guest's own)
+const heroes = new Set();    // the guest's own body: the same controller as the crowd, harder to stop (heroBefore)
 const groupCount = new Int32Array(GROUND_GROUPS);
 let simTime = 0;
 const stats = { steps: 0, obs: 0, infer: 0, apply: 0, physics: 0, total: 0, resets: 0 };
@@ -93,53 +91,7 @@ function pickGroup(x, y) {
   return best;
 }
 
-// The guest's own body: 'puppet' (the parts follow the game's pose), 'ragdoll' (the trained controller has it:
-// knocked about, falling, getting up) or 'off' (nothing in the scene: a hold or a ride poses the guest).
-function setMode(c, mode) {
-  if (c.mode === mode) return;
-  const k = kinds[c.kind];
-  if (c.mode === 'ragdoll') {
-    c.removeFromScene();
-    k.live.splice(k.live.indexOf(c), 1);
-  }
-  if (c.mode === 'puppet') c.puppet.remove();
-  if (mode === 'ragdoll') {
-    // the controller starts standing where the parts are, moving as they moved (and as the hit sent them)
-    const m = c.puppet.centre();
-    const q = c.puppet.parts[0].actor.getGlobalPose().get_q();
-    const heading = calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]);
-    const kick = c.kick || [0, 0];
-    c.addToScene(c.group);
-    c.reset(m[0], m[1], c.groundH, heading);
-    c.articulation.setRootLinearVelocity(new world.PhysX.PxVec3(m[3] + kick[0], m[4] + kick[1], 0), true);
-    c.kick = null;
-    k.live.push(c);
-  }
-  if (mode === 'puppet' && c.puppet.has) c.puppet.add(simTime);
-  c.mode = mode;
-  c.fresh = true;
-}
-
 function applyOp(o) {
-  if (o.op === 'spawn' && o.puppet) {
-    const k = kinds[o.kind];
-    if (!k) throw new Error(`unknown kind ${o.kind}`);
-    const c = createCharacter(world, k.model, characterCollision);
-    c.id = o.id; c.kind = o.kind;
-    c.prev = new Float32Array(POSE); c.cur = new Float32Array(POSE);
-    c.puppet = createPuppet(world, k.model);
-    c.group = pickGroup(o.x, o.y);
-    groupCount[c.group]++;
-    c.groundH = o.h;
-    c.ground.cx = o.x; c.ground.cy = o.y; c.ground.group = c.group;
-    c.knock = o.knock || 1e9; c.brace = o.brace || 0;
-    c.tickJ = [0, 0, 0]; c.tickPeak = 0; c.knocked = false; c.block = [0, 0];
-    c.mode = 'off';
-    byId.set(o.id, c);
-    puppets.add(c);
-    setMode(c, 'puppet');
-    return;
-  }
   if (o.op === 'spawn') {
     const k = kinds[o.kind];
     if (!k) throw new Error(`unknown kind ${o.kind}`);
@@ -150,32 +102,16 @@ function applyOp(o) {
     groupCount[g]++;
     c.addToScene(g);
     c.reset(o.x, o.y, o.h, o.heading, o.state);
+    c.hero = !!o.hero;
+    if (c.hero) heroes.add(c);
     k.live.push(c);
     byId.set(o.id, c);
     return;
   }
   if (o.op === 'resetStats') { for (const key in stats) stats[key] = 0; return; }
-  if (o.op === 'tune') { Object.assign(DRIVE, o.drive || {}); Object.assign(TRIP, o.trip || {}); Object.assign(HEAVY, o.heavy || {}); return; }
+  if (o.op === 'tune') { Object.assign(TRIP, o.trip || {}); Object.assign(HERO, o.hero || {}); return; }
   const c = byId.get(o.id);
   if (!c) return;
-  if (c.puppet) {
-    if (o.op === 'despawn') {
-      setMode(c, 'off');
-      groupCount[c.group]--;
-      byId.delete(o.id);
-      puppets.delete(c);
-      return;
-    }
-    if (o.op === 'drive') {
-      c.puppet.setTarget(o.d, o.t);
-      if (c.mode === 'puppet' && !c.puppet.inScene) c.puppet.add(simTime);
-      return;
-    }
-    if (o.op === 'mode') { setMode(c, o.mode); return; }
-    if (o.op === 'ground') c.groundH = o.h;
-    // only the controller's body is steered, pushed or moved; the puppet follows its pose
-    if (c.mode !== 'ragdoll') return;
-  }
   switch (o.op) {
     case 'despawn': {
       c.removeFromScene();
@@ -184,6 +120,7 @@ function applyOp(o) {
       k.live.splice(k.live.indexOf(c), 1);
       k.pool.push(c);
       byId.delete(o.id);
+      heroes.delete(c);
       break;
     }
     case 'command':
@@ -202,6 +139,8 @@ function applyOp(o) {
       break;
     }
     case 'ground': c.setGround(o.h); break;
+    case 'glide': c.glide[0] = o.x; c.glide[1] = o.y; break;
+    case 'arms': c.setArms(o.to, o.sides); break;
     case 'teleport': c.teleport(o.x, o.y, o.h, o.heading); break;
     case 'reset': c.reset(o.x, o.y, o.h, o.heading); break;
   }
@@ -231,25 +170,21 @@ async function controlStep() {
   }
   const t3 = performance.now();
   const scene = world.scene;
-  for (const c of puppets) c.puppet.clear();
-  const near = nearPuppets();
+  const near = nearHeroes();
+  for (const n of near) bump(n);
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const c of byId.values()) {
       if (s === 0 && c.impulses.length) c.applyImpulses();
       if (c.pushes.length) c.applyForces();
+      c.carry();
     }
-    const ts = simTime - CONTROL_DT + (s + 1) * DT;
-    for (const c of puppets) if (c.puppet.inScene) c.puppet.drive(ts);
-    heavyBefore(near);
+    heroBefore(near);
     scene.simulate(DT);
     scene.fetchResults(true);
-    for (const c of puppets) if (c.puppet.inScene) c.puppet.measure();
-    heavyAfter(near);
+    heroAfter(near);
   }
-  for (const c of puppets) if (c.puppet.inScene) hits(c);
   const t4 = performance.now();
   for (const c of byId.values()) {
-    if (c.puppet && c.mode !== 'ragdoll') { record(c); continue; }
     c.endStep();
     const h = c.rootHeight();
     if (!(h > -1 && h < 50)) {
@@ -265,118 +200,75 @@ async function controlStep() {
   stats.obs += t1 - t0; stats.infer += t2 - t1; stats.apply += t3 - t2; stats.physics += t4 - t3; stats.total += t4 - t0;
 }
 
-// What the guest's parts received this step. Taking a hit head-on while moving is partly braced for (the
-// share of the impulse against the guest's own motion, up to `brace` at 4 m/s and over); beyond `knock`
-// (N s) the controller takes the body over, moving as the hit sent it.
-function hits(c) {
-  const p = c.puppet, j = p.j;
-  c.tickJ[0] += j[0]; c.tickJ[1] += j[1]; c.tickJ[2] += j[2];
-  c.tickPeak = Math.max(c.tickPeak, Math.hypot(j[0], j[1]));
-  const v = p.vel, sp = Math.hypot(v[0], v[1]);
-  let jx = j[0], jy = j[1];
-  if (sp > 0.3) {
-    const ux = v[0] / sp, uy = v[1] / sp;
-    const against = -(jx * ux + jy * uy);
-    if (against > 0) {
-      const k = against * c.brace * Math.min(1, sp / 4);
-      jx += ux * k; jy += uy * k;
-    }
-  }
-  if (Math.hypot(jx, jy) > c.knock) {
-    c.kick = [jx / p.mass, jy / p.mass];
-    c.knocked = true;
-    setMode(c, 'ragdoll');
-    return;
-  }
-  trip(c, j, sp);
-}
-
-// Nobody is as easy to push as the guest's parts make them (they follow their pose whatever is in the way):
-// of what a substep of contact with them changes of a character's pelvis, torso and head velocity away from
-// the guest, only a share is kept, the rest taken straight back. The share grows with the guest's speed, from
-// HEAVY[kind][0] at a walk (4.2 m/s) to [1] at a run (7.8 m/s): a mascot (110 kg) walked into sways, run
-// into she staggers. What is taken back pushes the guest back as hard, so a mascot is not walked through.
-// (Crowd guests keep all of it.)
-const HEAVY = { guest: [1, 1], mascot: [0.2, 0.45], range: 2, min: 0.03, contact: 2 };
-const HEAVY_LINKS = ['pelvis', 'torso', 'head'];
+// The guest among the others. The guest's body is one of the crowd's (67 kg, the same controller), so what it
+// walks into and what walks into it is settled by the solver, the glide's speed included (character.js carry).
+// One thing is added for pairs that touch: the guest shoulders through. Of what a contact takes from the guest's
+// speed towards the other one, only a share (HERO.keep, per kind of the other) is kept, the rest given back,
+// while the guest is on its feet. And a run-in bowls them over (TRIP).
+const HERO = { keep: { guest: 0.55, mascot: 1 }, reach: { guest: 0.78, mascot: 0.95 }, min: 0.03 };
+// The trained controllers catch their balance with a step back from almost any shove, so somebody run into gets
+// their feet taken as well: the torso on along the hit, the feet the other way. from, full: m/s of closing speed
+// where it starts and where it is all there. limp: control steps somebody bowled over goes limp for, and the
+// chance a mascot does too
+const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.25, from: 3.8, full: 6, limp: 12, mascotLimp: 0.35 };
+const HERO_LINKS = ['pelvis', 'torso', 'head'];
 const nearList = [];
-function nearPuppets() {
+function nearHeroes() {
   nearList.length = 0;
-  for (const c of puppets) {
-    if (!c.puppet.inScene) continue;
-    const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
-    const v = c.puppet.vel;
-    const t = Math.max(0, Math.min(1, (Math.hypot(v[0], v[1]) - 4.2) / 3.6));
+  for (const c of heroes) {
+    if (!c.inScene) continue;
+    const pp = c.links[0].getGlobalPose().get_p();
+    const x = pp.get_x(), y = pp.get_y(), z = pp.get_z();
     for (const o of byId.values()) {
-      const share = HEAVY[o.kind];
-      if (o.puppet || !o.inScene || !share) continue;
-      const keep = share[0] + (share[1] - share[0]) * t;
-      if (keep >= 1) continue;
+      if (o === c || !o.inScene) continue;
       const q = o.links[0].getGlobalPose().get_p();
-      const dx = q.get_x() - pp.get_x(), dy = q.get_y() - pp.get_y();
-      if (dx * dx + dy * dy > HEAVY.range * HEAVY.range) continue;
-      if (!o.heavyLinks) o.heavyLinks = HEAVY_LINKS.map((name) => o.linkByName[name]).filter(Boolean);
-      const d = Math.hypot(dx, dy) || 1;
-      nearList.push({ o, c, keep, ux: dx / d, uy: dy / d, v: new Float64Array(o.heavyLinks.length * 2) });
+      const dx = q.get_x() - x, dy = q.get_y() - y, d = Math.hypot(dx, dy) || 1e-3;
+      if (d > (HERO.reach[o.kind] || 0.66) + 0.15 || Math.abs(q.get_z() - z) > 1.2) continue;
+      if (!c.heroLinks) c.heroLinks = HERO_LINKS.map((name) => c.linkByName[name]).filter(Boolean);
+      nearList.push({ c, o, d, ux: dx / d, uy: dy / d, v: new Float64Array(c.heroLinks.length * 2) });
     }
   }
   return nearList;
 }
-function heavyBefore(list) {
+function bump({ c, o, d, ux, uy }) {
+  if (d > (HERO.reach[o.kind] || 0.66) || c.down) return;
+  const a = c.links[0].getLinearVelocity(), b = o.links[0].getLinearVelocity();
+  const close = (a.get_x() - b.get_x()) * ux + (a.get_y() - b.get_y()) * uy;
+  const torso = o.linkByName.torso;
+  if (close < TRIP.from || o.tripT > simTime) return;
+  o.tripT = simTime + 0.5;
+  const full = Math.min(1, (close - TRIP.from) / (TRIP.full - TRIP.from)), k = (TRIP[o.kind] ?? 1) * full;
+  const j = c.model.mass * close * TRIP.share * k;
+  // a run-in bowls a guest over, and now and then a mascot
+  if (full > 0.6 && (o.kind !== 'mascot' || Math.random() < TRIP.mascotLimp)) o.limp = Math.round(TRIP.limp * full);
+  o.impulses.push({ link: torso, f: [ux * j * TRIP.torso, uy * j * TRIP.torso, 0] });
+  for (const name of ['left_foot', 'right_foot']) o.impulses.push({ link: o.linkByName[name], f: [-ux * j * TRIP.feet, -uy * j * TRIP.feet, 0] });
+}
+function heroBefore(list) {
   for (const n of list) {
-    const links = n.o.heavyLinks;
+    const links = n.c.heroLinks;
     for (let i = 0; i < links.length; i++) {
       const v = links[i].getLinearVelocity();
       n.v[2 * i] = v.get_x(); n.v[2 * i + 1] = v.get_y();
     }
   }
 }
-function heavyAfter(list) {
+function heroAfter(list) {
   const E = world.E;
   for (const n of list) {
-    if (n.c.puppet.sub < HEAVY.contact) continue; // no contact with the guest this substep
-    const links = n.o.heavyLinks;
+    if (n.c.down || n.c.fallen) continue;
+    const back = 1 - (HERO.keep[n.o.kind] ?? 1);
+    const links = n.c.heroLinks;
     for (let i = 0; i < links.length; i++) {
       const v = links[i].getLinearVelocity();
-      const away = (v.get_x() - n.v[2 * i]) * n.ux + (v.get_y() - n.v[2 * i + 1]) * n.uy;
-      if (away < HEAVY.min) continue;
-      const j = links[i].getMass() * away * (1 - n.keep);
-      n.c.block[0] -= n.ux * j; n.c.block[1] -= n.uy * j;
+      const lost = (n.v[2 * i] - v.get_x()) * n.ux + (n.v[2 * i + 1] - v.get_y()) * n.uy;
+      if (lost < HERO.min) continue;
+      const j = links[i].getMass() * lost * back;
       const f = world.tmp.v2;
-      f.set_x(-n.ux * j); f.set_y(-n.uy * j); f.set_z(0);
+      f.set_x(n.ux * j); f.set_y(n.uy * j); f.set_z(0);
       links[i].addForce(f, E.F_IMPULSE, true);
     }
   }
-}
-
-// The trained controllers catch their balance with a step back from almost any shove, so a body the guest's
-// parts have just hit hard while moving gets its feet taken as well: the torso on along the hit, the feet the
-// other way. The hit is the impulse the parts received; the one hit is the nearest character to the pelvis.
-// limp: control steps a guest run into goes limp for (the controller lets go, so they go over), and the
-// chance a mascot does too
-const TRIP = { min: 40, torso: 0.5, feet: 0.35, guest: 1, mascot: 0.25, from: 4.6, limp: 12, mascotLimp: 0.35 }; // N s; shares of the impulse; per kind
-function trip(c, j, sp) {
-  const jl = Math.hypot(j[0], j[1]);
-  if (jl < TRIP.min || sp < TRIP.from) return;
-  const pp = c.puppet.parts[0].actor.getGlobalPose().get_p();
-  let best = null, bd = 1.4;
-  for (const o of byId.values()) {
-    if (o === c || o.puppet || !o.inScene) continue;
-    const q = o.links[0].getGlobalPose().get_p();
-    const d = Math.hypot(q.get_x() - pp.get_x(), q.get_y() - pp.get_y());
-    if (d < bd) { bd = d; best = o; }
-  }
-  if (!best || best.tripT > simTime) return;
-  best.tripT = simTime + 0.5;
-  // none for a walk-in (4.2 m/s: a stumble), all of it for a run-in (7 m/s and up)
-  const k = (TRIP[best.kind] ?? 1) * Math.min(1, (sp - TRIP.from) / (7 - TRIP.from));
-  if (k <= 0) return;
-  const ux = -j[0] / jl, uy = -j[1] / jl;
-  const torso = best.linkByName.torso, feet = [best.linkByName.left_foot, best.linkByName.right_foot];
-  // a run-in (k near 1) bowls a guest over, and now and then a mascot
-  if (k > 0.6 * (TRIP[best.kind] ?? 1) && (best.kind !== 'mascot' || Math.random() < TRIP.mascotLimp)) best.limp = Math.round(TRIP.limp * k / (TRIP[best.kind] ?? 1));
-  if (torso) best.impulses.push({ link: torso, f: [ux * jl * TRIP.torso * k, uy * jl * TRIP.torso * k, 0] });
-  for (const f of feet) if (f) best.impulses.push({ link: f, f: [-ux * jl * TRIP.feet * k, -uy * jl * TRIP.feet * k, 0] });
 }
 
 function flags(c) {
@@ -392,7 +284,7 @@ function flags(c) {
 
 function record(c) {
   const t = c.prev; c.prev = c.cur; c.cur = t;
-  if (c.puppet && c.mode !== 'ragdoll') { c.puppet.readPoses(c.cur, 0); c.down = c.gettingUp = false; } else c.readPoses(c.cur, 0);
+  c.readPoses(c.cur, 0);
   if (c.fresh) { c.prev.set(c.cur); c.fresh = false; }
 }
 
@@ -416,14 +308,7 @@ function sendState(m, steps) {
     f[o + 2 * POSE + 1] = c.gettingUp ? 1 : 0;
     ids[i++] = c.id;
   }
-  // the guest's own bodies: mode, impulse received since the last state (game frame, N s), knocked over
-  const pup = [];
-  for (const c of puppets) {
-    const j = c.tickJ;
-    pup.push({ id: c.id, mode: c.mode, j: [j[0], j[2], -j[1]], block: [c.block[0], -c.block[1]], peak: c.tickPeak, knocked: c.knocked });
-    j[0] = j[1] = j[2] = 0; c.tickPeak = 0; c.knocked = false; c.block[0] = c.block[1] = 0;
-  }
-  post({ type: 'state', seq: m.seq, target: m.target, t: simTime, tPrev: simTime - CONTROL_DT, steps, n, ids, buf, puppets: pup, stats: { ...stats } }, [buf, ids.buffer]);
+  post({ type: 'state', seq: m.seq, target: m.target, t: simTime, tPrev: simTime - CONTROL_DT, steps, n, ids, buf, stats: { ...stats } }, [buf, ids.buffer]);
 }
 
 function report(err) { post({ type: 'error', message: String(err && err.stack || err) }); }

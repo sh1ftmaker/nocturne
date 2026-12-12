@@ -9,15 +9,16 @@ export const DT = 1 / 120, CONTROL_DT = 1 / 30, SUBSTEPS = 4;
 
 // Collision filter bits (word0 = own bits, word1 = bits it collides with; a pair collides when each side's
 // word0 meets the other's word1). Bit 0: character links. Bit 1: props. Bits 2..30: ground groups, one per
-// character up to 29 characters, shared above that. Bit 31: the guest's own body parts (puppet.js), which
-// touch characters but not each other.
-export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 29, BIT_PUPPET = 0x80000000;
+// character up to 29 characters, shared above that.
+export const BIT_CHAR = 1, BIT_PROP = 2, GROUND_GROUPS = 29;
 export const groundBit = g => (1 << (2 + g)) >>> 0;
 
 // Ground box: half extents, and how far the root may drift from its centre before it is moved under it again.
 const GROUND_HALF = 4, GROUND_RECENTRE = 1.5;
-// Ground height changes above this (m) in one call move the character along.
-const GROUND_JUMP = 0.05;
+// Ground height changes carry the character with them, LIFT m/s at the most; above GROUND_JUMP (m) at once.
+const GROUND_JUMP = 1.5, LIFT = 5;
+
+const ARM_EASE = CONTROL_DT / 0.3; // per control step
 
 export function createWorld(PhysX) {
   const E = {
@@ -92,12 +93,13 @@ export function makeShape(w, geom, shapeFlags) {
 
 function rotZ(v, c, s) { return [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]]; }
 
-// The per-character ground: a static box whose top is at the ground height, moved along under the character.
+// The per-character ground: a kinematic box whose top is at the ground height, moved along under the character.
 function createGround(w) {
   const { PhysX, physics, material, E } = w;
   const shape = physics.createShape(new PhysX.PxBoxGeometry(GROUND_HALF, GROUND_HALF, 0.5), material, true, new PhysX.PxShapeFlags(E.SHAPE_FLAGS));
-  const actor = physics.createRigidStatic(setTf(w, [0, 0, -0.5], [0, 0, 0, 1]));
+  const actor = physics.createRigidDynamic(setTf(w, [0, 0, -0.5], [0, 0, 0, 1]));
   actor.attachShape(shape);
+  actor.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eKINEMATIC, true);
   return { actor, shape, filter: new PhysX.PxFilterData(0, 0, 0, 0), h: 0, cx: 0, cy: 0, group: -1, inScene: false };
 }
 
@@ -194,12 +196,15 @@ export function createCharacter(w, model, characterCollision) {
     impulses: [],         // { link, f }
     fallen: false, upTime: 0, down: false, gettingUp: false,
     fresh: true,          // no previous pose to interpolate from
+    glide: [0, 0],        // m/s, see carry()
+    groundTo: 0,          // the height the ground is on its way to
+    arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
 
   function setFilter(group) {
     const gb = groundBit(group);
     const own = (BIT_CHAR | gb) >>> 0;
-    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR | BIT_PUPPET : 0)) >>> 0;
+    const mask = (gb | BIT_PROP | (characterCollision ? BIT_CHAR : 0)) >>> 0;
     // self collision goes through the same mask, so it is on only together with character collision
     filter.set_word0(own); filter.set_word1(mask);
     for (const s of shapes) s.setSimulationFilterData(filter);
@@ -208,24 +213,43 @@ export function createCharacter(w, model, characterCollision) {
     ground.group = group;
   }
 
-  function placeGround(h, x, y) {
+  function placeGround(h, x, y, carried = false) {
+    if (!carried) c.groundTo = h;
     ground.h = h; ground.cx = x; ground.cy = y;
     ground.actor.setGlobalPose(setTf(w, [x, y, h - 0.5], [0, 0, 0, 1]), true);
   }
-  // Small changes (walking over terrain) only move the box and the feet follow it; a jump of more than
-  // GROUND_JUMP (a step, a platform) carries the character with it, as a teleport.
+  // The ground and the character on it go up and down together (a lift, not a push from below): nothing about
+  // the balance changes. A jump of more than GROUND_JUMP is made at once, as a teleport.
   function setGround(h) {
+    if (Math.abs(h - ground.h) <= GROUND_JUMP) { c.groundTo = h; return; }
     const pose = links[0].getGlobalPose();
-    const p = pose.get_p();
-    if (Math.abs(h - ground.h) > GROUND_JUMP) {
-      const q = pose.get_q();
-      teleport(p.get_x(), p.get_y(), h, calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]));
-    } else placeGround(h, p.get_x(), p.get_y());
+    const p = pose.get_p(), q = pose.get_q();
+    teleport(p.get_x(), p.get_y(), h, calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]));
+  }
+  // Before a substep: the ground moves at the glide's speed (a moving walkway) and with what is left of a ground
+  // change, and when that speed changes the whole character gets the change as well: relative to its ground
+  // nothing has happened, so the controller never notices (buildObservation takes it off), while everybody
+  // else meets the speed it really has.
+  const riding = [0, 0, 0];
+  function carry() {
+    let vz = (c.groundTo - ground.h) / DT;
+    vz = Math.abs(vz) < 1e-3 ? 0 : Math.max(-LIFT, Math.min(LIFT, vz));
+    const dx = c.glide[0] - riding[0], dy = c.glide[1] - riding[1], dz = vz - riding[2];
+    if (dx || dy || dz) {
+      for (const link of links) {
+        const m = link.getMass();
+        link.addForce(setVec(w.tmp.v, dx * m, dy * m, dz * m), E.F_IMPULSE, true);
+      }
+      riding[0] = c.glide[0]; riding[1] = c.glide[1]; riding[2] = vz;
+    }
+    if (!riding[0] && !riding[1] && !vz) return;
+    ground.h += vz * DT; ground.cx += riding[0] * DT; ground.cy += riding[1] * DT;
+    ground.actor.setKinematicTarget(setTf(w, [ground.cx, ground.cy, ground.h - 0.5], [0, 0, 0, 1]));
   }
   function followGround() {
     const p = links[0].getGlobalPose().get_p();
     const x = p.get_x(), y = p.get_y();
-    if (Math.abs(x - ground.cx) > GROUND_RECENTRE || Math.abs(y - ground.cy) > GROUND_RECENTRE) placeGround(ground.h, x, y);
+    if (Math.abs(x - ground.cx) > GROUND_RECENTRE || Math.abs(y - ground.cy) > GROUND_RECENTRE) placeGround(ground.h, x, y, true);
   }
 
   function addToScene(group) {
@@ -280,6 +304,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
     c.pushes.length = 0; c.impulses.length = 0; c.limp = 0;
+    c.glide[0] = c.glide[1] = 0; riding[0] = riding[1] = riding[2] = 0; c.arms = null;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
   }
@@ -319,7 +344,7 @@ export function createCharacter(w, model, characterCollision) {
     const rootPos = [rpx.get_x(), rpx.get_y(), rpx.get_z()];
     const rootRot = [rqx.get_x(), rqx.get_y(), rqx.get_z(), rqx.get_w()];
     const rv = links[0].getLinearVelocity();
-    const rootVel = [rv.get_x(), rv.get_y(), rv.get_z()];
+    const rootVel = [rv.get_x() - riding[0], rv.get_y() - riding[1], rv.get_z() - riding[2]];
     const ra = links[0].getAngularVelocity();
     const rootAngVel = [ra.get_x(), ra.get_y(), ra.get_z()];
 
@@ -405,10 +430,34 @@ export function createCharacter(w, model, characterCollision) {
     }
   }
 
+  // The arms told what to do (a wave, a hug): the same joint targets the controller gives, from the game. They
+  // ease in and out over ARM_EASE, and a body that is down has its arms back (as in training, _update_arm_cmd).
+  const armDofs = hd.dofInfo.map((d, i) => [/upper_arm|lower_arm/.test(d.child_body) ? (/^right/.test(d.child_body) ? 1 : 2) : 0, i]).filter((d) => d[0]);
+  const armSlot = new Map([1, 2].flatMap((side) => armDofs.filter((d) => d[0] === side).map((d, k) => [d[1], (side - 1) * 4 + k])));
+  /** to: right shoulder x y z, right elbow, left shoulder x y z, left elbow (rad), or null; sides: 1 right, 2 left, 3 both */
+  function setArms(to, sides = 3) {
+    if (!to) { if (c.arms) c.arms.sides = 0; return; }
+    if (!c.arms) c.arms = { to: new Float32Array(8), w: [0, 0], sides: 0 };
+    c.arms.to.set(to);
+    c.arms.sides = sides;
+  }
   function applyActions(act, off) {
     const lo = hd.action_low, hi = hd.action_high;
+    const arms = c.arms;
+    if (arms) {
+      for (let k = 0; k < 2; k++) {
+        const want = arms.sides & (k + 1) && !c.down && !c.fallen ? 1 : 0;
+        arms.w[k] += Math.max(-ARM_EASE, Math.min(ARM_EASE, want - arms.w[k]));
+      }
+      if (!arms.sides && arms.w[0] <= 0 && arms.w[1] <= 0) c.arms = null;
+    }
     for (let i = 0; i < nDof; i++) {
-      const a = Math.max(lo[i], Math.min(hi[i], act[off + i]));
+      let a = act[off + i];
+      if (arms) {
+        const k = armSlot.get(i);
+        if (k !== undefined) a += (arms.to[k] - a) * arms.w[k >> 2];
+      }
+      a = Math.max(lo[i], Math.min(hi[i], a));
       dofJoint[i].setDriveTarget(dofAxis[i], a);
     }
   }
@@ -453,7 +502,7 @@ export function createCharacter(w, model, characterCollision) {
   }
 
   return Object.assign(c, {
-    linkByName, setGround, followGround, addToScene, removeFromScene, reset, teleport,
+    linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
     buildObservation, applyActions, relax, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }
