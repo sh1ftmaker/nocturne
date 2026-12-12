@@ -107,25 +107,76 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
    * Puts the camera `dist` behind `at`, looking along (lookYaw, lookPitch), pulled in before anything
    * solid. Holds use it too, with their own pivot.
    */
-  /** How far a boom from `at` can run before something solid (up to dist). */
-  function boomReach(at, lookYaw, lookPitch, dist, shoulder = 0) {
+  // The colliders are boxes and posts with a height range, and world.blocked() reads a point as somebody's FEET (it
+  // looks at what lies between 0.35 m and 1.6 m over it). A lens is a point at its own height, so it is asked twice,
+  // once from below and once from above: only a collider that reaches both bands is round the lens. A counter
+  // under the camera or an awning over it does not shorten the boom, a wall, a post or a thick awning does.
+  const lens = new THREE.Vector3();
+  function lensBlocked(p, r) {
+    lens.copy(p);
+    lens.y = p.y - 1.6;
+    if (!world.blocked(lens, r)) return false;
+    lens.y = p.y - 0.35;
+    return world.blocked(lens, r);
+  }
+  const EDGE = 0.45; // what the boom keeps back from a wall: more than the lens's own 0.2 and the near plane
+  function boomAt(at, d) {
+    probe.copy(at).addScaledVector(dir, -d).addScaledVector(side, Math.min(1, d));
+    return lensBlocked(probe, 0.25);
+  }
+  /** How far a boom from `at` can run before something solid (up to dist). It is exact to 2 cm, so a wall slid along never makes it jump. */
+  function aim(lookYaw, lookPitch, shoulder) {
     dir.set(Math.sin(lookYaw) * Math.cos(lookPitch), Math.sin(lookPitch), Math.cos(lookYaw) * Math.cos(lookPitch));
     side.set(-Math.cos(lookYaw), 0, Math.sin(lookYaw)).multiplyScalar(shoulder);
-    for (let d = 0.5; d <= dist; d += 0.3) {
-      probe.copy(at).addScaledVector(dir, -d).addScaledVector(side, Math.min(1, d));
-      if (world.blocked(probe, 0.2)) return Math.max(0.35, d - 0.4);
+  }
+  function boomReach(at, lookYaw, lookPitch, dist, shoulder = 0) {
+    aim(lookYaw, lookPitch, shoulder);
+    let lo = 0, hit = -1;
+    for (let d = 0.4; d <= dist + 0.2; d += 0.2) {
+      if (boomAt(at, Math.min(d, dist))) { hit = Math.min(d, dist); break; }
+      lo = Math.min(d, dist);
+      if (d >= dist) break;
     }
-    return dist;
+    if (hit < 0) return dist;
+    for (let i = 0; i < 5; i++) {
+      const mid = (lo + hit) / 2;
+      if (boomAt(at, mid)) hit = mid; else lo = mid;
+    }
+    return Math.max(0.35, Math.min(dist, lo - EDGE + 0.2));
   }
 
+  let lift = 0; // how far the camera is held up over the ground, eased so a stair's treads do not tick through the view
+  // The boom hangs over a shoulder. Walking along a wall on that side would press the lens into it and the boom
+  // would shrink to nothing; so it moves to the other shoulder (or over the head) when that leaves more room.
+  let shoulderNow = 0;
+  const SIDES = [1, 0.5, 0, -0.5, -1];
+  function pickShoulder(at, lookYaw, lookPitch, dist, shoulder) {
+    if (Math.abs(shoulder) < 1e-3) return shoulder;
+    let best = shoulder, bestReach = boomReach(at, lookYaw, lookPitch, dist, shoulder);
+    if (bestReach >= dist * 0.9) return best;
+    for (const k of SIDES.slice(1)) {
+      const r = boomReach(at, lookYaw, lookPitch, dist, shoulder * k);
+      if (r > bestReach + 0.25) { best = shoulder * k; bestReach = r; }
+      if (r >= dist * 0.9) break;
+    }
+    return best;
+  }
   function boomCamera(at, lookYaw, lookPitch, dist, dt, shoulder = 0) {
-    const reach = boomReach(at, lookYaw, lookPitch, dist, shoulder);
-    boom += (reach - boom) * Math.min(1, dt * (reach < boom ? 20 : 3.5));
+    const want = pickShoulder(at, lookYaw, lookPitch, dist, shoulder);
+    shoulderNow = dt > 0 ? shoulderNow + (want - shoulderNow) * Math.min(1, dt * 12) : want;
+    const reach = boomReach(at, lookYaw, lookPitch, dist, want); // the room that is wanted, the lens is on its way there
+    aim(lookYaw, lookPitch, shoulderNow);
+    boom += (reach - boom) * Math.min(1, dt * (reach < boom ? 16 : 3.5));
     camera.up.set(0, 1, 0);
     camera.rotation.set(lookPitch, lookYaw + Math.PI, 0, 'YXZ');
     camera.position.copy(at).addScaledVector(dir, -boom).addScaledVector(side, Math.min(1, boom));
-    const floor = world.ground(camera.position.x, camera.position.z, at.y) + 0.3;
-    if (camera.position.y < floor) camera.position.y = floor;
+    // over the ground: 0.3 m wanted, 0.2 m at the least; what is wanted comes and goes softly
+    const g = world.ground(camera.position.x, camera.position.z, at.y);
+    const need = Math.max(0, g + 0.3 - camera.position.y);
+    lift += (need - lift) * Math.min(1, dt * (need > lift ? 18 : 6));
+    if (!(dt > 0)) lift = need;
+    camera.position.y += lift;
+    if (camera.position.y < g + 0.2) camera.position.y = g + 0.2;
     return boom;
   }
 
@@ -148,6 +199,61 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     near += (wantNear - near) * Math.min(1, dt * 2.5);
     pivot.set(position.x, viewY + 1.5 + 0.55 * near, position.z);
     return boomCamera(pivot, yaw, pitch, (BOOM + 1.9 * near) * third, dt, (0.62 - 0.1 * near) * third);
+  }
+
+  // ------------------------------------------------------------ never lost
+  // A guest who is somewhere with no floor, inside a solid, outside the world or boxed in with no way out is put
+  // back where they last stood freely (a few seconds ago, before things went wrong). The world keeps walkers out of
+  // all of these; this is for what gets through anyway (a ride that lets go badly, a collider moved by a build).
+  const trail = []; // [x, y, z] stood freely, one a second, newest last
+  const spot = new THREE.Vector3();
+  const FREE = (p) => world.hasFloor(p.x, p.z) && !world.blocked(p, RADIUS - 0.05);
+  let sampleT = 0, lostFor = 0, pushed = 0, pushedFrom = null;
+  function trapped() {
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      spot.copy(position);
+      if (world.walk(spot, Math.sin(a) * 0.3, Math.cos(a) * 0.3, RADIUS) && Math.hypot(spot.x - position.x, spot.z - position.z) > 0.15) return false;
+    }
+    return true;
+  }
+  function putBack(why) {
+    const from = position.clone();
+    if (!Number.isFinite(from.x + from.y + from.z)) from.set(0, 0, 0);
+    const to = trail.length > 3 ? trail[trail.length - 4] : trail[0] || (world.layout?.spawn?.pos ?? [0, 0, 95]);
+    position.set(to[0], to[1], to[2]);
+    world.collide(position, RADIUS);
+    position.y = viewY = world.ground(position.x, position.z, to[1]);
+    velocity.set(0, 0, 0);
+    shove.set(0, 0, 0);
+    boom = BOOM;
+    lostFor = pushed = 0;
+    trail.length = 0;
+    console.info(`[player] put back (${why}) from ${from.x.toFixed(1)},${from.y.toFixed(1)},${from.z.toFixed(1)}`);
+  }
+  function watch(dt, pushing) {
+    if (!(dt > 0)) return;
+    const bad = !Number.isFinite(position.x + position.y + position.z) || position.y < -40;
+    if (bad) { trail.length = 0; putBack('lost'); return; }
+    const free = FREE(position);
+    lostFor = free ? 0 : lostFor + dt;
+    if (lostFor > 0.6) { putBack('no floor or inside something'); return; }
+    // asked to move for 2.5 s without getting anywhere, with every direction shut: stuck
+    if (pushing) {
+      if (!pushedFrom) pushedFrom = position.clone();
+      pushed += dt;
+      if (pushed > 2.5) {
+        if (Math.hypot(position.x - pushedFrom.x, position.z - pushedFrom.z) < 0.4 && trapped()) { putBack('boxed in'); pushedFrom = null; return; }
+        pushed = 0;
+        pushedFrom = null;
+      }
+    } else { pushed = 0; pushedFrom = null; }
+    sampleT += dt;
+    if (sampleT >= 1 && free) {
+      sampleT = 0;
+      trail.push([position.x, position.y, position.z]);
+      if (trail.length > 8) trail.shift();
+    }
   }
 
   // ------------------------------------------------------------ update
@@ -198,6 +304,7 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
       for (let i = 0; i < steps; i++) world.walk(position, vx * dt / steps, vz * dt / steps, RADIUS);
     }
     if (!world.hasGround) position.y = 0;
+    else if (!led && !pilot) watch(dt, moving);
     const gap = position.y - viewY;
     viewY = Math.abs(gap) > 3 ? position.y : viewY + gap * Math.min(1, dt * 14);
 
