@@ -386,6 +386,11 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     ground(x, z);
     return !noFloor;
   }
+  /** ground() and hasFloor() at once: the height under somebody at height y, or NaN where there is no floor. */
+  function floorAt(x, z, y) {
+    const h = ground(x, z, y);
+    return noFloor ? NaN : h;
+  }
   function walk(pos, dx, dz, radius = 0.4) {
     if (!hasGround) { pos.x += dx; pos.z += dz; collide(pos, radius); return true; }
     return tryStep(pos, dx, dz, radius) || (Math.abs(dx) > 1e-6 && tryStep(pos, dx, 0, radius))
@@ -838,6 +843,6 @@ export async function createWorld({ scene, onProgress = () => {} }) {
 
   return {
     manifest, marks, mark, node: (name) => nodes.get(name) || null, path, collide, blocked, zoneAt, load,
-    zoneRoots, loader, addCircle, addBox, ground, hasFloor, walk, inWater, reach, vis, layout, hasGround, bounds: BOUNDS,
+    zoneRoots, loader, addCircle, addBox, ground, hasFloor, floorAt, walk, inWater, reach, vis, layout, hasGround, bounds: BOUNDS,
   };
 }

@@ -39,3 +39,28 @@ Worst settled view 1.36 M (hub top), worst frame of the teleport sweep 1.37 M, o
 * Heap claim (minor): agreed, heap readings swing with garbage collection. The claim now rests on the arrays figures after gc as measured in round 2 (same tour, one run each, after gc): arrays 164-165 MB with the fix against 283 MB with `&vertices=keep` (reviewer: 162-168 vs 308). The I1-a heap figures (245-330 against 390-520 MB) are withdrawn: the ranges overlap near 430 MB. The keep run of the second pair hung in the tour script on this loaded machine and was killed, so only one pair was repeated.
 * bakeWet transient (minor): true. During the one blit the 2048 colour+depth target (33 MB) and the resident colour map (16.8 MB) exist together: peak 50 MB for one frame, against 33 MB before; resident 16.8 MB afterwards, against 33 MB before. It cannot be avoided without keeping the depth buffer (the old state), so it stays; the bake happens once per static light change, not per frame.
 * freeVertices hand-off (minor): reproduced with three alone (BoxGeometry with skin attributes, arrays nulled): `SkinnedMesh.computeBoundingSphere()` threw "Cannot read properties of null (reading '0')" on the mesh and on its clone. The reviewer could not hit it because bodies are parsed with their own geometry today. Fixed in core/phone.js: on phones `SkinnedMesh.prototype.computeBoundingSphere` copies the geometry's sphere when the arrays are gone. people/vrmActor.js (one line) skips the floor/top scan of a geometry without arrays instead of throwing.
+
+## Hitches while things stream in (desktop, profiled)
+Frames while the gate opens and the mascots arrive, 15 to 18 s each. The first run shared the machine with another test, so its numbers are
+somewhat too high; what took the time was read from the profile, not from the difference.
+
+| | over 34 ms | over 50 ms | over 100 ms | worst |
+|---|---|---|---|---|
+| before | 107 | 51 | 11 | 341 ms |
+| after | 6 | 0 | 0 | 43 ms |
+
+Moved to a worker (`core/backroom.js`, jobs in `core/backroom.worker.js`; without a worker the same sums run in the page, `?backroom=0` tries it):
+* fitting the clips to a mascot (`people/vrmRetarget.js` fitClips): 160 ms each, was one block
+* measuring her (`people/vrmMeasure.js`), her coarse far body (`people/coarse.js`, 20-50 ms a part)
+* decoding and shrinking her pictures (`people/vrmLoad.js`, `core/pictures.js`)
+* the floor under petals and fireflies (`core/drops.js`): was rays through whole lands, 60-100 ms a frame
+
+Compared for eight mascots (clips, measurements, picture sizes), four far bodies and all 81 emitters: the results are the same as before.
+
+Spread over frames, not threaded: the route search (`holds/route.js`, `together.way()`), since it asks the live collision world at each step.
+`together.route()` still answers at once; do not use it in play (worst case seen 1.5 s).
+
+A worker has no import map: name files by path there (`vendor/three.module.js`). GitHub Pages sends no COOP/COEP headers, so there is no
+SharedArrayBuffer. Phones let go of vertex arrays (`core/phone.js`): ask for everything a job needs before the first wait.
+
+Left: first use of a texture or shader (5-8 ms each, several at once make one frame of 40-75 ms on entering a land). Not measured on a real phone.

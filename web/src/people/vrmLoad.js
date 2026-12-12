@@ -6,14 +6,28 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
-import { CHARACTER, capTextures, phoneFile } from '../core/phone.js';
+import { CHARACTER, PHONE, capTextures, phoneFile } from '../core/phone.js';
+import { scaledPicture } from '../core/backroom.js';
 import { plushOf } from './cloth.js';
 
 const packs = new Map(); // url -> { parser, materials, queue, ...what the first body found out }
 export const frame = () => new Promise((r) => setTimeout(r, 16));
 
+const LARGEST = 2048; // pixels: the fine grain comes from the nap (people/cloth.js), and a 4096 picture is 90 MB on the card
+
+/** Her pictures are decoded and made smaller in the back room (a phone has its own way: core/phone.js). */
+class Pictures extends THREE.ImageBitmapLoader {
+  load(url, done, progress, fail) {
+    this.manager.itemStart(url);
+    fetch(this.manager.resolveURL((this.path || '') + url)).then((r) => r.blob())
+      .then((blob) => scaledPicture(blob, { ...this.options, colorSpaceConversion: 'none' }, LARGEST))
+      .then((b) => done?.(b), (e) => { fail?.(e); this.manager.itemError(url); }).finally(() => this.manager.itemEnd(url));
+  }
+}
+
 function loaderOf() {
   const loader = capTextures(new GLTFLoader(), CHARACTER);
+  if (!PHONE) loader.register((parser) => { if (parser.textureLoader.isImageBitmapLoader) parser.textureLoader = new Pictures(parser.textureLoader.manager); return { name: 'nk_pictures' }; });
   loader.register((parser) => new VRMLoaderPlugin(parser));
   return loader;
 }
@@ -71,8 +85,6 @@ function check(gltf) {
   if (!vrm?.humanoid) throw new Error('not a VRM with a humanoid rig');
   return vrm;
 }
-
-const LARGEST = 2048; // pixels: the fine grain comes from the nap (people/cloth.js), and a 4096 picture is 90 MB on the card
 
 /** Her textures go to the graphics card one a frame, before she is first drawn, so she does not stop the park. */
 export async function uploadTextures(renderer, root) {

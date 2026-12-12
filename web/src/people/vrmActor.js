@@ -13,7 +13,10 @@
 // is posed without springs, face or eyes. One of a crew is cheaper still: see LEAN.
 import * as THREE from 'three';
 import { HEIGHT } from './actor.js';
-import { retargetClips } from './vrmRetarget.js';
+import { VRMHumanBoneParentMap } from 'three-vrm';
+import { fitClips } from './vrmRetarget.js';
+import { measureBody } from './vrmMeasure.js';
+import { attribute, job } from '../core/backroom.js';
 import { dressMesh, frame, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { isTouch } from '../core/touch.js';
@@ -196,14 +199,10 @@ export class VrmActor {
       walkLocal = known.walkLocal;
     } else if (source?.scene) {
       try {
-        // (a crew arrives while the guest is walking about: one clip a frame, not all at once)
-        for (const names of pack ? CLIPS.map((n) => [n]) : [CLIPS]) {
-          const r = retargetClips(source, vrm, { names, armDrop });
-          Object.assign(clips, r.clips);
-          if (r.walkSpeed > 0.2) walkLocal = r.walkSpeed;
-          this.stats.retarget = r.info;
-          if (pack) await frame();
-        }
+        const r = await fitClips(source, vrm, { names: CLIPS, armDrop, parents: VRMHumanBoneParentMap }, motion);
+        clips = r.clips;
+        if (r.walkSpeed > 0.2) walkLocal = r.walkSpeed;
+        this.stats.retarget = r.info;
       } catch (e) {
         console.warn(`[mascots] ${this.id}: clips could not be retargeted:`, e);
       }
@@ -227,26 +226,25 @@ export class VrmActor {
     this.fine = [];
     model.traverse((o) => { if (o.isMesh && isFine(o)) { o.userData.fine = true; this.fine.push(o); } });
     if (known) ({ floor, crown, top } = known);
-    else model.traverse((o) => {
-      if (!o.isMesh || o.userData.fine) return;
-      if (o.isSkinnedMesh) o.skeleton.update();
-      const pos = o.geometry.attributes.position;
-      if (!pos?.array) return; // a phone has let go of this geometry's arrays (core/phone.js)
-      const every = pack && pos.count > 8000 ? 4 : 1; // (a crew arrives while the guest is walking about: be quick)
-      for (let i = 0; i < pos.count; i += every) {
-        if (o.isSkinnedMesh) o.getVertexPosition(i, _v); else _v.fromBufferAttribute(pos, i);
-        _v.applyMatrix4(o.matrixWorld);
-        if (_v.y < floor) floor = _v.y;
-        if (_v.y > top) top = _v.y;
-        const ax = Math.abs(_v.x - hp.x);
-        if (ax < Math.abs(sh.x - hp.x) * 0.95) {
-          const band = _v.y > sh.y ? null : _v.y > ribs.y ? 'chest' : _v.y > hip.y ? 'belly' : _v.y > knee.y ? 'skirt' : null;
-          if (band && _v.z > out[band]) out[band] = _v.z;
+    else {
+      const parts = [];
+      model.traverse((o) => {
+        if (!o.isMesh || o.userData.fine) return;
+        const g = o.geometry.attributes, position = attribute(g.position);
+        if (!position) return; // a phone has let go of this geometry's arrays (core/phone.js)
+        const part = { position, world: o.matrixWorld.toArray(), every: 1 };
+        if (o.isSkinnedMesh) {
+          o.skeleton.update();
+          Object.assign(part, { skinIndex: attribute(g.skinIndex), skinWeight: attribute(g.skinWeight), bones: o.skeleton.boneMatrices, bind: o.bindMatrix.toArray(), unbind: o.bindMatrixInverse.toArray() });
         }
-        if (Math.abs(ax - Math.abs(sh.x - hp.x)) < 0.05 && Math.abs(_v.z - sh.z) < 0.07 && _v.y > out.pad) out.pad = _v.y;
-        if (_v.y > crown && Math.hypot(_v.x - hp.x, _v.z - hp.z) < 0.05) crown = _v.y;
-      }
-    });
+        parts.push(part);
+      });
+      const at = (p) => p.toArray();
+      const what = { meshes: parts, head: at(hp), shoulder: at(sh), hip: at(hip), ribs: at(ribs), knee: at(knee) };
+      const m = await job('measure', what).catch(() => measureBody(what));
+      ({ floor, crown, top } = m);
+      Object.assign(out, m.out);
+    }
     if (!(crown > floor + 0.3)) crown = top;
     if (told) crown = floor + told; // under a hat the highest point is the hat's
     if (known) Object.assign(out, known.out);

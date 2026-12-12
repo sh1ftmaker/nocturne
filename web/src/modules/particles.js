@@ -1,6 +1,8 @@
 // GPU particles (all motion in the vertex shader) for EMITTER marks, plus petals drifting round the
 // player. Types: fountain steam fireflies petals sparkle mist bubbles smoke.
 import * as THREE from 'three';
+import { attribute, job } from '../core/backroom.js';
+import { dropOnto } from '../core/drops.js';
 
 const uTime = { value: 0 };
 // the ambient petals follow the floor the camera is over, and thin out where it is under a roof
@@ -286,36 +288,43 @@ let ctxRef = null;
 
 // The walkable floor is not always the drawn one: a boardwalk or a ledge may be solid to the eye and not to
 // the feet. Petals, sparkles and fireflies stop on the first upward-facing drawn surface under the mark
-// (centre and the four edges of the volume), a few milliseconds a frame once the park stands.
+// (centre and the four edges of the volume).
 const SETTLE = new Set(['petals', 'fireflies', 'sparkle']);
-const _ray = new THREE.Raycaster(), _o = new THREE.Vector3(), _d = new THREE.Vector3(0, -1, 0), _n = new THREE.Vector3();
-let solids = null, settleAt = 0, frames = 0;
-function settle(e, scene) {
-  if (!solids) {
-    solids = [];
-    scene.updateMatrixWorld(true);
-    scene.traverse((o) => { // not only the visible: the lands far from the camera are switched off at the start
-      const mat = Array.isArray(o.material) ? o.material[0] : o.material;
-      if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry?.attributes?.position && !mat?.transparent && !/^(particles_|far_|shell_|ltmid_|water_|wet)|DYN__|SKY__/.test(o.name)) {
-        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        solids.push([o, new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)]);
-      }
-    });
+const REACH = 30; // metres
+let started = false, frames = 0;
+const breath = () => new Promise((r) => setTimeout(r, 4));
+/** Once the park stands, mesh by mesh: the triangles are gone through in the back room (core/drops.js). */
+async function settleAll(scene) {
+  const points = [], tops = []; // five to an emitter: x, y, z
+  const those = emitters.filter((e) => SETTLE.has(e.type));
+  for (const { pos, hx = 0, hz = 0 } of those) for (const [fx, fz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) points.push(pos.x + fx * hx * 0.8, pos.y, pos.z + fz * hz * 0.8);
+  const meshes = [], box = new THREE.Box3();
+  scene.traverse((o) => { // not only the visible: the lands far from the camera are switched off at the start
+    const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry?.attributes?.position && !mat?.transparent && !/^(particles_|far_|shell_|ltmid_|water_|wet)|DYN__|SKY__/.test(o.name)) meshes.push(o);
+  });
+  let t0 = performance.now();
+  for (const o of meshes) {
+    if (performance.now() - t0 > 2) { await breath(); t0 = performance.now(); }
+    const g = o.geometry;
+    if (!g.boundingBox) { if (!g.attributes.position.array && !g.attributes.position.data?.array) continue; g.computeBoundingBox(); }
+    box.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+    const under = [];
+    for (let i = 0; i < points.length; i += 3) if (points[i] >= box.min.x && points[i] <= box.max.x && points[i + 2] >= box.min.z && points[i + 2] <= box.max.z && box.min.y <= points[i + 1]) under.push(i / 3);
+    const position = under.length && attribute(g.attributes.position);
+    if (!position) continue;
+    const what = { position, index: g.index?.array || null, matrix: o.matrixWorld.toArray(), points: Float32Array.from(under.flatMap((i) => points.slice(i * 3, i * 3 + 3))), reach: REACH };
+    const found = await job('drops', what).catch(() => dropOnto(what));
+    under.forEach((i, k) => { if (!(found[k] <= (tops[i] ?? -Infinity)) && !Number.isNaN(found[k])) tops[i] = found[k]; });
+    t0 = performance.now();
   }
+  for (const [n, e] of those.entries()) {
+    const hits = [0, 1, 2, 3, 4].map((k) => tops[n * 5 + k]).filter((h) => h !== undefined);
+    if (hits.length) { rest(e, Math.max(e.floor, ...hits)); await breath(); }
+  }
+}
+function rest(e, top) {
   const { pos } = e;
-  let top = e.floor;
-  for (const [fx, fz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    _o.set(pos.x + fx * (e.hx ?? 0) * 0.8, pos.y, pos.z + fz * (e.hz ?? 0) * 0.8);
-    _ray.set(_o, _d); _ray.far = 30;
-    let best = null;
-    for (const [o, box] of solids) {
-      if (_o.x < box.min.x || _o.x > box.max.x || _o.z < box.min.z || _o.z > box.max.z || box.max.y > pos.y + 40 || box.min.y > pos.y) continue;
-      let hits; try { hits = _ray.intersectObject(o, false); } catch { continue; }
-      for (const h of hits) if (h.face && h.point.y < pos.y - 0.3 && _n.copy(h.face.normal).transformDirection(o.matrixWorld).y > 0.5 && (!best || h.point.y > best)) best = h.point.y;
-    }
-    if (best != null && best > top) top = best;
-  }
-  (window.__lifelog ||= []).push([e.type, pos.x, pos.y, pos.z, e.floor, top, solids.length, solids.filter(([o, b]) => pos.x >= b.min.x && pos.x <= b.max.x && pos.z >= b.min.z && pos.z <= b.max.z && b.min.y <= pos.y).map(([o, b]) => o.name + ':' + o.geometry.index?.count + ':' + (Array.isArray(o.material) ? 'arr' : o.material.side) + ':' + b.min.y.toFixed(1) + '/' + b.max.y.toFixed(1)).slice(0, 6)]);
   if (top <= e.floor + 0.05) return;
   e.floor = top;
   const g = e.mesh.geometry, c = g.getAttribute('aC'), b = g.getAttribute('aB');
@@ -349,13 +358,9 @@ export default {
   update(dt, t) {
     uTime.value = t;
     if (ctxRef) ambientAir(dt, ctxRef.camera.position);
-    if (ctxRef && ++frames > 20 && settleAt <= emitters.length) {
-      const t0 = performance.now(); // a few milliseconds a frame, at least one emitter
-      do {
-        const e = emitters[settleAt++];
-        if (!e) { ctxRef.lifeSettled = true; break; }
-        if (SETTLE.has(e.type)) settle(e, ctxRef.scene);
-      } while (performance.now() - t0 < 4);
+    if (ctxRef && !started && ++frames > 20) {
+      started = true;
+      settleAll(ctxRef.scene).catch((e) => console.warn('[particles] not settled:', e)).then(() => { ctxRef.lifeSettled = true; });
     }
     timer -= dt;
     if (timer > 0 || !ctxRef) return;
