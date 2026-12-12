@@ -615,7 +615,7 @@ function adapt() {
 // The eye gets used to the light: exposure follows the light that hangs in the air here and ahead (the baked volume),
 // slowly, and only part of the way, so the lanes stay darker than the squares.
 const look = new THREE.Vector3(); let eye = 0;
-const EYE = { base: 1, pivot: 0.45, power: 0.2, min: 0.66, max: 1.12 };
+const EYE = { base: 1.05, pivot: 0.45, power: 0.25, min: 0.64, max: 1.15 };
 function expose(dt) {
   const b = ctxRef?.lights?.baked, x = final.material.uniforms.uLook.value; if (!b?.glow) return;
   const { camera } = ctxRef, p = camera.position; camera.getWorldDirection(look); look.y *= 0.3; let s = 0, w = 0;

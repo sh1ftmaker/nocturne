@@ -87,8 +87,8 @@ int main(int argc, char** argv) {
     vector<uint8_t> D(off); std::atomic<size_t> skipped{0};
     par(H.size(), 4, [&](int i) { auto& h = H[i]; Rng g(i + 1); for (uint32_t y = 0; y < h.res; y++) for (uint32_t x = 0; x < h.res; x++) {
       float acc = 0; const int S = 4; for (int s = 0; s < S; s++) { V d = octDir((x + (s % 2 + .5f) / 2) / h.res, (y + (s / 2 + .5f) / 2) / h.res), o{h.x, h.y, h.z}; float t = h.r; Hit a;
-        if (trace(o, d, 0, h.r, SOLID, a)) { t = a.t; if (t < 1.2f) { // the lantern's own plates, hooks and brackets, or a wall? Past a wall one is inside the house and sees
-            Hit b; bool far = trace(o, d, 1.2f, h.r, SOLID, b); // the next surface from its back; past a floor there is nothing
+        if (trace(o, d, 0, h.r, SOLID, a)) { t = a.t; if (t < .9f) { // the lantern's own plates, hooks and brackets, or a wall? Past a wall one is inside the house and sees
+            Hit b; bool far = trace(o, d, .9f, h.r, SOLID, b); // the next surface from its back; past a floor there is nothing
             t = far ? (b.back ? a.t : b.t) : d.y < -.15f ? a.t : h.r; if (t == a.t) skipped++; } }
         acc += t; }
       D[h.off + y * h.res + x] = (uint8_t)std::min(255.f, std::floor(acc / S / h.r * 255 + .5f)); } });

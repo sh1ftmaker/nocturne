@@ -12,7 +12,7 @@ export const bakedUniforms = {
   uNkVolA: { value: none3 }, uNkVolB: { value: none3 }, uNkLamps: { value: none2 },
   uNkVol0: { value: new THREE.Vector4(-100, -11, -104, 0) }, // corner; w = 1 when the volume is there
   uNkVol1: { value: new THREE.Vector4(1 / 200, 1 / 48, 1 / 204, 0.5) }, // 1 / size; w = half a cell, m
-  uNkBake: { value: new THREE.Vector4(0, 1, 1, 1) }, // lamp shadows: 0 off, 1 one tap, 2 four; gain of the bounce; of its reflection; sky shade
+  uNkBake: { value: new THREE.Vector4(0, 0.6, 1, 1) }, // lamp shadows: 0 off, 1 one tap, 2 four; gain of the bounce; of its reflection; sky shade
   uNkLampsT: { value: new THREE.Vector4(1, 1, 0, 0) }, // 1 / size of the lamp picture
 };
 export const BAKED_PARS = /* glsl */`
