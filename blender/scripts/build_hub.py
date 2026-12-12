@@ -305,7 +305,7 @@ def ground_details():
         w = 0.5
         rr = pr - 1.1
         pts = [(c * rr - s * w, s * rr + c * w), (c * rr + s * w, s * rr - c * w), (c * (pr - 0.2), s * (pr - 0.2))]
-        nk.add([(x, y, PLAZA + 0.052 + 0.016 * (k % 2)) for x, y in pts], [[0, 1, 2]], BRASS if k % 2 else TRIM)
+        nk.add([(x, y, PLAZA + 0.068 + 0.016 * (k % 2)) for x, y in pts], [[0, 1, 2]], BRASS if k % 2 else TRIM)
     # Lantern Row: marble kerbs, a brass seam down the middle
     for sx in (-1, 1):
         nk.road_on([(sx * (RX - 0.7), GATE_IN + 3), (sx * (RX - 0.7), ROW_TOP - 0.5)], 0.3, TRIM, lift=0.05)
@@ -372,7 +372,14 @@ def overlaps(c, skip=()):
 def lt_house(name, x, y, yaw, scale=1.0):
     w, d, _ = nk.lt_size(name, scale)
     footprint(name, x, y, yaw, w, d)
-    return nk.lt(name, x, y, yaw, scale, plinth=P["plinth"])
+    # nk.lt's plinth tops out exactly at the floor, which is the highest ground under the footprint: on that side it is
+    # coplanar with the paving (z-fight, A1). Same box, 1.5 cm taller, made here.
+    M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(yaw, 4, "Z")
+    gs = [nk.ground(c.x, c.y) for c in [M @ Vector((sx * w / 2, sy * d / 2, 0)) for sx in (-1, 1) for sy in (-1, 1)] + [Vector((x, y, 0))]]
+    floor = nk.lt(name, x, y, yaw, scale, plinth=None)
+    if floor - min(gs) > 0.04:
+        nk.box((w + 0.2, d + 0.2, floor - min(gs) + 0.515), (x, y, min(gs) - 0.5), P["plinth"], yaw=yaw)
+    return floor
 
 
 OWN = []    # deferred: our own houses are built after the decks and stairs exist (they stand on them)
@@ -839,6 +846,8 @@ def gardens_terraces():
         hp.stairs((sx * (RX + 0.3), ya, g), (xa, ya, lvl), ya1 - ya0 - 0.2, P["paving"], side=WALL)
         nk.deck([(min(xa, sx * xi), ya0 + 0.1), (max(xa, sx * xi), ya0 + 0.1), (max(xa, sx * xi), ya1 - 0.1),
                  (min(xa, sx * xi), ya1 - 0.1)], lvl, P["paving"], to_ground=True, side=WALL)
+        # the ground under that block is still a walk surface (like the terraces'): close its faces to bodies below the top
+        terrace_walls(min(xa, sx * xi), max(xa, sx * xi), ya0 + 0.1, ya1 - 0.1, lvl)
         GARDEN[name] = dict(lv=lv, x0=x0, x1=x1, y0=y_lo0, ys=y_split, y1=y_hi1, ya=ya, xa=xa, xs=xs, lvl=lvl, g=g)
         # the stair from the arrival court
         n = int(round(lv[0] / 0.17))
