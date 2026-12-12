@@ -258,7 +258,7 @@ const BODY = /* glsl */`
       reflectedLight.directDiffuse *= ( 0.55 + 0.45 * nkShade ) / ( 1.0 + 0.07 * dot( nkCame, nkLw ) );
       // the light that comes back off the one who looks at her, in the colour of the place; a face never goes without
       vec3 nkHue = mix( vec3( 1.0 ), nkNear / nkNearL, 0.4 );
-      vec3 nkFill = uNkChar.rgb * nkHue * ( ( 0.07 + 0.5 * ( 1.0 - exp( - 1.6 * nkNearL ) ) ) * ( 0.3 + 0.7 * nkNV ) + 0.22 * uNkClo.w * ( 0.35 + 0.65 * ( 1.0 - exp( - 2.5 * nkNearL ) ) ) );
+      vec3 nkFill = uNkChar.rgb * nkHue * ( ( 0.07 + 0.5 * ( 1.0 - exp( - 1.6 * nkNearL ) ) ) * ( 0.3 + 0.7 * nkNV ) + 0.34 * uNkClo.w * ( 0.35 + 0.65 * ( 1.0 - exp( - 2.5 * nkNearL ) ) ) );
       irradiance = ( irradiance + nkFill ) * nkShade;
       // the pile catches what comes from behind and beside her: a soft edge in the colours of those lamps
       float nkEdge = pow( 1.0 - nkNV, 2.6 ) * uNkChar.w * uNkPile.z * mix( 0.25, uNkClo.z, nkClo ) * ( 0.35 + 1.3 * nkPileH );
