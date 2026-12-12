@@ -1,8 +1,8 @@
 // Renders a song offline in a headless Chromium, through the game's own music path (MusicPlayer, the music reverb and
 // gain of core/audio.js, no compressor), writes a wav and prints rms and peak per section, bands and the loop's seam.
 //   NK_QA_CDP=http://127.0.0.1:<port> node tools/sound/render.mjs <song> <out.wav|-> [--passes 1] [--first 0] [--secs n]
-//     [--web <another checkout's web>] [--sr 44100] [--only fiddle,musette]
-//     [--solo fiddle:0,musette:-12   instead: each instrument alone on the song's first tune, loudness (K weighted) in dB]
+//     [--web <another checkout's web>] [--sr 44100] [--only vibes,flute]
+//     [--solo vibes:0,flute:-12   instead: each instrument alone on the song's first tune, loudness (K weighted) in dB]
 //       (plain page, not the park: a 3.5 min song takes seconds)
 import fs from 'node:fs';
 import http from 'node:http';
