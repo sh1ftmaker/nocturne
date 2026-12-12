@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { GRID } from '../core/lighting.js';
 import { shared as water, WAVES } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
-import { bakedUniforms } from '../light/baked.js';
+import { bakedUniforms, VOLUME_PARS } from '../light/baked.js';
 import { CARE, PHONE } from '../core/phone.js';
 
 const QUALITY = {
@@ -42,7 +42,7 @@ vec3 lampAir(vec3 P) {
     float t = (float(i) + 0.5 + (j - 0.5) * 0.9) / uAir.x, s = far * t * t, w = s - prev; prev = s; // closer steps near the eye
     vec3 q = (uCamPos + d * s - uNkVol0.xyz) * uNkVol1.xyz;
     if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) continue;
-    vec3 a = exp2(texture(uNkVolA, q).rgb * 10.3242) - 1.0; float g = (exp2(texture(uNkVolB, q).a * 10.3242) - 1.0) * 0.025;
+    vec3 a = exp2(nkVolA(q).rgb * 10.3242) - 1.0; float g = (exp2(nkVolB(q).a * 10.3242) - 1.0) * 0.025;
     sum += a / (dot(a, vec3(0.2126, 0.7152, 0.0722)) + 0.04) * min(g, 3.0) * w * exp(-s * 0.02);
   }
   return sum * uAir.y;
@@ -57,7 +57,8 @@ uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform mat4 uViewProj;
 uniform vec3 uCamPos; uniform vec2 uNearFar; uniform vec4 uPark; uniform vec4 uFog; uniform vec3 uFogColor;
 uniform vec3 uSsr; // steps, growth, strength
 // the baked volume (light/baked.js): how much lamp light hangs in the air; uAir = steps of the walk, strength
-uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
+${VOLUME_PARS}
+uniform vec2 uAir;
 uniform sampler2D tAo; uniform float uAo; uniform sampler2D tHaze; uniform float uHaze;
 uniform float uTime;
 varying vec2 vUv;
@@ -195,7 +196,8 @@ void main() {
 // the haze alone at a quarter of the size (all but High): a sixteenth of the work, and haze has no edges of its own
 const HAZE = /* glsl */`
 uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform vec3 uCamPos;
-uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
+${VOLUME_PARS}
+uniform vec2 uAir;
 varying vec2 vUv;
 ${AIR}
 void main() {
@@ -339,7 +341,7 @@ const resolve = pass(RESOLVE, {
   uFogColor: { value: new THREE.Color(0.075, 0.035, 0.16) },
   tLand: { value: white }, uSea: { value: new THREE.Vector4(0, -4, 3, 0.4) }, uSeaColor: { value: new THREE.Color(0.2, 0.14, 0.34) },
   uBounds: { value: new THREE.Vector4(-100, 100, -104, 100) },
-  uNkVolA: bakedUniforms.uNkVolA, uNkVolB: bakedUniforms.uNkVolB, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
+  uNkVol: bakedUniforms.uNkVol, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
   uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 }, tHaze: { value: black }, uHaze: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
@@ -347,7 +349,7 @@ const resolve = pass(RESOLVE, {
 const aoPass = pass(AO, { tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 } });
 const aoBlur = pass(AOBLUR, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() } });
 let aoRT = null, aoRT2 = null, hazeRT = null;
-const ru = resolve.material.uniforms, hazePass = pass(HAZE, Object.fromEntries(['tDepth', 'uProjInv', 'uCamWorld', 'uCamPos', 'uNkVolA', 'uNkVolB', 'uNkVol0', 'uNkVol1', 'uAir'].map((k) => [k, ru[k]])));
+const ru = resolve.material.uniforms, hazePass = pass(HAZE, Object.fromEntries(['tDepth', 'uProjInv', 'uCamWorld', 'uCamPos', 'uNkVol', 'uNkVol0', 'uNkVol1', 'uAir'].map((k) => [k, ru[k]])));
 const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
 const final = pass(FINAL, {

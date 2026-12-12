@@ -1,5 +1,6 @@
 // The baked light on the page side (tools/afterglow/bake.cpp makes it, light/bake.worker.js unpacks it):
-//   uNkVolA/B  bounced light of every lamp, emitter and the moon in 1 m (phone 2 m) cells, with a direction; how open
+//   uNkVol     one 3D texture, two pictures one behind the other (an iPhone has 16 textures a shader, and the library's
+//              materials need them all): nkVolA/nkVolB read bounced light of every lamp, emitter and the moon in 1 m (phone 2 m) cells, with a direction; how open
 //              each place is to the sky; how much light hangs in the air there
 //   uNkLamps   how far each lamp's light gets in every direction: a shadow for each of the park's lamps, one lookup
 // Missing or unreadable data leaves the lighting as it was without it. ?bake=0 switches it off (A/B).
@@ -9,15 +10,21 @@ import { PHONE } from '../core/phone.js';
 const none3 = new THREE.Data3DTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, 1); none3.needsUpdate = true;
 const none2 = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); none2.needsUpdate = true;
 export const bakedUniforms = {
-  uNkVolA: { value: none3 }, uNkVolB: { value: none3 }, uNkLamps: { value: none2 },
+  uNkVol: { value: none3 }, uNkLamps: { value: none2 },
   uNkVol0: { value: new THREE.Vector4(-100, -11, -104, 0) }, // corner; w = 1 when the volume is there
   uNkVol1: { value: new THREE.Vector4(1 / 200, 1 / 48, 1 / 204, 0.5) }, // 1 / size; w = half a cell, m
   uNkBake: { value: new THREE.Vector4(0, 0.6, 1, 1) }, // lamp shadows: 0 off, 1 one tap, 2 four; gain of the bounce; of its reflection; sky shade
   uNkLampsT: { value: new THREE.Vector4(1, 1, 0, 0) }, // 1 / size of the lamp picture
 };
-export const BAKED_PARS = /* glsl */`
-uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform sampler2D uNkLamps;
-uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec4 uNkBake; uniform vec4 uNkLampsT;
+// half a cell is kept clear of the seam between the two pictures (uNkVol1.w = 0.55 cells in m)
+export const VOLUME_PARS = /* glsl */`
+uniform mediump sampler3D uNkVol; uniform vec4 uNkVol0; uniform vec4 uNkVol1;
+vec3 nkVolAt( vec3 p ) { float h = uNkVol1.w * 0.91 * uNkVol1.z; return vec3( p.xy, 0.5 * clamp( p.z, h, 1.0 - h ) ); }
+vec4 nkVolA( vec3 p ) { return texture( uNkVol, nkVolAt( p ) ); }
+vec4 nkVolB( vec3 p ) { return texture( uNkVol, nkVolAt( p ) + vec3( 0.0, 0.0, 0.5 ) ); }
+`;
+export const BAKED_PARS = VOLUME_PARS + /* glsl */`
+uniform sampler2D uNkLamps; uniform vec4 uNkBake; uniform vec4 uNkLampsT;
 vec3 nkUnlog( vec3 v ) { return ( exp2( v * 10.3242 ) - 1.0 ) * 0.025; } // log2( 1 + 40 x 32 )
 float nkLampSeen( vec4 lamp, float code, vec3 P, vec3 N ) {
   if ( code < 0.5 || uNkBake.x < 0.5 ) return 1.0;
@@ -43,8 +50,8 @@ export function bakedLight(renderer, jobs) {
     const t = new THREE.DataTexture(o.data, o.w, o.h, THREE.RedFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
     renderer.initTexture(t); t.image.data = null; u.uNkLamps.value = t; u.uNkLampsT.value.set(1 / o.w, 1 / o.h, 0, 0); if (!u.uNkBake.value.x) u.uNkBake.value.x = u.uNkBake.want || 1; return true;
   }).catch((e) => { console.warn('[light] no lamp shadows:', e.message); return false; });
-  state.volume = jobs.run({ do: 'volume', url: url(`volume_${step}.bin`), w: W, step }).then(({ a, b, glow }) => {
-    const A = tex3(a, W, H, D), B = tex3(b, W, H, D); renderer.initTexture(A); renderer.initTexture(B); u.uNkVolA.value = A; u.uNkVolB.value = B; u.uNkVol1.value.w = step * 0.55; u.uNkVol0.value.w = 1; state.glow = glow; state.soft = step; return true;
+  state.volume = jobs.run({ do: 'volume', url: url(`volume_${step}.bin`), w: W, step }).then(({ data, glow }) => {
+    const t = tex3(data, W, H, D * 2); renderer.initTexture(t); u.uNkVol.value = t; u.uNkVol1.value.w = step * 0.55; u.uNkVol0.value.w = 1; state.glow = glow; state.soft = step; return true;
   }).catch((e) => { console.warn('[light] no baked bounce:', e.message); return false; });
   /** light in the air at a place (4 m grid, smoothed between), or -1 where nothing is known */
   state.glowAt = (x, y, z) => {

@@ -55,6 +55,10 @@ try {
     fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(s.split(',')[1], 'base64'));
   }
   report.mem = await ev('({geo:__nk.renderer.info.memory.geometries,tex:__nk.renderer.info.memory.textures,heap:Math.round((performance.memory?.usedJSHeapSize||0)/1e6)})');
+  // textures a shader: an iPhone (and a Mac) has 16, the card here 32, so nothing else in this run would notice
+  const units = await ev(`(()=>{const r=__nk.renderer,g=r.getContext(),S=[g.SAMPLER_2D,g.SAMPLER_CUBE,g.SAMPLER_3D,g.SAMPLER_2D_ARRAY,g.SAMPLER_2D_SHADOW,g.SAMPLER_CUBE_SHADOW,g.SAMPLER_2D_ARRAY_SHADOW];return r.info.programs.map(p=>{let c=0;for(let i=g.getProgramParameter(p.program,g.ACTIVE_UNIFORMS);i-->0;){const u=g.getActiveUniform(p.program,i);if(S.includes(u.type))c+=u.size}return [c,p.name]}).sort((a,b)=>b[0]-a[0])})()`);
+  report.textures = { most: units[0], over: units.filter((x) => x[0] > 16).length, programs: units.length };
+  if (report.textures.over) { code = 1; console.error(`TOO MANY TEXTURES for a phone in ${report.textures.over} shaders, e.g. ${units[0][1]}: ${units[0][0]} of 16`); }
   report.logs = [...new Set(logs)].slice(0, 20);
   fs.writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1)); console.log(JSON.stringify(report, null, 1));
 } catch (e) { console.error(e.message, logs.slice(0, 10)); code = 1; } finally { await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`); ws.close(); }

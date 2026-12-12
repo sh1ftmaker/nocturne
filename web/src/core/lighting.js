@@ -137,7 +137,7 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
   vec3 nkVP = ( nkP + nkN * uNkVol1.w * 1.3 - uNkVol0.xyz ) * uNkVol1.xyz;
   if ( uNkVol0.w > 0.5 && all( greaterThan( nkVP, vec3( 0.0 ) ) ) && all( lessThan( nkVP, vec3( 1.0 ) ) ) ) {
     // the baked volume knows what the height map below only guesses: the light off the walls, and the sky's share
-    vec4 nkVa = texture( uNkVolA, nkVP ); nkGDir = texture( uNkVolB, nkVP ).xyz * 4.0157 - 2.0157;
+    vec4 nkVa = nkVolA( nkVP ); nkGDir = nkVolB( nkVP ).xyz * 4.0157 - 2.0157;
     vec3 nkVE = min( nkVP, 1.0 - nkVP ) * vec3( 50.0, 12.0, 51.0 ); nkBaked = smoothstep( 0.0, 1.0, min( nkVE.x, min( nkVE.y, nkVE.z ) ) ); // fades out over the last 4 m
     nkGI = nkUnlog( nkVa.rgb ) * uNkBake.y; nkSky = mix( 1.0, nkVa.a, nkBaked );
     nkOc = 4.0 * ( 1.0 - smoothstep( 0.0, 0.5, nkSky ) ) * uNkBake.w;
