@@ -202,6 +202,8 @@ function extras(motif, { b, group, gold, wood, accent, warm }) {
 // ---------------------------------------------------------------- resolving
 
 export function createSpots(ctx, data, router) {
+  // the lane graph for carries and walks hand in hand, built a few milliseconds at a time once the park is up
+  setTimeout(() => router.warm?.(), 6000);
   const world = ctx.world;
   const nooks = new Map(); // mascot id or 'plaza' -> {pos, yaw, group}
   let built = false;
@@ -251,7 +253,18 @@ export function createSpots(ctx, data, router) {
     for (const x of [-1.72, 1.72]) world.addCircle?.(local(x, 0, 0.85).x, local(x, 0, 0.85).z, 0.24, y0, y1);
     ctx.lights.add({ pos: local(0, 2.5, 0.7), color: '#ffc58a', intensity: 0.55, radius: 8 });
     ctx.lights.add({ pos: local(0, 2.3, -1), color: theme.accent, intensity: 0.45, radius: 6 });
-    nooks.set(key, { ...spot, group, local, key, name: data.places.nook.label });
+    // where she sets the guest down, d metres out of the open front: the nearest free floor there, not a rail or a post
+    const stand = (d = 1.2) => {
+      for (const dd of [0, 0.3, 0.6, -0.3, 1, 1.5]) {
+        for (const side of [0, 0.5, -0.5, 1, -1]) {
+          const q = local(side, 0, d + dd);
+          q.y = router.ground(q.x, q.z, spot.pos.y);
+          if (Math.abs(q.y - spot.pos.y) < 0.6 && router.free(q.x, q.y, q.z, 0.4)) return q;
+        }
+      }
+      return local(0, 0, d).setY(spot.pos.y);
+    };
+    nooks.set(key, { ...spot, group, local, stand, key, name: data.places.nook.label });
   }
 
   /** Build every private spot (once the mascots know where they live). */

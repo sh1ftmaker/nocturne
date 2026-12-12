@@ -2,12 +2,14 @@
 // heights), the colliders behind world.collide / world.blocked, and the water meshes. Nothing
 // here knows where anything is, so it follows the park when the park moves.
 import * as THREE from 'three';
+import { STEP, DROP } from '../core/world.js';
 
-const CELL = 0.8;      // grid step of the local search
+const CELLS = 0.8;     // grid step of the local search (0.4 to get out of a pocket)
 const NODE = 2;        // spacing of lane graph nodes
 const LINK = 12;       // lanes closer than this are joined directly when the way is clear
 const WIDE = 0.8;      // half width two people hand in hand would like
 const NARROW = 0.45;   // and what they accept in a tight spot
+const TIGHT = 0.3;     // and, to get out of a pocket among chairs, the least
 
 const _p = new THREE.Vector3();
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -112,9 +114,12 @@ export function createRouter(ctx) {
 
   /** Ground height near a point, given the height we expect there. */
   function ground(x, z, hint) {
-    const y = ctx.world.heightAt?.(x, z, hint);
+    const w = ctx.world;
+    if (!w.ground || (w.hasFloor && !w.hasFloor(x, z))) return hint;
+    const y = w.ground(x, z, hint);
     return Number.isFinite(y) && Math.abs(y - hint) < 1.6 ? y : hint;
   }
+  const floor = (x, z) => !ctx.world.hasFloor || ctx.world.hasFloor(x, z);
 
   function clearLine(a, b, r) {
     const n = Math.max(1, Math.ceil(flat(a, b) / 0.4));
@@ -127,7 +132,7 @@ export function createRouter(ctx) {
 
   // ------------------------------------------------------------ local grid search
 
-  function gridPath(from, to, r, margin = 24, limit = 60000) {
+  function gridPath(from, to, r, margin = 24, limit = 60000, CELL = CELLS) {
     const x0 = Math.min(from.x, to.x) - margin;
     const z0 = Math.min(from.z, to.z) - margin;
     const w = Math.ceil((Math.abs(from.x - to.x) + 2 * margin) / CELL) + 1;
@@ -137,26 +142,26 @@ export function createRouter(ctx) {
     const parent = new Int32Array(total).fill(-1);
     const state = new Uint8Array(total); // 0 unknown, 1 free, 2 solid
     const closed = new Uint8Array(total);
-    const dx = to.x - from.x;
-    const dz = to.z - from.z;
-    const len2 = dx * dx + dz * dz || 1;
-    const heightOf = (x, z) => {
-      const k = Math.max(0, Math.min(1, ((x - from.x) * dx + (z - from.z) * dz) / len2));
-      return ground(x, z, from.y + (to.y - from.y) * k);
-    };
-    const open = (i) => {
+    const hy = new Float32Array(total); // the floor height of a cell, found from the cell it was reached from
+    // (the floor is read where the walker would stand: by the height of the neighbour it comes from, so that
+    // stairs, ramps and a bridge over a street each give their own level)
+    const open = (i, py) => {
       if (!state[i]) {
         const x = x0 + (i % w) * CELL;
         const z = z0 + Math.floor(i / w) * CELL;
+        const y = ground(x, z, py);
+        hy[i] = y;
         // the two ends may sit against a counter or a boarding rail
         const near = Math.min(Math.hypot(x - from.x, z - from.z), Math.hypot(x - to.x, z - to.z)) < 1.6;
-        state[i] = free(x, heightOf(x, z), z, near ? 0.25 : r) ? 1 : 2;
+        state[i] = floor(x, z) && free(x, y, z, near ? 0.25 : r) ? 1 : 2;
       }
       return state[i] === 1;
     };
     const index = (p) => Math.round((p.z - z0) / CELL) * w + Math.round((p.x - x0) / CELL);
     const start = index(from);
     const goal = index(to);
+    hy[start] = from.y; state[start] = 1;
+    hy[goal] = to.y;
     const gx = goal % w;
     const gz = Math.floor(goal / w);
     const heap = new Heap();
@@ -179,8 +184,9 @@ export function createRouter(ctx) {
           const z = cz + oz;
           if (x < 0 || z < 0 || x >= w || z >= h) continue;
           const j = z * w + x;
-          if (closed[j] || (j !== goal && !open(j))) continue;
-          if (ox && oz && (!open(cz * w + x) || !open(z * w + cx))) continue;
+          if (closed[j] || (j !== goal && !open(j, hy[i]))) continue;
+          if (hy[j] - hy[i] > STEP || hy[i] - hy[j] > DROP) continue;
+          if (ox && oz && (!open(cz * w + x, hy[i]) || !open(z * w + cx, hy[i]))) continue;
           const cost = g[i] + (ox && oz ? 1.414 : 1) * CELL;
           if (cost >= g[j]) continue;
           g[j] = cost;
@@ -194,17 +200,18 @@ export function createRouter(ctx) {
     for (let i = parent[goal]; i >= 0 && i !== start; i = parent[i]) {
       const x = x0 + (i % w) * CELL;
       const z = z0 + Math.floor(i / w) * CELL;
-      out.push(new THREE.Vector3(x, heightOf(x, z), z));
+      out.push(new THREE.Vector3(x, hy[i], z));
     }
     out.reverse();
     return [from.clone(), ...out, to.clone()];
   }
 
-  const search = (from, to, margin) => gridPath(from, to, WIDE, margin) || gridPath(from, to, NARROW, margin);
+  const search = (from, to, margin) => gridPath(from, to, WIDE, margin) || gridPath(from, to, NARROW, margin) || gridPath(from, to, TIGHT, margin);
 
   // ------------------------------------------------------------ lane graph
 
-  function buildGraph() {
+  /** The lane graph, built in pieces: `yield` between them lets warm() give the frame back. */
+  function* buildSteps() {
     const nodes = [];
     const hash = new Map();
     const add = (p, lane) => {
@@ -220,24 +227,40 @@ export function createRouter(ctx) {
       b.edges.push({ to: a.i, cost, via: via ? [...via].reverse() : null });
     };
     const marks = (ctx.world.marks?.('PATH') || []).filter((m) => /^(lane|walk|route|parade)/.test(m.id));
-    marks.forEach((mark, lane) => {
+    // a lane brushes lamp posts and runs where a counter or a wall was put later: its nodes stand on the floor and
+    // clear of colliders, and a stretch that cannot be walked is not joined (it is found another way below)
+    const stand = (pt) => {
+      const p = new THREE.Vector3(pt.x, ground(pt.x, pt.z, pt.y), pt.z);
+      ctx.world.collide?.(p, NARROW + 0.05);
+      p.y = ground(p.x, p.z, p.y);
+      return flat(p, pt) < 1.6 && !ctx.world.blocked(p, NARROW) ? p : null;
+    };
+    const mend = (a, b) => (clearLine(a.p, b.p, NARROW) ? { cost: flat(a.p, b.p), via: null }
+      : flat(a.p, b.p) < 9 && (v => v && { cost: lengthOf(v) * 1.1, via: v })(search(a.p, b.p, 8)));
+    for (const [lane, mark] of marks.entries()) {
+      yield;
       const path = ctx.world.path?.(mark.id);
-      if (!path?.curve) return;
+      if (!path?.curve) continue;
       const count = Math.max(2, Math.ceil(path.length / NODE));
       const pts = path.curve.getSpacedPoints(count);
       let first = null;
       let prev = null;
       for (let i = 0; i < pts.length - (path.closed ? 1 : 0); i++) {
-        const n = add(pts[i], lane);
-        if (prev) join(prev, n, flat(prev.p, n.p));
-        else first = n;
+        const sp = stand(pts[i]);
+        if (!sp) { prev = null; continue; }
+        const n = add(sp, lane);
+        const e = prev && mend(prev, n);
+        if (e) join(prev, n, e.cost, e.via);
+        if (!first) first = n;
         prev = n;
       }
-      if (path.closed && first && prev !== first) join(prev, first, flat(prev.p, first.p));
-    });
+      if (path.closed && first && prev && prev !== first) { const e = mend(prev, first); if (e) join(prev, first, e.cost, e.via); }
+    }
 
     // short hops between lanes
+    let hops = 0;
     for (const a of nodes) {
+      if (++hops % 60 === 0) yield;
       const cx = Math.floor(a.p.x / LINK);
       const cz = Math.floor(a.p.z / LINK);
       const best = new Map(); // other lane -> nearest node with a clear way
@@ -253,7 +276,6 @@ export function createRouter(ctx) {
       }
       for (const { b, d } of best.values()) if (clearLine(a.p, b.p, NARROW)) join(a, b, d * 1.25);
     }
-    graph = { nodes };
 
     // join whatever is still apart, going round things
     const group = () => {
@@ -273,7 +295,8 @@ export function createRouter(ctx) {
       return { label, n };
     };
     const tried = new Set();
-    for (let round = 0; round < 40; round++) {
+    for (let round = 0; round < 120; round++) {
+      yield;
       const { label, n } = group();
       if (n < 2) break;
       let best = null;
@@ -291,6 +314,21 @@ export function createRouter(ctx) {
       const via = search(best.a.p, best.b.p, 30);
       if (via) join(best.a, best.b, lengthOf(via) * 1.1, via);
     }
+    graph = { nodes };
+  }
+
+  let building = null;
+  function buildGraph() {
+    if (!building) building = buildSteps();
+    while (!graph) building.next();
+  }
+  /** Build the lane graph a few milliseconds at a time (called once the park runs), so the first carry does not stall. */
+  function warm() {
+    if (graph) return;
+    if (!building) building = buildSteps();
+    const end = performance.now() + 3;
+    while (!graph && performance.now() < end) building.next();
+    if (!graph) setTimeout(warm, 24);
   }
 
   function lengthOf(pts) {
@@ -299,20 +337,41 @@ export function createRouter(ctx) {
     return n;
   }
 
-  /** Reach the lanes from p: the nearest few nodes, first one that can be walked to. */
-  function enter(p) {
+  /** Reach the lanes from p: the nearest nodes, first one that can be walked to (a straight line, then a search round things). */
+  function enter(at) {
+    // a mark may stand inside the counter or the rail it belongs to: the way in starts from the nearest open floor
+    let p = at;
+    if (ctx.world.blocked(at, 0.3)) {
+      p = at.clone();
+      ctx.world.collide(p, 0.45);
+      p.y = ground(p.x, p.z, at.y);
+      if (ctx.world.blocked(p, 0.3)) { ctx.world.collide(p, 0.6); p.y = ground(p.x, p.z, at.y); }
+    }
+    const lead = (rest) => (p === at ? rest : [at.clone(), ...rest]);
     const order = graph.nodes
       .map((n) => [flat(n.p, p) + Math.abs(n.p.y - p.y) * 6, n])
+      .filter((q) => q[0] < 70)
       .sort((a, b) => a[0] - b[0]);
-    let tries = 0;
+    const pick = [];
     let last = -Infinity;
-    for (const [d, n] of order) {
-      if (d - last < 2) continue;
-      last = d;
-      if (clearLine(p, n.p, NARROW)) return { node: n, lead: [p.clone(), n.p.clone()] };
-      const lead = search(p, n.p, 14);
-      if (lead) return { node: n, lead };
-      if (++tries > 6) break;
+    for (const q of order) {
+      if (q[0] - last < 2) continue; // neighbours on one lane tell nothing new
+      last = q[0];
+      pick.push(q[1]);
+      if (pick.length >= 24) break;
+    }
+    for (const n of pick) if (clearLine(p, n.p, NARROW)) return { node: n, lead: lead([p.clone(), n.p.clone()]) };
+    for (const [count, margin] of [[5, 14], [4, 34]]) {
+      for (const n of pick.slice(0, count)) {
+        const way = search(p, n.p, margin);
+        if (way) return { node: n, lead: lead(way) };
+      }
+    }
+    // standing among chairs and counters: a finer grid, a short way, the narrowest body
+    for (const n of pick.slice(0, 6)) {
+      if (flat(n.p, p) > 14) break;
+      const way = gridPath(p, n.p, TIGHT, 6, 30000, 0.35);
+      if (way) return { node: n, lead: lead(way) };
     }
     return null;
   }
@@ -393,6 +452,16 @@ export function createRouter(ctx) {
     return pts;
   }
 
+  /** Nobody is carried into a post: whatever point still touches a collider is pressed out of it. */
+  function settle(pts) {
+    for (const p of pts) {
+      if (!ctx.world.blocked(p, 0.4)) continue;
+      ctx.world.collide(p, 0.42);
+      p.y = ground(p.x, p.z, p.y);
+    }
+    return pts;
+  }
+
   function measure(pts) {
     const at = [0];
     for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + flat(pts[i - 1], pts[i]));
@@ -436,11 +505,14 @@ export function createRouter(ctx) {
         pts = [from.clone(), to.clone()];
         direct = true;
       }
-      const path = measure(smooth(resample(shortcut(pts, 9))));
+      const path = measure(settle(smooth(resample(shortcut(pts, 9)))));
       path.direct = direct;
       return path;
     },
     /** Forget cached geometry (after the park is reloaded). */
-    reset() { water = null; graph = null; },
+    warm,
+    /** Debugging (the park's console): the lane graph and the way into it from a point. */
+    debug: () => { buildGraph(); return { graph, enter, search, gridPath, clearLine, free }; },
+    reset() { water = null; graph = null; building = null; },
   };
 }

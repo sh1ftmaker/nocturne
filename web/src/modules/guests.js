@@ -21,6 +21,7 @@ let shadows = null;
 const guests = [];
 const lanes = [];
 let activeShow = null;
+let settles = 3, settleFrame = 0;
 let riding = false;
 
 const frustum = new THREE.Frustum();
@@ -139,7 +140,7 @@ function make(extra) {
     scale: rand(0.94, 1.05),
     tint: new THREE.Color(pick(TINTS)),
     x: 0, y: 0, z: 0, yaw: rand(-Math.PI, Math.PI),
-    ox: 0, oz: 0, cheer: 0, seed: rand(0, 100),
+    ox: 0, oz: 0, cheer: 0, seed: rand(0, 100), slowTo: Infinity,
     clip: 'idle', t: rand(0, 6), prev: null, prevT: 0, fade: 0, hold: rand(0, 4), once: false, pause: 0,
     kind: 'stand', role: 'chat', face: null, show: null,
     ...extra,
@@ -347,6 +348,119 @@ function placeSitters() {
   }
 }
 
+// ---------------------------------------------------------------- room to stand
+
+const SEP = 0.62;      // metres between the centres of two guests: closer than this they stand inside one another
+const GIVE = 0.9;      // walkers start to give way to one another at this distance (they close at two or three metres a second)
+const BODY = 0.3;      // a guest's radius for walls
+const hash = new Map();
+const cellKey = (x, z) => (Math.floor(x) + 512) * 1024 + Math.floor(z) + 512;
+
+/** Everyone who is on his feet, by the square metre they stand in (rebuilt once a frame). */
+function fillHash() {
+  for (const list of hash.values()) list.length = 0;
+  for (const g of guests) {
+    if (g.kind === 'sit') continue;
+    const k = cellKey(g.x + g.ox, g.z + g.oz);
+    let list = hash.get(k);
+    if (!list) hash.set(k, list = []);
+    list.push(g);
+  }
+}
+
+/** Walkers push on one another and on whoever stands about; the ones who stand are moved only by this at placing. */
+function neighbours(g, out) {
+  const x = g.x + g.ox, z = g.z + g.oz;
+  const cx = Math.floor(x), cz = Math.floor(z);
+  out.fx = out.fz = 0;
+  out.slow = Infinity;
+  const walker = g.kind === 'walk';
+  const hx = Math.sin(g.yaw), hz = Math.cos(g.yaw);
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      const list = hash.get((cx + i + 512) * 1024 + cz + j + 512);
+      if (!list) continue;
+      for (const h of list) {
+        if (h === g || Math.abs(h.y - g.y) > 1.2) continue;
+        const dx = x - (h.x + h.ox), dz = z - (h.z + h.oz);
+        const d2 = dx * dx + dz * dz;
+        const hw = h.kind === 'walk';
+        const reach = walker ? (hw ? GIVE : 0.75) : SEP;
+        if (d2 >= reach * reach) continue;
+        const d = Math.sqrt(d2);
+        // who gives way: a walker to anyone standing, two walkers half each; two who stand not at all
+        if (!walker) continue;
+        const push = (reach - d) * (hw ? 0.5 : 1);
+        let ux = d > 1e-3 ? dx / d : hz, uz = d > 1e-3 ? dz / d : -hx;
+        // each steps to his own right as well, so that two who meet head on pass instead of pushing along the lane
+        ux += hz * 0.9; uz -= hx * 0.9;
+        const n = Math.hypot(ux, uz) || 1;
+        out.fx += (ux / n) * push;
+        out.fz += (uz / n) * push;
+      }
+      // someone just ahead and slower: keep behind
+      for (const h of list) {
+        if (h === g || !walker || h.kind !== 'walk' || h.dir !== g.dir || h.lane !== g.lane) continue;
+        const rx = h.x + h.ox - x, rz = h.z + h.oz - z;
+        const ahead = rx * hx + rz * hz;
+        if (ahead > 0 && ahead < 1.2 && Math.abs(rx * hz - rz * hx) < 0.5 && h.speed < g.speed) out.slow = Math.min(out.slow, h.speed * 0.95);
+      }
+    }
+  }
+}
+const nb = { fx: 0, fz: 0, slow: Infinity };
+
+/**
+ * Standing guests: out of colliders, then out of one another (a few rounds of pushing), so that nobody stands inside
+ * a wall or a neighbour. `drop`: whoever still has no room is taken out (only before the meshes are made).
+ */
+function settle(drop = false) {
+  const still = guests.filter((g) => g.kind !== 'walk' && g.kind !== 'sit');
+  const grid = new Map();
+  still.forEach((g, i) => { g.nth = i; });
+  for (let pass = 0; pass < 8; pass++) {
+    grid.clear();
+    for (const g of still) {
+      const k = cellKey(g.x, g.z);
+      let l = grid.get(k); if (!l) grid.set(k, l = []);
+      l.push(g);
+    }
+    let moved = 0;
+    for (const g of still) {
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        for (const h of grid.get((Math.floor(g.x) + i + 512) * 1024 + Math.floor(g.z) + j + 512) || []) {
+          if (h === g || Math.abs(h.y - g.y) > 1.2) continue;
+          const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
+          if (d >= SEP) continue;
+          const k = (SEP - d) / 2 + 0.01;
+          const ux = d > 1e-3 ? dx / d : Math.cos(g.seed), uz = d > 1e-3 ? dz / d : Math.sin(g.seed);
+          g.x += ux * k; g.z += uz * k;
+          moved++;
+        }
+      }
+      probe.set(g.x, g.y, g.z);
+      ctx.world.collide?.(probe, BODY + 0.02);
+      if (probe.x !== g.x || probe.z !== g.z) { g.x = probe.x; g.z = probe.z; moved++; }
+    }
+    if (!moved) break;
+  }
+  for (const g of still) {
+    // the floor under the new place, and not off the edge of the level or in water
+    const y = ctx.world.ground ? ctx.world.ground(g.x, g.z, g.y + 0.3) : g.y;
+    if (Math.abs(y - g.y) < 0.8) g.y = y; else g.bad = true;
+    if (ctx.world.inWater?.(g.x, g.z, g.y)) g.bad = true;
+    probe.set(g.x, g.y, g.z);
+    if (ctx.world.blocked?.(probe, BODY - 0.05)) g.bad = true;
+    // still inside another after all the pushing (a corner too tight for two): the later one goes
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      for (const h of grid.get((Math.floor(g.x) + i + 512) * 1024 + Math.floor(g.z) + j + 512) || []) {
+        if (h !== g && !h.bad && h.nth < g.nth && Math.abs(h.y - g.y) < 1.2 && Math.hypot(h.x - g.x, h.z - g.z) < SEP * 0.8) g.bad = true;
+      }
+    }
+  }
+  if (drop) for (let i = guests.length - 1; i >= 0; i--) if (guests[i].bad) guests.splice(i, 1);
+}
+
 // ---------------------------------------------------------------- render set-up
 
 function buildMeshes() {
@@ -408,6 +522,7 @@ function simulate(g, dt, player, mascots, talking) {
     const aheadZ = player.z - g.z;
     const blocked = aheadX * aheadX + aheadZ * aheadZ < 2.6 && aheadX * Math.sin(g.yaw) + aheadZ * Math.cos(g.yaw) > 0.5;
     speed = g.pause > 0 ? 0 : blocked ? g.speed * 0.2 : g.speed;
+    if (g.slowTo < speed) speed = g.slowTo; // someone slower just ahead: stay behind him
     const lane = g.lane;
     g.s += speed * g.dir * dt;
     if (lane.closed) {
@@ -452,11 +567,27 @@ function simulate(g, dt, player, mascots, talking) {
   };
   avoid(player.x, player.z, 1.25);
   if (mascots) for (const m of mascots.list()) avoid(m.pos.x, m.pos.z, talking === m.id ? 3.4 : 1.7);
+  if (g.kind === 'walk') {
+    neighbours(g, nb);
+    g.slowTo = nb.slow;
+    wantX += nb.fx;
+    wantZ += nb.fz;
+  }
   if (wantX || wantZ) {
     g.ox += wantX * Math.min(1, dt * 7);
     g.oz += wantZ * Math.min(1, dt * 7);
+    const far = Math.hypot(g.ox, g.oz);
+    if (far > 1.6) { g.ox *= 1.6 / far; g.oz *= 1.6 / far; }
     probe.set(g.x + g.ox, g.y, g.z + g.oz);
-    ctx.world.collide?.(probe, 0.3);
+    ctx.world.collide?.(probe, BODY);
+    g.ox = probe.x - g.x;
+    g.oz = probe.z - g.z;
+  } else if (g.kind === 'walk') {
+    // a lane that brushes a post or a wall: whoever walks it keeps clear
+    g.ox = damp(g.ox, 0, 0.9, dt);
+    g.oz = damp(g.oz, 0, 0.9, dt);
+    probe.set(g.x + g.ox, g.y, g.z + g.oz);
+    ctx.world.collide?.(probe, BODY);
     g.ox = probe.x - g.x;
     g.oz = probe.z - g.z;
   } else if (g.ox || g.oz) {
@@ -659,6 +790,7 @@ export default {
     placeWatchers();
     placeAudiences();
     placeSitters();
+    settle(true);
     buildMeshes();
     ctx.bus.on('show:start', (e) => { activeShow = e?.id || null; });
     ctx.bus.on('show:end', (e) => {
@@ -678,6 +810,8 @@ export default {
     const player = riding ? ctx.camera.position : ctx.player.position;
     const mascots = ctx.mascots || null;
     const talking = ctx.talk?.active || ctx.holds?.active?.id || null;
+    if (settles > 0 && ++settleFrame % 90 === 2) { settles--; settle(false); } // colliders that came after the crowd
+    fillHash();
     for (const g of guests) simulate(g, dt, player, mascots, talking);
     draw();
   },
