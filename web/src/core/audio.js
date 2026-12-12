@@ -15,6 +15,7 @@
 import { makeKit } from '../audio/instruments.js';
 import { MusicPlayer } from '../audio/music.js';
 import { SONGS } from '../audio/songs.js';
+import { PHONE } from './phone.js';
 import { SFX, SFX_MIX } from '../audio/sfx.js';
 import { Ambience } from '../audio/ambience.js';
 import { makeImpulse, spatialise, toXYZ } from '../audio/util.js';
@@ -24,7 +25,7 @@ const VOICE_DIR = new URL('../../assets/audio/voice/', import.meta.url);
 // the voice files are mastered to -16 LUFS; 0.45 puts them where the earlier -23 LUFS set sat at 1.0
 const BASE = { master: 0.95, music: 0.72, sfx: 0.85, voice: 0.45, ambience: 0.45 };
 const DUCK = { music: 0.3, ambience: 0.5 };
-const VOICE_CACHE = 24;
+const VOICE_CACHE = PHONE ? 6 : 24; // lines kept decoded, 0.2 MB a second each
 
 export function createAudio(options = {}) {
   const Context = options.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;

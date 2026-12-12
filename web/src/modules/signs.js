@@ -327,7 +327,7 @@ function canvasFor(w, h) {
 }
 
 function toTexture(c) {
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(smaller(c, 768));
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
