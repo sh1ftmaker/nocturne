@@ -128,6 +128,8 @@ export function findRoles(root, table) {
 /** Bind-pose world matrices of every skinned bone under `root` (from the inverse bind matrices). */
 export function skinRest(root) {
   const rest = new Map();
+  // from the top: whoever was moved since the last frame drawn would be measured from the wrong floor, and sink through it
+  root.updateWorldMatrix(true, false);
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     if (!o.isSkinnedMesh) return;

@@ -45,13 +45,15 @@ export default {
     // in
     guest.setPose(style.pose || 'hugged');
     const squeeze = { now: 0 };
+    let closer = 0; // arms that do not go all the way round: she steps in (people/mascotRig.js Arm.short)
     const arms = { ...EMBRACE, ...style.arms };
     h.attach((tr) => {
-      h.at((style.aside || 0) * push, style.lift * push, style.gap - squeeze.now * 0.06, tr.pos); // aside: chin over her shoulder, so her face is not behind your head
+      h.at((style.aside || 0) * push, style.lift * push, style.gap - squeeze.now * 0.06 - closer, tr.pos); // aside: chin over her shoulder, so her face is not behind your head
       tr.quat.setFromAxisAngle(guest.root.up, m.yaw + Math.PI);
     }, 0.5);
     h.tick = (dt) => {
       push = Math.min(1, push + dt / 2.2);
+      closer += (Math.min(0.12, Math.max(rig.R.short || 0, rig.L.short || 0)) - closer) * Math.min(1, dt * 3);
       squeeze.now += ((h.struggle.level > 0.3 && style.squeeze ? 1 : 0) - squeeze.now) * Math.min(1, dt * 6);
       // her arms go right round: elbows out past the guest's shoulders, each mitten on its own side of the back
       embrace(rig, guest, arms);

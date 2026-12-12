@@ -116,7 +116,9 @@ export function embrace(rig, guest, o = EMBRACE) {
   const n = o.at === 'front' ? 1 : -1; // the side of the guest her hands are on
   guest.point('chest', _c).addScaledVector(UP, o.y + (o.lift || 0));
   for (const [arm, side, dy] of [[rig.R, s, o.high], [rig.L, -s, o.low]]) {
-    _t.copy(_c).addScaledVector(_gf, n * o.depth).addScaledVector(_gl, side * o.w).addScaledVector(UP, dy);
+    // (arms that do not go all the way round take hold further up and out: the shoulder blade, then the shoulder)
+    const short = arm.short || 0;
+    _t.copy(_c).addScaledVector(_gf, n * (o.depth - short * 0.35)).addScaledVector(_gl, side * (o.w + short * 0.6)).addScaledVector(UP, dy + short * 0.5);
     _e.copy(_c).addScaledVector(_gl, side * o.out).addScaledVector(_gf, n * o.behind).addScaledVector(UP, dy - o.drop);
     // fingers lie across the back, towards the spine and a little up
     _s.copy(_gl).multiplyScalar(-side).addScaledVector(UP, 0.25).addScaledVector(_gf, -n * (o.press || 0)); // (press: into the curve of it)
