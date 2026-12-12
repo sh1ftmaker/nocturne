@@ -80,6 +80,20 @@ def _garland(a, b, sag=0.8, spacing=0.5, r=0.075, mat="bulb", wire="iron", color
 
 nk.garland = _garland
 _add_raw = nk.add
+_deck0 = nk.deck
+
+
+def _deck(poly, z, mat, thick=0.3, to_ground=False, walkable=True, side=None, group=None):
+    """A deck whose top lies in the terrain's own plane (a landing cut to the stair's height, a bridge head laid on
+    the midway) is drawn 2.5 cm above it: two surfaces in one plane z-fight (checklist A1)."""
+    if to_ground and nk._state.get("zone") and not nk._state.get("capturing"):
+        hs = [nk.terrain_height(x, y) for x, y in poly]
+        if any(h is not None and abs(h - z) < 0.03 for h in hs):
+            z += 0.025
+    return _deck0(poly, z, mat, thick, to_ground, walkable, side, group)
+
+
+nk.deck = _deck
 
 
 def recoloured(mapping, fn, *a, **k):
@@ -351,6 +365,7 @@ MS = P["manor_scale"]
 MANOR_RECT = (-143.4, -131.0, -18.2, 2.2)                  # the old manor's footprint (old scene), pivot (-132, -8)
 CRAG_X0 = MX - 10.2 * MS - 0.6                              # the crag under the manor's footprint, a forecourt in front
 CRAG_Y0 = MY - 1.0 * MS - 4.0
+CRAG_X1_LIP = -47.15                                      # where the crag's floor ends and the fall to the park wall begins
 
 
 # ---------------------------------------------------------------- stair cuts (terrain is lowered under them)
@@ -527,7 +542,7 @@ YL_Y = (_yy1 - _yw / 2 - 0.2, _yy2 + _yw / 2 + 0.2)
 S_YARD2 = ((YL_X[1] + 1.8, _yy2, _yz), (YL_X[1] + 1.8 + _run2, _yy2, L_HILL), _yw)
 for a_, b_, w_ in [S_MILE_W, S_LONG2, S_SHELF_YARD, S_MANOR, S_YARD2]:
     cut(a_, b_, w_)
-cut(((YL_X[0] + YL_X[1]) / 2, YL_Y[0], _yz + 0.25), ((YL_X[0] + YL_X[1]) / 2, YL_Y[1], _yz + 0.25), YL_X[0] - YL_X[1])
+cut(((YL_X[0] + YL_X[1]) / 2, YL_Y[0], _yz), ((YL_X[0] + YL_X[1]) / 2, YL_Y[1], _yz), YL_X[0] - YL_X[1])
 # the Hill's lip keeps clear of the Shelf's houses and the long stair's landing
 for _x, _w in P["shelf_houses"]:
     HILL_MIN.append((_x - _w / 2, _x + _w / 2, P["shelf_y0"] + 0.4 + 7.6))
@@ -820,7 +835,7 @@ def escarpment():
 
 
 def stairs():
-    st = nk.stairs
+    st = hp.stairs
     for a, b, w in S_RAV:
         st(a, b, w, "plaza_stone", side=STONE, cheek=STONE, cheek_h=0.9)
     for a, b, w in (S_MILE_W, S_LONG1, S_LONG2, S_SHELF_YARD):
@@ -995,6 +1010,11 @@ def fences():
             hp.pier_lantern(x, f(x) + 0.5, L_HILL, glow=hp.WIN_ORANGE if k % 2 else "window_warm", seed=k)
         x += P["pier_every"]
         k += 1
+    # the manor crag's east lip: the plateau (30 m) is level to x = -47 and falls away to the court's seam height inside
+    # the park wall, a pit with no way back (walk check: trap). The manor stair's top step and the lip beyond it are fenced.
+    cx0 = CRAG_X1_LIP
+    ya = S_MANOR[1][1] + 0.2
+    hp.iron_fence([(NX1 + 0.35, ya), (cx0, ya), (cx0, Y1 - 3.2)], z=L_CRAG)
     # the Mile's east end over the grand stair ramp
     hp.iron_fence([(P["ramp_x"] - 0.2, 49.8), (P["ramp_x"] - 0.2, P["mile_back_y"] - 0.2)], z=L_MILE)
 
@@ -1004,7 +1024,7 @@ def rims():
     # no parapet along the Shelf and the Hill: an iron fence on the rock lip, open to the sky
     open_w = (X0 - 2.0, X0 + 2.0, Y0 + 1.0, Y1 + 2.0)
     open_n = (X0 - 2.0, CRAG_X0, Y1 - 2.0, Y1 + 2.0)
-    nk.rim(P["rim_h"], STONE, STONE, pier=False, skip=[open_w, open_n])
+    nk.rim(P["rim_h"], STONE, STONE, pier=False, skip=[open_w, open_n], thick=0.92)
     hp.iron_fence([(X0 + 0.45, Y0 + 1.2), (X0 + 0.45, Y1 - 0.45), (CRAG_X0 + 0.2, Y1 - 0.45)], h=1.4, step=0.9)
     n = int((P["mile_back_y"] - Y0 - 2.0) / P["lip_pier_every"])
     for i in range(1, n + 1):                              # lantern piers on the west lip
@@ -1074,7 +1094,8 @@ def set_pieces():
     sx, sy = P["stage"]
     g(cap, hp.in_rect(-148.2, -140.3, 11.7, 22.3), (-145, 17), (sx, sy), L_HILL + 0.6, -PI / 2, skip_kinds=SKP,
       skip_mats=("wisteria", "leaf", "blossom_pink"))
-    # the swing ride on the Midway's east side
+    # the swing ride on the Midway's east side (its chairs: the pink seat is drawn clear of the purple back)
+    hp.sink_seats(cap, "spin_swinger", (-90, 31.5), 3.0)
     g(cap, hp.in_circle(-90, 31.5, 4.75), (-90, 31.5), SWING, m_way(SWING[1]) + 0.1, skip_kinds=SKP, colliders=False,
       remap=REMAP_TENT)
     nk.collider_circle(SWING[0], SWING[1], 4.65, z0=m_way(SWING[1]) - 1, z1=m_way(SWING[1]) + 6)

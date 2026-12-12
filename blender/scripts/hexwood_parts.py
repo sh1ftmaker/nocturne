@@ -1164,6 +1164,12 @@ def rope_bridge(a, b, width=3.2, sag=0.55, post_h=2.4):
         for k in (-1, 1):
             m = (P(t0, k * width / 2) + P(t1, k * width / 2)) / 2
             nk.collider_box(m.x, m.y, 0.3, L / segs + 0.05, yaw, z0=min(top(t0), top(t1)) - 0.5, z1=max(top(t0), top(t1)) + 1.8)
+    # a tarred backing board under the planks: the 7 cm gaps between them showed nothing (sky, then the ravine floor)
+    for i in range(16):
+        t0, t1 = i / 16, (i + 1) / 16
+        q = [P(t0, -width / 2 + 0.05, -0.078), P(t0, width / 2 - 0.05, -0.078), P(t1, width / 2 - 0.05, -0.078), P(t1, -width / 2 + 0.05, -0.078)]
+        up = (q[1] - q[0]).cross(q[2] - q[0]).z >= 0
+        nk.add(q, [[0, 1, 2, 3] if up else [3, 2, 1, 0]], "wood_dark")
     for k in (-1, 1):
         off = k * (width / 2 + 0.05)
         nk.tube([P(i / 16, off, -0.1) for i in range(17)], 0.06, "wood_dark", sides=4)          # stringers
@@ -2061,3 +2067,82 @@ def lips_on_face(margin=0.08, far=2.6, ids=None):
         moved[m["id"]] = round(k, 2)
     print("HEX lips brought onto the face:", moved)
     return moved
+
+
+# ================================================================ polish: stairs without coplanar faces
+def stairs(a, b, width, mat="plaza_stone", rise=0.17, side=None, cheek=None, cheek_h=0.9, tread_lift=0.02, cheek_gap=0.02):
+    """nk.stairs with the two coplanar faults taken out (the tread lay 2 mm over the block top, and the cheek wall's
+    inner face lay in the block's side face). The tread now stands tread_lift proud, the cheek stands cheek_gap
+    off the blocks and sinks into the ground; the walk surface and the colliders are as nk.stairs lays them."""
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d = -d
+        s = -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    yaw = math.atan2(d.x, -d.y) + math.pi
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    _p3 = lambda v, z: (v.x, v.y, z)
+    blk = mat if side is None else side
+    left, right = s, -s
+
+    def quad(pts, mt, want):
+        """one quad with its normal toward `want` (a direction), no matter how the corners were given"""
+        v = [Vector(q) for q in pts]
+        nrm = (v[1] - v[0]).cross(v[2] - v[0])
+        nk.add(v, [[0, 1, 2, 3] if nrm.dot(want) >= 0 else [3, 2, 1, 0]], mt)
+    # one solid with a stepped outline: every face once (the old row of overlapping boxes laid the blocks' side
+    # faces on top of each other), the tread is the block's own top at the true height (no second sheet over it)
+    for i in range(n):
+        u0, u1 = a + d * (run * i), a + d * (run * (i + 1))
+        z1 = a.z + h * (i + 1)
+        zr = foot if i == 0 else z1 - h
+        for sd in (left, right):
+            quad([_p3(u0 + sd, foot), _p3(u1 + sd, foot), _p3(u1 + sd, z1), _p3(u0 + sd, z1)],
+                 blk, sd)
+        quad([_p3(u0 - s, zr), _p3(u0 + s, zr), _p3(u0 + s, z1), _p3(u0 - s, z1)], blk, -d)
+        quad([_p3(u0 - s, z1), _p3(u0 + s, z1), _p3(u1 + s, z1), _p3(u1 - s, z1)], mat,
+             Vector((0, 0, 1)))
+    up = Vector((0, 0, h / 2))        # the ramp through the middle of the treads' noses (it ran along their far edges, so
+    nk.walk([a - s + up, a + s + up, b + s + up, b - s + up])   # the feet stood in the stone by up to a whole riser)
+    if cheek:
+        off = 1 + (0.14 + cheek_gap) / (width / 2)
+        for k in (-1, 1):
+            p, q = a + s * k * off, b + s * k * off
+            nk._wall_seg(p, q, 0.28, foot, foot, p.z + cheek_h + h, q.z + cheek_h, cheek)
+            m = (p + q) / 2
+            nk.collider_box(m.x, m.y, 0.3, L, yaw, z0=a.z - 0.5, z1=b.z + cheek_h + 0.6)
+    return n
+
+
+def sink_seats(cap, gid, centre, zmax, shrink=(1.0, 0.94, 0.8)):
+    """Polish: the legacy swing ride's pink seat and purple back share their side and bottom planes. Every closed
+    island of the group's `velvet_pink` geometry that lies below zmax (the chairs, not the canopy) is scaled about
+    its own centre, in its own axes (turned to face outward from `centre`), so none of its faces is in the back's plane."""
+    for key, b in cap.buckets.items():
+        if key[0] != gid or key[1] != "velvet_pink":
+            continue
+        V, F = b["v"], b["f"]
+        parent = list(range(len(V)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for f in F:
+            for i in f[1:]:
+                parent[find(i)] = find(f[0])
+        isl = {}
+        for i in range(len(V)):
+            isl.setdefault(find(i), []).append(i)
+        for ids in isl.values():
+            if max(V[i].z for i in ids) > zmax:
+                continue
+            c = sum((V[i] for i in ids), Vector()) / len(ids)
+            a = math.atan2(c.y - centre[1], c.x - centre[0])
+            R = Matrix.Rotation(a, 3, "Z")
+            S = Matrix.Diagonal(shrink)
+            for i in ids:
+                V[i] = c + R @ (S @ (R.inverted() @ (V[i] - c)))
