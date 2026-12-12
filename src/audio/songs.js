@@ -87,245 +87,6 @@ function harpGliss(b, ch, from, len, lo, hi, vel) {
 
 // ---------------------------------------------------------------- songs
 
-// The promenade: a strolling waltz in E flat (the trio in A flat), 144 bars or 3 min 26 s a pass, four passes
-// before the scoring comes round again. Unlike the other songs its sections are scored one by one (HUB_SCORE),
-// and its instruments (the block "the promenade's players" in instruments.js) need no rendered buffers.
-const HUB_A = [
-  ['Eb', 'Bb5:2 G5:1'], ['Cm7', 'C5:2 Eb5:0.5 G5:0.5'], ['Fm7', 'Ab5:2 F5:1'], ['Bb7', 'Bb4:2 D5:0.5 F5:0.5'],
-  ['Eb/G', 'G5:1.5 Ab5:0.5 Bb5:1'], ['Gbdim7', 'A5:2 Gb5:1'], ['Fm7', 'Ab5:1 G5:1 F5:1'], ['Bb7', 'D5:2 F5:0.5 A5:0.5'],
-  ['Eb', 'Bb5:2 G5:1'], ['Cm7', 'C5:2 Eb5:0.5 G5:0.5'], ['Abmaj7', 'C6:2 Ab5:1'], ['Abm6', 'B5:2 Ab5:1'],
-  ['Eb/Bb', 'Bb5:1 G5:1 Eb5:1'], ['C7', 'E5:1 G5:1 Bb5:1'], ['Fm7 Bb7 Bb7', 'Ab5:1 F5:1 D5:1'],
-];
-const HUB_C = [
-  ['Ab', 'Eb5:3'], ['Fm7', 'F5:2 Eb5:1'], ['Bbm7', 'Db5:1.5 C5:0.5 Bb4:1'], ['Eb7', 'Bb4:3'],
-  ['Bbm7', 'Db5:3'], ['Eb7', 'Eb5:2 Db5:1'], ['Abmaj7', 'C5:2 Bb4:1'], ['F7', 'A4:1 C5:1 Eb5:1'],
-  ['Bbm7', 'F5:3'], ['Dbm6', 'E5:2 Db5:1'], ['Ab/Eb', 'Eb5:1.5 Db5:0.5 C5:1'], ['F7', 'Eb5:1 C5:1 A4:1'],
-];
-// a second tune that moves while the first one holds still (under any A)
-const HUB_COUNTER = [
-  'r:1 Eb4:1 F4:1', 'G4:3', 'r:1 C4:1 Eb4:1', 'F4:2 D4:1', 'Bb4:2 G4:1', 'Gb4:1 A4:1 C5:1', 'C5:2 Ab4:1', 'Bb4:2 F4:1',
-  'r:1 Eb4:1 F4:1', 'G4:2 Bb4:1', 'Eb4:1 Ab4:1 C5:1', 'Ab4:2 F4:1', 'G4:2 Bb4:1', 'Bb4:2 G4:1', 'C5:1 Bb4:1 Ab4:1', 'G4:3',
-].map((bar) => parseBar(bar).notes);
-
-// Who plays what. lead: [instrument, transposition, level, 'short' | 'third'] (a 'third' sings under the tune);
-// counter: the second tune; comp: how beats 2 and 3 are played; pad: held strings; fill: who answers in the gaps.
-const HUB_SCORE = [
-  { // 1: one clarinet under the lamps, and the street slowly joins in
-    I: { dyn: 0.84, fill: 'lantern', comp: 'harp' },
-    A1: { dyn: 0.82, lead: [['chalumeau', 0, 0.8]], comp: 'harp', fill: 'lantern' },
-    A2: { dyn: 0.9, lead: [['fiddle', 0, 0.8]], counter: ['horn2', 0, 0.45], comp: 'harp', pad: 0.4, perc: 0.5 },
-    B: { dyn: 1.02, lead: [['chalumeau', 0, 0.85, 'short']], comp: 'pizz', bass: 'tuba', perc: 0.6, fill: 'woodflute' },
-    A3: { dyn: 0.94, lead: [['musette', 0, 0.8]], counter: ['chalumeau', 0, 0.5], comp: 'harp', pad: 0.4, perc: 0.6 },
-    L: { dyn: 0.83, lead: [['horn2', 0, 0.7]], comp: 'harp', pad: 0.45 },
-    C1: { dyn: 0.87, lead: [['fiddle', -12, 0.95]], comp: 'arp', bass: 'bow', pad: 0.35, fill: 'woodflute' },
-    C2: { dyn: 0.95, lead: [['fiddle', 0, 0.8], ['horn2', -12, 0.45]], comp: 'arp', bass: 'bow', pad: 0.4, fill: 'lantern' },
-    D: { dyn: 0.92, grow: 0.25, lead: [['woodflute', 0, 0.8], ['chalumeau', 0, 0.5, 'third']], comp: 'pizz', pad: 0.4, perc: 0.6 },
-    A4: { dyn: 1.03, lead: [['fiddle', 0, 0.8], ['musette', -12, 0.5]], counter: ['horn2', 0, 0.5], comp: 'harp', pad: 0.45, perc: 0.9 },
-    K: { dyn: 0.81, lead: [['lantern', 0, 0.8]], comp: 'harp', pad: 0.4, fill: 'lantern' },
-  },
-  { // 2: somebody whistles on the way home
-    I: { dyn: 0.89, fill: 'woodflute', comp: 'reeds' },
-    A1: { dyn: 0.86, lead: [['whistle', 0, 0.8]], comp: 'reeds', perc: 0.4 },
-    A2: { dyn: 0.9, lead: [['lantern', 0, 0.8], ['chalumeau', -12, 0.45]], counter: ['fiddle', 0, 0.4], comp: 'harp', pad: 0.35, perc: 0.4 },
-    B: { dyn: 1.07, lead: [['musette', 0, 0.8, 'short']], comp: 'pizz', bass: 'tuba', perc: 0.8, fill: 'chalumeau' },
-    A3: { dyn: 0.92, lead: [['fiddle', 0, 0.75], ['chalumeau', 0, 0.5, 'third']], comp: 'harp', pad: 0.4, perc: 0.6 },
-    L: { dyn: 0.8, lead: [['chalumeau', 0, 0.7]], comp: 'arp', pad: 0.4 },
-    C1: { dyn: 0.86, lead: [['horn2', 0, 0.85]], comp: 'arp', bass: 'bow', pad: 0.4, fill: 'lantern' },
-    C2: { dyn: 0.96, lead: [['musette', 0, 0.7], ['fiddle', -12, 0.6]], comp: 'arp', pad: 0.4, perc: 0.4, fill: 'woodflute' },
-    D: { dyn: 0.84, grow: 0.35, lead: [['fiddle', 0, 0.75, 'short'], ['fiddle', 0, 0.4, 'third']], comp: 'reeds', perc: 0.6 },
-    A4: { dyn: 0.99, lead: [['woodflute', 0, 0.7], ['fiddle', -12, 0.7]], counter: ['horn2', 0, 0.35], comp: 'harp', pad: 0.4, perc: 0.8, fill: 'lantern' },
-    K: { dyn: 0.83, lead: [['whistle', 0, 0.7]], comp: 'harp', pad: 0.4 },
-  },
-  { // 3: the accordion player's turn
-    I: { dyn: 0.85, fill: 'chalumeau', comp: 'harp' },
-    A1: { dyn: 0.86, lead: [['musette', 0, 0.8]], comp: 'harp' },
-    A2: { dyn: 0.91, lead: [['musette', 0, 0.65], ['woodflute', 0, 0.45, 'third']], counter: ['fiddle', 0, 0.45], comp: 'harp', perc: 0.5 },
-    B: { dyn: 1.06, lead: [['whistle', 0, 0.8, 'short']], comp: 'reeds', bass: 'tuba', perc: 0.7, fill: 'lantern' },
-    A3: { dyn: 0.94, lead: [['chalumeau', 0, 0.7], ['horn2', -12, 0.5]], counter: ['fiddle', 0, 0.4], comp: 'harp', pad: 0.4, perc: 0.6 },
-    L: { dyn: 0.82, lead: [['fiddle', 0, 0.6]], comp: 'harp', pad: 0.45 },
-    C1: { dyn: 0.86, lead: [['woodflute', 0, 0.8]], comp: 'arp', bass: 'bow', pad: 0.35 },
-    C2: { dyn: 0.96, lead: [['fiddle', 0, 0.8], ['fiddle', -12, 0.5]], comp: 'arp', bass: 'bow', pad: 0.4, fill: 'lantern' },
-    D: { dyn: 0.91, grow: 0.25, lead: [['chalumeau', 0, 0.75], ['horn2', 0, 0.45, 'third']], comp: 'pizz', pad: 0.4, perc: 0.6 },
-    A4: { dyn: 1.03, lead: [['fiddle', 0, 0.75], ['lantern', 0, 0.45]], counter: ['horn2', 0, 0.5], comp: 'reeds', pad: 0.4, perc: 0.9 },
-    K: { dyn: 0.81, lead: [['chalumeau', 0, 0.7]], comp: 'harp', pad: 0.4, fill: 'lantern' },
-  },
-  { // 4: late, the stalls closing, then one last dance
-    I: { dyn: 0.79, fill: 'lantern', comp: 'harp' },
-    A1: { dyn: 0.76, lead: [['lantern', 0, 0.9]], comp: 'arp', bass: 'bow', pad: 0.3 },
-    A2: { dyn: 0.84, lead: [['fiddle', -12, 0.9]], comp: 'harp', pad: 0.4, fill: 'woodflute' },
-    B: { dyn: 1.03, lead: [['fiddle', 0, 0.75, 'short'], ['chalumeau', -12, 0.5, 'short']], comp: 'pizz', bass: 'tuba', perc: 0.6, fill: 'whistle' },
-    A3: { dyn: 0.92, lead: [['horn2', 0, 0.75]], comp: 'arp', pad: 0.4, perc: 0.5, fill: 'lantern' },
-    L: { dyn: 0.83, lead: [['musette', 0, 0.6]], comp: 'harp', pad: 0.4 },
-    C1: { dyn: 0.87, lead: [['chalumeau', 0, 0.75], ['fiddle', 0, 0.4, 'third']], comp: 'arp', bass: 'bow', pad: 0.3 },
-    C2: { dyn: 0.96, lead: [['woodflute', 0, 0.6], ['fiddle', -12, 0.75]], comp: 'arp', bass: 'bow', pad: 0.4, fill: 'lantern' },
-    D: { dyn: 0.9, grow: 0.3, lead: [['musette', 0, 0.7], ['musette', 0, 0.4, 'third']], comp: 'pizz', pad: 0.35, perc: 0.7 },
-    A4: { dyn: 1.03, lead: [['fiddle', 0, 0.75], ['musette', -12, 0.5]], counter: ['horn2', 0, 0.5], comp: 'harp', pad: 0.45, perc: 1 },
-    K: { dyn: 0.77, lead: [['lantern', 0, 0.8]], comp: 'harp', pad: 0.35, fill: 'woodflute' },
-  },
-];
-const HUB_SEAT = {
-  gutbass: 'low', tuba: 'low', bowed: 'bow', fiddle: 'bow', chalumeau: 'reed', musette: 'reed', horn2: 'reed',
-  woodflute: 'air', whistle: 'air', lantern: 'air',
-};
-
-/** Three held string notes a chord, each moving as little as it can; a note two chords share is bowed once. */
-let hubPadLines = null;
-function hubPads(bar) {
-  if (!hubPadLines) {
-    let prev = [55, 58, 63];
-    let held = [];
-    hubPadLines = bars(waltz).map(({ sec, segs }, index, list) => {
-      const out = [];
-      if (list[index - 1]?.sec !== sec) held = [];
-      for (const s of segs) {
-        const pcs = s.chord.pcs.length > 3 ? s.chord.pcs.slice(1, 4) : s.chord.pcs;
-        let best = null;
-        let least = Infinity;
-        const spots = pcs.map((pc) => [48, 60, 72].map((o) => o + pc).filter((m) => m >= 53 && m <= 67));
-        for (const a of spots[0]) for (const b of spots[1]) for (const c of spots[2]) {
-          const v = [a, b, c].sort((x, y) => x - y);
-          const cost = v.reduce((sum, m, i) => sum + Math.abs(m - prev[i]), 0) + (v[2] - v[0] > 12 ? 6 : 0) + (v[1] - v[0] < 2 || v[2] - v[1] < 2 ? 3 : 0);
-          if (cost < least) { least = cost; best = v; }
-        }
-        const now = best.map((midi) => {
-          const tie = held.find((h) => h.midi === midi && h.len < 9);
-          if (tie) { tie.len += s.len; return tie; }
-          const fresh = { midi, start: s.start, len: s.len };
-          out.push(fresh);
-          return fresh;
-        });
-        held = now;
-        prev = best;
-      }
-      return out;
-    });
-  }
-  return hubPadLines[bar];
-}
-
-const waltz = {
-  bpm: 126, beats: 3, jitter: 0.01, level: 1.0,
-  mix: {
-    low: { gain: 0.9, send: 0.1 }, harp: { gain: 0.9, pan: -0.32, send: 0.36 }, bow: { gain: 0.9, pan: -0.1, send: 0.45 },
-    reed: { gain: 0.9, pan: 0.2, send: 0.36 }, air: { gain: 0.85, pan: 0.34, send: 0.5 }, perc: { gain: 0.8, pan: 0.12, send: 0.3 },
-  },
-  sections: {
-    I: section([['Eb', 'r:3'], ['Cm7', 'r:3'], ['Fm7', 'r:3'], ['Bb7', 'r:2 F5:0.5 A5:0.5']]),
-    A1: section([...HUB_A, ['Eb', 'Eb5:2 F5:0.5 A5:0.5']]),
-    A2: section([...HUB_A, ['Eb', 'Eb5:3']]),
-    B: section([
-      ['Cm', 'r:1 G5:1 Gb5:1'], ['Cm', 'G5:1 Eb5:1 C5:1'], ['Fm', 'r:1 F5:1 E5:1'], ['Fm', 'F5:1 Ab5:1 C6:1'],
-      ['Bb7', 'r:1 Bb5:1 A5:1'], ['Bb7', 'Bb5:1 Ab5:1 F5:1'], ['Eb', 'G5:1.5 Ab5:0.5 Bb5:1'], ['G7', 'G5:1 D5:1 B4:1'],
-      ['Cm', 'r:1 G5:1 Gb5:1'], ['Cm/Bb', 'G5:1 Eb5:1 C5:1'], ['Ab', 'C5:1 Eb5:1 Ab5:1'], ['Eb/G', 'G5:2 Bb5:1'],
-      ['Fm7', 'Ab5:1.5 G5:0.5 F5:1'], ['Abm6', 'Eb5:1 F5:1 Ab5:1'], ['Bb7sus4', 'Bb5:3'], ['Bb7', 'Ab5:1 r:1 F5:0.5 A5:0.5'],
-    ]),
-    A3: section([...HUB_A, ['Eb', 'Eb5:3']]),
-    L: section([['Eb7', 'G5:2 Eb5:1'], ['Bbm7', 'F5:2 Db5:1'], ['Eb7', 'Eb5:2 Bb4:1'], ['Eb7', 'G4:1 Bb4:1 Db5:1']]),
-    C1: section([...HUB_C, ['Bb7', 'D5:2 F5:1'], ['Eb7', 'Db5:2 Bb4:1'], ['Ab', 'C5:3'], ['Eb7', 'G4:1 Bb4:1 Db5:1']]),
-    C2: section([...HUB_C, ['Bb7', 'Bb4:1 D5:1 F5:1'], ['Eb7', 'G5:2 Bb5:1'], ['Ab', 'Ab5:3'], ['Ab', 'Ab5:2 r:1']]),
-    D: section([
-      ['Fm', 'C5:2 F5:0.5 G5:0.5'], ['Fm/Eb', 'Ab5:2 F5:1'], ['Bb7/D', 'F5:2 Ab5:1'], ['G7', 'G5:3'],
-      ['Cm', 'C5:2 Eb5:0.5 G5:0.5'], ['Cm/Bb', 'C6:2 G5:1'], ['F7/A', 'A5:2 C6:1'], ['Bb7', 'Bb5:3'],
-      ['Abmaj7', 'C5:1 Eb5:1 Ab5:1'], ['Adim7', 'A5:2 Gb5:1'], ['Eb/Bb', 'Bb5:2 G5:1'], ['C7', 'Bb5:1 G5:1 E5:1'],
-      ['Fm7', 'Ab5:2 F5:1'], ['F7', 'Eb5:1 F5:1 A5:1'], ['Bb7sus4', 'Bb5:3'], ['Bb7', 'Ab5:1 r:1 F5:0.5 A5:0.5'],
-    ]),
-    A4: section([...HUB_A, ['Cm7', 'Eb5:3']]),                  // not home yet
-    K: section([
-      ['Bmaj7', 'Eb5:2 Gb5:1'], ['Bmaj7', 'Bb5:2 Gb5:1'], ['Fm7', 'Ab5:2 F5:1'], ['Bb7', 'Bb4:1 D5:1 F5:1'],
-      ['Eb', 'Eb5:3'], ['Abm6', 'Eb5:2 B4:1'], ['Eb', 'Bb4:3'], ['Bb7', 'r:3'],
-    ]),
-  },
-  form: ['I', 'A1', 'A2', 'B', 'A3', 'L', 'C1', 'C2', 'D', 'A4', 'K'],
-  arrange(b) {
-    const v = b.pass % 4;
-    const s = HUB_SCORE[v][b.sec];
-    const n = waltz.sections[b.sec].length;
-    const tuneA = b.sec[0] === 'A';
-    const chord = b.chordAt(0);
-    // the tune's chromatic way in (A natural) is left alone, and so is the held breath before a return
-    const lift = b.melody.some((m) => m.beat === 2.5 && m.midi === 81);
-    const breath = b.i === 15 && (b.sec === 'B' || b.sec === 'D');
-    // every section leans toward its third quarter and lets go; the bridge only grows
-    const x = (b.i + 0.5) / n;
-    const dyn = s.dyn * (s.grow ? 1 - s.grow + s.grow * 1.3 * x : 0.9 + 0.17 * Math.sin(Math.PI * x ** 1.35));
-
-    // ---- the tunes
-    const sing = (notes, [inst, shift, vel, how], counter) => {
-      let prev = null;
-      for (const m of notes) {
-        let midi = m.midi + shift;
-        if (how === 'third') midi = below(b.chordAt(m.beat), midi, 3);
-        const slide = prev != null && Math.abs(prev - midi) <= 5 && prev !== midi && b.rng() < 0.4 ? { from: prev } : undefined;
-        const short = how === 'short' && m.dur <= 1;
-        const accent = m.beat === 0 ? 1.04 : m.beat % 1 ? 0.84 : 0.94;
-        b.add(HUB_SEAT[inst], inst, m.beat + (counter ? 0.02 : 0), midi, m.dur * (short ? 0.5 : 1), vel * dyn * accent * (short ? 1.8 : 1.45), slide);
-        prev = midi;
-      }
-    };
-    for (const part of s.lead || HUB_SCORE[v].A1.lead) sing(b.melody, part);   // the vamp has only the way in to A1
-    if (s.counter && tuneA) sing(HUB_COUNTER[b.i], s.counter, true);
-
-    // ---- bass: one to the bar, the fifth when the chord stays, a step on the way round
-    const bass = s.bass === 'tuba' ? 'tuba' : s.bass === 'bow' ? 'bowed' : 'gutbass';
-    const stays = b.i % 2 === 1 && b.i > 0 && waltz.sections[b.sec][b.i - 1].chords === waltz.sections[b.sec][b.i].chords;
-    let low = bassNote(chord, 39);
-    if (stays) low = fifthNote(chord, 39) > 51 ? fifthNote(chord, 39) - 12 : fifthNote(chord, 39);
-    if (bass === 'bowed') b.add('low', 'bowed', 0, low, 3, 0.75 * dyn, { attack: 0.16 });
-    else b.add('low', bass, 0, low, breath ? 0.8 : 1.3, (bass === 'tuba' ? 0.8 : 0.66) * dyn);
-    if (bass === 'gutbass' && b.i % 4 === 3 && !lift && !breath) b.add('low', 'gutbass', 2, fifthNote(chord, 39) > 51 ? fifthNote(chord, 39) - 12 : fifthNote(chord, 39), 0.9, 0.5 * dyn);
-
-    // ---- beats two and three; two comes a breath early, as dancers like it
-    if (!breath) {
-      const offs = [[0.965, 1], ...(lift ? [] : [[2, 0.82]])];
-      if (s.comp === 'arp') {
-        const shape = b.i % 2 ? [1, 3, 4, 5, 4, 3] : [0, 2, 3, 4, 3, 2];
-        for (let k = 0; k < (lift ? 5 : 6); k++) {
-          const tones = chordTones(b.chordAt(k / 2), 51, 78);
-          b.add('harp', 'gutharp', k / 2, tones[shape[k]], Math.min(1.5, 3.1 - k / 2), dyn * (k === 0 ? 0.43 : k % 2 ? 0.31 : 0.37));
-        }
-      } else {
-        const inst = { harp: 'gutharp', pizz: 'softpizz', reeds: 'musette' }[s.comp];
-        const seat = s.comp === 'reeds' ? 'reed' : 'harp';
-        for (const [beat, w] of offs) {
-          voicing(b.chordAt(beat + 0.05), s.comp === 'harp' ? 63 : 60, 3).forEach((m, k) => {
-            b.add(seat, inst, beat + (s.comp === 'reeds' ? 0 : k * 0.03), m, s.comp === 'harp' ? 0.95 : 0.42, dyn * w * (s.comp === 'reeds' ? 0.22 : s.comp === 'pizz' ? 0.56 : 0.39));
-          });
-        }
-      }
-    }
-    if (s.pad && !breath) for (const p of hubPads(b.bar)) b.add('bow', 'bowed', p.start, p.midi, p.len, 0.88 * s.pad * dyn);
-    if ((b.sec === 'L' && b.i === 3) || (b.sec === 'D' && b.i === 14)) {
-      const tones = chordTones(chord, 51, 82);
-      tones.forEach((m, k) => b.add('harp', 'gutharp', 1 + (k / tones.length) * 1.9, m, 1, dyn * (0.22 + 0.2 * (k / tones.length))));
-    }
-
-    // ---- an answer where the tune holds its breath
-    if (s.fill) {
-      const gaps = { I: [0, 1, 2], A: [1, 9], B: [3, 11], C: [3, 8, 14], K: [1, 4, 6] }[b.sec[0]] || [];
-      if (gaps.includes(b.i)) {
-        const tones = chordTones(chord, 67, 84).slice(-4);
-        const line = b.i % 2 ? [3, 2, 1] : [1, 2, 3];
-        const at = b.sec === 'B' ? [2, 2.33, 2.67] : [1, 1.5, 2];
-        line.forEach((k, j) => b.add(HUB_SEAT[s.fill], s.fill, at[j], tones[k % tones.length], at[1] - at[0], (b.sec === 'I' ? 0.75 : 0.5) * dyn));
-      }
-    }
-
-    // ---- brushes, a triangle at the corners, and a wink in the held breath
-    if (s.perc && !breath) {
-      b.add('perc', 'swish', 1, 0, 0.6, 0.6 * s.perc * dyn);
-      b.add('perc', 'swish', 2, 0, 0.4, 0.42 * s.perc * dyn);
-      if (b.i % 8 === 0 || (s.perc >= 0.8 && b.i % 2 === 0)) b.add('perc', 'triangle', 0, 92, 1, 0.45 * s.perc);
-      if (b.sec === 'B' && b.i % 4 === 1) for (const at of [1.5, 2, 2.5]) b.add('perc', 'wood', at, 79, 0.3, 0.3 * s.perc);
-    }
-    if (breath) {
-      if (v === 0) { b.add('perc', 'wood', 1, 81, 0.3, 0.45); b.add('perc', 'wood', 1.5, 76, 0.3, 0.45); }
-      else if (v === 1) b.add('air', 'whistle', 1, 82, 0.9, 0.5, { from: 70 });
-      else if (v === 2) { b.add('low', 'tuba', 1, 46, 0.5, 0.6); b.add('low', 'tuba', 1.5, 41, 0.5, 0.5); }
-      else { b.add('air', 'lantern', 1, 82, 0.5, 0.5); b.add('air', 'lantern', 1.5, 77, 0.5, 0.45); }
-    }
-  },
-};
-
 const court = {
   bpm: 78, beats: 4, jitter: 0.012, level: 1.05,
   mix: {
@@ -518,6 +279,79 @@ const promenade = { // written for the Lagoon, moved to the promenade (the visit
       counter(b, 'pad', 'choir', 57, 0.45);          // crew humming along
     }
     if (b.i === 0) b.add('pad', 'bell', 0, 69, 3, 0.22);   // ship's bell
+    pad(b, 'pad', 'strings', 60, 3, 0.22);
+  },
+};
+
+// The harbour: the promenade's easy swing a fourth up, in G minor. Waves instead of steps: the bass line walks
+// down, the second tune rises and falls back, and the sirens have the last eight bars to themselves.
+const LAGOON_A = [
+  ['Gm9', 'D5:1.5 C5:0.5 D5:0.5 Bb4:1.5'], ['F6', 'C5:1.5 Bb4:0.5 C5:0.5 A4:1.5'], ['Ebmaj7', 'Bb4:1 G4:0.5 Bb4:0.5 D5:2'], ['Bb/D', 'F5:2 D5:1 r:1'],
+  ['Cm7', 'Eb5:1.5 D5:0.5 Eb5:0.5 G5:1.5'], ['Gm7', 'F5:1.5 D5:0.5 Bb4:2'],
+];
+const lagoon = {
+  bpm: 90, beats: 4, swing: 0.63, jitter: 0.014, level: 1.16,
+  mix: {
+    bass: { gain: 0.85, send: 0.15 }, gtr: { gain: 0.85, pan: -0.35, send: 0.35 },
+    vib: { gain: 0.85, pan: 0.32, send: 0.5 }, lead: { gain: 0.9, send: 0.4 },
+    perc: { gain: 0.75, pan: 0.2, send: 0.25 }, pad: { gain: 0.6, send: 0.6 },
+  },
+  sections: {
+    A: section([...LAGOON_A, ['C9', 'E5:1.5 D5:0.5 C5:1 Bb4:1'], ['D7', 'A4:1.5 Bb4:0.5 A4:1 r:1']]),
+    B: section([
+      ['Ebmaj7', 'G5:1 Bb5:2 G5:1'], ['F', 'A5:1 F5:1 C5:2'], ['Bbmaj7', 'F5:1 A5:2 F5:1'], ['Gm7', 'G5:1 D5:1 Bb4:2'],
+      ['Cm7', 'Eb5:1 G5:2 Eb5:1'], ['F7', 'F5:1 Eb5:1 C5:2'], ['Ebmaj7', 'D5:1 Eb5:1 G5:1 Bb5:1'], ['D7', 'A5:2 F#5:1 r:1'],
+    ]),
+    H: section([...LAGOON_A, ['Cm7 D7', 'Eb5:1.5 C5:0.5 A4:1 F#4:1'], ['Gm', 'G4:3 r:1']]),   // the first tune, coming home
+    S: section([                                                                                // the sirens
+      ['Gm9', 'D5:1 A5:2.5 G5:0.5'], ['Abmaj7', 'G5:3 Eb5:1'], ['Gm9', 'D5:1 A5:2.5 Bb5:0.5'], ['Abmaj7', 'C6:2 G5:2'],
+      ['Cm7', 'Bb5:2 G5:1 Eb5:1'], ['Ebmaj7', 'D5:2 G5:2'], ['F7', 'A5:1.5 G5:0.5 F5:1 Eb5:1'], ['D7sus4 D7', 'D5:2 F#5:1 r:1'],
+    ]),
+  },
+  form: ['A', 'B', 'H', 'S'],
+  arrange(b) {
+    const v = b.pass % 4;
+    const c0 = b.chordAt(0);
+    const sirens = b.sec === 'S';
+    // bass: root, fifth, and a push into the next bar
+    b.add('bass', 'upright', 0, bassNote(c0, 36), sirens ? 2.2 : 1.4, 0.85);
+    if (!sirens) b.add('bass', 'upright', 1.5, fifthNote(c0, 36), 0.5, 0.5);
+    b.add('bass', 'upright', sirens ? 2.5 : 2, fifthNote(b.chordAt(2), 36), 1.2, 0.68);
+    b.add('bass', 'upright', 3.5, rootNote(b.chordAt(3.5), 36), 0.5, 0.5);
+    // island guitar on the off-beats, thinner while the sirens sing
+    const strums = sirens ? [[1, 0.36], [3, 0.36]] : b.i % 2 ? [[1, 0.5], [1.5, 0.28], [3, 0.5], [3.5, 0.32]] : [[1, 0.5], [2.5, 0.35], [3, 0.46]];
+    for (const [beat, vel] of strums) {
+      voicing(b.chordAt(beat), 62, 4).forEach((m, i) => b.add('gtr', 'guitar', beat + i * 0.025, m, 0.5, vel));
+    }
+    for (let x = 0; x < 8; x++) b.add('perc', 'shaker', x * 0.5, 0, 0.5, (x % 2 ? 0.7 : 0.4) * (sirens ? 0.7 : 1));
+    b.add('perc', 'brush', 1, 0, 1, sirens ? 0.3 : 0.5);
+    b.add('perc', 'brush', 3, 0, 1, sirens ? 0.35 : 0.55);
+    if (v % 2 && !sirens) { b.add('perc', 'kick', 0, 0, 1, 0.4); b.add('perc', 'wood', 1.5, 74, 0.5, 0.35); b.add('perc', 'wood', 2, 79, 0.5, 0.4); }
+
+    if (sirens) {
+      // their voices carry the tune; water runs under it and one friend ashore plays along
+      tune(b, 'lead', 'choir', 0.95);
+      arpeggio(b, 'vib', 'vibes', 62, b.i % 2 ? [4, 3, 2, 1] : [0, 1, 2, 3], 1, 0.3, 0.8);
+      if (v === 1) tune(b, 'lead', 'flute', 0.4);
+      else if (v === 2) harmony(b, 'lead', 'accordion', 0.4);
+      else if (v === 3) harmony(b, 'lead', 'flute', 0.35);
+      if (b.i % 4 === 2) b.add('perc', 'swell', 0, 0, 4, 0.35);                                 // a wave comes in
+    } else if (v === 0) {
+      if (b.sec === 'B') { tune(b, 'lead', 'accordion', 0.95); for (const m of voicing(c0, 70, 3)) b.add('vib', 'vibes', 0, m, Math.min(3, b.segs[0].len), 0.22); }
+      else tune(b, 'vib', 'vibes', 0.85);
+    } else if (v === 1) {
+      tune(b, 'lead', 'flute', 0.62);
+      arpeggio(b, 'vib', 'vibes', 62, [0, 2, 3, 1], 1, 0.28, 0.8);
+    } else if (v === 2) {
+      if (b.sec === 'B') { tune(b, 'vib', 'vibes', 0.8); counter(b, 'pad', 'choir', 57, 0.4); }
+      else { ornament(b, 'lead', 'accordion', 0.95); for (const m of voicing(c0, 70, 3)) b.add('vib', 'vibes', 0, m, Math.min(3, b.segs[0].len), 0.22); }
+    } else {
+      tune(b, 'lead', 'accordion', 0.82);
+      harmony(b, 'lead', 'accordion', 0.42);
+      tune(b, 'vib', 'vibes', 0.35);
+      if (b.sec !== 'H' || b.i < 7) counter(b, 'pad', 'choir', 57, 0.45);   // crew humming along, hushed for the sirens
+    }
+    if (b.i === 0 && b.sec !== 'B') { b.add('pad', 'bell', 0, 67, 3, 0.22); b.add('pad', 'bell', 0.5, 67, 3, 0.14); }   // ship's bell, two strokes
     pad(b, 'pad', 'strings', 60, 3, 0.22);
   },
 };
@@ -776,7 +610,7 @@ const ride = {
   },
 };
 
-export const SONGS = { title, hub: promenade, court, hexwood, circuit, lagoon: waltz, revue, parade, cabaret, fireworks, ride };
+export const SONGS = { title, hub: promenade, court, hexwood, circuit, lagoon, revue, parade, cabaret, fireworks, ride };
 
 // ---------------------------------------------------------------- composition
 
