@@ -22,6 +22,10 @@
    "I won. You were close.",
    "Fine, we both won."
   ],
+  "let_go": [
+   "Fine, you win that one.",
+   "Okay, okay. Hands off."
+  ],
   "carry_start": [
    "I bet I can carry you all the way there.",
    "You lost. I get to carry you."

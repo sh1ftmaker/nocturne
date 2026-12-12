@@ -22,6 +22,10 @@
    "That was excellent. You're a duke now.",
    "You may go. Come back soon, though."
   ],
+  "let_go": [
+   "Very well, you may go.",
+   "Fine. I'm letting go now."
+  ],
   "carry_start": [
    "My favourite doesn't walk. Up.",
    "I'm stealing you. I'm allowed."

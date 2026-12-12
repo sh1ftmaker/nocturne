@@ -4,6 +4,7 @@
   "hug_mid": ["Quiet. This is nice.", "I'm not done."],
   "hug_wriggle": ["No.", "That was a nice try."],
   "hug_end": ["Good. You can go."],
+  "let_go": ["Okay. I'll put my hands away.", "All right, you're free."],
   "carry_start": ["You're coming with me.", "Up. No arguing."],
   "carry_mid": ["Yes, people are looking.", "Stop counting steps.", "We're almost there."],
   "carry_wriggle": ["Kick all you like.", "I won't drop you."],

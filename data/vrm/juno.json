@@ -21,6 +21,10 @@
    "Thank you, I needed that.",
    "Right. My hat's crooked now."
   ],
+  "let_go": [
+   "Understood. I've let go.",
+   "All right. I'll step back."
+  ],
   "carry_start": [
    "You look tired. I'll carry you.",
    "Hold on to my shoulder."

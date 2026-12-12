@@ -4,6 +4,7 @@
   "hug_mid": ["You're warm.", "One more minute."],
   "hug_wriggle": ["Sorry. Too tight?", "Stay. Please."],
   "hug_end": ["Thank you. I needed that."],
+  "let_go": ["Oh. Of course. There you are.", "I've let go. Are you all right?"],
   "carry_start": ["I'm picking you up. Ready?", "Arms up. I know a good spot."],
   "carry_mid": ["You weigh nothing.", "We're nearly there.", "I do like this."],
   "carry_wriggle": ["I've got you.", "Wriggling won't help."],

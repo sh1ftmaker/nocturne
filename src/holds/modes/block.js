@@ -5,6 +5,7 @@ import { yawTo } from '../../people/util.js';
 
 export default {
   kind: 'block',
+  asks: true, // a shake is an answer to her, not a way out
   warmth: 1,
   only: true, // not everybody does this
   styles: {
