@@ -204,7 +204,7 @@ def x_arc(y, r=None):
 
 
 def palace(x, y):
-    return (x < PAL_X and y > SOUTH_Y) or (x < SEAM_Y * 0 + -80.0 and y > ROW_N)
+    return (x <= PAL_X and y > SOUTH_Y) or (x < SEAM_Y * 0 + -80.0 and y > ROW_N)
 
 
 def lot(x, y, r):
@@ -346,6 +346,11 @@ def bowl():
             p, q = at_r(RT, a), at_r(r_end, a)
             rp.wall_face(p.xy, q.xy, FLOOR - 0.4, FLOOR, UP, UP, "revue_ivory", thick=0.5, collide=False)
             rp.balustrade(p.xy, q.xy, UP)
+        # the cheek keeps walkers on both sides apart from the seat blocks: it stands on a drop (the bank against the
+        # -2 wing floor on the stage side, against the +4 plateau beyond Supper Row's flight), so its collider must
+        # rise above the HIGHER floor (the stepped walls above end at the bank's own height and let one walk
+        # off the plateau into the velvet: trap at (-66, 49))
+        rp.collide_strip(at_r(R0 - 0.3, a).xy, at_r(RT + 0.3, a).xy, 0.7, FLOOR - 1.0, UP + 1.0, ext=0.2)
         nk.occluder(tuple(at_r(R0 + 3 * TREAD, a).xy), tuple(at_r(RT, a).xy), FLOOR, FLOOR + 3.0)
         for r in (R0 + 4 * TREAD, R0 + 8 * TREAD):
             p = at_r(r, a)
@@ -383,6 +388,11 @@ def upper_bank():
             nk.box(((q - p).length - 1.4, 0.06, ztop - zb - 1.6), V((p.x + q.x) / 2, (p.y + q.y) / 2, zb + 0.5) + o * 0.92,
                    "velvet_red", yaw=yw)
     wall_top = UPTOP + (P["up_wall_h"] if asset else 0.0)
+    # the asset's own back wall (and the 8 m terrain cliff behind it) is no collider and the retaining wall's stops at
+    # +4: from the top row one walked through the ivory and down behind it into the shop lots, with no way back
+    for p, q in zip(pts, pts[1:]):
+        pa, pb = at_r(RU1 + 0.25, math.atan2(p.y - FY, p.x - FX)), at_r(RU1 + 0.25, math.atan2(q.y - FY, q.x - FX))
+        rp.collide_strip(pa.xy, pb.xy, 0.8, UP - 1.0, UPTOP + 1.5, ext=0.3)
     top = [tuple(at_r(RB - 0.25, UA0 + (UA1 - UA0) * i / n).xy) for i in range(n + 1)]
     if not asset:
         rp.rails(top, UPTOP, post=3.0)
@@ -744,7 +754,7 @@ def encore_walk():
         z0 = min(park.base(0, y_a), park.base(0, y_b)) if y_b > SOUTH_Y else SUP
         rp.arcade_face((SEAM_X, y_b), (SEAM_X, y_a), z0, z0 + 5.5, WEST, bay=3.0, thick=0.4, every=1, spill=True)
         rp.arcade_face((SEAM_X, y_b), (SEAM_X, y_a), z0 + 5.5, z0 + 10.0, WEST, bay=3.0, thick=0.4, every=1, collide=False,
-                       lite=True, lod=P["outer_lod"])          # (the storey over the guests' heads: light bays)
+                       lite=True, lod=P["outer_lod"], foot=0.0)          # (the storey over the guests' heads: light bays)
     y = ya - 1.0
     while y > SOUTH_Y + 0.5:
         z = park.base(0, y)
@@ -1305,35 +1315,35 @@ def marks(xb):
     nk.mark("MASCOT", "princess", (mq[0], mq[1], UP), SOUTH, zone="revue")
     # guest lanes
     yn, ys = ROW_N - 3.2, ROW_S + 0.8
-    nk.lane("lane_revue_1", [(SEAM_X - 3.1, ys), (PAL_X + 4.6, ys), (PAL_X + 4.6, yn), (SEAM_X - 3.1, yn)])
+    rp.lane("lane_revue_1", [(SEAM_X - 3.1, ys), (PAL_X + 4.6, ys), (PAL_X + 4.6, yn), (SEAM_X - 3.1, yn)])
     xe = (FRONT_X + SEAM_X) / 2
-    nk.lane("lane_revue_2", [(xe - 1.7, ROW_S - 4.0), (xe - 1.7, SOUTH_Y - 3.5), (xe + 2.0, SOUTH_Y - 3.5), (xe + 2.0, ROW_S - 4.0)])
+    rp.lane("lane_revue_2", [(xe - 1.7, ROW_S - 4.0), (xe - 1.7, SOUTH_Y - 3.5), (xe + 2.0, SOUTH_Y - 3.5), (xe + 2.0, ROW_S - 4.0)])
     rx, ry, rr = P["rotunda"][:3]
     yq = min(prom_edge(x) for x in (rx - rr, rx, rx + rr)) - 1.0
-    nk.lane("lane_revue_3", [(FRONT_X + 1.5, -86.5), (rx + rr + 3.5, -86.5), (rx + rr, yq), (rx - rr, yq), (rx - rr - 3.5, -86.5),
+    rp.lane("lane_revue_3", [(FRONT_X + 1.5, -86.5), (rx + rr + 3.5, -86.5), (rx + rr, yq), (rx - rr, yq), (rx - rr - 3.5, -86.5),
                              (WALL_X + 3.0, -86.5), (WALL_X + 3.0, -88.5), (rx - rr - 3.5, -88.5), (rx - rr - 0.5, yq - 1.0),
                              (rx + rr + 0.5, yq - 1.0), (rx + rr + 3.5, -88.5), (FRONT_X + 1.5, -88.5)], start_z=SUP)
     a42, a26 = AISLES[-1], AISLES[1]
     rc = RT + P["crosswalk"] / 2
     pts = [at_r(RT + 0.8, a42).xy, at_r(R0 - 0.6, a42).xy, (FX + 2, FY - 2), at_r(R0 - 0.6, a26).xy, at_r(RT + 0.8, a26).xy,
            at_r(rc, math.radians(-8)).xy, at_r(rc, math.radians(20)).xy]
-    nk.lane("lane_revue_4", [tuple(p) for p in pts], start_z=UP, step=1.5)
+    rp.lane("lane_revue_4", [tuple(p) for p in pts], start_z=UP)
     xt = (WALL_X + PAL_X) / 2 - 1.5
-    nk.lane("lane_revue_5", [(GS_X0 + 3.4, GS_Y + 4.8), (GS_X0 + 1.0, GS_Y + 0.8), (PAL_X - 1.5, GS_Y + 0.8), (xt, GS_Y - 3.0),
+    rp.lane("lane_revue_5", [(GS_X0 + 3.4, GS_Y + 4.8), (GS_X0 + 1.0, GS_Y + 0.8), (PAL_X - 1.5, GS_Y + 0.8), (xt, GS_Y - 3.0),
                              (xt, SOUTH_Y + 3.0), (xb - 0.6, SOUTH_Y + 1.5), (xb - 0.6, CLUB_Y - 3.0), (xb + 0.6, CLUB_Y - 3.0),
                              (xb + 0.6, SOUTH_Y + 1.5), (xt + 1.2, SOUTH_Y + 3.0), (xt + 1.2, GS_Y - 3.0), (PAL_X - 1.5, GS_Y - 0.8),
-                             (GS_X0 + 1.0, GS_Y - 0.8), (GS_X0 + 4.0, GS_Y + 4.0)], start_z=UP, step=1.5)
+                             (GS_X0 + 1.0, GS_Y - 0.8), (GS_X0 + 4.0, GS_Y + 4.0)], start_z=UP)
     wx = P["witch_x"]
-    nk.lane("lane_revue_6", [(wx - 0.8, SEAM_Y - 0.6), (wx - 0.8, ROW_N - 5.0), (wx + 0.8, ROW_N - 5.0), (wx + 0.8, SEAM_Y - 0.6)])
-    nk.lane("lane_revue_7", [(-79.0, -86.0), (-79.0, -74.0), (-71.0, -66.5), (-69.5, -61.5), (-74.0, -66.0), (-75.0, -74.0),
-                             (-75.0, -86.0)], start_z=SUP, step=1.5)
+    rp.lane("lane_revue_6", [(wx - 0.8, SEAM_Y - 0.6), (wx - 0.8, ROW_N - 5.0), (wx + 0.8, ROW_N - 5.0), (wx + 0.8, SEAM_Y - 0.6)])
+    rp.lane("lane_revue_7", [(-79.0, -86.0), (-79.0, -74.0), (-71.0, -66.5), (-69.5, -61.5), (-74.0, -66.0), (-75.0, -74.0),
+                             (-75.0, -86.0)], start_z=SUP)
     rc2 = RU0 - 1.4
-    nk.lane("lane_revue_8", [tuple(at_r(rc2, math.radians(d)).xy) for d in range(-36, 26, 6)]
-            + [tuple(at_r(rc2 - 0.9, math.radians(d)).xy) for d in range(24, -38, -6)], start_z=UP, step=1.5)
+    rp.lane("lane_revue_8", [tuple(at_r(rc2, math.radians(d)).xy) for d in range(-36, 26, 6)]
+            + [tuple(at_r(rc2 - 0.9, math.radians(d)).xy) for d in range(24, -38, -6)], start_z=UP)
     y = ROW_S - 2.6
-    nk.lane("lane_revue_9", [(FRONT_X - 12.0, y + 0.6), (FRONT_X - 0.5, y + 0.6), (FRONT_X + 1.5, y - 2.4), (FRONT_X + 1.5, y - 5.0),
+    rp.lane("lane_revue_9", [(FRONT_X - 12.0, y + 0.6), (FRONT_X - 0.5, y + 0.6), (FRONT_X + 1.5, y - 2.4), (FRONT_X + 1.5, y - 5.0),
                              (FRONT_X + 0.6, y - 5.0), (FRONT_X + 0.6, y - 2.4), (FRONT_X - 0.5, y - 0.6), (FRONT_X - 12.0, y - 0.6)],
-            start_z=UP, step=1.0)
+            start_z=UP)
 
 
 ground_details()
@@ -1392,6 +1402,9 @@ except Exception as e:
     print("REVUE nkbake not configured:", e)
 nk.mat_def("revue_soffit", "#ffe4b8", 0.5, 0.0, "#ffbf6a", P["soffit_glow"])   # under the bloom threshold: the soffit's
                                                                                  # bulb rows read instead of one white slab
+rp.guard_cliffs()             # the terrain's 1 m cliff ramps no collider covers (traps, drops one cannot climb back)
+rp.drop_duplicate_faces()     # a face given twice (the post at a rail joint)
+rp.lift_coplanar()           # faces in one plane: the smaller piece stands 2 cm proud
 rp.drop_hidden_twins()        # wall-segment end caps inside the masonry (they exported as invalid meshes)
 nk.export("revue", preview=[
     ((-27.5, -40.0, 6.0), (-60.0, -40.0, 7.0)),        # in at the hub gate, up Marquee Row
