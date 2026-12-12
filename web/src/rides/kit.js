@@ -77,8 +77,42 @@ const additive = (color, opacity) => ({
   map: glowTexture(), color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 
+// All halos of the park are one draw call. A halo is an ordinary node (move it, hang it on something, set .visible,
+// .scale, .material.opacity and .material.color as on a Sprite); once a frame, when the scene's matrices are known and
+// before anything is drawn, those that show are written into one instanced mesh.
+const halos = [];
+let flock = null;
+class Glow extends THREE.Object3D {
+  constructor(color, opacity) { super(); this.name = 'glow'; this.matrixAutoUpdate = true; this.material = { color: new THREE.Color(color), opacity, dispose() {} }; halos.push(this); }
+}
+function gather(scene, camera) {
+  const { mesh: m, at, tint } = flock, eye = flock.eye.setFromMatrixPosition(camera.matrixWorld), A = at.array, C = tint.array; let n = 0;
+  for (const h of halos) {
+    if (n >= flock.max || !h.visible || h.material.opacity <= 0.004) continue;
+    let p = h.parent; while (p && p !== scene) { if (!p.visible) break; p = p.parent; }
+    if (p !== scene) continue;
+    const e = h.matrixWorld.elements, size = Math.hypot(e[0], e[1], e[2]), d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
+    if (d > size * 420) continue; // under two pixels
+    A[n * 4] = e[12]; A[n * 4 + 1] = e[13]; A[n * 4 + 2] = e[14]; A[n * 4 + 3] = size;
+    const { color: c, opacity: o } = h.material; C[n * 3] = c.r * o; C[n * 3 + 1] = c.g * o; C[n * 3 + 2] = c.b * o; n++;
+  }
+  m.geometry.instanceCount = n;
+  for (const [a, k] of [[at, 4], [tint, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * k); a.needsUpdate = n > 0; }
+}
+/** Once, by the rides module: the mesh that draws every halo. */
+export function drawGlows(scene, max = 512) {
+  if (flock) return;
+  const quad = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute('position', quad.getAttribute('position')); g.setAttribute('uv', quad.getAttribute('uv'));
+  const attr = (k) => new THREE.InstancedBufferAttribute(new Float32Array(max * k), k).setUsage(THREE.DynamicDrawUsage), at = attr(4), tint = attr(3); g.setAttribute('aAt', at); g.setAttribute('aTint', tint); g.instanceCount = 0;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'glows', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: glowTexture() } },
+    vertexShader: 'attribute vec4 aAt; attribute vec3 aTint; varying vec2 vUv; varying vec3 vTint; void main() { vUv = uv; vTint = aTint; vec4 p = viewMatrix * vec4( aAt.xyz, 1.0 ); p.xy += position.xy * aAt.w; gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying vec3 vTint; void main() { vec4 t = texture2D( map, vUv ); gl_FragColor = vec4( t.rgb * vTint * t.a, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  m.name = 'glows'; m.frustumCulled = false; flock = { mesh: m, at, tint, max, eye: new THREE.Vector3() }; scene.add(m);
+  const before = scene.onBeforeRender; scene.onBeforeRender = (r, s, camera, t) => { before.call(scene, r, s, camera, t); gather(scene, camera); };
+}
+
 export function glowSprite(color, size, opacity = 0.8) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial(additive(color, opacity)));
+  const s = new Glow(color, opacity);
   s.scale.setScalar(size);
   return s;
 }

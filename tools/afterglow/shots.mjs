@@ -50,6 +50,7 @@ try {
     await ev(`__at(${JSON.stringify(e)},${JSON.stringify(l)});${hide}0`); await sleep(400);
     await ev(`__nk.step(20,1/30);${hide}__nk.engine.render(0);0`);
     report.views[name] = await ev('__time(30)');
+    if (opt('probe')) console.log(name, await ev(fs.readFileSync(opt('probe'), 'utf8'))); // --probe file.js: run in each view
     const s = await ev(`(()=>{${hide}__nk.engine.render(0);return document.getElementById('gl').toDataURL('image/jpeg',.9)})()`);
     fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(s.split(',')[1], 'base64'));
   }
