@@ -523,7 +523,12 @@ float nkmRough = uNkmQ.z, nkmMetal = uNkmQ.w, nkmHt = 0.0, nkmPool = 0.0, nkmFad
         tx = mix( tx, tx2, smoothstep( 0.35, 0.65, n1.b ) );
       #endif
       col *= mix( vec3( 1.0 ), tx, uNkmTex.w * ( 1.0 - fade ) );
-      ht += dot( tx, vec3( 0.3333 ) ) * uNkmTex.z * uNkmTex.w * ( 1.0 - fade );
+      // The tile is an 8-bit texture magnified by the sampler: its heights climb in steps of one level, and the bump
+      // takes the slope per pixel, so within a metre of a wall every step became a speck (the "grain" of qa zfight).
+      // One level of height over the pixel's footprint is a slope: full relief below 0.03, none above 0.15.
+      float nkmQ = uNkmTex.z * uNkmTex.y * 0.004;
+      float nkmTexRelief = smoothstep( nkmQ / 0.15, nkmQ / 0.03, px );
+      ht += dot( tx, vec3( 0.3333 ) ) * uNkmTex.z * uNkmTex.w * ( 1.0 - fade ) * nkmTexRelief;
     }
     #endif
     // what no two stones, houses or metres share: broad brush variation and a warm / cool drift, in world space
