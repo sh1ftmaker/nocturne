@@ -447,7 +447,9 @@ def cliffs():
     cr = CRAGP
     crag_edge = dict(top_rough=0.0, cap=0.4, moss=0.2)
     C([cr[2], cr[3], cr[4]], CRAG_Z - 0.35, MID - 0.3, seed=sg + 13, kit=dict(walk_face, cap=0.4, moss=0.2), lod=P["cliff_lod"]["crag"])
-    C([cr[4], cr[5], cr[0]], CRAG_Z - 0.35, STREET - 0.3, seed=sg + 14, kit=crag_edge, lod=P["cliff_lod"]["crag"])
+    # the west face runs along the crag stair's east edge: upright, as every face along a walk (the full relief stood
+    # 1 m out into the stair: 7 to 9 cells walked through rock at 88,13,33)
+    C([cr[4], cr[5], cr[0]], CRAG_Z - 0.35, STREET - 0.3, seed=sg + 14, kit=dict(walk_face, cap=0.4, moss=0.2), lod=P["cliff_lod"]["crag"])
     C([cr[0], cr[1]], CRAG_Z - 0.35, GATE + 2.0, seed=sg + 15, kit=crag_edge, occlude=False)
     # colliders: the foot and the head of every drop a guest can reach
     CL = lp.collider_line
@@ -624,7 +626,11 @@ def skull_and_falls():
     LEDGES.extend(lp.cliff(back, headland_top, lambda x, y: MID - 0.3 if y < RIM - 0.1 else STREET - 0.3, seed=sg + 3, lod=1,
                            kit=dict(WALK_FACE, top_rough=0.6, cap=1.6, moss=0.45)))
     lp.flat(back, P["headland"]["top"][0] - 0.2, "rock_lagoon_dusk_moss", walk=False)
-    lp.collider_line(lp.offset(back[:-1], -1.2), STREET - 1, STREET + 4)   # on the street side of the rock: its relief stands up to a metre out of its line
+    # on the street side of the rock: its relief stands up to a metre out of its line; the west half (the last four
+    # points, drawn with the 0.5 m walk-face relief) comes in to 0.7 m, it stood in the air at 44.7,8,38.9
+    bk = back[:-1]
+    lp.collider_line([p if i < len(bk) - 4 else q for i, (p, q) in enumerate(zip(lp.offset(bk, -1.2), lp.offset(bk, -0.7)))],
+                     STREET - 1, STREET + 4)
     lp.collider_line([(HX0 - 0.35, RIM), (HX0 - 0.35, FACE[0][1] - 0.35), (NECK0 + 0.5, face_y(NECK0 + 0.5) - 0.4)], MID - 1, MID + 3)
     # the grotto behind the boat arch: water and a sand floor, two lanterns at the back, the mouth's glow
     fl = [(p[0], p[1]) for p in BOAT_ARCH["floor"]]
@@ -1539,8 +1545,8 @@ def lanes():
     L = nk.lane
     ym = (RIM + FRONT) / 2
     yb = FRONT - 2.4                       # the lane's axis along the headland's back: clear of the rock's relief and the street's barrels
-    L("lane_lagoon_1", out_back([(BANK + 0.5, -40.0), (STREET_STAIR[0] - 1, ym), (STREET_STAIR[1] + 1, ym), (HX0 - 4.0, ym), (HX0 - 1.5, yb),
-                                 (HX1 - 1.0, yb), (HX1 + 2.0, ym), (CRAG_X_AT(ym) - 4.5, ym)], 0.8),
+    L("lane_lagoon_1", out_back([(BANK + 0.5, -40.0), (STREET_STAIR[0] - 1, ym), (STREET_STAIR[1] - 0.5, ym), (HX0 - 1.0, yb),
+                                 (HX1 - 1.0, yb), (HX1 + 2.0, ym), (P["crag_stair_x"] - SW / 2 - 1.8, ym)], 0.8),
       step=0.8, start_z=GATE)
     L("lane_lagoon_2", out_back([(LANE_MID, -23.0), (LANE_MID, P["lane_foot_y"]), (LANE_MID, LANE_TOP_Y), (LANE_MID, ym)], 0.8),
       step=0.8, start_z=GATE)

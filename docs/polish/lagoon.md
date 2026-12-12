@@ -42,3 +42,41 @@ read the GLB and listed every pair of up-facing horizontal triangles within 6 mm
   worked through: not looked at one by one; "walk-through can be leaves".
 * A11/A13/A14: tour pictures (14 places, `/tmp/nk-qa/lagoon_t2`) showed nothing dark, blank, floating or open to the sky; lamps
   are glowing lanterns. No change made.
+
+## Round 2 (after the hostile review)
+
+Measured with `tools/qa.sh walk --land lagoon --step 10` on the rebuilt land (the run before this round reproduced every
+number the reviewer gave).
+
+| finding | cause found | done | measured |
+|---|---|---|---|
+| lane_lagoon_1 blocked at 44.41,8,40.11 (4 cells) | `out_back` got its waypoints out of order: `STREET_STAIR[1] + 1` is x 45, then `HX0 - 4` is x 41.5, so the lane ran to 45, doubled back 4 m and went on: a hairpin whose far side lay in the headland collider's west chamfer. Not "the lane moved its fault": a wrong list | the list is in order now: stair head, a bend at x 43.5 into the lane along the back, `(HX0 - 1, yb)` | lane_lagoon_1 blocked 0 places (round 1: 2; baseline: 2) |
+| lane_lagoon_1 blocked at 85.82,8,38.84 (4 cells), also in the baseline | its east end ended at `CRAG_X_AT - 4.5` = x 85.8, in the cheek of the crag stair (x 86.1 to 89.1, z 42 up) | ends 1.8 m short of the stair's west edge | gone |
+| walk-through 9 cells at 88.69,12.78,34 (baseline 7) | the crag's west face (`cr[4], cr[5], cr[0]`) used the full relief kit (1 m out, talus) and stood into the crag stair's east edge (x 89.1) | the face gets the walk-face kit like every face along a walk | the 9 cells (and one head-hit, one lane-through-object on lane_6) gone |
+| invisible walls on the headland's back, west end (44.7,8,38.85 x3, 48,8,37.9 x2) | the back's collider 1.2 m out was right for the full relief, but the face is drawn with the 0.5 m walk-face kit: air of 0.7 m | the last four points of the collider (the west half and chamfer) come in to 0.7 m, the straight east part stays at 1.2 m | no walk-through at the rock; the two places at 44.7 and 48 are 1 cell each (44.65,8,39.8; 49,8,38) |
+
+The reviewer's report-accuracy point is right. Against the baseline the round-1 numbers hid 9 new findings; the review's
+list was 44.7/48/65.4/93 invisible walls, three on the west bank (31,1,58/66/71) and the rock above. Now new against the
+baseline, matched within 3 m: invisible-wall at 49,38 / 51,39 / 52,39 / 45,40 (the headland's collider, 1 cell each, air
+gap of a few decimetres: the check walks a 1 m grid), 31,66 and 31,71 (west bank: its collider is 0.4 m out, face 0.5
+relief: 1 cell each), 65,43 (1 cell, beside the east belvedere) and 93,57 (the quay's east edge). All eight are 1 cell.
+Not changed to chase a number: these are 1-cell
+slots between a collider and a drawn face a grid cell apart.
+
+Totals now against the baseline (`walk --land lagoon --step 10`, places): invisible-wall 66 to 71, sunk 42 to 14,
+walk-through 35 to 30, lane-through-object 27 to 22, lane-blocked 24 to 20, low-for-mascots 18 to 9, head-hits 18 to 11,
+trap 0 to 0. The invisible-wall count is 5 worse (round 1: 3 worse); the cause is above; no one of them blocks a way.
+z-fighting (`zfight --land lagoon --step 10`): 131 places, weight 18272 (baseline 192 / 83953). `tools/qa.sh smoke`: console
+clean, `unreachable: []`. Triangles (NK lagoon log): 218990 against 221168 at the start (-1.0 %).
+
+Still open, handed off, as in the review: `boardwalk_lagoon002` on itself at 96.3,-1.4,61.2 and 75.3,3.7,53.1 and the
+`planks_lagoon003` pairs (shared-geometry, `asset_shanty.cluster`/`build`); `gilt` against `planks_circuit` at 61.25 and
+66.67, 11.84, 22.8 (circuit); `planks_lagoon001` against `velvet_red` at 43.1,3.9,49.5 and `lane_lagoon_5` through the Crimson
+Excuse's collider (22 + 21 cells; attractions).
+
+## What was not measured (A11 to A14, I1)
+
+A11 (dark corners), A13 (lamps), A14 (ambience) were judged only from 14 tour pictures (`/tmp/nk-qa/lagoon_t2`) and, this
+round, from four more of the headland's west end and the crag stair, which look lit, open and whole. No tool in `tools/qa.sh`
+measures a view triangle count (I1); the only number is the land's triangles: 218990 now, 221168 at the start, so the
+lagoon's views did not get heavier, but "under the limit" itself was not measured.
