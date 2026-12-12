@@ -283,7 +283,7 @@ vec3 nkSkin( vec3 v, float isPoint ) {
 
 /** The crowd, its physical copies and the guest's own body (people/guestBody.js) are of the same cloth, so that one can
  *  stand in for another. */
-export const GUEST_CLOTH = { nap: 0.7, fuzz: 0.9, face: 0 };
+export const GUEST_CLOTH = { nap: 0.5, fuzz: 0.9, face: 0.2 };
 
 export function figureMaterial(pose) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });

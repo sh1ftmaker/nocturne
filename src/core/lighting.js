@@ -249,16 +249,16 @@ const BODY = /* glsl */`
       float nkShade = 0.58 + 0.42 * smoothstep( -0.9, 0.4, nkN.y );
       #ifdef NK_CLOTH
         nkShade *= mix( 1.0, 0.6 + 0.4 * smoothstep( 0.0, 0.55, vNkB.y * uNkUnit.x ), uNkUnit.y );
-        nkShade *= 0.8 + 0.4 * nkPileH;
+        nkShade = mix( nkShade, 1.0, 0.55 * uNkClo.w ) * ( 0.8 + 0.4 * nkPileH );
       #endif
       // coloured lamps keep a little off her own colours, and more off a face: green light, not a green witch
       vec3 nkGrey = nkAlbedo * ( dot( reflectedLight.directDiffuse, nkLw ) / max( dot( nkAlbedo, nkLw ), 1e-4 ) );
       reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, nkGrey, 0.12 + 0.26 * uNkClo.w );
       // ... and the light of lamps at arm's length rolls off, so that white cloth stays cloth
-      reflectedLight.directDiffuse *= ( 0.55 + 0.45 * nkShade ) / ( 1.0 + 0.05 * dot( nkCame, nkLw ) );
+      reflectedLight.directDiffuse *= ( 0.55 + 0.45 * nkShade ) / ( 1.0 + 0.07 * dot( nkCame, nkLw ) );
       // the light that comes back off the one who looks at her, in the colour of the place; a face never goes without
       vec3 nkHue = mix( vec3( 1.0 ), nkNear / nkNearL, 0.4 );
-      vec3 nkFill = uNkChar.rgb * nkHue * ( ( 0.07 + 0.5 * ( 1.0 - exp( - 1.6 * nkNearL ) ) ) * ( 0.3 + 0.7 * nkNV ) + 0.12 * uNkClo.w );
+      vec3 nkFill = uNkChar.rgb * nkHue * ( ( 0.07 + 0.5 * ( 1.0 - exp( - 1.6 * nkNearL ) ) ) * ( 0.3 + 0.7 * nkNV ) + 0.22 * uNkClo.w * ( 0.35 + 0.65 * ( 1.0 - exp( - 2.5 * nkNearL ) ) ) );
       irradiance = ( irradiance + nkFill ) * nkShade;
       // the pile catches what comes from behind and beside her: a soft edge in the colours of those lamps
       float nkEdge = pow( 1.0 - nkNV, 2.6 ) * uNkChar.w * uNkPile.z * mix( 0.25, uNkClo.z, nkClo ) * ( 0.35 + 1.3 * nkPileH );
