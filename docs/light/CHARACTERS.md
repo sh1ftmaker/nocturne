@@ -26,6 +26,7 @@ kind of surface: cloth with a nap, lit only by what reaches the place where it s
 Knobs, in a mascot's entry in `people/vrmCast.js`, by material name or `'*'`:
 
 ```js
+// steel 0..1: for a file without metal maps (Erza), how much the greys of this material are armour, not cloth
 cloth: { Outfit: { cloth: 0.8, nap: 1.2, fuzz: 1 }, '*': { nap: 0.8 } }
 // cloth 0..1 how much of it is cloth; nap depth; fuzz of the edge; face 0..1 light it never goes without; metal 0..1
 ```
@@ -62,3 +63,6 @@ Circuit; before is the MToon / glTF mix with sheen:
 
 One mascot filling most of a 4096 x 2304 picture: 0.6 to 0.8 ms before and after. The nap's two texture reads pay for
 themselves: the sheen, the toon pass and the reflections on cloth are gone. Textures: one of 256 px.
+
+A mascot's first sight: 5 to 20 ms (it was some 50): her shaders are compiled (mostly shared: a newcomer brings none)
+and her textures sent to the card, one a frame, before she steps out.

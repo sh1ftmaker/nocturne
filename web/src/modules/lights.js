@@ -37,7 +37,7 @@ export default {
       if (near > 0) shade.put(p.x, p.y + LIFT, p.z, HEIGHT, body ? Math.min(0.65, Math.max(0.4, body.skirt)) : 0.42, near);
     }
     avatar ||= ctxRef.scene.getObjectByName('player_avatar');
-    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.26);
+    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.33);
     shade.end();
   },
   async init(ctx) {
