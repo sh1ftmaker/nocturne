@@ -1,4 +1,5 @@
 // Persistent state (one JSON blob in localStorage) plus the wallet, inventory and passport.
+import { recast } from '../people/recast.js';
 const KEY = 'nocturne.save.v1';
 const START_BALANCE = 120;
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
@@ -56,6 +57,7 @@ export function createInventory(state, bus) {
   };
   return {
     add(item) {
+      if (item?.name) item = { ...item, name: recast(item.name), desc: recast(item.desc) };
       if (!item || !item.id) return;
       const list = read();
       const have = list.find((i) => i.id === item.id);

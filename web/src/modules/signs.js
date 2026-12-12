@@ -1,6 +1,8 @@
 // SIGN marks drawn to canvas in eight styles, and framed BILLBOARD art.
 import * as THREE from 'three';
 import { SCENERY, smaller } from '../core/phone.js';
+import { postOf } from '../people/vrmCast.js';
+import { recast } from '../people/recast.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DISPLAY = '"Didot", "Cochin", "Baskerville", Georgia, serif';
@@ -353,7 +355,7 @@ function buildSigns(ctx, holder) {
     if (!mat) {
       const c = canvasFor(w, h);
       seed = 7 + m.id.length * 13;
-      STYLES[style](c.getContext('2d'), c.width, c.height, String(m.id), sub);
+      STYLES[style](c.getContext('2d'), c.width, c.height, recast(String(m.id)), sub);
       mat = new THREE.MeshBasicMaterial({
         map: toTexture(c),
         color: new THREE.Color().setScalar(GLOW[style]),
@@ -400,7 +402,7 @@ function placeholder(id, w, h) {
     zone_court: 'The Gilded Court', zone_hexwood: 'Hexwood Carnival', zone_circuit: 'Velvet Circuit',
     zone_lagoon: 'Siren’s Lagoon', zone_revue: 'The Velvet Revue',
   };
-  const title = NAMES[id] || id.replace(/^(poster|zone)_/, '').replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const title = recast(NAMES[id]) || id.replace(/^(poster|zone)_/, '').replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
   g.save();
   g.translate(0, H * 0.24);
   writeBlock(g, W, H, title, 'Nocturne · the violet hour', {
@@ -426,7 +428,9 @@ const RETITLE = {
   poster_valkyrie: ['', 'Revna Harth', 0.1, 0.232],
 };
 function retitled(img, id) {
-  const r = RETITLE[id];
+  let r = RETITLE[id];
+  const her = r && postOf(id.slice(7)); // (the picture is still of the one who had the post before her)
+  if (her) r = ['', her.name, r[2], r[3]];
   if (!r) return null;
   const c = document.createElement('canvas');
   c.width = img.width;

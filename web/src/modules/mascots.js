@@ -3,11 +3,16 @@
 import * as THREE from 'three';
 import { Actor } from '../people/actor.js';
 import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
-import { VRM_CAST } from '../people/vrmCast.js';
-import { CARE, SAFE } from '../core/phone.js';
+import { VRM_CAST, postOf } from '../people/vrmCast.js';
+import { VrmActor } from '../people/vrmActor.js';
+import { createFeel } from '../people/vrmFeel.js';
+import { fitHolds } from '../people/vrmFit.js';
+import { CARE, PHONE, SAFE } from '../core/phone.js';
 import { createCrew } from '../people/crew.js';
-import { Hearts, clamp, dampAngle, flatDist, pick, rand, yawTo } from '../people/util.js';
+import { Hearts, clamp, dampAngle, flatDist, pick, rand, webURL, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
+
+const PHONE_ROAMERS = 4;
 
 let ctx = null;
 let data = null;
@@ -398,7 +403,8 @@ const api = {
 
 // ---------------------------------------------------------------- module
 
-async function create(id) {
+/** her: a VRM mascot who has taken over this post (people/vrmCast.js); null is the clip mascot it was made for. */
+async function create(id, her = null) {
   const cast = CAST[id];
   const d = data[id];
   const mark = ctx.world.mark?.('MASCOT', id);
@@ -408,8 +414,8 @@ async function create(id) {
   home.y += 0.04; // soles on top of the zone paving
   const color = d.color || cast.color;
 
-  const actor = new Actor(id, color);
-  await actor.load(ctx.world);
+  const actor = her ? new VrmActor(id, color, ctx) : new Actor(id, color);
+  await (her ? actor.load(ctx.world, { url: webURL(her.model), motion: webURL(her.motion), armDrop: her.armDrop, fine: her.fine, crown: her.crown }) : actor.load(ctx.world));
 
   const root = actor.root;
   root.position.copy(home);
@@ -440,7 +446,12 @@ async function create(id) {
     lastBark: null, catching: false, holder: null, wasHeld: false, holdYaw: undefined, lag: 0,
     get position() { return this.pos; },
   };
-
+  if (her) {
+    m.def = her;
+    m.styles = fitHolds(actor.body, her);
+    m.feel = createFeel(ctx, m, her).update;
+    ctx.bus.on('heart:line', (e) => { if (e?.id === id && e.text) actor.speak(e.text, clamp(e.text.length * 0.06, 0.9, 6)); });
+  }
   return m;
 }
 
@@ -461,7 +472,7 @@ export default {
     ctx = c;
     data = await loadDialogue();
     hearts = new Hearts(ctx.scene);
-    const made = await Promise.all(MASCOT_IDS.map((id) => create(id).catch((e) => {
+    const made = await Promise.all(MASCOT_IDS.filter((id) => !postOf(id)).map((id) => create(id).catch((e) => {
       console.warn(`[mascots] could not create ${id}:`, e);
       return null;
     })));
@@ -484,9 +495,25 @@ export default {
       lingering: () => lingering,
       riding: () => riding,
     };
+    const ask = new URLSearchParams(location.search);
     import('../people/wanderer.js').then(async ({ createWanderer }) => {
-      for (const def of VRM_CAST) {
-        if (def.count || SAFE) continue;
+      // first those with a post: the dialogue, the shows and the quests count on somebody being there
+      for (const id of MASCOT_IDS) {
+        const her = postOf(id);
+        if (!her) continue;
+        const m = await create(id, her).catch((e) => {
+          console.warn(`[mascots] ${her.name} could not take the ${id}'s place tonight:`, e);
+          return create(id).catch(() => null); // the old body, under the new name
+        });
+        if (m) { list.push(m); byId.set(id, m); }
+      }
+      // (a phone has room for a few: somebody else each visit)
+      let roaming = VRM_CAST.filter((d) => !d.count && !SAFE);
+      if (PHONE && roaming.length > PHONE_ROAMERS) {
+        const want = ask.get('cast') || '';
+        roaming = roaming.map((d) => [want.includes(d.id) ? -1 : Math.random(), d]).sort((a, b) => a[0] - b[0]).slice(0, PHONE_ROAMERS).map((x) => x[1]);
+      }
+      for (const def of roaming) {
         try {
           const m = await createWanderer(ctx, wanderEnv, def);
           list.push(m);
@@ -498,7 +525,6 @@ export default {
     });
 
     // a crew waits until the guest is near its land (?hold=kind:<one of them> or ?cast=<id> fetches it at once)
-    const ask = new URLSearchParams(location.search);
     for (const def of VRM_CAST.filter((d) => d.count && !CARE)) {
       const crew = createCrew(ctx, wanderEnv, def, (m) => { list.push(m); byId.set(m.id, m); });
       crews.push(crew);

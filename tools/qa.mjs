@@ -8,6 +8,8 @@
 //   tools/qa.sh flicker x,y,z lx,ly,lz [...]      the same pictures with the z-fighting pixels painted red
 //   tools/qa.sh tour   --land hub [--n 12]        eye-level pictures spread over a land
 //   tools/qa.sh smoke                             does it start, errors, unreachable marks
+//   tools/qa.sh cast   id[,id ...] [--holds a,b]  pictures of VRM mascots: all round, walking, and in every hold they have
+//                                                 (add --query cast=<id> for one whose entry still says ready: false)
 //   tools/qa.sh eval   file.js                    run a script in the loaded park (window.__nk, window.__qa)
 //
 //   --web <dir>    the site to check (default: web/ of this checkout)      --over <dir>  files laid over it (NK_OUT)
@@ -109,6 +111,30 @@ try {
     }
   } else if (cmd === 'eval') {
     const r = await ev(fs.readFileSync(rest[0], 'utf8')); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1));
+  } else if (cmd === 'cast') {
+    for (const id of rest[0].split(',')) {
+      const t1 = Date.now();
+      while (!(await ev(`!!__nk.mascots.get('${id}')`))) { if (Date.now() - t1 > 60000) throw new Error(`${id} is not in the park`); await ev('__nk.step(5, 1 / 30)'); await wait(300); }
+      const about = await ev(`(() => { const m = __nk.mascots.get('${id}'), a = m.actor; return { name: m.name, post: m.def?.post || null, holds: (m.def?.holds || []).map((h) => h[0]), measured: a.stats?.measured, body: a.stats?.body, barks: (__nk.together.dialogue[m.id]?.barks || []).length }; })()`);
+      console.log(`${id}: ${JSON.stringify(about)}`);
+      // all round: [name, turns round her, metres off, height of the lens, height it looks at, clip]
+      for (const [name, turn, off, up, at, clip] of [['face', 0.12, 1.5, 2.15, 2.0, 'idle'], ['front', 0, 4.2, 1.5, 1.25, 'idle'], ['side', Math.PI / 2, 4.2, 1.5, 1.25, 'idle'], ['back', Math.PI, 4.2, 1.5, 1.25, 'idle'], ['walk', 0.7, 4.2, 1.4, 1.2, 'walk'], ['dance', 0.4, 4.2, 1.4, 1.2, 'dance']]) {
+        await ev(`(() => { const nk = __nk, m = nk.mascots.get('${id}'), c = nk.camera; nk.holds.abort(); nk.mascots.hold('${id}', 'qa', {}); const p = m.pos, y = m.yaw; m.holdYaw = y;
+          nk.player.lock('qa'); nk.player.teleport(new nk.THREE.Vector3(p.x + Math.sin(y) * 3.4, p.y, p.z + Math.cos(y) * 3.4));
+          const set = () => { c.position.set(p.x + Math.sin(y + ${turn}) * ${off}, p.y + ${up}, p.z + Math.cos(y + ${turn}) * ${off}); c.lookAt(p.x, p.y + ${at}, p.z); c.updateMatrixWorld(true); };
+          if ('${clip}' === 'dance') m.actor.play('dance', { seconds: 5 });
+          for (let i = 0; i < 50; i++) { set(); if ('${clip}' === 'walk') m.actor.setBase('walk', 1); nk.step(1, 1 / 30); } set(); })()`);
+        await wait(80); await picture(`${OUT}/${id}_0${name}.jpg`);
+      }
+      await ev(`__nk.mascots.release('${id}', 'qa'); __nk.player.unlock?.('qa')`);
+      for (const kind of (opts.holds ? opts.holds.split(',') : about.holds)) {
+        await ev('__nk.holds.abort(); __nk.step(10, 1 / 30)'); await wait(60); await ev('__nk.step(30, 1 / 30)'); await wait(60);
+        await ev(`(() => { const nk = __nk; window.__h = null; nk.hold('${kind}', '${id}').then((r) => { window.__h = r; }, (e) => { window.__h = String(e); }); })()`);
+        for (const [i, n] of [[0, 110], [1, 110]]) { for (let k = 0; k < n / 10; k++) { await ev('__nk.step(10, 1 / 30)'); } await picture(`${OUT}/${id}_${kind}_${i}.jpg`); }
+        console.log(`  ${kind}: ${JSON.stringify(await ev('({ active: __nk.holds.active?.kind || null, ended: window.__h && (window.__h.reason || window.__h.ok || window.__h) })'))}`);
+      }
+      await ev('__nk.holds.abort(); __nk.step(20, 1 / 30)');
+    }
   } else if (cmd === 'smoke') {
     console.log(await ev('(() => { const r = __nk.world.reach(); return JSON.stringify({ cells: r.cells, unreachable: r.unreachable, mascots: __nk.mascots.list().map((m) => m.id) }); })()'));
   } else throw new Error(`no such check: ${cmd}`);

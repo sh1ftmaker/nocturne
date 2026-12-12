@@ -3,6 +3,7 @@
 // (talk/caption.js). Notes from shows, rides, stamps and quests go to log(), which the pause sheet shows.
 // toast() only prints inside an open sheet (a shop's or a game's receipt); outside one it does nothing.
 import { isTouch, TOUCH_KEYS } from './touch.js';
+import { recast } from '../people/recast.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -189,7 +190,7 @@ export function createUI({ root, canvas, bus, audio }) {
   /** A receipt inside an open sheet (shop, game, map). Outside a sheet nothing is shown. */
   function toast(text, seconds = 3.6) {
     if (!modals.length) return;
-    const t = el('div', 'nk-toast nk-glass', text);
+    const t = el('div', 'nk-toast nk-glass', recast(text));
     toasts.append(t);
     while (toasts.children.length > 3) toasts.firstChild.remove();
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 700); }, seconds * 1000);

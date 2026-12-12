@@ -6,6 +6,9 @@ Four 4096 px skins are 270 MB on the graphics card, which alone can get a phone'
 are 17 MB. web/src/core/phone.js picks these files on a phone, so run this after adding or changing a VRM:
 
     python3 tools/phone_vrm.py [name ...]        needs ImageMagick (magick)
+    python3 tools/phone_vrm.py <name> <light.vrm>   from a lighter version of her (fewer triangles and springs)
+
+Without names, those made from a lighter version are left alone (phone/light.json lists them).
 """
 import json
 import pathlib
@@ -13,7 +16,7 @@ import struct
 import subprocess
 import sys
 
-MAX, QUALITY = 1024, 86
+MAX, DETAIL, QUALITY = 1024, 512, 86  # DETAIL: bumps, roughness and metal, which nobody misses on a small screen
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'web/assets/vrm'
 
 
@@ -21,10 +24,10 @@ def magick(data, kind, *args):
     return subprocess.run(['magick', f'{kind}:-', *args], input=data, stdout=subprocess.PIPE, check=True).stdout
 
 
-def reduce(data, mime):
+def reduce(data, mime, most=MAX):
     kind = mime.split('/')[1]
     w, h, opaque = magick(data, kind, '-format', '%w %h %[opaque]', 'info:').decode().split()
-    size = ['-resize', f'{MAX}x{MAX}>'] if max(int(w), int(h)) > MAX else []
+    size = ['-resize', f'{most}x{most}>'] if max(int(w), int(h)) > most else []
     if opaque.lower() == 'true':
         out, new = magick(data, kind, *size, '-strip', '-sampling-factor', '4:4:4', '-quality', str(QUALITY), 'jpeg:-'), 'image/jpeg'
     else:
@@ -38,10 +41,15 @@ def convert(path, to):
     doc = json.loads(raw[20:20 + n])
     blob = raw[20 + n + 8:]
     images = {}
-    for im in doc.get('images', []):
+    coloured = set()  # the pictures some material takes its colour from
+    for m in doc.get('materials', []):
+        for k, v in [*m.get('pbrMetallicRoughness', {}).items(), *m.items(), *m.get('extensions', {}).get('VRMC_materials_mtoon', {}).items()]:
+            if isinstance(v, dict) and 'index' in v and k not in ('normalTexture', 'metallicRoughnessTexture', 'occlusionTexture'):
+                coloured.add(doc['textures'][v['index']].get('source'))
+    for i, im in enumerate(doc.get('images', [])):
         v = doc['bufferViews'][im['bufferView']]
         start = v.get('byteOffset', 0)
-        images[im['bufferView']], im['mimeType'] = reduce(blob[start:start + v['byteLength']], im['mimeType'])
+        images[im['bufferView']], im['mimeType'] = reduce(blob[start:start + v['byteLength']], im['mimeType'], MAX if i in coloured else DETAIL)
     out = bytearray()
     for i, v in enumerate(doc['bufferViews']):
         start = v.get('byteOffset', 0)
@@ -60,6 +68,12 @@ def convert(path, to):
 
 
 names = sys.argv[1:]
-for f in sorted(ROOT.glob('*.vrm')):
-    if not names or f.stem in names:
-        convert(f, ROOT / 'phone' / f.name)
+LIST = ROOT / 'phone/light.json'
+light = json.loads(LIST.read_text()) if LIST.exists() else []
+if len(names) == 2 and names[1].endswith('.vrm'):
+    convert(pathlib.Path(names[1]), ROOT / 'phone' / f'{names[0]}.vrm')
+    LIST.write_text(json.dumps(sorted({*light, names[0]})) + '\n')
+else:
+    for f in sorted(ROOT.glob('*.vrm')):
+        if f.stem in names or (not names and f.stem not in light):
+            convert(f, ROOT / 'phone' / f.name)
