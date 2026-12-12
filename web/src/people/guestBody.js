@@ -5,7 +5,8 @@
 // Root space: +Z is the way the body faces, +X its left, +Y up; root.position is the point between the feet.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PARENT, PARTS, bakePoses, fromGLB, loadMotion, skeleton, weigh } from './figures.js';
+import { GUEST_CLOTH, PARENT, PARTS, bakePoses, fromGLB, loadMotion, skeleton, weigh } from './figures.js';
+import { dressCloth } from './cloth.js';
 import { twoBone } from './ik.js';
 import { webURL } from './util.js';
 
@@ -175,8 +176,7 @@ function buildMesh(parts, bones, paint = true) {
     return g;
   });
   const geometry = mergeGeometries(geos);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, emissive: '#1a1420' });
-  material.defines = { NK_CHARACTER: '' };
+  const material = dressCloth(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), GUEST_CLOTH);
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.castShadow = true;

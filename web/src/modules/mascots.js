@@ -5,6 +5,7 @@ import { Actor } from '../people/actor.js';
 import { CAST, MASCOT_IDS, loadDialogue } from '../people/data.js';
 import { VRM_CAST, postOf } from '../people/vrmCast.js';
 import { VrmActor } from '../people/vrmActor.js';
+import { compileShaders } from '../people/vrmLoad.js';
 import { createFeel } from '../people/vrmFeel.js';
 import { fitHolds } from '../people/vrmFit.js';
 import { CARE, PHONE, SAFE } from '../core/phone.js';
@@ -47,6 +48,7 @@ function forward(out) {
 
 // ---------------------------------------------------------------- decorations
 
+const GLOW = 0.07; // the pool of her colour on the ground: a hint of it, or she looks lit by herself
 let blobTex = null;
 function blobShadow(radius, color) {
   if (!blobTex) {
@@ -415,17 +417,17 @@ async function create(id, her = null) {
   const color = d.color || cast.color;
 
   const actor = her ? new VrmActor(id, color, ctx) : new Actor(id, color);
-  await (her ? actor.load(ctx.world, { url: webURL(her.model), motion: webURL(her.motion), armDrop: her.armDrop, fine: her.fine, crown: her.crown }) : actor.load(ctx.world));
+  await (her ? actor.load(ctx.world, { url: webURL(her.model), motion: webURL(her.motion), armDrop: her.armDrop, fine: her.fine, crown: her.crown, cloth: her.cloth }) : actor.load(ctx.world));
+  if (her) await compileShaders(ctx, actor.root);
 
   const root = actor.root;
   root.position.copy(home);
   root.rotation.y = homeYaw;
   const name = d.name || cast.name;
-  root.add(blobShadow(0.8, '#12001c'));
   const glow = blobShadow(1.5, color);
   glow.position.y = 0.06;
   glow.material.blending = THREE.AdditiveBlending;
-  glow.material.opacity = 0.22;
+  glow.material.opacity = GLOW;
   root.add(glow);
   ctx.scene.add(root);
 
@@ -488,7 +490,7 @@ export default {
     // list when she is ready; if her files are missing the park carries on without her.
     // (people/vrmCast.js, each loaded one after the other)
     const wanderEnv = {
-      walk, teleport, burst, busy, forward, blobShadow, beside: behindPlayer,
+      walk, teleport, burst, busy, forward, blobShadow, glow: GLOW, beside: behindPlayer,
       quiet: () => now > quietUntil,
       hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
       playerSpeed: () => playerSpeed,

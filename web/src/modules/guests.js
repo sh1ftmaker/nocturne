@@ -2,6 +2,7 @@
 // Hand-rigged and driven by Mixamo clips: one draw call per figure type, plus props and contact shadows.
 import * as THREE from 'three';
 import { loadFigures, figureMaterial } from '../people/figures.js';
+import { createShade } from '../people/shade.js';
 import { CAST, MASCOT_IDS } from '../people/data.js';
 import { damp, dampAngle, pick, rand } from '../people/util.js';
 
@@ -17,7 +18,7 @@ let fps = 30;
 let meshes = []; // per type: { mesh, anim }
 let cups = null;
 let phones = null;
-let shadows = null;
+let shade = null;
 const guests = [];
 const lanes = [];
 let activeShow = null;
@@ -35,8 +36,8 @@ const q = new THREE.Quaternion();
 const posV = new THREE.Vector3();
 const scaleV = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
+const SHADOW = (d2) => Math.max(0, Math.min(1, (60 - Math.sqrt(d2)) / 15)); // the long part of a shadow is gone at 60 m
 const probe = new THREE.Vector3();
-const shadowM = new THREE.Matrix4();
 
 // ---------------------------------------------------------------- lanes
 
@@ -493,23 +494,7 @@ function buildMeshes() {
   phones = held(new THREE.BoxGeometry(0.075, 0.15, 0.012),
     new THREE.MeshStandardMaterial({ color: '#15121c', roughness: 0.3, emissive: '#6d86c8', emissiveIntensity: 0.9 }), 'guest_phones');
 
-  const c = document.createElement('canvas');
-  c.width = c.height = 64;
-  const g2d = c.getContext('2d');
-  const grad = g2d.createRadialGradient(32, 32, 3, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(8,0,14,0.7)');
-  grad.addColorStop(1, 'rgba(8,0,14,0)');
-  g2d.fillStyle = grad;
-  g2d.fillRect(0, 0, 64, 64);
-  const geo = new THREE.PlaneGeometry(0.9, 0.9);
-  geo.rotateX(-Math.PI / 2);
-  shadows = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({
-    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false,
-  }), guests.length || 1);
-  shadows.frustumCulled = false;
-  shadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  shadows.count = 0;
-  ctx.scene.add(shadows);
+  shade = createShade(ctx, guests.length || 1, 'guest_shadows');
 }
 
 // ---------------------------------------------------------------- behaviour
@@ -712,7 +697,7 @@ function draw() {
   for (const set of meshes) set.mesh.count = 0;
   cups.count = 0;
   phones.count = 0;
-  let shadowCount = 0;
+  shade.begin();
 
   const vis = ctx.world.vis, spot = { x: 0, z: 0 };
   const nearZone = (x, z) => { spot.x = x; spot.z = z; return vis.zoneVisible(ctx.world.zoneAt(spot)); };
@@ -729,8 +714,7 @@ function draw() {
     if (!frustum.intersectsSphere(sphere)) continue;
     if (speaker && blocksShot(x, z, speaker, cam.position)) continue;
     if (g.phys) { // drawn as a physical body (physics/bodies.js): its contact shadow, and a cup or phone in its hand
-      shadowM.makeTranslation(g.phys.px, g.phys.ground + 0.07, g.phys.pz);
-      shadows.setMatrixAt(shadowCount++, shadowM);
+      shade.put(g.phys.px, g.phys.ground + 0.07, g.phys.pz, 1.78 * g.scale, 0.26, SHADOW(d2));
       const hand = g.phys.fig?.hand;
       const prop = g.clip === 'drink' || (g.role === 'queue' && g.front) ? cups : g.clip === 'phone' ? phones : null;
       if (hand && prop && d2 < 40 * 40) {
@@ -759,8 +743,7 @@ function draw() {
       else if (g.clip === 'phone') hold(phones, type, g, frame, PHONE_AT);
     }
     if (d2 < 60 * 60) {
-      shadowM.makeTranslation(x, g.y + 0.07, z);
-      shadows.setMatrixAt(shadowCount++, shadowM);
+      shade.put(x, g.y + 0.07, z, (g.role === 'sit' ? 1.2 : 1.78) * g.scale, 0.26, SHADOW(d2));
     }
   }
 
@@ -771,8 +754,7 @@ function draw() {
   }
   cups.instanceMatrix.needsUpdate = true;
   phones.instanceMatrix.needsUpdate = true;
-  shadows.count = shadowCount;
-  shadows.instanceMatrix.needsUpdate = true;
+  shade.end();
 }
 
 // ---------------------------------------------------------------- module
@@ -804,7 +786,7 @@ export default {
   },
 
   update(dt) {
-    if (!shadows) return;
+    if (!shade) return;
     dt = Math.min(dt, 0.1);
     // on a ride the camera leaves the player's body behind, so nobody needs to make way
     const player = riding ? ctx.camera.position : ctx.player.position;

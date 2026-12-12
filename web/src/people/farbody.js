@@ -156,7 +156,7 @@ function build(root, lean) {
   const longest = Math.max(0, ...pairs.map((p) => p.side));
   const twin = (full, grid) => {
     let copy;
-    const material = full.material.userData?.far || full.material; // (vrmLoad.js dressPBR)
+    const material = full.material;
     try {
       const geo = copyOf(full.geometry, longest, grid);
       if (full.isSkinnedMesh) {

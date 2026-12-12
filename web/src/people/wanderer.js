@@ -69,18 +69,18 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   const greeting = data.greeting || null;
 
   const actor = new VrmActor(id, color, ctx);
-  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop, crew: !!crew, fine: def.fine, crown: def.crown });
+  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop, crew: !!crew, fine: def.fine, crown: def.crown, cloth: def.cloth });
   if (crew) {
     await readyFar(actor.root, frame);
-    if (!crew.members.length) await compileShaders(ctx, actor.root);
   }
+  if (!crew?.members.length) await compileShaders(ctx, actor.root);
 
   const roam = await roamOf(ctx);
   const root = actor.root;
   const glow = env.blobShadow(1.3, color);
   glow.position.y = 0.06;
   glow.material.blending = THREE.AdditiveBlending;
-  glow.material.opacity = 0.16;
+  glow.material.opacity = env.glow;
   root.add(glow);
 
   // ---- where she starts: on a lane of the land the guest arrives in, a short walk from the gate

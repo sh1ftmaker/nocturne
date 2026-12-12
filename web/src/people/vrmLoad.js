@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
 import { CHARACTER, capTextures, phoneFile } from '../core/phone.js';
+import { plushOf } from './cloth.js';
 
 const packs = new Map(); // url -> { parser, materials, queue, ...what the first body found out }
 export const frame = () => new Promise((r) => setTimeout(r, 16));
@@ -104,12 +105,12 @@ export async function compileShaders({ renderer, scene, camera }, root) {
   target.dispose();
 }
 
-// ------------------------------------------------------------------ ordinary glTF materials
+// ------------------------------------------------------------------ materials
 
 let reflections = null;
 /**
- * Something for latex and steel to reflect: a small dim room of softboxes, used by VRM characters with ordinary
- * (PBR) materials only. MToon characters and the park itself do not use it.
+ * Something for gold, steel and gems to reflect: a small dim room of softboxes. core/lighting.js dims and tints it
+ * to the place she stands in.
  */
 function studio(renderer) {
   if (reflections) return reflections;
@@ -131,30 +132,11 @@ function studio(renderer) {
   return reflections;
 }
 
-/** The park's character light (core/lighting.js NK_CHARACTER) and something to reflect. */
-export function dressPBR(material, renderer) {
-  if (!material?.isMeshStandardMaterial || material.userData.nkVrm) return false;
-  material.userData.nkVrm = true;
-  material.defines = { ...material.defines, NK_CHARACTER: '' };
-  material.envMap = studio(renderer);
-  material.envMapIntensity = 0.4;
-  if (material.map) material.map.anisotropy = 8; // fine weaves shimmer without it
-  material.needsUpdate = true;
-  if (material.sheen > 0) {
-    // the soft edge of cloth, skin and hair costs a good deal a pixel and shows only close by: the far copies of
-    // her (people/farbody.js) go without
-    const far = material.clone();
-    far.defines = { ...far.defines, NK_CHARACTER: '' };
-    far.sheen = 0;
-    material.userData.sheen = material.sheen;
-    material.userData.far = far;
-  }
-  return true;
-}
-
-/** Sheen on or off (off on the low tier and on touch screens) for every body of a file. */
-export function setSheen(url, on) {
-  for (const m of packs.get(url)?.materials || []) {
-    if (m.userData.sheen && (m.sheen > 0) !== on) { m.sheen = on ? m.userData.sheen : 0; m.needsUpdate = true; }
-  }
+/** Her materials become plush (people/cloth.js), whatever the file brought: glTF or MToon, whose outlines go. own:
+ *  her entry's `cloth`. */
+export function dressMesh(mesh, renderer, own) {
+  const list = [].concat(mesh.material);
+  if (list.length > 1 && list.some((m) => m.isOutline)) mesh.geometry.clearGroups();
+  const plush = list.filter((m) => !m.isOutline).map((m) => plushOf(m, own, studio(renderer)));
+  mesh.material = plush.length > 1 ? plush : plush[0];
 }

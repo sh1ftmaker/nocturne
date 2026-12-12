@@ -2,6 +2,8 @@
 // LanternTown model (lt/catalog.json), neon and marquee signs, and the small lit kit props.
 // Lamp posts and candelabra register their own heads in props.js.
 import * as THREE from 'three';
+import { HEIGHT } from '../people/actor.js';
+import { createShade } from '../people/shade.js';
 
 const SIGN_LIGHT = {
   neon_pink: ['#ff3fae', 1.3, 13],
@@ -16,48 +18,31 @@ const PROP_LIGHT = {
   food_cart: ['#ffc680', 0.7, 8, 2.1],
 };
 
-// Soft contact shadows under the mascots and the player's figure (guests draw their own). The moon's shadow
-// map only holds fixed scenery, so this is what seats a character on the ground.
-const BLOBS = 8;
-let blobs = null;
+// The shadows at the feet of the mascots and of the guest's own figure (the crowd's: modules/guests.js).
+const MOST = 32, SEEN = 70, LIFT = 0.04; // metres
+let shade = null;
 let ctxRef = null;
-function buildBlobs(scene) {
-  const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    vertexShader: 'varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec2 vUv; void main() { float r = length(vUv); float a = pow(max(0.0, 1.0 - r), 1.6) * 0.62; gl_FragColor = vec4(0.012, 0.004, 0.03, a); }',
-  });
-  blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material, BLOBS);
-  blobs.frustumCulled = false;
-  blobs.renderOrder = 1;
-  blobs.count = 0;
-  blobs.name = 'contact_shadows';
-  scene.add(blobs);
-}
+let avatar = null;
 
 export default {
   id: 'lights',
   update() {
-    if (!blobs || !ctxRef) return;
-    const m4 = buildBlobs.m || (buildBlobs.m = new THREE.Matrix4());
-    let n = 0;
-    const put = (p, size) => {
-      if (n >= BLOBS || !p) return;
-      m4.makeScale(size, 1, size).setPosition(p.x, Math.max(0, p.y) + 0.035, p.z);
-      blobs.setMatrixAt(n++, m4);
-    };
+    if (!shade) return;
+    const cam = ctxRef.camera.position;
+    shade.begin();
     for (const m of ctxRef.mascots?.list?.() || []) {
-      const root = m.actor?.root;
-      if (root && root.visible !== false) put(root.position, 1.5);
+      const { root, body } = m.actor || {};
+      if (!root || root.visible === false) continue;
+      const p = root.position, near = Math.min(1, (SEEN - cam.distanceTo(p)) / 15);
+      if (near > 0) shade.put(p.x, p.y + LIFT, p.z, HEIGHT, body ? Math.min(0.65, Math.max(0.4, body.skirt)) : 0.42, near);
     }
-    const avatar = buildBlobs.avatar || (buildBlobs.avatar = ctxRef.scene.getObjectByName('player_avatar'));
-    if (avatar?.visible) put(avatar.position, 1.1);
-    blobs.count = n;
-    blobs.instanceMatrix.needsUpdate = true;
+    avatar ||= ctxRef.scene.getObjectByName('player_avatar');
+    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.26);
+    shade.end();
   },
   async init(ctx) {
     ctxRef = ctx;
-    buildBlobs(ctx.scene);
+    shade = createShade(ctx, MOST, 'contact_shadows');
     const L = ctx.lights;
     if (!L) return;
     const Y = new THREE.Vector3(0, 1, 0);
