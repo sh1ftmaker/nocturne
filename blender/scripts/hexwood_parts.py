@@ -321,8 +321,11 @@ def lantern(pos, s=1.0, glow=None, chain=0.0):
 FLAT_PICKETS = True
 
 
-def railing(a, b, h=1.5, step=0.28, collide=True, z=0.0, rings=True, posts=(True, True)):
-    """Spiked wrought-iron railing from a to b (world x, y)."""
+def railing(a, b, h=1.5, step=0.28, collide=True, z=0.0, rings=True, posts=(True, True), zhi=None, back=0.0):
+    """Spiked wrought-iron railing from a to b (world x, y). zhi = the highest ground the piece stands against when it
+    crosses a step (its collider reaches up to there; at z it only stopped a walker on the lower level). back = extra
+    depth of the collider on the left of a to b (the outside): a prop or tree that squeezes a walker against a 0.3 m box
+    pushes him out through it, a deep box pushes him back in."""
     a, b = Vector((a[0], a[1], z)), Vector((b[0], b[1], z))
     d = b - a
     L = d.length
@@ -351,7 +354,8 @@ def railing(a, b, h=1.5, step=0.28, collide=True, z=0.0, rings=True, posts=(True
         nk.box((0.18, 0.18, h + 0.25), q, "iron")
         nk.sphere(0.13, q + Vector((0, 0, h + 0.36)), "gold", seg=6, rings=4)
     if collide:
-        nk.collider_box(mid.x, mid.y, L, 0.3, yaw, z0=z - 1.0, z1=z + h + 1.2)
+        c = mid + Vector((-u.y, u.x, 0)) * (back / 2)
+        nk.collider_box(c.x, c.y, L, 0.3 + back, yaw, z0=z - 1.0, z1=max(z, z if zhi is None else zhi) + h + 1.2)
 
 
 def gargoyle(f, pos, s=1.0, yaw=0.0):
@@ -1477,7 +1481,7 @@ def gallows_lamp(x, y, z, h=6.0, yaw=0.0, glow="window_warm"):
     f.circle(0, 0, 0.3)
 
 
-def iron_fence(points, z=None, h=1.3, step=0.62, post_every=6.0):
+def iron_fence(points, z=None, h=1.3, step=0.62, post_every=6.0, back=0.0):
     """Spiked iron railing along a 2D polyline on the ground (z None), at a fixed height, or at z(x, y).
     A gilt-capped post at the ends and about every `post_every` metres."""
     run = 0.0
@@ -1493,13 +1497,14 @@ def iron_fence(points, z=None, h=1.3, step=0.62, post_every=6.0):
         if post_b:
             run = 0.0
         if abs(za - zb) < 0.3:
-            railing(a, b, h=h, step=step, z=(za + zb) / 2, rings=False, posts=(post_a, post_b))
+            railing(a, b, h=h, step=step, z=(za + zb) / 2, rings=False, posts=(post_a, post_b), back=back)
         else:
             m = max(1, int(seg / 2.0))
             for i in range(m):
                 p = (a[0] + (b[0] - a[0]) * i / m, a[1] + (b[1] - a[1]) * i / m)
                 q = (a[0] + (b[0] - a[0]) * (i + 1) / m, a[1] + (b[1] - a[1]) * (i + 1) / m)
-                railing(p, q, h=h, step=step, z=min(zz(p), zz(q)), rings=False, posts=(post_a and i == 0, post_b and i == m - 1))
+                railing(p, q, h=h, step=step, z=min(zz(p), zz(q)), rings=False, posts=(post_a and i == 0, post_b and i == m - 1),
+                        zhi=max(zz(p), zz(q)), back=back)
 
 
 def stone_stair_rail(a, b, width, h=1.0):

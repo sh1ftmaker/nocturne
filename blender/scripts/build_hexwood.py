@@ -786,12 +786,17 @@ def escarpment():
 
     def g_n(x):
         return nk.ground(clamp(x, X0 + 0.6, NX1 - 0.6), Y1 - 0.6)
+    def mile_dip(y):
+        """The top tier's cap reaches 4.4 m in from the lip at the ground's height, which lies over the Mile's west stair
+        (x = -99.2 to -95.8) where it tops out on the Shelf: sunk by 0.7 m round the stair's head, it stays under the treads."""
+        yh = S_MILE_W[1][1]
+        return 0.7 * ss(yh - 2.4, yh - 1.6, y) * (1.0 - ss(yh + 2.6, yh + 3.4, y))
     ys = [Y0 - 0.5 + 1.5 * i for i in range(int((Y1 - Y0 + 1.0) / 1.5) + 1)]
     xs = [X0 - 0.5 + 1.5 * i for i in range(int((NX1 - X0 + 0.5) / 1.5) + 1)]
     E = {"w": [], "n": []}
     for k in range(3):
         off = 0.4 + step * k
-        zt = [lambda x, y: g_w(y) - 0.2, lambda x, y: g_w(y) - th1, lambda x, y: g_w(y) - th1 - th2][k]
+        zt = [lambda x, y: g_w(y) - 0.2 - mile_dip(y), lambda x, y: g_w(y) - th1, lambda x, y: g_w(y) - th1 - th2][k]
         zb = [lambda x, y: max(zf, g_w(y) - th1 - 0.4), lambda x, y: max(zf, g_w(y) - th1 - th2 - 0.4), lambda x, y: zf][k]
         pts = [(X0 - off - bump(y, P["escarp_buttress"]) * (0.4 + 0.3 * k), y) for y in ys]
         E["w"].append(pts)
@@ -848,6 +853,11 @@ def stairs():
     st(a, b, w, "marble", side=STONE, cheek=STONE, cheek_h=1.0)
     for a, b, w in (S_YARD1, S_YARD2):
         st(a, b, w, "plaza_stone", side=STONE, cheek=STONE, cheek_h=1.0)
+    # the Mile's west stair: terrain (cut 0.25 under the flight, a 1 m grid) dips below the top treads and rises over the
+    # last riser as a green mound; a stone landing at the stair's own top height, 1.2 m deep, covers the dip (a to_ground deck)
+    a, b, w = S_MILE_W
+    nk.deck([(a[0] - w / 2 - 0.15, b[1]), (a[0] + w / 2 + 0.15, b[1]), (a[0] + w / 2 + 0.15, b[1] + 1.2),
+             (a[0] - w / 2 - 0.15, b[1] + 1.2)], b[2], "plaza_stone", to_ground=True, side=STONE)
     for a, b, w in S_RAV + [S_MILE_W, S_LONG1, S_LONG2, S_GRAND, S_MANOR, S_YARD1, S_YARD2]:
         hp.flight_dressing(a, b, w, every=P["bollard_every"])
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -1014,7 +1024,19 @@ def fences():
     # the park wall, a pit with no way back (walk check: trap). The manor stair's top step and the lip beyond it are fenced.
     cx0 = CRAG_X1_LIP
     ya = S_MANOR[1][1] + 0.2
-    hp.iron_fence([(NX1 + 0.35, ya), (cx0, ya), (cx0, Y1 - 3.2)], z=L_CRAG)
+    hp.iron_fence([(NX1 + 0.35, ya), (cx0, ya), (cx0, Y1 - 0.45)], z=L_CRAG)      # to the north wall: the pit was entered round its end
+    # the Hill's east edge in front of the manor stair: the flat (26 m) ends at x = -47 and falls to the court's seam height
+    # under the stair's east half, entered by stepping off the Hill. A stone landing at the stair's foot, out to the park wall,
+    # makes the Hill meet the wall (to_ground: its sides go down into the fall, behind the bastion's cliff skin)
+    nk.deck([(CRAG_X1_LIP - 0.05, bastion_lip(NX1) + 0.1), (NX1 - 0.46, bastion_lip(NX1) + 0.1), (NX1 - 0.46, S_MANOR[0][1] + 0.05),
+             (CRAG_X1_LIP - 0.05, S_MANOR[0][1] + 0.05)], L_HILL, "plaza_stone", to_ground=True, side=STONE)
+    # the falls overlook's south edge: the Mile (10 m) drops 2 m to the Midway Top (8 m) along y = 34.5 from the overlook rail
+    # west to the ravine's lip; the open edge let a guest step down into a pocket between the ravine and the Midway Top rock
+    ov_y = P["overlook_y"] + 0.6
+    xw = P["overlook_x"] - 0.3
+    while not rav_hole(xw - 0.5, ov_y) and xw > X0:
+        xw -= 0.5
+    hp.iron_fence([(P["overlook_x"] - 0.3, ov_y), (xw, ov_y)], z=L_MILE)
     # the Mile's east end over the grand stair ramp
     hp.iron_fence([(P["ramp_x"] - 0.2, 49.8), (P["ramp_x"] - 0.2, P["mile_back_y"] - 0.2)], z=L_MILE)
 
@@ -1025,16 +1047,16 @@ def rims():
     open_w = (X0 - 2.0, X0 + 2.0, Y0 + 1.0, Y1 + 2.0)
     open_n = (X0 - 2.0, CRAG_X0, Y1 - 2.0, Y1 + 2.0)
     nk.rim(P["rim_h"], STONE, STONE, pier=False, skip=[open_w, open_n], thick=0.92)
-    hp.iron_fence([(X0 + 0.45, Y0 + 1.2), (X0 + 0.45, Y1 - 0.45), (CRAG_X0 + 0.2, Y1 - 0.45)], h=1.4, step=0.9)
+    hp.iron_fence([(X0 + 0.45, Y0 + 1.2), (X0 + 0.45, Y1 - 0.45), (CRAG_X0 + 0.2, Y1 - 0.45)], h=1.4, step=0.9, back=2.2)
     n = int((P["mile_back_y"] - Y0 - 2.0) / P["lip_pier_every"])
     for i in range(1, n + 1):                              # lantern piers on the west lip
         y = Y0 + 1.2 + i * P["lip_pier_every"]
         if any(abs(y - t_) < 2.0 for t_ in P["lip_trees"]):
             continue
-        hp.pier_lantern(X0 + 0.9, y, nk.ground(X0 + 0.9, y), h=2.0, glow="window_warm" if i % 2 else hp.WIN_ORANGE, seed=i + 9)
+        hp.pier_lantern(X0 + 0.45, y, nk.ground(X0 + 0.45, y), h=2.0, glow="window_warm" if i % 2 else hp.WIN_ORANGE, seed=i + 9)
     bh, bb, bs = P["big_tree"]
     for k, y in enumerate(P["lip_trees"]):
-        x = X0 + 1.6
+        x = X0 + 2.4                                       # a trunk 0.6 m off the fence left a gap too narrow to walk, and the
         tree("lip", x, y, nk.ground(x, y), bh - 1.0 + (k % 3), scale=bs, branches=bb, twist=0.8, seed=400 + k, crows=2)
     hp.spikes([(X0, Y0), (X1, Y0)], L_CROSS + 7.0 + 0.4) if False else None
     for (a, b) in (((X0 + 0.5, Y0 + 0.2), (-67.4, Y0 + 0.2)), ((-60.6, Y0 + 0.2), (X1 - 0.5, Y0 + 0.2))):
@@ -1834,6 +1856,39 @@ for a_, b_, w_ in S_RAV + [S_MILE_W, S_LONG1, S_LONG2, S_SHELF_YARD, S_GRAND, S_
     run = ((b_[0] - a_[0]) ** 2 + (b_[1] - a_[1]) ** 2) ** 0.5
     if abs(b_[2] - a_[2]) / run > 0.55:
         print("HEX WARNING steep flight", a_, b_, round(abs(b_[2] - a_[2]) / run, 2))
+
+
+def seal_lip_gaps(face_x, y0, y1, walker=0.85):
+    """A walker is 0.8 m wide. Where something solid (a captured leg of the Wheel, a house's round collider, a trunk) stands
+    closer than that to the west fence's inner face, a guest can squeeze in between it and the fence, is pushed through the
+    thin box or jams there for good (walk check: trap). Fill each such slot, from the fence to the solid's edge, at the
+    solid's own heights; the fill lies inside the narrowest part of the slot, nobody could stand there."""
+    n = 0
+    for m in list(nk._manifest):
+        if m["kind"] != "COLLIDER":
+            continue
+        x, y, p = m["pos"][0], -m["pos"][2], m.get("props", {})
+        if m["id"] == "circle":
+            r = p.get("r", 0.5)
+            if not (face_x + 0.02 < x - r < face_x + walker):
+                continue
+            half = math.sqrt(max(0.0, r * r - max(0.0, x - face_x - walker) ** 2))
+            ya, yb, gap = max(y0, y - half), min(y1, y + half), x - r - face_x
+        else:
+            c, s_ = abs(math.cos(m.get("yaw", 0.0))), abs(math.sin(m.get("yaw", 0.0)))
+            ex, ey = c * p.get("w", 1) / 2 + s_ * p.get("d", 1) / 2, s_ * p.get("w", 1) / 2 + c * p.get("d", 1) / 2
+            gap = (x - ex) - face_x
+            if not (0.02 < gap < walker):
+                continue
+            ya, yb = max(y0, y - ey), min(y1, y + ey)
+        if yb - ya < 0.05:
+            continue
+        nk.collider_box(face_x + gap / 2 + 0.02, (ya + yb) / 2, gap + 0.1, yb - ya, 0.0, z0=p.get("y0"), z1=p.get("y1"))
+        n += 1
+    return n
+
+
+print("sealed lip gaps", seal_lip_gaps(X0 + 0.6, Y0 + 1.2, Y1 - 0.45))
 hp.drop_hidden_twins()        # wall-segment end caps inside the masonry (they exported as invalid meshes)
 hp.lips_on_face()             # every fall's lip onto the face it pours from (the runtime measured 0.5 to 1.2 m inside)
 nk.export("hexwood", preview=[
