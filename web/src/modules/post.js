@@ -19,7 +19,7 @@ import { CARE, PHONE } from '../core/phone.js';
 const QUALITY = {
   high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, ao: 0.9, air: 10, taps: 2, label: 'High' },
   medium: { ratio: 1.25, samples: 4, lights: 8, ssr: 16, grow: 1.46, shadow: 4096, bloom: 6, ao: 0.9, air: 7, taps: 2, label: 'Medium' },
-  low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, ao: 0, air: 3, taps: 1, label: 'Low' },
+  low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, ao: 0, air: 5, haze: true, taps: 1, label: 'Low' },
 };
 const DEFAULT = 'medium';
 // a phone or tablet starts on the lightest preset, with more pixels than a desktop gets from it (its screen has 3 for
@@ -31,30 +31,7 @@ const PARK = { x0: GRID.x0, z0: GRID.z0, w: GRID.w * GRID.cell, h: GRID.h * GRID
 
 const VERT = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
-const RESOLVE = /* glsl */`
-uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tWet; uniform sampler2D tAmb; uniform sampler2D tNoise;
-// light/atmosphere.js: tLand = each land's fog colour (as a multiple of uFogColor) and density; the mist sea
-// outside the walls: uSea = density, top height, billow, glow; uBounds = the park's x0, x1, z0, z1
-uniform sampler2D tLand; uniform vec4 uSea; uniform vec3 uSeaColor; uniform vec4 uBounds;
-uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform mat4 uViewProj;
-uniform vec3 uCamPos; uniform vec2 uNearFar; uniform vec4 uPark; uniform vec4 uFog; uniform vec3 uFogColor;
-uniform vec3 uSsr; // steps, growth, strength
-// the baked volume (light/baked.js): how much lamp light hangs in the air; uAir = steps of the walk, strength
-uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
-uniform sampler2D tAo; uniform float uAo;
-uniform float uTime;
-varying vec2 vUv;
-${WAVES}
-float linearZ(float d) {
-  float z = d * 2.0 - 1.0;
-  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
-}
-vec3 worldAt(vec2 uv, float d) {
-  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
-  return (uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz;
-}
-vec2 parkUv(vec2 xz) { return (xz - uPark.xy) * uPark.zw; }
-
+const AIR = /* glsl */`
 // haze round the lamps: light that is really there (and stops at the walls), gathered along the view
 vec3 lampAir(vec3 P) {
   if (uNkVol0.w < 0.5 || uAir.x < 1.0) return vec3(0.0);
@@ -70,7 +47,32 @@ vec3 lampAir(vec3 P) {
   }
   return sum * uAir.y;
 }
-vec3 fog(vec3 col, vec3 P) {
+`;
+const RESOLVE = /* glsl */`
+uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tWet; uniform sampler2D tAmb; uniform sampler2D tNoise;
+// light/atmosphere.js: tLand = each land's fog colour (as a multiple of uFogColor) and density; the mist sea
+// outside the walls: uSea = density, top height, billow, glow; uBounds = the park's x0, x1, z0, z1
+uniform sampler2D tLand; uniform vec4 uSea; uniform vec3 uSeaColor; uniform vec4 uBounds;
+uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform mat4 uViewProj;
+uniform vec3 uCamPos; uniform vec2 uNearFar; uniform vec4 uPark; uniform vec4 uFog; uniform vec3 uFogColor;
+uniform vec3 uSsr; // steps, growth, strength
+// the baked volume (light/baked.js): how much lamp light hangs in the air; uAir = steps of the walk, strength
+uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
+uniform sampler2D tAo; uniform float uAo; uniform sampler2D tHaze; uniform float uHaze;
+uniform float uTime;
+varying vec2 vUv;
+${WAVES}
+float linearZ(float d) {
+  float z = d * 2.0 - 1.0;
+  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
+}
+vec3 worldAt(vec2 uv, float d) {
+  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  return (uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz;
+}
+vec2 parkUv(vec2 xz) { return (xz - uPark.xy) * uPark.zw; }
+
+${AIR}vec3 fog(vec3 col, vec3 P) {
   if (uCamPos.y < -100.0) return col; // the manor's rooms, far below the park: the fog has no end down there
   vec3 d = P - uCamPos;
   float L = length(d);
@@ -184,11 +186,22 @@ void main() {
     vec4 wh = texelFetch(tWet, ivec2(vec2(wq.x, 1.0 - wq.y) * float(textureSize(tWet, 0).x)), 0);
     if (abs(P.y - ((wh.b * 255.0 + wh.a) * (128.0 / 255.0) - 32.0)) < 0.35) col += reflection(P, vUv);
     if (P.y < uSea.y + uSea.z + 18.0) col = mistSea(col, P);
-    col = fog(col, P) + lampAir(P);
+    col = fog(col, P);
+    if (uHaze > 0.5) col += texture2D(tHaze, vUv).rgb; else col += lampAir(P);
   }
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }`;
 
+// the haze alone at a quarter of the size, for phones: a sixteenth of the work, and haze has no edges of its own
+const HAZE = /* glsl */`
+uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform vec3 uCamPos;
+uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
+varying vec2 vUv;
+${AIR}
+void main() {
+  vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).r * 2.0 - 1.0, 1.0);
+  gl_FragColor = vec4(lampAir((uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz), 1.0);
+}`;
 // contact shade at half size, from the depth alone: eight looks round each point, then a 4x4 blur that stops at edges
 const AO = /* glsl */`
 uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale;
@@ -327,13 +340,14 @@ const resolve = pass(RESOLVE, {
   tLand: { value: white }, uSea: { value: new THREE.Vector4(0, -4, 3, 0.4) }, uSeaColor: { value: new THREE.Color(0.2, 0.14, 0.34) },
   uBounds: { value: new THREE.Vector4(-100, 100, -104, 100) },
   uNkVolA: bakedUniforms.uNkVolA, uNkVolB: bakedUniforms.uNkVolB, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
-  uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 },
+  uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 }, tHaze: { value: black }, uHaze: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
 });
 const aoPass = pass(AO, { tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 } });
 const aoBlur = pass(AOBLUR, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() } });
-let aoRT = null, aoRT2 = null;
+let aoRT = null, aoRT2 = null, hazeRT = null;
+const ru = resolve.material.uniforms, hazePass = pass(HAZE, Object.fromEntries(['tDepth', 'uProjInv', 'uCamWorld', 'uCamPos', 'uNkVolA', 'uNkVolB', 'uNkVol0', 'uNkVol1', 'uAir'].map((k) => [k, ru[k]])));
 const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
 const final = pass(FINAL, {
@@ -355,12 +369,13 @@ function build() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
   height = Math.max(2, Math.round(size.y * scale));
-  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
+  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, hazeRT, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
   const depth = new THREE.DepthTexture(width, height);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   sceneRT = target(width, height, { samples: q.samples, depthBuffer: true, depthTexture: depth });
   resolveRT = target(width, height);
   aoRT = q.ao ? target(width >> 1, height >> 1) : null; aoRT2 = q.ao ? target(width >> 1, height >> 1) : null;
+  hazeRT = q.haze ? target(width >> 2, height >> 2) : null; ru.uHaze.value = q.haze ? 1 : 0; if (!q.haze) ru.tHaze.value = black;
   resolve.material.uniforms.uAo.value = q.ao; resolve.material.uniforms.uAir.value.x = q.air;
   if (bakedUniforms.uNkBake.value.x) bakedUniforms.uNkBake.value.x = q.taps; else bakedUniforms.uNkBake.want = q.taps;
   downs = [];
@@ -514,6 +529,7 @@ function draw(renderer, scene, camera, lights, surfaces) {
     aoBlur.material.uniforms.tMap.value = aoRT.texture; aoBlur.material.uniforms.uTexel.value.set(1 / aoRT.width, 1 / aoRT.height);
     renderer.setRenderTarget(aoRT2); renderer.render(aoBlur, quadCam); u.tAo.value = aoRT2.texture;
   } else u.tAo.value = white;
+  if (hazeRT) { u.tHaze.value = null; renderer.setRenderTarget(hazeRT); renderer.render(hazePass, quadCam); u.tHaze.value = hazeRT.texture; }
   renderer.setRenderTarget(resolveRT);
   renderer.render(resolve, quadCam);
   // light in the air (light/volumes.js): beams and fog volumes, added to the resolved frame before the bloom.

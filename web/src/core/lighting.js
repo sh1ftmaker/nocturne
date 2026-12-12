@@ -203,7 +203,11 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
       vec3 nkD = nkA.xyz - nkP;
       float nkD2 = dot( nkD, nkD );
       float nkR2 = nkA.w * nkA.w;
+      #ifdef NK_CHARACTER
       if ( nkD2 < nkR2 ) {
+      #else
+      if ( nkD2 < nkR2 && dot( nkD, nkN ) > 0.0 ) { // turned away from it: no shadow to look up, nothing to add
+      #endif
         vec4 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 );
         nkL.direction = nkD * inversesqrt( nkD2 );
         nkL.color = nkB.rgb * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkB.w > 0.5 ? nkLampSeen( nkA, nkB.w, nkP, nkN ) : nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );

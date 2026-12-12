@@ -37,4 +37,5 @@ Signs: shared pictures, one mesh each. Particles: one mesh a type. Halos (`glowS
 ## Measuring
 
 `shots.mjs` (fixed views: picture, ms, calls; `--phone`), `profile.mjs` (where a frame's time goes), `first.mjs` (first sight of each land),
+`gpu.mjs` (the graphics chip's time for a picture; take five alternating runs, single ones scatter by 10% and more),
 `houses.mjs` (close-ups of each generated house). All need a browser on `$NK_CDP`. Wait until the mascots are in before comparing times.

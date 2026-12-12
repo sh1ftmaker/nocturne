@@ -1,6 +1,6 @@
 // Minimal CDP page driver: const p = await open(url, {w,h}); await p.ev('...'); await p.shot(file); await p.close()
 import fs from 'node:fs';
-export async function open(url, { w = 1600, h = 900, port = process.env.NK_CDP || 9377, dpr = 1 } = {}) {
+export async function open(url, { w = 1600, h = 900, port = process.env.NK_CDP || 9377, dpr = 1, touch = false } = {}) {
   const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const P = new Map(), logs = [];
@@ -11,7 +11,8 @@ export async function open(url, { w = 1600, h = 900, port = process.env.NK_CDP |
   const ev = async (x) => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description || 'eval'); return r.result?.result?.value; };
   for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
   await send('Network.setCacheDisabled', { cacheDisabled: true });
-  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: touch });
+  if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await send('Page.navigate', { url }); await send('Page.bringToFront');
   return { ev, send, logs,
     wait: async (cond, ms = 120000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(`!!(${cond})`).catch(() => false)) return true; await new Promise((r) => setTimeout(r, 200)); } throw Error(`timeout: ${cond}\n${logs.slice(-12).join('\n')}`); },
