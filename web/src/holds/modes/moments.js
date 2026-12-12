@@ -7,7 +7,7 @@ import { SHOULDERS, shoulders } from '../embrace.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const fwdOf = (yaw, out = new THREE.Vector3()) => out.set(Math.sin(yaw), 0, Math.cos(yaw));
-const YES = ['yes', 'closer', 'touch', 'offer', 'wave', 'bow'];
+const YES = ['yes', 'love'];
 const RIDES = { carousel: 'carousel', wheel: 'ferris', boat: 'boat' };
 
 /** Hand in hand: the guest walks at her side on their own legs, a hand in hers. Returns stop(). */
@@ -136,7 +136,7 @@ async function beats(h, scene, lines) {
     const answer = await h.guard(h.ctx.together.gestures.answer(h.m, { timeout: 9 }));
     h.ctx.together.caption.clear();
     const c = beat.choices || [];
-    const pick = YES.includes(answer) ? c[0] : answer === 'no' || answer === 'back' ? c[c.length - 1] : c[Math.min(1, c.length - 1)];
+    const pick = YES.includes(answer) ? c[0] : answer === 'no' ? c[c.length - 1] : c[Math.min(1, c.length - 1)];
     if (YES.includes(answer)) h.ctx.heart.warm(h.m.id, 2);
     if (pick?.line) await h.tell(lines[pick.line]);
   }

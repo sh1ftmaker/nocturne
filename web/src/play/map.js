@@ -2,6 +2,7 @@
 import { h, spot, MASCOTS, SPOTS, toast, sfx } from './common.js';
 import { heartPath, starPath } from './art.js';
 import { isTouch } from '../core/touch.js';
+import { VRM_CAST, bodiesOf } from '../people/vrmCast.js';
 
 // The map is drawn from data/layout.json (land footprints, portals) and the manifest (lanes, tracks, water,
 // marks), so it follows whatever the land scripts build.
@@ -58,6 +59,47 @@ const KINDS = {
   stamp: { label: 'Stamps', color: '#7ee0a0' },
 };
 
+/**
+ * Every mascot there is, one heart each, where she is at this moment (live: the map follows her). Those who are not
+ * loaded yet (a crew comes when the guest is near, modules/mascots.js) are at the place they walk round; those the
+ * phone has no room for tonight are there too, faded (away).
+ */
+function company(ctx) {
+  const T = ctx.THREE;
+  const list = [];
+  const pin = (id, name, label, color, live, at, away = false) => list.push({ kind: 'mascot', id, name, label, color, live, away, x: (live?.pos || at).x, z: (live?.pos || at).z, pos: at });
+  for (const [id, her] of Object.entries(MASCOTS)) {
+    const live = ctx.mascots?.get?.(id), mark = spot(ctx, 'MASCOT', id);
+    if (live || mark) pin(id, her.name, her.short, her.color, live, mark?.pos);
+  }
+  const crews = ctx.mascots?.crews || [];
+  for (const def of VRM_CAST) {
+    const coming = crews.some((c) => c.def.id === def.id && c.state !== 'here');
+    const y = ctx.world.ground?.(def.beat.x, def.beat.z, 2) ?? 0;
+    bodiesOf(def).forEach((body, i, all) => {
+      const a = (i / all.length) * Math.PI * 2, r = all.length > 1 ? 7 : 0;
+      const at = new T.Vector3(def.beat.x + Math.cos(a) * r, y, def.beat.z + Math.sin(a) * r);
+      const live = ctx.mascots?.get?.(body.id);
+      pin(body.id, def.name, i ? null : def.short, def.color, live, at, !live && !coming);
+    });
+  }
+  return list;
+}
+
+/** Where the guest arrives who goes to see her: a few steps from her (a wanderer: on her own lanes), facing her. */
+function beside(ctx, p) {
+  const { live } = p;
+  if (!live) return p;
+  let at = null, best = 6;
+  for (const n of live.roam?.nodes || []) {
+    if (!n.main || Math.abs(n.p.y - live.pos.y) > 1.5) continue;
+    const d = Math.abs(Math.hypot(n.p.x - live.pos.x, n.p.z - live.pos.z) - 3.6);
+    if (d < best) { best = d; at = n.p.clone(); }
+  }
+  at ||= new ctx.THREE.Vector3(live.pos.x + Math.sin(live.yaw) * 3.4, live.pos.y, live.pos.z + Math.cos(live.yaw) * 3.4);
+  return { pos: at, yaw: Math.atan2(live.pos.x - at.x, live.pos.z - at.z) };
+}
+
 function pins(ctx, park) {
   const T = ctx.THREE;
   const list = [];
@@ -65,32 +107,7 @@ function pins(ctx, park) {
   for (const [id, [x, y, z, yaw]] of Object.entries(districts(ctx))) {
     add('zone', id, park.zones[id]?.name || id, new T.Vector3(x, y, z), yaw ?? Math.PI);
   }
-  for (const id of Object.keys(MASCOTS)) {
-    const live = ctx.mascots?.get?.(id);
-    const mark = spot(ctx, 'MASCOT', id);
-    const home = live ? live.pos : mark?.pos;
-    if (!home) continue;
-    const yaw = live ? live.yaw : mark.yaw;
-    // arrive a few steps in front of her, facing her
-    const at = new T.Vector3(home.x + Math.sin(yaw) * 3.4, home.y, home.z + Math.cos(yaw) * 3.4);
-    add('mascot', id, MASCOTS[id].name, at, yaw + Math.PI);
-  }
-  // ---- hook: a mascot who is not in the MASCOTS table (the wanderer, people/wanderer.js) gets a pin where
-  // she is at this moment; the arrival point is a spot on her own lanes a few steps from her
-  for (const live of ctx.mascots?.list?.() || []) {
-    if (MASCOTS[live.id] || !live.pos) continue;
-    let at = null;
-    let best = Infinity;
-    for (const n of live.roam?.nodes || []) {
-      if (!n.main || Math.abs(n.p.y - live.pos.y) > 1.5) continue;
-      const d = Math.abs(Math.hypot(n.p.x - live.pos.x, n.p.z - live.pos.z) - 3.6);
-      if (d < best) { best = d; at = n.p; }
-    }
-    if (!at || best > 6) at = new T.Vector3(live.pos.x + Math.sin(live.yaw) * 3.4, live.pos.y, live.pos.z + Math.cos(live.yaw) * 3.4);
-    const pin = { kind: 'mascot', id: live.id, name: live.name, x: live.pos.x, z: live.pos.z, pos: at.clone(), color: live.color,
-      yaw: Math.atan2(live.pos.x - at.x, live.pos.z - at.z) };
-    list.push(pin);
-  }
+  list.push(...company(ctx));
   const groups = [['ride', 'RIDE', park.rides], ['game', 'GAME', park.games], ['stall', 'STALL', park.stalls], ['shop', 'SHOP', park.shops]];
   for (const [kind, mk, table] of groups) {
     for (const [id, data] of Object.entries(table)) {
@@ -229,9 +246,10 @@ function drawBase(g, ctx, park) {
 function drawPin(g, p, hover, got) {
   const x = px(p.x);
   const y = pz(p.z);
-  const color = p.kind === 'mascot' ? (MASCOTS[p.id]?.color || p.color || '#f3d98a') : KINDS[p.kind].color; // hook: p.color for the wanderer
+  const color = p.kind === 'mascot' ? (p.color || '#f3d98a') : KINDS[p.kind].color;
   const r = hover ? 11 : p.kind === 'mascot' ? 9 : 6.5;
   g.save();
+  if (p.away) g.globalAlpha = 0.45;
   g.fillStyle = color;
   g.strokeStyle = '#1a0828';
   g.lineWidth = 2.5;
@@ -243,6 +261,16 @@ function drawPin(g, p, hover, got) {
   else { g.beginPath(); g.arc(x, y, p.kind === 'zone' ? r * 1.1 : r * 0.85, 0, 7); }
   g.stroke();
   g.fill();
+  if (p.label) {
+    g.shadowBlur = 0;
+    g.font = '600 13px Cochin, Georgia, serif';
+    g.textAlign = 'center';
+    g.lineWidth = 3.5;
+    g.lineJoin = 'round';
+    g.strokeText(p.label, x, y + 22);
+    g.fillStyle = '#fff0c8';
+    g.fillText(p.label, x, y + 22);
+  }
   if (p.kind === 'stamp' && got) { g.strokeStyle = '#0b3a1c'; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x - 1, y + 3); g.lineTo(x + 4, y - 3); g.stroke(); }
   g.restore();
 }
@@ -282,7 +310,7 @@ export function createMap(ctx, park, onTravel) {
   function showTip(e) {
     if (!hover) { tip.style.display = 'none'; return; }
     const r = canvas.parentElement.getBoundingClientRect();
-    tip.textContent = `${hover.name} · ${isTouch() ? 'tap again' : 'click'} to go there`;
+    tip.textContent = hover.away ? `${hover.name} · not in the park tonight` : `${hover.name} · ${isTouch() ? 'tap again' : 'click'} to go there`;
     tip.style.display = 'block';
     tip.style.left = `${Math.max(0, Math.min(r.width - 220, e.clientX - r.left + 14))}px`;
     tip.style.top = `${e.clientY - r.top + 10}px`;
@@ -297,8 +325,9 @@ export function createMap(ctx, park, onTravel) {
     const p = nearest(e);
     // no hover on a touch screen: the first tap names the place, a second tap on it goes there
     if (isTouch() && p !== hover) { hover = p; showTip(e); return; }
-    if (!p) return;
-    if (travel(ctx, p.pos, p.yaw)) {
+    if (!p || p.away) return;
+    const to = p.kind === 'mascot' ? beside(ctx, p) : p;
+    if (travel(ctx, to.pos, to.yaw)) {
       onTravel?.();
     }
   });
@@ -306,7 +335,10 @@ export function createMap(ctx, park, onTravel) {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     g.drawImage(base, 0, 0);
-    for (const p of visible()) if (p !== hover) drawPin(g, p, false, ctx.passport.has(p.id));
+    for (const p of all) if (p.live) { p.x = p.live.pos.x; p.z = p.live.pos.z; }
+    // the mascots over everything else
+    for (const p of visible()) if (p !== hover && p.kind !== 'mascot') drawPin(g, p, false, ctx.passport.has(p.id));
+    for (const p of visible()) if (p !== hover && p.kind === 'mascot') drawPin(g, p, false);
     if (hover) drawPin(g, hover, true, ctx.passport.has(hover.id));
     const pos = ctx.player.position;
     const f = ctx.player.forward();

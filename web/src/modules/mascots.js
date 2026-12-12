@@ -300,6 +300,7 @@ function think(m, dt) {
 const api = {
   ids: MASCOT_IDS,
   list: () => list,
+  crews,
   get: (id) => byId.get(id) || null,
   get follower() { return follower ? follower.id : null; },
   play(id, anim, opts) { byId.get(id)?.actor.play(anim, opts); },

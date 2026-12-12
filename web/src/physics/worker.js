@@ -149,6 +149,7 @@ function applyOp(o) {
       }
       break;
     }
+    case 'steady': c.steady = o.on; break;
     case 'arms': c.setArms(o.to, o.sides); break;
     case 'teleport': c.teleport(o.x, o.y, o.h, o.heading); break;
     case 'reset': c.reset(o.x, o.y, o.h, o.heading); break;
@@ -186,6 +187,7 @@ async function controlStep() {
       if (s === 0 && c.impulses.length) c.applyImpulses();
       if (c.pushes.length) c.applyForces();
       c.carry();
+      if (c.steady) c.brace();
     }
     heroBefore(near);
     scene.simulate(DT);

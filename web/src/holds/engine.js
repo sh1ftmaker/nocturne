@@ -143,7 +143,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
         said.catch(() => {});
         return said;
       },
-      /** Say it and wait for the guest: yes, no, goon, ignored, wave, offer, bow, touch. */
+      /** Say it and wait for the guest: yes, love (an eager one), no, leave, goon, ignored. */
       async ask(situation, timeout = 8) {
         c.say(situation, { ask: true });
         caption.hold(timeout);
