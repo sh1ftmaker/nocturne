@@ -85,7 +85,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
 
   // ---- where she starts: on a lane of the land the guest arrives in, a short walk from the gate
   const spawn = ctx.world.mark?.('SPAWN', 'player')?.pos || ctx.player.position;
-  let start = begin;
+  let start = begin || (def.beat && roam.around(def.beat)[0]) || null;
   if (!start) {
     let best = Infinity;
     for (const n of roam.nodes) {
@@ -134,9 +134,9 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     if (!text) return Promise.resolve();
     const hold = seconds ?? clamp(text.length * 0.065, 2.8, 10);
     env.hushFor(hold + 2.5);
-    ctx.together?.caption.say(() => actor.headPosition(new THREE.Vector3()), text, { seconds: hold, who: 'wanderer' });
+    ctx.together?.caption.say(() => actor.headPosition(new THREE.Vector3()), text, { seconds: hold, who: id });
     // her mouth moves, and whoever waits for her waits, for the time the words take to say (the recording's, if any)
-    const spoken = Math.max(hold * 0.8, ctx.voices?.find(text, 'wanderer')?.seconds || 0);
+    const spoken = Math.max(hold * 0.8, ctx.voices?.find(text, id)?.seconds || 0);
     actor.speak(text, spoken);
     const token = ++talkToken;
     return new Promise((res) => setTimeout(res, spoken * 1000)).then(() => {
@@ -163,7 +163,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     const from = roam.nearest(m.pos, { walkable: true, main: true }) || roam.nearest(m.pos, { main: true, max: 12, maxDy: 2 });
     if (!from) return false;
     for (let tries = 0; tries < 5; tries++) {
-      const to = roam.pick(from, recent, def.land);
+      const to = roam.pick(from, recent, def.land, def.beat);
       if (!to) break;
       const r = roam.route(from, to, def.land);
       if (r && r.length > 1) {
