@@ -200,19 +200,48 @@ nothing plays. The holds use the thirteen baked clips plus IK. They are left for
 
 ## Adding a VRM mascot
 
-After adding or replacing a file in `web/assets/vrm/`, run `python3 tools/phone_vrm.py <name>`: it writes the
-reduced copy that phones load (`web/assets/vrm/phone/`, see `web/src/core/phone.js`).
+The short way, for somebody who already has an entry (Morwenna, Sunniva, Jezza, Juno, Wren, Ottoline):
 
-1. Put the file in `web/assets/vrm/`. The four there are VRM 1.0 (a 0.x file is turned
-   round at load, but none has been tried), 54,000 to 84,000 triangles; the crew's is the lightest.
-   Check that its licence allows redistribution: the file is public once it is pushed. Do not edit its licence fields.
-2. Write her words in `web/data/vrm/<id>.json`, with the situations of the holds she has. Any that is missing is simply
-   wordless. Without the file she says nothing at all.
-3. Add an entry to `VRM_CAST` in `web/src/people/vrmCast.js`: `vrm({ id, name, age, model, words })`. The age must be 21 or
-   over. Everything else has a default; `temper`, `hug`, `grip`, `holds` and `react` are what make her different. No sizes:
-   she is scaled to park height and measured when she loads, and the grips follow from that.
-4. Two files that are the same character share a `persona`: one memory, one set of lines.
-5. For a crew, add `count` and `land`. The file is read once and the bodies share it.
-6. Look at every hold in her list from two sides (`?hold=<kind>:<id>`), and take out of the list what does not fit her.
-   Long hair is the usual trouble: a hold seen from behind her shows nothing else.
-7. Try a shake, a step back and walking off while she asks, and wait a minute: she should leave it at that.
+    python3 tools/add_vrm.py check <file.vrm>        # what is in it and what would stop her
+    python3 tools/add_vrm.py add <id> <file.vrm>     # copies it in, makes the phone copy, sets her height, opens her entry
+    tools/qa.sh cast <id>                            # pictures all round and in every hold she has (a post: cast witch)
+
+`add` is also how a newer version of a file comes in. `?cast=<id>` shows one whose entry still says `ready: false`.
+
+| Drawing | Entry | Who | In the park |
+|---|---|---|---|
+| witch | `morwenna` | Morwenna Pyre, 34. Laughs before the end of her own jokes, cannot frighten anyone | Delyth's post in Hexwood |
+| knight | `sunniva` | Dame Sunniva Brandt, 26. Rescues people who are in no danger, keeps count | Solina's post at the Court |
+| demon | `jezza` | Jezza Malvane, 29. Bets on everything, goes quiet when someone is kind | roams |
+| cowgirl | `juno` | Juno Ransom, 31. Few words, all meant. A compliment ruins her | roams |
+| ranger | `wren` | Wren Calloway, 28. Passing through since March. Tall tales, naps | roams |
+| queen | `ottoline` | Ottoline Roux, 33. Queen of the park. There was no vote | roams |
+
+A new character:
+
+1. Check that her maker allows the file to be public: it is, once it is pushed. Do not edit its licence fields. Where the file
+   was made: `docs/VRM_MODEL_WORKFLOW.md`, if it is here yet. VRM 1.0; the ones here have 50,000 to 84,000 triangles.
+2. Write her words in `web/data/vrm/<persona>.json`: `moments` for the holds she has, and `lines`, `barks`, `greeting`. What is
+   missing is simply not said. `python3 tools/add_vrm.py words <persona>` reads them against `bible/v3/STYLE.md`.
+3. Add an entry to `web/src/people/vrmCast.js`: `vrm({ id, name, age, model, words })`, 21 or over, with `ready: false` until her
+   file is there. `temper`, `hug`, `grip`, `holds` and `react` are what make her different. No sizes: she is scaled to park
+   height and measured when she loads, and the grips follow from that.
+4. Two files that are the same character share a `persona`: one memory, one set of lines. A crew has `count` and `land`.
+5. `tools/qa.sh cast <id>`, and take out of `holds` what does not fit her. Hair or a hat in front of both faces: `views` in her
+   entry puts the camera on the other side.
+6. Try a shake, a step back and walking off while she asks, and wait a minute: she should leave it at that.
+
+### Taking over a post
+
+`post: 'witch'` in an entry gives her the place of one of the six clip mascots: the spot, corner, ride, shows, quests, prizes and
+pin on the map. The code, the land files and the save go on calling the place `witch`; `web/src/people/recast.js` swaps what
+shows. The old name becomes hers in every text as it is read, `dialogue.json`, `moments.json` and `dates.json` are not edited,
+and none of the old one's conversation is left. She starts with no memory of the guest, and the old one's is kept in the save.
+
+- Her words file then also has `talk` (the conversation, as a tree with the words in it) and `dates`. The shape is at the top of
+  `recast.js`; `morwenna.json` is an example. Without `talk` she says hello and goodbye, without `dates` she asks nobody out.
+- `?post=witch:erza` puts any VRM mascot on any post for a look; `?post=witch:none` puts the old one back.
+- The old one comes back by herself if the file does not load, and on a phone that has crashed twice (`core/phone.js`).
+- Still the old one's: the painting on her poster (the name on it is right), the decoration of her parade float, and the
+  recordings of her show. The new ones have no recordings yet, so they are captions only.
+- `mascot_knight.glb` has the clips every VRM mascot moves with. Keep it when the six are gone.

@@ -35,8 +35,9 @@ const LAND_OF = { knight: 'court', valkyrie: 'court', roxy: 'circuit', witch: 'h
 const MIN_GAP = 22;
 const CROWD_GAP = 40; // seconds since the last hold (anybody's) after which a crew standing round the guest has ideas
 // the VRM mascots bring their own (people/vrmCast.js holds, react); everything else about them is the same
-const repertoire = (id) => REPERTOIRE[id] || vrmOf(id)?.holds || [];
-const reaction = (why, id) => REACT[why]?.[id] || vrmOf(id)?.react[why] || null;
+// (also one who has taken over a post: what the old one did there is not hers)
+const repertoire = (id) => vrmOf(id)?.holds || REPERTOIRE[id] || [];
+const reaction = (why, id) => (vrmOf(id) ? vrmOf(id).react : { [why]: REACT[why]?.[id] })[why] || null;
 // with others of her crew at hand (holds/modes/crew.js) she asks them to join in, most of the time
 const TOGETHER = { hug: 'grouphug', carry: 'groupcarry' };
 const WITH_OTHERS = 0.8;
@@ -199,7 +200,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
         if (!near(who, 16) || heart.tier(who) < 1) continue;
         const ride = RIDE_OF[who] && ctx.world.mark('RIDE', RIDE_OF[who]);
         if (ride && flatDist(ride.pos, player.position) < 11 && !(used.get(who) || []).includes('drag') && can('drag', who)) { run('drag', who); return; }
-        if (still > 1.5 && near(who, 9) && byHerBench(who) && can('smush', who) && REPERTOIRE[who].some(([k]) => k === 'smush')) { run('smush', who); return; }
+        if (still > 1.5 && near(who, 9) && byHerBench(who) && can('smush', who) && repertoire(who).some(([k]) => k === 'smush')) { run('smush', who); return; }
       }
       // a VRM mascot's own idea, once the guest has kept her company a while and has not said no to her
       if (!id && !gestures.waiting) {

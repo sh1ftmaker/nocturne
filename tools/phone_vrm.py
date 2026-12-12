@@ -13,7 +13,7 @@ import struct
 import subprocess
 import sys
 
-MAX, QUALITY = 1024, 86
+MAX, DETAIL, QUALITY = 1024, 512, 86  # DETAIL: bumps, roughness and metal, which nobody misses on a small screen
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'web/assets/vrm'
 
 
@@ -21,10 +21,10 @@ def magick(data, kind, *args):
     return subprocess.run(['magick', f'{kind}:-', *args], input=data, stdout=subprocess.PIPE, check=True).stdout
 
 
-def reduce(data, mime):
+def reduce(data, mime, most=MAX):
     kind = mime.split('/')[1]
     w, h, opaque = magick(data, kind, '-format', '%w %h %[opaque]', 'info:').decode().split()
-    size = ['-resize', f'{MAX}x{MAX}>'] if max(int(w), int(h)) > MAX else []
+    size = ['-resize', f'{most}x{most}>'] if max(int(w), int(h)) > most else []
     if opaque.lower() == 'true':
         out, new = magick(data, kind, *size, '-strip', '-sampling-factor', '4:4:4', '-quality', str(QUALITY), 'jpeg:-'), 'image/jpeg'
     else:
@@ -38,10 +38,15 @@ def convert(path, to):
     doc = json.loads(raw[20:20 + n])
     blob = raw[20 + n + 8:]
     images = {}
-    for im in doc.get('images', []):
+    coloured = set()  # the pictures some material takes its colour from
+    for m in doc.get('materials', []):
+        for k, v in [*m.get('pbrMetallicRoughness', {}).items(), *m.items(), *m.get('extensions', {}).get('VRMC_materials_mtoon', {}).items()]:
+            if isinstance(v, dict) and 'index' in v and k not in ('normalTexture', 'metallicRoughnessTexture', 'occlusionTexture'):
+                coloured.add(doc['textures'][v['index']].get('source'))
+    for i, im in enumerate(doc.get('images', [])):
         v = doc['bufferViews'][im['bufferView']]
         start = v.get('byteOffset', 0)
-        images[im['bufferView']], im['mimeType'] = reduce(blob[start:start + v['byteLength']], im['mimeType'])
+        images[im['bufferView']], im['mimeType'] = reduce(blob[start:start + v['byteLength']], im['mimeType'], MAX if i in coloured else DETAIL)
     out = bytearray()
     for i, v in enumerate(doc['bufferViews']):
         start = v.get('byteOffset', 0)

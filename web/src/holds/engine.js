@@ -98,7 +98,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     const waits = new Set();
     const c = {
       kind: mode.kind, id: m.id, m, rig, guest, opts, ctx,
-      style: { ...(mode.styles?.default || {}), ...(mode.styles?.[m.id] || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
+      style: { ...(mode.styles?.default || {}), ...((!m.styles && mode.styles?.[m.id]) || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
       t: 0, alive: true, seized: false, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
       no: false, cam: null, tick: null, crowd: null, lines: null, phase: null, others: [], next: null, props: [], look: orbit,

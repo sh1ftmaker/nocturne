@@ -1,0 +1,125 @@
+{
+ "called": [
+  "Ottoline",
+  "Ottie",
+  "Roux"
+ ],
+ "about": "She is the queen of the park. There was no vote. She hands out titles, expects applause, and remembers the name of everyone who ever gave her any.",
+ "moments": {
+  "hug_start": [
+   "You get to hug the queen. Come here.",
+   "I want a hug, and I'm in charge."
+  ],
+  "hug_mid": [
+   "You're very good at this. I'm promoting you.",
+   "Nobody hugs me, they all bow. This is better.",
+   "Keep going. I'll say when."
+  ],
+  "hug_wriggle": [
+   "I haven't said stop yet."
+  ],
+  "hug_end": [
+   "That was excellent. You're a duke now.",
+   "You may go. Come back soon, though."
+  ],
+  "carry_start": [
+   "My favourite doesn't walk. Up.",
+   "I'm stealing you. I'm allowed."
+  ],
+  "carry_mid": [
+   "Wave at them. They love it.",
+   "They're all jealous of you.",
+   "I've got very strong arms under all this."
+  ],
+  "carry_wriggle": [
+   "Sit still, you'll knock my crown off."
+  ],
+  "carry_down": [
+   "This is your throne. It's a bench, but still.",
+   "There. I declare this spot yours."
+  ],
+  "drag_start": [
+   "Come along. I want you next to me on this one."
+  ],
+  "drag_mid": [
+   "Queens don't queue.",
+   "Everyone's getting out of the way. See?"
+  ],
+  "drag_heels": [
+   "You're coming. I've already told people."
+  ],
+  "drag_end": [
+   "Here. You sit on my right."
+  ],
+  "place_start": [
+   "You should be standing over there, where people can see you."
+  ],
+  "place_end": [
+   "Perfect. I have an eye for this."
+  ],
+  "pin_start": [
+   "Stay there. I'm deciding something about you."
+  ],
+  "pin_mid": [
+   "I've decided. You're my favourite.",
+   "Don't tell the others."
+  ],
+  "pin_wriggle": [
+   "You can't leave in the middle of this."
+  ],
+  "pin_end": [
+   "You can go now. Walk proudly."
+  ],
+  "selfie": [
+   "Get my good side. Both of them are."
+  ],
+  "dance": [
+   "I'll let you lead. Once."
+  ]
+ },
+ "lines": {
+  "ottoline_bark_1": "Yes, you! Come here.",
+  "ottoline_bark_2": "You forgot to bow. I forgive you.",
+  "ottoline_bark_3": "I need a favourite. You'll do.",
+  "ottoline_bark_4": "Did you see the crown? Come and look.",
+  "ottoline_greet_first": "I'm Ottoline. I'm the queen here. Nobody voted, but do you see anyone else with a crown?",
+  "ottoline_greet_again": "My favourite's back! I told everyone you would be.",
+  "ottoline_reply_a": "Good answer. You're a knight now.",
+  "ottoline_reply_b": "You're shy. I like that, it's very polite.",
+  "ottoline_reply_c": "You said no to me. I'm impressed. Off you go.",
+  "ottoline_bye": "I'll send for you later.",
+  "ottoline_walkoff": "I didn't say you could go! Fine. Go."
+ },
+ "barks": [
+  "ottoline_bark_1",
+  "ottoline_bark_2",
+  "ottoline_bark_3",
+  "ottoline_bark_4"
+ ],
+ "greeting": {
+  "first": "ottoline_greet_first",
+  "again": "ottoline_greet_again",
+  "replies": [
+   {
+    "line": "ottoline_reply_a",
+    "anim": "cheer",
+    "mood": "joy"
+   },
+   {
+    "line": "ottoline_reply_b",
+    "anim": "giggle",
+    "mood": "happy"
+   },
+   {
+    "line": "ottoline_reply_c",
+    "anim": "wave",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "ottoline_bye"
+  ],
+  "walkoff": "ottoline_walkoff"
+ }
+}

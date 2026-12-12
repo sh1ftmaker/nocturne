@@ -1,0 +1,127 @@
+{
+ "called": [
+  "Jezza",
+  "Malvane"
+ ],
+ "about": "Horned, loud and certain she is winning. She bets on everything, cheats badly, and goes quiet when someone is kind to her.",
+ "moments": {
+  "hug_start": [
+   "I bet you can't out-hug me.",
+   "Come here. I'm winning this one."
+  ],
+  "hug_mid": [
+   "You let go first and I win.",
+   "Okay. This is actually nice.",
+   "I could do this all night."
+  ],
+  "hug_wriggle": [
+   "Giving up already?",
+   "Nice try. I've got longer arms."
+  ],
+  "hug_end": [
+   "I won. You were close.",
+   "Fine, we both won."
+  ],
+  "carry_start": [
+   "I bet I can carry you all the way there.",
+   "You lost. I get to carry you."
+  ],
+  "carry_mid": [
+   "Everyone's looking. Good.",
+   "Mind the horns, they're real pointy.",
+   "I'm not even tired yet."
+  ],
+  "carry_wriggle": [
+   "Wriggle all you want. I'm not losing this bet.",
+   "Stop it, that tickles."
+  ],
+  "carry_down": [
+   "See? All the way. You owe me one.",
+   "Here. Best spot in the park, and I found it."
+  ],
+  "drag_start": [
+   "Come on, I'll race you. I'm holding your hand so it's fair.",
+   "Give me that hand."
+  ],
+  "drag_mid": [
+   "Faster, I hate coming second.",
+   "It's not far. Keep up."
+  ],
+  "drag_heels": [
+   "You're slowing me down on purpose."
+  ],
+  "drag_end": [
+   "First! Get in, you're sitting with me."
+  ],
+  "place_start": [
+   "No, that's a terrible spot. I'm moving you."
+  ],
+  "place_end": [
+   "There. Now I can see you properly."
+  ],
+  "pin_start": [
+   "Stop right there. I want to look at you."
+  ],
+  "pin_mid": [
+   "You blinked, so I win.",
+   "You're cute when you're stuck."
+  ],
+  "pin_wriggle": [
+   "You can't get past me. I've tried to get past me."
+  ],
+  "pin_end": [
+   "Okay, go. I'm giving you a head start."
+  ],
+  "selfie": [
+   "Get in close. I want my horns in it."
+  ],
+  "dance": [
+   "Dance with me. Loser buys the popcorn."
+  ]
+ },
+ "lines": {
+  "jezza_bark_1": "Hey, you! I bet you won't come over here.",
+  "jezza_bark_2": "I saw you looking at the horns.",
+  "jezza_bark_3": "I'm bored. Come and lose at something.",
+  "jezza_bark_4": "You walk too slowly. Walk with me.",
+  "jezza_greet_first": "I'm Jezza. I bet you five Glimmers you want a hug. Do you?",
+  "jezza_greet_again": "You came back! I had a bet on that.",
+  "jezza_reply_a": "Ha! I knew it. I'm never wrong.",
+  "jezza_reply_b": "You're thinking about it. I can tell.",
+  "jezza_reply_c": "No? Then I owe you five. Don't tell anyone.",
+  "jezza_bye": "Come and find me later. I'll be winning something.",
+  "jezza_walkoff": "Hey! I wasn't done!"
+ },
+ "barks": [
+  "jezza_bark_1",
+  "jezza_bark_2",
+  "jezza_bark_3",
+  "jezza_bark_4"
+ ],
+ "greeting": {
+  "first": "jezza_greet_first",
+  "again": "jezza_greet_again",
+  "replies": [
+   {
+    "line": "jezza_reply_a",
+    "anim": "cheer",
+    "mood": "joy"
+   },
+   {
+    "line": "jezza_reply_b",
+    "anim": "giggle",
+    "mood": "happy"
+   },
+   {
+    "line": "jezza_reply_c",
+    "anim": "wave",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "jezza_bye"
+  ],
+  "walkoff": "jezza_walkoff"
+ }
+}

@@ -35,7 +35,7 @@ export function createHeart(ctx, dialogue) {
   function keepsakes(id, warmth) {
     const had = state.get('keepsakes', {}) || {};
     for (const level of levels(id)) {
-      const key = `${id}:${level.at}`;
+      const key = `${personaOf(id)}:${level.at}`;
       if (warmth < level.at || had[key]) continue;
       had[key] = true;
       state.set('keepsakes', { ...had });

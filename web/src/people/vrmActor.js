@@ -275,8 +275,8 @@ export class VrmActor {
   }
 
   /** opts: { url, motion (a mascot GLB with the 13 clips), armDrop, crew (one of several bodies of this file),
-   *  fine (names of meshes only worth drawing close up: shell fur) } */
-  async load(world, { url, motion, armDrop = 0, crew = false, fine = [] }) {
+   *  crown (metres from her soles to the top of her head, if something covers it), fine (names of meshes only worth drawing close up: shell fur) } */
+  async load(world, { url, motion, armDrop = 0, crew = false, fine = [], crown: told = null }) {
     const [{ vrm, pack }, source] = await Promise.all([openVRM(url, crew), motion ? world.load(motion) : null]);
     const known = pack?.known; // an earlier body of the same file has been through all this
     this.vrm = vrm;
@@ -349,6 +349,7 @@ export class VrmActor {
       }
     });
     if (!(crown > floor + 0.3)) crown = top;
+    if (told) crown = floor + told; // under a hat the highest point is the hat's
     if (known) Object.assign(out, known.out);
     if (pack && !known) {
       const bones = {};

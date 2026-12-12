@@ -2,6 +2,8 @@
 // different on every mascot, so the side that shows both faces is too: yaw swings the camera round the pair
 // (radians, positive = towards her left), back pulls it away by about her silhouette, up raises it, pitch
 // tips it.
+import { vrmOf } from '../people/vrmCast.js';
+
 const VIEWS = {
   hug: {
     // her face from her right front; the guest's chin is over her left shoulder (hug.js `aside`)
@@ -22,4 +24,5 @@ const VIEWS = {
 };
 
 const NONE = { yaw: 0, back: 0, up: 0, pitch: 0 };
-export const viewFor = (kind, id) => ({ ...NONE, ...(VIEWS[kind]?.[id] || {}) });
+// (a VRM mascot's are in her entry, people/vrmCast.js `views`)
+export const viewFor = (kind, id) => ({ ...NONE, ...((vrmOf(id) ? vrmOf(id).views[kind] : VIEWS[kind]?.[id]) || {}) });
