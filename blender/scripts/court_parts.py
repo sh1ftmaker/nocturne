@@ -219,11 +219,23 @@ def face_trim(a, b, z0, z1, out, pil=4.0, plinth="marble", cornice="marble", lin
         nk.box((0.5, 0.18, z1 - z0 - 0.35), (x, y, z0), pil_mat, yaw=yaw)
 
 
-def wall_guard(a, b, out, depth, z0, z1):
+def arcade_inset(length, bay):
+    """How far in from each end of a face the first and the last niche surround of blind_arcade(length, bay) begin."""
+    n = max(1, int(round(length / bay)))
+    return max(0.0, length / n * 0.225 - 0.18)
+
+
+def wall_guard(a, b, out, depth, z0, z1, inset=0.0):
     """Collider `depth` m deep along the face a-b on its `out` side (2D unit normal), between heights z0 and z1: whatever
-    a face wears (plinth, pilasters, niche surrounds) is solid to walkers as well as drawn."""
+    a face wears (plinth, pilasters, niche surrounds) is solid to walkers as well as drawn. `inset` keeps the collider that far
+    off both ends (where the surrounds of a blind arcade begin): a collider that reaches past what is drawn is an invisible wall."""
     ox, oy = out
     L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    if inset > 0 and L_ > 2 * inset + 0.3:
+        ux, uy = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
+        a = (a[0] + ux * inset, a[1] + uy * inset)
+        b = (b[0] - ux * inset, b[1] - uy * inset)
+        L_ -= 2 * inset
     mx, my = (a[0] + b[0]) / 2 + ox * depth / 2, (a[1] + b[1]) / 2 + oy * depth / 2
     nk.collider_box(mx, my, L_, depth, math.atan2(b[1] - a[1], b[0] - a[0]), z0=z0, z1=z1)
 
@@ -1126,3 +1138,203 @@ def hedge_run(pts, z, w=0.6, h=0.6):
     nk.add(v, f, HEDGE)
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         nk.collider_box((ax + bx) / 2, (ay + by) / 2, math.hypot(bx - ax, by - ay) + 0.1, w, math.atan2(by - ay, bx - ax), z0=z - 1, z1=z + 1.2)
+
+
+# ================================================================ coplanar faces (A1)
+_ORDER = [0]
+
+
+def track_order():
+    """Number every face as it is added (bucket["o"]), so that resolve_coplanar() knows which of two faces in one plane was
+    laid later: the later one is the detail (carpet, trim, cap), the earlier one is what it lies on."""
+    if getattr(nk.add, "_court_tracked", False):
+        return
+    orig = nk.add
+
+    def add(verts, faces, mat, group=None, smooth=False):
+        before = {id(b): len(b["f"]) for b in nk._buckets.values()}
+        orig(verts, faces, mat, group, smooth)
+        for b in nk._buckets.values():
+            n0 = before.get(id(b), 0)
+            if len(b["f"]) > n0:
+                o = b.setdefault("o", [])
+                o.extend([0] * (n0 - len(o)))
+                for _ in range(len(b["f"]) - n0):
+                    _ORDER[0] += 1
+                    o.append(_ORDER[0])
+    add._court_tracked = True
+    nk.add = add
+
+
+def _clip(poly, a, b, keep_left=True):
+    """Convex polygon (2D) clipped to the left (or right) of the directed line a->b."""
+    out = []
+    sg = 1.0 if keep_left else -1.0
+
+    def side(p):
+        return sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]))
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i + 1) % len(poly)]
+        sp, sq = side(p), side(q)
+        if sp >= 0:
+            out.append(p)
+        if (sp >= 0) != (sq >= 0):
+            t = sp / (sp - sq)
+            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return out
+
+
+def _area(poly):
+    return abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
+                   for i in range(len(poly)))) / 2 if len(poly) > 2 else 0.0
+
+
+def _ccw(poly):
+    s = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))
+    return poly if s >= 0 else poly[::-1]
+
+
+def _is_convex(poly):
+    n, sg = len(poly), 0
+    for i in range(n):
+        a, b, c = poly[i], poly[(i + 1) % n], poly[(i + 2) % n]
+        z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        if abs(z) < 1e-9:
+            continue
+        if sg and (z > 0) != (sg > 0):
+            return False
+        sg = 1 if z > 0 else -1
+    return True
+
+
+def resolve_coplanar(tol=0.0055, min_area=2e-4):
+    """Two faces facing the same way in one plane (within tol) and overlapping fight in the depth buffer wherever both are seen.
+    Of such a pair the later-laid face stays and the earlier loses the area they share (cut away, convex pieces kept). Faces
+    that are tilted, or not convex, are left alone. Returns (pairs found, faces removed, faces cut)."""
+    import collections
+    recs = []
+    for key, b in nk._buckets.items():
+        o = b.get("o") or []
+        V = b["v"]
+        for fi, f in enumerate(b["f"]):
+            if len(f) < 3:
+                continue
+            pts = [V[i] for i in f]
+            nx = ny = nz = 0.0
+            for i in range(len(pts)):
+                p, q = pts[i], pts[(i + 1) % len(pts)]
+                nx += (p.y - q.y) * (p.z + q.z)
+                ny += (p.z - q.z) * (p.x + q.x)
+                nz += (p.x - q.x) * (p.y + q.y)
+            ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if ln < 1e-9:
+                continue
+            n = (nx / ln, ny / ln, nz / ln)
+            ax = max(range(3), key=lambda k: abs(n[k]))
+            if abs(n[ax]) < 0.99995:
+                continue
+            ks = [k for k in range(3) if k != ax]
+            d = sum(p[ax] for p in pts) / len(pts)
+            if max(abs(p[ax] - d) for p in pts) > 1e-4:
+                continue
+            poly = [(p[ks[0]], p[ks[1]]) for p in pts]
+            if not _is_convex(poly):
+                continue
+            recs.append((key, fi, ax, 1 if n[ax] > 0 else -1, d, poly, o[fi] if fi < len(o) else 0))
+    groups = collections.defaultdict(list)
+    for ri, r in enumerate(recs):
+        groups[(r[2], r[3], math.floor(r[4] / tol))].append(ri)
+    loser_of = collections.defaultdict(list)       # record -> records laid later that cover part of it
+    pairs = 0
+    for (ax, sg, bin_), lst in groups.items():
+        cand = lst + groups.get((ax, sg, bin_ + 1), [])
+        grid = collections.defaultdict(list)
+        for ri in cand:
+            xs = [p[0] for p in recs[ri][5]]
+            ys = [p[1] for p in recs[ri][5]]
+            for gx in range(math.floor(min(xs)), math.floor(max(xs)) + 1):
+                for gy in range(math.floor(min(ys)), math.floor(max(ys)) + 1):
+                    grid[(gx, gy)].append(ri)
+        low = set(lst)
+        seen = set()
+        for cl in grid.values():
+            for i in range(len(cl)):
+                for j in range(i + 1, len(cl)):
+                    a, c = cl[i], cl[j]
+                    if (a not in low and c not in low) or (a, c) in seen:
+                        continue
+                    seen.add((a, c))
+                    ra, rc = recs[a], recs[c]
+                    if (ra[0], ra[1]) == (rc[0], rc[1]) or abs(ra[4] - rc[4]) > tol:
+                        continue
+                    if ra[6] == rc[6]:
+                        continue
+                    inter = _ccw(rc[5])
+                    pa = _ccw(ra[5])
+                    for k in range(len(inter)):
+                        pa = _clip(pa, inter[k], inter[(k + 1) % len(inter)])
+                        if not pa:
+                            break
+                    if _area(pa) < min_area:
+                        continue
+                    pairs += 1
+                    early, late = (a, c) if ra[6] < rc[6] else (c, a)
+                    loser_of[early].append(late)
+    removed = cut = 0
+    byface = {(r[0], r[1]): r for r in recs}
+    edits = collections.defaultdict(dict)          # bucket key -> {face index: [pieces] }
+    for ri, lates in loser_of.items():
+        key, fi, ax, sg, d, poly, _o = recs[ri]
+        pieces = [_ccw(poly)]
+        for lt in lates:
+            cutter = _ccw(recs[lt][5])
+            nxt = []
+            for pc in pieces:
+                rest = pc
+                for k in range(len(cutter)):
+                    a_, b_ = cutter[k], cutter[(k + 1) % len(cutter)]
+                    outside = _clip(rest, a_, b_, keep_left=False)
+                    if len(outside) >= 3 and _area(outside) > 1e-6:
+                        nxt.append(outside)
+                    rest = _clip(rest, a_, b_, keep_left=True)
+                    if not rest:
+                        break
+                if not rest or _area(rest) < 1e-9:
+                    pass                      # nothing of it lies inside the cutter: pc survives whole (handled below)
+            # pieces of pc outside the cutter; if pc does not touch the cutter at all the loop above yields pc itself
+            pieces = nxt
+        edits[key][fi] = [p for p in pieces if _area(p) > 1e-5]
+    for key, ed in edits.items():
+        b = nk._buckets[key]
+        V = b["v"]
+        nf, ns = [], []
+        for fi, (f, sm) in enumerate(zip(b["f"], b["s"])):
+            if fi not in ed:
+                nf.append(f)
+                ns.append(sm)
+                continue
+            r = byface[(key, fi)]
+            ax, d = r[2], r[4]
+            ks = [k for k in range(3) if k != ax]
+            if not ed[fi]:
+                removed += 1
+                continue
+            cut += 1
+            flip = False
+            # keep the facing of the original: pieces come out counter-clockwise in (ks[0], ks[1]); the original faced
+            # +axis when its normal was positive, which for ks in cyclic order is counter-clockwise
+            cyc = (ks[0], ks[1]) in ((0, 1), (1, 2), (2, 0))
+            want_ccw = (r[3] > 0) == cyc
+            for pc in ed[fi]:
+                pc = pc if want_ccw else pc[::-1]
+                ids = []
+                for p2 in pc:
+                    v = V[0].copy()
+                    v[ks[0]], v[ks[1]], v[ax] = p2[0], p2[1], d
+                    V.append(v)
+                    ids.append(len(V) - 1)
+                nf.append(ids)
+                ns.append(sm)
+        b["f"], b["s"] = nf, ns
+        b.pop("o", None)
+    return pairs, removed, cut

@@ -119,7 +119,7 @@ PARAMS = {
                 (-33.0, 99.6, "ramp", 1.6, SOUTH), (33.0, 99.6, "ramp", 1.6, SOUTH),
                 (-24.5, 99.6, "ramp", 1.5, SOUTH), (-16.0, 99.6, "ramp", 1.5, SOUTH), (26.0, 99.6, "ramp", 1.5, SOUTH),
                 (37.5, 46.5, "low", 1.5, WEST), (-37.5, 46.5, "low", 1.5, EAST)),
-    "kiosk": (2.7, 51.7),                      # the Marble Kiosk: distance from the west wall, y (on the lower promenade)
+    "kiosk": (3.2, 51.7),                      # the Marble Kiosk: distance from the west wall, y (on the lower promenade)
     "walk_dress": ((14.0, 24.0), (19.0, 28.5)),  # keep walk: |x| of the braziers, of the benches (skipped beside a gazebo)
     # ---- the keep walk and beyond
     "gatehouse": (22.0, 14.0, 6.0, 9.0, 8.5),  # width, height, door width, door height, depth
@@ -185,6 +185,7 @@ SHARDS = ("leaf", "blossom_pink", "cloth_white", "wisteria")     # the old bush(
 WALL = parts.IVORY
 
 nk.begin("court")
+parts.track_order()      # face order, for resolve_coplanar() at the end
 nk.CHUNK = 48.0      # this land is seen whole from its upper tiers: fewer, larger static meshes (draw calls)
 L = parts.legacy()
 V = L.V
@@ -679,7 +680,7 @@ def lower():
                 fo = (1 if fx == xb else -1, 0)
                 fa, fb_ = (fx, out[(sx, k)]), (fx, F1)
                 parts.blind_arcade(fa, fb_, LOW + 0.2, LOW + h - 1.0, fo, bay=3.0, lit="all")
-                parts.wall_guard(fa, fb_, fo, P["face_guard"], LOW - 0.3, LOW + 3.5)
+                parts.wall_guard(fa, fb_, fo, P["face_guard"], LOW - 0.3, LOW + 3.5, inset=parts.arcade_inset(abs(fb_[1] - fa[1]), 3.0) + 0.45)
             FACE_SKIP.append((xa - 0.1, xb + 0.1, F1 - 1, F1 + 1))
             TRIM_SKIP.append((xa, xb, F1 - 1, F1 + 0.3))
             if top > MID + 1.5:
@@ -729,7 +730,7 @@ def stairs():
             n = max(1, round((b[2] - a[2]) / P["rise"]))
             for i in range(n):
                 ya, yb = a[1] + (b[1] - a[1]) * i / n, a[1] + (b[1] - a[1]) * (i + 1) / n
-                zt = a[2] + (b[2] - a[2]) * (i + 1) / n + 0.008
+                zt = a[2] + (b[2] - a[2]) * (i + 1) / n + 0.02
                 hw = (P["carpet"][1] if kind == "grand" else w * 0.4) / 2
                 zr = a[2] + (b[2] - a[2]) * i / n
                 nk.add([(a[0] - hw, ya, zt), (a[0] + hw, ya, zt), (a[0] + hw, yb, zt), (a[0] - hw, yb, zt),
@@ -856,7 +857,7 @@ def carpets():
     def gold(x0, x1, y0, y1, z):
         x0, x1 = sorted((x0, x1))
         y0, y1 = sorted((y0, y1))
-        nk.add([(x0, y0, z + 0.024), (x1, y0, z + 0.024), (x1, y1, z + 0.024), (x0, y1, z + 0.024)], [[0, 1, 2, 3]], parts.GILT)
+        nk.add([(x0, y0, z + 0.04), (x1, y0, z + 0.04), (x1, y1, z + 0.04), (x0, y1, z + 0.04)], [[0, 1, 2, 3]], parts.GILT)
 
     def strip(x0, x1, y0, y1, z, edges="we"):
         x0, x1 = sorted((x0, x1))
@@ -989,8 +990,12 @@ def upper(cap):
     # the throne on the west side, facing the axis
     TH = P["throne"]
     n0 = {k: len(b["v"]) for k, b in nk._buckets.items()}
-    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, skip_kinds=("PATH", "LIGHT"), zmin=0.03,
+    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, skip_kinds=("PATH", "LIGHT", "COLLIDER"), zmin=0.03,
                   skip_mats=SHARDS)
+    # the throne's own collider was one 12.1 x 8.8 m box, 2 m wider each side and 3 m deeper in front than what is drawn (invisible
+    # walls all round it): four boxes that follow the footprint measured from the built mesh (wings, seat, the back row)
+    for bx, by, bw, bd in ((-22.75, 89.9, 1.2, 5.2), (-14.95, 89.9, 1.6, 5.2), (-19.0, 89.2, 3.6, 5.0), (-19.0, 92.1, 12.2, 1.6)):
+        nk.collider_box(bx, by, bw, bd, z0=UP - 1, z1=UP + 5.5)
     vs = [v for k, b in nk._buckets.items() for v in b["v"][n0.get(k, 0):]]
     if vs:
         print("THRONE BBOX", round(min(v.x for v in vs), 1), round(max(v.x for v in vs), 1), round(min(v.y for v in vs), 1),
@@ -1065,7 +1070,7 @@ def rampart():
     parts.blind_arcade((dw / 2 + 1.2, gy), (body, gy), zf, RAMP + gh - 3.4, (0, -1), bay=2.2, lit=True)
     parts.blind_arcade((-body, gy), (body, gy), RAMP + gh - 3.0, RAMP + gh - 0.4, (0, -1), bay=2.0, lit=True)
     for xa_, xb_ in ((-body, -dw / 2 - 1.2), (dw / 2 + 1.2, body)):      # the niche surrounds of the front hang over the walk: solid to the walker
-        parts.wall_guard((xa_, gy), (xb_, gy), (0, -1), P["face_guard"], RAMP - 0.3, RAMP + 3.2)
+        parts.wall_guard((xa_, gy), (xb_, gy), (0, -1), P["face_guard"], RAMP - 0.3, RAMP + 3.2, inset=parts.arcade_inset(abs(xb_ - xa_), 2.2) + 0.45)
     parts.crenels((-body, gy + 0.3), (body, gy + 0.3), RAMP + gh, h=0.9, mat=WALL, thick=0.8, collide=False)
     for x, _ in spaced((-body, 0), (body, 0), 1.9):
         parts.bulb((x, gy + 0.1, RAMP + gh + 1.45), 0.8)
@@ -1144,9 +1149,8 @@ def nooks():
     nk.date_spot("postern_pocket", (px, py, POST), EAST, mascot="valkyrie", name="Postern Pocket", style="bench")
     # ---- THE UNLIT BOX: a dark theatre box over the east side of the steps, looking at the stage and the keep
     a, b, y0, y1 = BX0 + 0.2, BX1 - 0.2, BY0 + 0.2, FE - 0.2
-    parts.balus((a, y0), (b, y0), BOX)
-    parts.balus((b, y0), (b, y1), BOX)
-    parts.balus((a, y0), (a, y1), BOX)
+    # the box's rails along its south, east and west faces are the faces() balustrades (the same line, 5 cm apart: two
+    # rails in one plane z-fought); only the north rail, which has no face under it, is laid here
     if not P["east_tier"]:                      # with the shelf the box is open to it on the north
         st_ = [s_ for s_ in STAIRS if s_["kind"] == "box"][0]
         parts.balus((a, y1), (st_["a"][0] - st_["w"] / 2 - 0.2, y1), BOX)
@@ -1458,11 +1462,11 @@ def lane_defs():
     pts = pts + [(-x, y) for x, y in reversed(pts)]
     out.append(("lane_court_1", pts, LOW, S))
     x0, x1, y0, y1 = P["pool"]
-    ya, yb = y1 + 1.9, y1 + 3.1        # (the benches and lamps stand along y1 + 0.6 .. 1.2)
+    ya, yb = y1 + 1.75, y1 + 2.45      # (the benches and lamps stand along y1 + 0.6 .. 1.2, the quest board and the lectern at y1 + 3.6)
     w = P["water_w"] / 2 + 2.0
     foot = F1 - run(MID - LOW) - 4.4
-    out.append(("lane_court_2", [(-XI + 5, ya), (-w - 4, ya), (-w, foot - 1.0), (w, foot - 1.0), (w + 4, ya), (XI - 5, ya), (XI - 5, yb),
-                                 (w + 4, yb), (w + 0.5, foot - 2.2), (-w - 0.5, foot - 2.2), (-w - 4, yb), (-XI + 5, yb)], LOW, 1.5))
+    out.append(("lane_court_2", [(-XI + 6.6, ya), (-w - 4, ya), (-w, foot - 1.0), (w, foot - 1.0), (w + 4, ya), (XI - 5, ya), (XI - 5, yb),
+                                 (w + 4, yb), (w + 0.5, foot - 2.2), (-w - 0.5, foot - 2.2), (-w - 4, yb), (-XI + 6.6, yb)], LOW, 1.5))
     side = [s for s in STAIRS if s["kind"] == "side"]
     sw = [s for s in side if s["a"][0] < 0][0]
     d1, d2 = diag_flights()
@@ -1654,6 +1658,7 @@ _step(rampart)
 _step(nooks)
 _step(dressing)
 _step(marks)
+print("COPLANAR pairs, faces removed, faces cut:", parts.resolve_coplanar())
 fix_signs()
 print("LOWPOLY bulbs saved", lowpoly_bulbs())
 bulb_marks()
