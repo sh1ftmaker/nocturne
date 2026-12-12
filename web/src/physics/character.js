@@ -208,6 +208,7 @@ export function createCharacter(w, model, characterCollision) {
     held: null,           // the hands that have hold of it (hold())
     steady: false,        // it is kept from falling (brace())
     holding: false,       // it has hold of somebody (worker.js), whom it does not collide with
+    move: null,           // the clip it is playing with its whole body (worker.js playMoves): { clip, k }
     arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
 
@@ -270,6 +271,7 @@ export function createCharacter(w, model, characterCollision) {
     if (!c.inScene) return;
     hold(null);
     c.holding = c.steady = false;
+    c.move = null;
     scene.removeArticulation(articulation);
     scene.removeActor(ground.actor);
     c.inScene = false;
@@ -313,7 +315,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
     c.pushes.length = 0; c.impulses.length = 0;
-    riding = 0; c.arms = null;
+    riding = 0; c.arms = c.move = null;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
   }
@@ -525,7 +527,7 @@ export function createCharacter(w, model, characterCollision) {
     if (!c.held) {
       c.slack = true;
       c.held = [];
-      c.arms = null; c.pushes.length = 0; c.impulses.length = 0;
+      c.arms = c.move = null; c.pushes.length = 0; c.impulses.length = 0;
       slack(true);
       setFilter(ground.group);
       const rest = hd.stand_states[0].pose;

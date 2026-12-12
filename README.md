@@ -37,6 +37,10 @@ LanternTown checkout, reference images and Blender preview renders. The demo doe
   Johnathon Selstad, MIT licence. Its licence and third-party notices are copied into
   `web/assets/glb/lt/`.
 - **Rendering:** [three.js](https://threejs.org), MIT licence (`web/vendor/LICENSE`).
+- **Whole-body moves** (`web/assets/physics/moves_*`): controllers trained on motion capture, retargeted to the
+  park's bodies and cut to length. From the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu),
+  created with funding from NSF EIA-0196217; and from [100STYLE](https://www.ianxmason.com/100style/) by Ian Mason,
+  Sebastian Starke and Taku Komura, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Mascot models:** generated with Tripo from generated reference art, then rigged and skinned in
   Blender by the scripts here.
 - **Animation:** motion from Adobe Mixamo, retargeted and baked into the shipped models. The raw
