@@ -1,0 +1,15 @@
+<!doctype html><style>body{margin:0;background:#888}</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as T from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1800,900);document.body.append(r.domElement);r.autoClear=false;
+const s=new T.Scene();s.background=null;s.add(new T.HemisphereLight(0xffffff,0x888888,2.2));const d=new T.DirectionalLight(0xffffff,2);d.position.set(3,5,6);s.add(d);
+const L=new GLTFLoader();let cur=null;
+window.show=async(n)=>{if(cur)s.remove(cur);cur=(await L.loadAsync('assets/glb/lt/'+n+'.glb')).scene;cur.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('lt:window'))o.material.emissive.set(0x996633)});s.add(cur);
+ const g=new T.GridHelper(20,20,0xff0000,0x555555);r.setScissorTest(false);r.setViewport(0,0,1800,900);r.setClearColor(0xa9b4c4);r.clear();
+ const views=[[0,0,1],[1,0,0],[0,0,-1],[0.75,0.45,1]];
+ views.forEach((v,i)=>{const c=new T.OrthographicCamera(-8,8,20,-1,-100,100);const w=450,h=900;
+  c.left=-7;c.right=7;c.top=20;c.bottom=-1;c.position.set(...v);c.position.multiplyScalar(20);c.lookAt(0,0,0);if(i<3){c.position.y=0;}c.updateProjectionMatrix();
+  const gr=new T.GridHelper(40,40,0xff2222,0x444466);gr.rotation.x=Math.PI/2;if(i==1)gr.rotation.set(0,0,Math.PI/2);gr.position.set(-v[0]*8,0,-v[2]*8);if(i<3)s.add(gr);
+  r.setViewport(i*450,0,450,900);r.setScissor(i*450,0,450,900);r.setScissorTest(true);r.render(s,c);s.remove(gr)});return 1};
+window.ok=1;
+</script>

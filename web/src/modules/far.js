@@ -20,6 +20,7 @@
 // A land without a current far file is left exactly as it was (core/world.js decides that while loading, and
 // warns once); the far GLBs themselves are loaded there too, so nothing here can fail half way.
 import * as THREE from 'three';
+import { inHouse } from '../gen/place.js';
 import { IN2, OUT2, OUT3, IN3, lodVariant, lodVariantOf } from '../core/lod.js';
 
 const baseName = (n) => String(n || '').replace(/[._]\d{3}$/, '');
@@ -103,7 +104,7 @@ class Bucket {
    * color: one colour for the whole mesh, or null = its COLOR_0 x gain. rme: [rough, metal, emissive share of
    * the colour], or null = its _RME, or 'glow' = the colour IS light (may be brighter than 1).
    */
-  add(mesh, color, rme, gain = 1) {
+  add(mesh, color, rme, gain = 1, without = null) {
     const g = mesh.geometry, mw = mesh.matrixWorld;
     const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, R = g.attributes._rme;
     const v = new THREE.Vector3();
@@ -126,7 +127,10 @@ class Bucket {
       }
     }
     const I = g.index;
-    if (I) for (let i = 0; i < I.count; i++) this.idx.push(base + I.getX(i));
+    if (without) { // leave out triangles that stand where something else is drawn now (gen/place.js)
+      const n = I ? I.count : P.count, at = (i) => base + (I ? I.getX(i) : i), q = this.pos;
+      for (let i = 0; i < n; i += 3) { const a = at(i), b = at(i + 1), c = at(i + 2); if (!without((q[a * 3] + q[b * 3] + q[c * 3]) / 3, (q[a * 3 + 1] + q[b * 3 + 1] + q[c * 3 + 1]) / 3, (q[a * 3 + 2] + q[b * 3 + 2] + q[c * 3 + 2]) / 3)) this.idx.push(a, b, c); }
+    } else if (I) for (let i = 0; i < I.count; i++) this.idx.push(base + I.getX(i));
     else for (let i = 0; i < P.count; i++) this.idx.push(base + i);
     this.count += P.count;
   }
@@ -190,8 +194,8 @@ function buildZone(ctx, zone, gltf, waterBase, holder) {
     node.traverse((o) => {
       if (!o.isMesh) return;
       const name = baseName(o.material.name);
-      if (name === 'far:solid') solid.add(o, null, null);
-      else if (name === 'far:light') solid.add(o, null, 'glow', o.material.userData?.gain || 8);
+      if (name === 'far:solid') solid.add(o, null, null, 1, inHouse);
+      else if (name === 'far:light') solid.add(o, null, 'glow', o.material.userData?.gain || 8, inHouse);
       else {
         const d = describe(ctx, o.material, cache);
         if (d.bucket === 'solid') solid.add(o, d.color, d.rme);
