@@ -152,7 +152,9 @@ function inject(shader, mode, zone) {
     .replace('void main() {', `void main() {
 	float nkLd = length( vNkLodV );
 	float nkLn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
-	${tests.join('\n\t')}`);
+	#if ! defined( NK_CUT ) || ( NK_CUT & 4 ) == 0
+	${tests.join('\n\t')}
+	#endif`);
 }
 
 // a material id from three's own counter, so the renderer never takes a variant for its base

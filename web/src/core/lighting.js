@@ -16,6 +16,7 @@
 // material's own onBeforeCompile, so modules do not need to know about it.
 import * as THREE from 'three';
 import { each } from './slices.js';
+import { isTouch } from './touch.js';
 
 export const MOON_DIR = new THREE.Vector3(0.34, 0.46, -0.82).normalize();
 
@@ -28,6 +29,15 @@ const DYNAMIC = 4;
 const UNIT = 62;
 // the brightest lights of a cell get the full BRDF (highlights); the rest are diffuse only
 const SPECULAR = 4;
+// What a phone leaves out; a sum of: 1 = highlights of all but the brightest lamp of a cell, 2 = three of the four looks
+// for a roof overhead. The rest is for measuring (core/bench.js): 4 = the distance dissolve (core/lod.js), 8 = reflections
+// of the sky, 16 = the moon's shadow, 32 = the lamps. 64 = the moon's shadow from 4 looks at its map instead of 16 (an edge
+// one texel wide). A material's define NK_CUT goes before it.
+export const CUT = isTouch() ? 67 : 0;
+const SOFT = /uv -= f \* texelSize;\s*shadow = \([\s\S]*?\) \* \( 1\.0 \/ 9\.0 \);/;
+const FOUR = `uv -= f * texelSize;
+			shadow = mix( mix( texture2DCompare( shadowMap, uv, shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( dx, 0.0 ), shadowCoord.z ), f.x ),
+				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ), f.x ), f.y );`;
 
 const uniforms = {
   uNkCells: { value: null },
@@ -60,6 +70,9 @@ const uniforms = {
 };
 
 const PARS = /* glsl */`
+#ifndef NK_CUT
+#define NK_CUT ${CUT}
+#endif
 uniform sampler2D uNkCells;
 uniform sampler2D uNkList;
 uniform sampler2D uNkAmb;
@@ -120,9 +133,13 @@ const BODY = /* glsl */`
     vec2 nkTU = ( nkP.xz + nkN.xz * 0.75 - uNkGrid.xy ) / vec2( ${GRID.w * GRID.cell}.0, ${GRID.h * GRID.cell}.0 );
     nkTU.y = 1.0 - nkTU.y;
     const vec2 nkTS = vec2( 0.55 / ${GRID.w * GRID.cell}.0, 0.55 / ${GRID.h * GRID.cell}.0 );
+    nkRoof = texture2D( uNkTop, nkTU ).r;
+    #if ( NK_CUT & 2 ) != 0
+    nkOc = 4.0 * smoothstep( 0.7, 2.8, nkRoof - nkP.y );
+    #else
     nkOc = smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + nkTS ).r - nkP.y ) + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU - nkTS ).r - nkP.y )
       + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + vec2( nkTS.x, - nkTS.y ) ).r - nkP.y ) + smoothstep( 0.7, 2.8, texture2D( uNkTop, nkTU + vec2( - nkTS.x, nkTS.y ) ).r - nkP.y );
-    nkRoof = texture2D( uNkTop, nkTU ).r;
+    #endif
   }
   // lamps have no shadows, but a lamp that stands ABOVE the deck or roof a surface lies under does not reach it
   // (a ride's lights on its platform must not paint the rock beneath it)
@@ -163,6 +180,7 @@ const BODY = /* glsl */`
     float nkRough = material.roughness;
     material.roughness = max( material.roughness, 0.16 );
   #endif
+  #if ( NK_CUT & 32 ) == 0
   if ( nkC.x >= 0 && nkC.y >= 0 && nkC.x < ${GRID.w} && nkC.y < ${GRID.h} ) {
     vec4 nkCell = texelFetch( uNkCells, nkC, 0 );
     int nkFirst = int( nkCell.r );
@@ -177,10 +195,11 @@ const BODY = /* glsl */`
         vec3 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 ).rgb;
         nkL.direction = nkD * inversesqrt( nkD2 );
         nkL.color = nkB * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );
-        if ( i < ${SPECULAR} ) { NK_APPLY } else { NK_DIFFUSE }
+        if ( i < ( ( NK_CUT & 1 ) != 0 ? 1 : ${SPECULAR} ) ) { NK_APPLY } else { NK_DIFFUSE }
       }
     }
   }
+  #endif
   for ( int i = 0; i < ${DYNAMIC}; i ++ ) {
     NK_SHADE( uNkDynPos[ i ], uNkDynCol[ i ] )
   }
@@ -296,7 +315,12 @@ function installHook() {
     if (user) user.call(material, shader, renderer);
     const fs = shader.fragmentShader;
     if (typeof fs !== 'string' || !fs.includes('#include <lights_fragment_begin>') || fs.includes('uNkCells')) return;
-    shader.fragmentShader = fs
+    const cut = material.defines?.NK_CUT ?? CUT; // (measuring: three's own parts go out of the text)
+    let lit = fs;
+    if (cut & 8) lit = lit.replace('#include <lights_fragment_maps>', '');
+    if (cut & 16) lit = lit.replace('#include <lights_fragment_begin>', '#undef USE_SHADOWMAP\n#include <lights_fragment_begin>');
+    if (cut & 64) lit = lit.replace('#include <shadowmap_pars_fragment>', () => THREE.ShaderChunk.shadowmap_pars_fragment.replace(SOFT, FOUR));
+    shader.fragmentShader = lit
       .replace('#include <common>', `#include <common>\n${PARS}${extras.pars}`)
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n${BODY}${extras.body}`)
       // nothing leaves a material brighter than the half-float target and the bloom can carry
