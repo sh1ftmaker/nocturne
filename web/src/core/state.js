@@ -1,12 +1,13 @@
 // Persistent state (one JSON blob in localStorage) plus the wallet, inventory and passport.
 import { recast } from '../people/recast.js';
-const KEY = 'nocturne.save.v1';
+// The afterglow edition lives in a folder of the same site: it keeps a save of its own and starts from the park's.
+const HERE = /\/afterglow\//.test(location.pathname), PARK = 'nocturne.save.v1', KEY = HERE ? `${PARK}.afterglow` : PARK;
 const START_BALANCE = 120;
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
 
 export function createState() {
   let data = {};
-  try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { data = {}; }
+  try { data = JSON.parse(localStorage.getItem(KEY) || (HERE && localStorage.getItem(PARK)) || 'null') || {}; } catch { data = {}; }
   let timer = 0;
   let dead = false;
   const flush = () => {
@@ -23,7 +24,7 @@ export function createState() {
       else data[key] = copy(value);
       if (!timer) timer = setTimeout(flush, 250);
     },
-    reset() { dead = true; data = {}; try { localStorage.removeItem(KEY); } catch { /* private mode */ } },
+    reset() { dead = true; data = {}; try { if (HERE) localStorage.setItem(KEY, '{}'); else localStorage.removeItem(KEY); } catch { /* private mode */ } },
     flush,
   };
 }

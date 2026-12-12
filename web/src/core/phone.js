@@ -23,10 +23,11 @@ import { each, inSlices } from './slices.js';
 
 export const PHONE = isTouch(); // as the page opened: a laptop's touch screen used later changes nothing here
 
+const HERE = /\/afterglow\//.test(location.pathname) ? '.afterglow' : ''; // (core/state.js)
 const ALIVE = 'nk.alive', STEP = 'nk.care', UNTIL = 'nk.careUntil';
 const store = {
-  get(k) { try { return +localStorage.getItem(k) || 0; } catch { return 0; } },
-  set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* private mode */ } },
+  get(k) { try { return +localStorage.getItem(k + HERE) || 0; } catch { return 0; } },
+  set(k, v) { try { if (v) localStorage.setItem(k + HERE, v); else localStorage.removeItem(k + HERE); } catch { /* private mode */ } },
 };
 const HALF_HOUR = 18e5;
 const step = () => (store.get(UNTIL) > Date.now() ? Math.min(2, store.get(STEP)) : 0);
