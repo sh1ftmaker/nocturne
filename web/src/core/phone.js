@@ -151,6 +151,19 @@ if (PHONE) {
 const STATIC_ROOT = /^(zone_|buildings$|far_lands$)/;
 const KEEP = /water|foam|waterfall/i;
 
+// A skinned mesh whose geometry has let go of its arrays (and a later clone of it) keeps the sphere it had: the stock method would read them.
+if (PHONE) {
+  const own = THREE.SkinnedMesh.prototype.computeBoundingSphere;
+  THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
+    const g = this.geometry;
+    if (g.attributes.position && !g.attributes.position.array && g.boundingSphere) {
+      this.boundingSphere = (this.boundingSphere || new THREE.Sphere()).copy(g.boundingSphere);
+      return;
+    }
+    own.call(this);
+  };
+}
+
 /** Lets go of the vertex arrays of everything the card has taken. Returns the bytes freed. */
 function freeVertices({ scene }, ready) {
   if (!uploaded.size) return 0;
