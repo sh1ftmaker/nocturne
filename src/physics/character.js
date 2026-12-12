@@ -22,6 +22,10 @@ const GROUND_JUMP = 1.5, LIFT = 5;
 // Held (the guest in a mascot's arms or dragged by the hand): next to no weight, slack joints, air that slows what flaps.
 const HELD = { weight: 0.1, air: 0.9, stiff: 0.03, damp: 0.12 };
 
+// Steady (a mascot who has hold of the guest): past a lean of `slack` (rad) something sets her pelvis and torso upright
+// again, and her weight is taken once her hips come below `low` of their standing height. Her legs do the rest.
+const STEADY = { slack: 0.14, spring: 900, damp: 60, low: 0.9, lift: 160, liftDamp: 18 };
+
 const ARM_EASE = CONTROL_DT / 0.3; // per control step
 
 export function createWorld(PhysX) {
@@ -202,6 +206,7 @@ export function createCharacter(w, model, characterCollision) {
     fresh: true,          // no previous pose to interpolate from
     groundTo: 0,          // the height the ground is on its way to
     held: null,           // the hands that have hold of it (hold())
+    steady: false,        // it is kept from falling (brace())
     holding: false,       // it has hold of somebody (worker.js), whom it does not collide with
     arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
@@ -264,7 +269,7 @@ export function createCharacter(w, model, characterCollision) {
   function removeFromScene() {
     if (!c.inScene) return;
     hold(null);
-    c.holding = false;
+    c.holding = c.steady = false;
     scene.removeArticulation(articulation);
     scene.removeActor(ground.actor);
     c.inScene = false;
@@ -553,6 +558,27 @@ export function createCharacter(w, model, characterCollision) {
     }
   }
 
+  // One substep of being kept on its feet (STEADY).
+  const trunk = [links[0], links[1]];
+  function brace() {
+    for (const link of trunk) {
+      const q = link.getGlobalPose().get_q();
+      const x = q.get_x(), y = q.get_y(), z = q.get_z(), s = q.get_w();
+      // which way its own up points, and the turn that takes that back to the vertical
+      const ux = 2 * (x * z + s * y), uy = 2 * (y * z - s * x), uz = 1 - 2 * (x * x + y * y);
+      const lean = Math.atan2(Math.hypot(ux, uy), uz);
+      if (lean < STEADY.slack) continue;
+      const n = Math.hypot(ux, uy) || 1, v = link.getAngularVelocity();
+      const t = STEADY.spring * Math.min(0.8, lean - STEADY.slack), d = STEADY.damp * Math.min(1, (lean - STEADY.slack) * 8);
+      link.addTorque(setVec(w.tmp.v, (uy / n) * t - v.get_x() * d, (-ux / n) * t - v.get_y() * d, 0), E.F_FORCE, true);
+    }
+    const sag = STEADY.low * hd.stand_z - (links[0].getGlobalPose().get_p().get_z() - ground.h);
+    if (sag <= 0) return;
+    const vz = links[0].getLinearVelocity().get_z() - riding;
+    const a = Math.max(0, Math.min(16, sag * STEADY.lift - vz * STEADY.liftDamp));
+    for (const link of links) link.addForce(setVec(w.tmp.v, 0, 0, a * link.getMass()), E.F_FORCE, true);
+  }
+
   // External forces for one substep; pushes last whole control steps.
   function applyForces() {
     for (const p of c.pushes) p.link.addForce(setVec(w.tmp.v, p.f[0], p.f[1], p.f[2]), E.F_FORCE, true);
@@ -589,6 +615,6 @@ export function createCharacter(w, model, characterCollision) {
 
   return Object.assign(c, {
     linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
-    buildObservation, applyActions, shove, hold, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+    buildObservation, applyActions, shove, hold, brace, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }

@@ -181,6 +181,8 @@ export async function createPhysics(opts = {}) {
     hold(id, points, by = [], firm = false) {
       if (alive.has(id)) op({ op: 'hold', id, by, firm, points: points && points.map((h) => ({ link: h.link, k: h.k, p: [h.p[0], -h.p[2], h.p[1]], q: h.q && [h.q[0], -h.q[2], h.q[1], h.q[3]] })) });
     },
+    /** Kept on its feet, whatever runs into it (a mascot who has hold of the guest). */
+    steady(id, on) { if (alive.has(id)) op({ op: 'steady', id, on }); },
     arms(id, to, sides = 3) { if (alive.has(id)) op({ op: 'arms', id, to: to ? to.slice() : null, sides }); },
     command(id, { speed = 0, yaw = 0 } = {}) {
       const k = kinds[alive.get(id)];

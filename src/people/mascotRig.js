@@ -253,7 +253,7 @@ export class MascotRig {
       drop = Math.min(n.crouch + n.kneel * leg * 0.5, leg * 0.62);
       const shin = _b.distanceTo(feet[0]);
       // both knees: the thighs stay upright, so she comes down by her shins, less the knee she kneels on
-      if (n.knees > 0.005) drop = Math.max(drop, n.knees * (shin + (feet[0].y - root.position.y) - 0.1));
+      if (n.knees > 0.005) drop = Math.max(drop, n.knees * (shin + Math.min(0.2, feet[0].y - root.position.y) - 0.1));
       this.drop = drop;
       // kneeling: the right foot slides back and that knee goes to the ground
       feet.forEach((p, i) => { if (this.legs[i].sign < 0) p.addScaledVector(_fwd, -leg * 0.55 * n.kneel).y += 0.08 * n.kneel; else p.addScaledVector(_fwd, leg * 0.2 * n.kneel); });

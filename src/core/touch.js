@@ -21,7 +21,7 @@ export const isTouch = () => on;
 
 /** The control list on a touch screen (core/ui.js shows it at the start, core/pause.js on the sheet). */
 export const TOUCH_KEYS = [
-  ['Stick', 'walk, push far to run'], ['Anywhere else', 'drag to look, tap to use'], ['Nod / shake with it', 'yes, hold me / no, let go'], ['☰', 'pause, map, journal'],
+  ['Stick', 'walk, push far to run'], ['Anywhere else', 'drag to look'], ['Tap', 'use, or be friendly to her'], ['Nod the view', 'yes please, hold me'], ['Shake it', 'no, let go'], ['☰', 'pause, map, journal'],
 ];
 
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

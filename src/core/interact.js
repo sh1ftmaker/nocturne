@@ -1,15 +1,10 @@
 // The one action: E, a left click while the mouse is captured, or a tap on a touch screen (core/touch.js).
 // What it does depends on what is there:
 //   on a ride          the ride's own action (grab the ring, skip the room, ...)
-//   a mascot           looked at, holding you, talking to you, or within reach: a gesture chosen by distance
-//                      (gestureFor below)
+//   a mascot           looked at, holding you, talking to you, or within reach: a yes, or a hello ('tap', talk/gestures.js)
 //   a shop, ride, game, show seat, stamp lectern or photo spot within reach: use it
 //   nothing            reach out (the guest's arm goes out; she reacts if she is close)
 // While something usable is in reach a small ring shows at the middle of the view (ui.setPrompt).
-
-const REACH = 1.6;  // m: closer than this the action is a touch
-const HAND = 3.0;   // m: closer than this it is an offered hand
-const NOTICE = 9;   // m: a mascot further away than this is not who the action is for
 
 export function createInteract({ ui, player, audio, isActive, game, canvas }) {
   const items = new Set();
@@ -64,69 +59,22 @@ export function createInteract({ ui, player, audio, isActive, game, canvas }) {
 
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-  /** The mascot the action is for, if any: { m, d, looked }. */
-  function mascotTarget() {
-    const mascots = game.mascots;
-    const g = game.together?.gestures;
-    if (!mascots || !g) return null;
-    const p = player.position;
-    const at = (id, looked) => {
-      const m = id && mascots.get(id);
-      if (!m || !m.root?.visible) return null;
-      const d = flat(m.pos, p);
-      return d < NOTICE ? { m, d, looked } : null;
-    };
-    const gaze = g.gaze;
-    const seen = gaze.id && gaze.seconds > 0.15 ? at(gaze.id, true) : null;
-    if (seen) return seen;
-    const held = game.holds?.active;
-    if (held) return at(held.id, false);
-    const talking = at(game.talk?.active, false);
-    if (talking) return talking;
-    // otherwise the nearest one within 3 m, or one the guest is facing (within about 25 degrees)
-    let best = null;
-    const f = player.forward();
-    for (const m of mascots.list?.() || []) {
-      if (!m.root?.visible || Math.abs(m.pos.y - p.y) > 3) continue;
-      const d = flat(m.pos, p);
-      const facing = d > 0.1 ? ((m.pos.x - p.x) * f.x + (m.pos.z - p.z) * f.z) / d : 1;
-      if ((d < HAND || (d < NOTICE && facing > 0.9)) && (!best || d < best.d)) best = { m, d, looked: d >= HAND };
-    }
-    return best;
-  }
-
-  /**
-   * One gesture. In a hold it is a wave (a yes to her question, and it wakes her on the smush bench, where
-   * a touch would not). Otherwise by distance:
-   *   within 1.6 m           touch (reach out to her)
-   *   within 3 m             offer a hand
-   *   further, she has asked something and waits    bow (a polite yes)
-   *   further, otherwise     wave
-   */
-  function gestureFor({ d }) {
-    if (game.holds?.active) return 'wave';
-    if (d < REACH) return 'touch';
-    if (d < HAND) return 'offer';
-    return game.together?.gestures.waiting ? 'bow' : 'wave';
-  }
-
   /** The action. how: 'key', 'click' or 'tap'. Returns what it did, for tests. */
   function act(how = 'key') {
     if (!isActive() || ui.isModalOpen() || game.photo?.active) return null;
     if (game.rides?.active) { game.rides.action(); return 'ride'; }
     const g = game.together?.gestures;
-    const her = mascotTarget();
+    const her = g?.target();
     refresh();
     // a mascot looked at wins over a stall behind her; a stall in reach wins over one only standing near or further off
     let stall = Infinity;
     if (current) { try { stall = flat(resolve(current.pos), player.position); } catch { /* keep Infinity */ } }
     if (her && (!current || game.holds?.active || (her.looked && her.d <= stall + 1))) {
-      const verb = gestureFor(her);
-      g?.verb(verb, how);
-      return verb;
+      g.verb('tap', how);
+      return 'tap';
     }
     if (use()) return 'use';
-    if (g?.verb('touch', how)) return 'touch';
+    if (g?.verb('tap', how)) return 'tap';
     return null;
   }
 

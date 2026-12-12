@@ -29,7 +29,7 @@ const DEFAULTS = {
   // what she does on her own initiative, and how close you have to be first (heart.tier), as in director.js
   holds: [['hug', 0], ['place', 0], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 1]],
   // what she does about it: walkedOff, ignored, jealous, wave, offer, touch
-  react: { walkedOff: 'hug', ignored: 'hug', touch: 'hug', offer: 'drag', stage: 'place' },
+  react: { walkedOff: 'hug', ignored: 'hug', stage: 'place' },
   takes: ['view', 'nook'], // where a carry ends: a viewpoint, a quiet corner nobody is using
   eager: 5,         // seconds of the guest's company before she has ideas of her own
   fine: [],         // names of meshes drawn only close up (shell fur)
@@ -67,7 +67,7 @@ const ERZA = {
   temper: { bold: 0.9, shy: 0.25, playful: 0.45 },
   hug: 'lift', grip: 'shoulder', hurry: 3.4,
   holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
-  react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
+  react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
   rides: ['coaster', 'swingship', 'carousel'],
   // her armour is painted on; the one without a number is her head
   cloth: { 'tripo_mat_01a25232.002': { steel: 0.85 }, 'tripo_mat_01a25232.003': { steel: 0.85 }, tripo_mat_01a25232: { nap: 0.32, face: 0.9 } },
@@ -80,7 +80,7 @@ const ALL = [
     temper: { bold: 0.35, shy: 0.75, playful: 0.6 },
     hug: 'kneel', grip: 'bridal', hurry: 2.4,
     holds: [['hug', 0], ['selfie', 0], ['place', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
-    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', touch: 'hug', wave: 'hug', offer: 'drag' },
+    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug' },
     rides: ['carousel', 'ferris', 'boat'],
     cloth: { tripo_mat_01a253aa: { nap: 0.4, face: 0.7 }, 'tripo_mat_01a253aa.001': { nap: 0.4, face: 0.7 } }, // her head
   }),
@@ -96,7 +96,7 @@ const ALL = [
     hug: 'lift', grip: 'bridal', hurry: 3.2,
     // (not drag: her hair streams over the guest; not dance: her knees go through theirs)
     holds: [['hug', 0], ['carry', 0], ['grouphug', 0], ['groupcarry', 0], ['hands', 0], ['selfie', 0]],
-    react: { walkedOff: null, ignored: 'hug', touch: 'hug', wave: 'hug', offer: 'hands' },
+    react: { walkedOff: null, ignored: 'hug' },
     rides: ['coaster'],
   }),
 
@@ -110,7 +110,7 @@ const ALL = [
     temper: { bold: 0.8, shy: 0.2, playful: 1 },
     hug: 'stand', grip: 'bridal', hurry: 2.4,
     holds: [['hug', 0], ['selfie', 0], ['place', 0], ['pin', 0], ['block', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
-    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', wave: 'hug', offer: 'drag', touch: 'hug', leaving: 'block' },
+    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', leaving: 'block' },
   }),
   // The blonde knight with the red bows: Solina's place at the Court.
   vrm({
@@ -121,7 +121,7 @@ const ALL = [
     hug: 'lift', grip: 'bridal', hurry: 4,
     views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } }, // the ponytail hangs on her left
     holds: [['hug', 0], ['carry', 0], ['place', 0], ['pin', 0], ['selfie', 0], ['drag', 1], ['dance', 1]],
-    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', wave: 'hug', offer: 'carry', touch: 'hug' },
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
   }),
   // Horns and a crown of her own making: bets on everything.
   vrm({
@@ -130,7 +130,7 @@ const ALL = [
     temper: { bold: 1, shy: 0.2, playful: 0.9 }, eager: 3.5,
     hug: 'lift', grip: 'shoulder', hurry: 3.6,
     holds: [['hug', 0], ['pin', 0], ['place', 0], ['carry', 0], ['drag', 1], ['selfie', 1], ['dance', 2]],
-    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
     rides: ['swingship', 'coaster', 'ferris'],
   }),
   // Silver hair, black hat, red tie.
@@ -141,7 +141,7 @@ const ALL = [
     hug: 'stand', grip: 'bridal', hurry: 2.8,
     views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } },
     holds: [['pin', 0], ['place', 0], ['hug', 1], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 2]],
-    react: { walkedOff: null, ignored: 'place', jealous: 'pin', touch: 'hug', offer: 'drag' },
+    react: { walkedOff: null, ignored: 'place', jealous: 'pin' },
     rides: ['ferris', 'boat', 'carousel'],
   }),
   // Brown hair, red poncho.
@@ -151,7 +151,7 @@ const ALL = [
     temper: { bold: 0.6, shy: 0.1, playful: 0.75 }, eager: 6,
     hug: 'stand', grip: 'shoulder', hurry: 2.1,
     holds: [['hug', 0], ['pin', 0], ['place', 0], ['selfie', 0], ['drag', 1], ['carry', 1], ['dance', 1]],
-    react: { walkedOff: null, ignored: 'pin', jealous: 'hug', touch: 'hug', wave: 'hug', offer: 'hug' },
+    react: { walkedOff: null, ignored: 'pin', jealous: 'hug' },
     rides: ['boat', 'ferris', 'carousel'],
   }),
   // Crown, fur and a cape to the floor. There was no vote.
@@ -162,7 +162,7 @@ const ALL = [
     temper: { bold: 0.95, shy: 0.3, playful: 0.85 }, eager: 4,
     hug: 'lift', grip: 'bridal', hurry: 2.5,
     holds: [['place', 0], ['pin', 0], ['hug', 0], ['selfie', 0], ['carry', 1], ['drag', 1], ['dance', 1]],
-    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', wave: 'hug', offer: 'drag' },
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
     rides: ['carousel', 'ferris', 'swingship'],
   }),
 ];

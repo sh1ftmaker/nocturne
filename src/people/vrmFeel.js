@@ -74,12 +74,9 @@ export function createFeel(ctx, m, def) {
 
   /** The guest did something with their body at her; she answers with her face (and her head for a yes or a no). */
   function verb(name) {
-    if (name === 'nod') { actor.nod(); react([['happy', 1.8]]); }
+    if (name === 'nod') { actor.nod(); react([['noticed', 0.3], ['joy', 2], ['happy', 1.6]]); }
     else if (name === 'shake') react(shy > 0.5 ? [['surprised', 0.5], ['sad', 1.6], ['smile', 1]] : [['surprised', 0.4], ['pout', 1.8], ['smug', 1]]);
-    else if (name === 'wave') react([['noticed', 0.35], ['happy', 2]]);
-    else if (name === 'bow') react([['noticed', 0.4], [bold > 0.6 ? 'smug' : 'tender', 2]]);
-    else if (name === 'offer') react([['noticed', 0.4], [shy > 0.5 ? 'flustered' : 'smug', 1.2], ['happy', 1.5]]);
-    else if (name === 'touch') react(shy > 0.5 ? [['surprised', 0.4], ['shy', 1.6], ['happy', 1.2]] : [['noticed', 0.3], ['tender', 2]]);
+    else if (name === 'tap') react(shy > 0.5 ? [['surprised', 0.4], ['shy', 1.4], ['happy', 1.4]] : [['noticed', 0.35], ['happy', 2]]);
   }
 
   /** Other things that happen to her, called by people/wanderer.js: left, ignored, teased. */
