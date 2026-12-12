@@ -65,7 +65,7 @@ The action, in order:
 
 | The guest does | On a touch screen | It means |
 |---|---|---|
-| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks) | yes |
+| Nod: mouse down then up, quickly (or Y) | right thumb flicks down-up (one stroke or two flicks) | yes; with no question open, an invitation (below) |
 | Shake: mouse left, right, left, quickly (or N) | right thumb flicks left-right-left | no |
 | Step towards her | stick towards her | yes |
 | Step back | stick back | no |
@@ -86,8 +86,17 @@ ends it as it does with the six, and one of them alone may come after you (a cre
 
 A crew takes one no for all of them: whoever it was given to, all give the guest room (about 3 m) and none of them
 starts a hold for 75 seconds. A step back from the ring or walking off from it is a no even when nothing was asked.
-For a crew only, a shake during a hold is a no as well: they let go as soon as they decently can. Walking hand
-in hand, so is pulling back (S twice).
+Walking hand in hand with them, pulling back (S twice) is a no as well.
+
+**A nod at a mascot is an invitation** (`holds/director.js` `invitation`): the one talking to the guest, or the one they
+face within 9 m, hugs them, carries them off or takes them by the hand, at random and never the same twice running. It
+needs no warmth and no waiting. Nodding to a question of hers is a yes first; she then does the same, if the last hold was
+over 22 s ago, and carries on talking. An evening out or a thing she has offered to do stays just that.
+
+**A shake of the head ends any hold** (`h.no`): she says `let_go`, puts the guest on their feet, and starts nothing for 75
+seconds unless asked (a nod, a wave, a hand, a touch). Modes marked `lets` (hug, carry, drag, hands and the crew's) watch
+`h.no` and end their own way; the others are cut short and end in the engine's `letGo()`. Modes marked `asks` (block,
+evening), and any open question, take the shake as an answer. In a hold a slower, sloppier shake will do.
 
 Standing within about 3 m of her, or looking at her for a second or two within 6 m, starts a conversation.
 
@@ -95,7 +104,7 @@ Standing within about 3 m of her, or looking at her for a second or two within 6
 
 `ctx.holds.start(kind, id, opts)` resolves to `{ ok, kind, id, ... }`. A mode is `{ kind, warmth, styles,
 can?, run(h) }`; `run` is an async script on game time (it stops while the pause sheet is open). Movement
-keys are "struggling": she reacts, they never free the guest except where a mode says so. On a touch screen the
+keys are "struggling": she reacts, they never free the guest except where a mode says so; a shake of the head does. On a touch screen the
 stick presses W A S D while a hold has the guest, so wiggling it is struggling and pulling it back is a step back.
 
 | Kind | Who | Ends when |

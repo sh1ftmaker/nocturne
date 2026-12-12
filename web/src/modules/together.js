@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { CAST, loadDialogue } from '../people/data.js';
 import { webURL } from '../people/util.js';
 import { recastDates, recastMoments } from '../people/recast.js';
+import { postOf } from '../people/vrmCast.js';
 import { createCaption } from '../talk/caption.js';
 import { createVoices } from '../talk/voices.js';
 import { createGestures } from '../talk/gestures.js';
@@ -33,11 +34,14 @@ export default {
   id: 'together',
 
   async init(ctx) {
-    const [dialogue, lines, dates] = await Promise.all([
+    const [dialogue, lines, dates, letGo] = await Promise.all([
       loadDialogue(),
       fetch(webURL('data/moments.json'), { cache: 'no-cache' }).then((r) => r.json()).then(recastMoments),
       fetch(webURL('data/dates.json'), { cache: 'no-cache' }).then((r) => r.json()).then(recastDates),
+      // what the six say when a shake of the head makes them let go (the VRM mascots have theirs in data/vrm)
+      fetch(webURL('data/let_go.json'), { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})),
     ]);
+    for (const [id, said] of Object.entries(letGo)) if (lines[id] && !lines[id].let_go && !postOf(id)) lines[id].let_go = said;
     const voices = createVoices(ctx);
     ctx.voices = voices;
     const caption = createCaption({ root: ctx.ui.root, camera: ctx.camera, voices });

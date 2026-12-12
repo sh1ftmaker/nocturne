@@ -1,0 +1,26 @@
+{
+ "knight": [
+  "Sorry. I'm letting go.",
+  "Of course. I'll step back."
+ ],
+ "roxy": [
+  "Okay, okay. You're free.",
+  "Sure. Come back when you miss me."
+ ],
+ "witch": [
+  "All right, petal. Off you go.",
+  "Fine. I'm letting go."
+ ],
+ "pirate": [
+  "Aw. Okay, I'm letting go.",
+  "All right, you can walk by yourself."
+ ],
+ "princess": [
+  "Fine. I'm letting go now.",
+  "Okay. You can have your arms back."
+ ],
+ "valkyrie": [
+  "Okay. I've put you down.",
+  "All right. I'm stepping back."
+ ]
+}

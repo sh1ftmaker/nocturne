@@ -55,6 +55,10 @@
    "Done! That was a really good one.",
    "You've got a dent from my buckle. Sorry!"
   ],
+  "let_go": [
+   "Sorry! I got carried away.",
+   "Okay! You're rescued from me."
+  ],
   "carry_start": [
    "Don't worry, I've got you! Nothing's wrong, I just like it.",
    "I'm rescuing you! Arms up!"

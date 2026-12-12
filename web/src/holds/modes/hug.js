@@ -6,6 +6,7 @@ import { EMBRACE, embrace } from '../embrace.js';
 export default {
   kind: 'hug',
   warmth: 3,
+  lets: true,
   styles: {
     // seconds: how long she means it to last; struggle: what wriggling does (seconds added per burst, or
     // 'forget': she only notices you at all when you wriggle); again: how many times she restarts it.
@@ -86,7 +87,7 @@ export default {
       return left <= 0 || total > 60;
     }, 90);
 
-    if (style.pat) {
+    if (style.pat && !h.no) {
       // two pats on the head, exactly
       for (let i = 0; i < 2; i++) {
         h.tick = () => rig.R.to(guest.point('headTop').setY(guest.point('headTop').y + 0.2));
