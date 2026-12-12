@@ -1201,6 +1201,50 @@ def flat(loop, z, mat, walk=True, holes=(), lift=0.0):
     return tris
 
 
+def _quad(pts, mat, normal):
+    """One quad, wound so that its front faces `normal`."""
+    a, b, c = pts[0], pts[1], pts[2]
+    if (b - a).cross(c - a).dot(normal) < 0:
+        pts = pts[::-1]
+    nk.add(pts, [[0, 1, 2, 3]], mat)
+
+
+def stairs(a, b, width, mat="plaza_stone", rise=0.17, side=None, cheek=None, cheek_h=0.9):
+    """nk.stairs with two differences: the tread of a step is the step's own top (nk draws a block whose top face
+    lies 2 mm under a second tread, the two fight at any distance), and the walkers' ramp runs through the middle of
+    the treads (nk's runs through their front edges: feet stood one rise, 17 cm, in the stone at the back)."""
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d, s = -d, -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    sm = mat if side is None else side
+    sn = s.normalized()
+    for i in range(n):
+        f = a + d * (run * i)
+        z1 = a.z + h * (i + 1)
+        zr = foot if i == 0 else z1 - h
+        _quad([V((f.x, f.y, z1)) + s * k + d * (run * m) for k, m in ((1, 0), (-1, 0), (-1, 1), (1, 1))], mat, V((0, 0, 1)))
+        _quad([V((f.x, f.y, zz)) + s * k for k, zz in ((1, zr), (-1, zr), (-1, z1), (1, z1))], sm, -d)
+        if not cheek:
+            for k in (1, -1):
+                e0, e1 = V((f.x, f.y, foot)) + s * k, V((f.x, f.y, foot)) + s * k + d * run
+                _quad([e0, e1, e1 + V((0, 0, z1 - foot)), e0 + V((0, 0, z1 - foot))], sm, sn * k)
+    f = a + d * L
+    _quad([V((f.x, f.y, foot)) + s * k + V((0, 0, zz)) for k, zz in ((1, 0), (-1, 0), (-1, b.z - foot), (1, b.z - foot))], sm, d)
+    up = V((0, 0, h / 2))
+    nk.walk([a - s + up, a + s + up, b + s + up, b - s + up])
+    if cheek:
+        for k in (-1, 1):
+            p, q = a + s * k * (1 + 0.14 / (width / 2)), b + s * k * (1 + 0.14 / (width / 2))
+            nk._wall_seg(p, q, 0.28, foot, foot, p.z + cheek_h + h, q.z + cheek_h, cheek)
+            m = (p + q) / 2
+            nk.collider_box(m.x, m.y, 0.3, L, math.atan2(d.x, -d.y) + math.pi, z0=a.z - 0.5, z1=b.z + cheek_h + 0.6)
+    return n
+
+
 def _orient(quad, out):
     """Wind a quad so its normal points along the 2D direction out."""
     a, b, c = quad[0], quad[1], quad[2]
@@ -1338,7 +1382,7 @@ def masonry(path, ztop, zbot, mat="stone_castle", thick=0.9, arches=0.0, cap="pl
         zb0 = zbot(*P[i]) if callable(zbot) else zbot
         n = (N[i] + N[i + 1]).normalized()
         c0, c1 = a - n * thick / 2, b - n * thick / 2
-        wseg((c0.x, c0.y), (c1.x, c1.y), thick, zb0, zb0, zt0, zt1, mat)
+        wseg((c0.x, c0.y), (c1.x, c1.y), thick, zb0, zb0, zt0 - 0.03, zt1 - 0.03, mat)   # under the cap and the paving's plane
         wseg((a.x - n.x * 0.1, a.y - n.y * 0.1), (b.x - n.x * 0.1, b.y - n.y * 0.1), 0.4, zt0 - 0.25, zt1 - 0.25,
                      zt0 + 0.02, zt1 + 0.02, cap)
     if arches:
@@ -1548,7 +1592,10 @@ def kit_register(info, pool_every=4, walk=True, colliders=True, bulbs=True, door
     if walk:
         for poly in info.get("walk", []):
             if len(poly) > 2:
-                nk.walk([tuple(q) for q in poly])
+                zs = [q[2] for q in poly if len(q) > 2]
+                # a flight's ramp runs through the treads' middle: the kit's runs through their front edges
+                up = 0.085 if zs and max(zs) - min(zs) > 0.6 else 0.0
+                nk.walk([(q[0], q[1], q[2] + up) if len(q) > 2 else tuple(q) for q in poly])
     if bulbs:
         for row in info.get("bulb_rows", []):
             if len(row) > 1:
