@@ -176,7 +176,7 @@ export class Actor {
     const clip = this.actions[name] && this.actions[name].getClip();
     const natural = clip ? clip.duration : ONE_SHOT_SECONDS[name] || 2.5;
     const loop = seconds !== undefined;
-    this.shot = { name, left: loop ? seconds : Math.max(0.6, natural - 0.25) };
+    this.shot = { name, asked: loop, left: loop ? seconds : Math.max(0.6, natural - 0.25) };
     this.fadeTo(name, 0.3, !loop && !!clip);
   }
 

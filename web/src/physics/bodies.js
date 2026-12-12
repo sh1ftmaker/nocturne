@@ -12,6 +12,10 @@
 // and her simulated arms are told to do the same (phys.arms), so the balance has to cope with them.
 // Rides, long shows and sitting have her on the clips.
 //
+// Whole-body moves (moves.js): a wave, a bow, a laugh, a cheer or a dance that a mascot or a guest on a body starts is
+// done by the body itself, legs and all, from a motion-captured clip (MOVE_FOR, startMove). What leads away from it (she
+// walks, a hold, a knock) ends it, and everything without a trained move stays a gesture over the upper body. ?moves=0 is without.
+//
 // Crowd: the nearest guests (lane walkers and those standing about, not the seated) get a physical body inside
 // CROWD_WARM, up to crowdMax; inside CROWD_RANGE, once that body is walking with them, the instance is swapped
 // for a CPU-skinned figure of the same type (people/guestBody.js, pooled) on the body. The crowd logic keeps
@@ -47,7 +51,7 @@ const CROWD_MAX = 2.3;
 const PLAYER_RADIUS = 0.4;     // as core/player.js
 const DOWN_MAX = 7;            // seconds the guest may lie about before being stood up (it would block the game)
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
-const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a show's
+const SHOW_SHOT = 12;          // seconds: a gesture asked to last longer than this is a show's
 const BUSY = new Set(['held']);
 const RADIUS = 0.45;           // walker radius for world.walk (as modules/mascots.js)
 // crowd: per device, how many guests and how many bodies in all (mascots and the guest's own included)
@@ -55,6 +59,13 @@ const CAPS = { desktop: [22, 32], low: [10, 32], touch: [10, 22], care: [4, 14] 
 const touchCaps = () => (CARE ? CAPS.care : CAPS.touch);
 const STAND_ROLES = new Set(['chat', 'queue', 'fan', 'audience']);
 const LOOP_CLIPS = new Set(['idle', 'walk_f', 'walk_m']);
+// the gestures that have whole-body clips, by what the clips are good for (physics/scripts/export_moves.py GAME_CLIPS)
+const MOVE_FOR = { wave: ['wave'], bow: ['bow'], giggle: ['laugh'], laugh: ['laugh'], cheer: ['cheer'], happy: ['cheer'], dance: ['dance', 'sway'] };
+const TALKING = new Set(['wave', 'bow']); // ... of those, what she does in the middle of a conversation
+const STANDING = new Set(['idle', 'follow', 'pause', 'notice', 'wait']);
+const MOVES_AFTER = 10;        // seconds after the bodies are there that the clips are fetched
+const CROWD_MOVES = 4;         // guests at it at a time
+const ELBOW = 1.1;             // metres a guest wants to the next one before dancing
 
 const _p = new THREE.Vector3();
 const _q = new THREE.Vector3();
@@ -99,6 +110,7 @@ function spawn(c, pos, yaw) {
   c.sentSpeed = -1;
   c.slow = c.kick = 0;
   c.steady = false;
+  c.move = null;
   c.px = pos.x; c.pz = pos.z; c.yaw = yaw;
   return true;
 }
@@ -198,6 +210,39 @@ function keepOut(c, safe, dt, radius = RADIUS) {
   return err <= 0.9;
 }
 
+// ---------------------------------------------------------------- whole-body moves
+
+/** Play a clip for this gesture with the whole body. Its length in seconds, or 0 if there is none to play. */
+function startMove(c, gesture) {
+  const list = phys.moves[c.kind], as = MOVE_FOR[gesture];
+  if (!list || !as || c.down || c.pending || c.speed > 0.6) return 0;
+  const fit = list.filter((x) => as.includes(x.as) && x.name !== c.lastMove);
+  const pick = fit[Math.floor(Math.random() * fit.length)];
+  if (!pick) return 0;
+  phys.move(c.id, pick.name);
+  c.move = c.lastMove = pick.name;
+  c.moveT = pick.seconds;
+  return pick.seconds;
+}
+
+function endMove(c) {
+  if (!c.move) return;
+  c.move = null;
+  if (c.id) phys.move(c.id, null);
+}
+
+/** Her gestures: one that has a whole-body move becomes it, and lasts as long as that does. */
+function mascotMove(m, c, dt) {
+  const shot = m.actor.shot;
+  if (c.move && ((c.moveT -= dt) <= 0 || shot !== c.shot || c.down || c.wantYaw !== null)) endMove(c);
+  if (c.move || !shot || shot === c.shot) return;
+  c.shot = shot; // (asked once)
+  if (c.wantYaw !== null || (shot.asked && shot.left > SHOW_SHOT) || c.onFor < 0.6) return;
+  if (m.state === 'talk' ? !TALKING.has(shot.name) : !STANDING.has(m.state)) return;
+  const s = startMove(c, shot.name);
+  if (s) shot.left = s;
+}
+
 // ---------------------------------------------------------------- mascots
 
 function mascotRig(m, c) {
@@ -256,13 +301,14 @@ function mascotEligible(m, c, p) {
   if (flat(p.x, p.z, m.pos.x, m.pos.z) > range || Math.abs(p.y - m.pos.y) > 8) return !(c.why = 'far');
   if (m.root.rotation.z || m.root.rotation.x) return !(c.why = 'tilted'); // lying or leaning in a hold's own way
   if (m.actor.anim === 'sit') return !(c.why = 'sit');
-  if (m.actor.shot && m.actor.shot.left > SHOW_SHOT) return !(c.why = 'show');
+  if (m.actor.shot?.asked && m.actor.shot.left > SHOW_SHOT && !c.move) return !(c.why = 'show');
   if (ctx.rides?.active) return !(c.why = 'ride');
   if (!m.actor.vrm && !m.actor.holder) return !(c.why = 'unloaded');
   return true;
 }
 
 function stopMascot(m, c) {
+  endMove(c);
   c.on = false;
   c.pending = false;
   c.ok = 0;
@@ -282,7 +328,7 @@ function updateMascot(m, dt, p) {
   c.ok = want ? c.ok + dt : 0;
   // a gesture (a wave, a dance, her lines): the clip's upper body over her own legs
   if (c.rig) {
-    c.rig.upperTo(m.actor.shot || BUSY.has(m.state) ? 1 : 0, 0.3);
+    c.rig.upperTo(!c.move && (m.actor.shot || BUSY.has(m.state)) ? 1 : 0, 0.3);
     // out of view her actor is not posed, so nothing eases the rig: it is where it is going
     if (c.rig.runs === c.runs) { c.rig.weight = c.rig.target; c.rig.upper = c.rig.upperTarget; }
     c.runs = c.rig.runs;
@@ -315,6 +361,7 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     c.rig.fadeTo(1, FADE);
   }
+  mascotMove(m, c, dt);
   if (!sure(m, c, dt)) return;
   if (BUSY.has(m.state) && c.wantYaw === null) { follow(m, c, dt); return; }
   c.pin = 0;
@@ -325,7 +372,7 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     return;
   }
-  arms(c, !!m.actor.shot && !c.down, dt);
+  arms(c, !!m.actor.shot && !c.down && !c.move, dt);
   // her position follows the pelvis, where a walker could be; her ground goes up and down steps with her
   if (!keepOut(c, _p, dt) || Math.abs(_p.y - c.last.y) > STEP_MAX * 3) { reset(c, c.last, m.yaw); c.pending = true; return; }
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
@@ -452,6 +499,7 @@ async function warmFigures() {
 }
 
 function hideFigure(c) {
+  endMove(c);
   const fig = c.fig;
   if (!fig) return;
   fig.root.visible = false;
@@ -519,6 +567,28 @@ function showFigure(g, c) {
   fig.root.visible = true;
 }
 
+/** The crowd's gestures, the same way: one that has a whole-body move is done with the body where there is room for it. */
+function guestMove(g, c, dt, dist) {
+  if (c.move) {
+    g.hold = Math.max(g.hold, 0.2); // the mood waits for the end of it
+    if (g.pause > 0) g.pause = Math.max(g.pause, 0.2);
+    if ((c.moveT -= dt) > 0 && !c.down && !c.out && !c.leaving) return;
+    endMove(c);
+    c.hit = 4; // some lead a step or two away: walk back, however far it is
+    g.hold = 0;
+    return;
+  }
+  if (g.clip === c.gesture) return;
+  c.gesture = g.clip;
+  if (!MOVE_FOR[g.clip] || !c.fig || c.out || c.leaving || c.down || dist > 0.8 || c.fig.rig.weight < 1) return;
+  let busy = 0;
+  for (const [, o] of crowd) {
+    if (o.move) busy++;
+    if (o !== c && g.clip === 'dance' && o.have && flat(o.px, o.pz, c.px, c.pz) < ELBOW) return;
+  }
+  if (busy < CROWD_MOVES) startMove(c, g.clip);
+}
+
 function updateGuest(g, c, dt, p) {
   read(c);
   const fig = c.fig;
@@ -557,12 +627,13 @@ function updateGuest(g, c, dt, p) {
 
   const dx = tx - c.px, dz = tz - c.pz;
   const dist = Math.hypot(dx, dz);
+  guestMove(g, c, dt, dist);
   // bumped (moving faster than they were asked to) or knocked over: the lane waits for them to find their
   // feet, however far they went
-  if (c.fig && c.speed > Math.max(0, c.sentSpeed) + 1) c.hit = 3;
+  if (c.fig && !c.move && c.speed > Math.max(0, c.sentSpeed) + 1) c.hit = 3;
   c.hit = c.down ? Math.max(c.hit || 0, 1.5) : (c.hit || 0) - dt;
   if (c.hit > 0) g.pause = Math.max(g.pause, 0.4);
-  if (c.down) {
+  if (c.down || c.move) {
     command(c, 0, c.yaw, dt);
   } else if (dist > (c.hit > 0 ? 8 : 2.5)) {
     // fell too far behind: start again where the guest is (behind the instance unless shown)
@@ -584,7 +655,7 @@ function updateGuest(g, c, dt, p) {
 
   const f = c.fig;
   f.rig.ground = c.ground;
-  f.rig.upperTo(gesture ? 1 : 0, 0.3);
+  f.rig.upperTo(gesture && !c.move ? 1 : 0, 0.3);
   f.root.position.set(c.px, c.ground, c.pz);
   f.root.rotation.y = c.yaw;
   if (gesture || LOOP_CLIPS.has(g.clip) && g.kind !== 'walk') f.body.play(g.clip, { fade: 0.3 });
@@ -786,6 +857,8 @@ async function start() {
     phys = await createPhysics({ maxBodies });
     ctx.physics.ready = true;
     warmFigures();
+    // (not on a phone that is short of memory: another 5 MB of weights per kind)
+    if (!CARE && new URLSearchParams(location.search).get('moves') !== '0') setTimeout(() => phys.loadMoves(), MOVES_AFTER * 1000);
   } catch (e) {
     console.warn('[physics] characters stay on their clips:', e?.message || e);
     enabled = false;
