@@ -71,6 +71,7 @@ export default {
       /** Every private corner: [{ key (her id, or a name), pos, yaw, local }]. */
       nooks: () => [...spots.nooks.values()],
       route: (from, to) => router.find(from.clone(), to.clone()),
+      way: (from, to) => router.way(from.clone(), to.clone()),
       /** Room for somebody r metres round at a point: no wall, no post, no water. */
       room: (x, y, z, r) => router.free(x, y, z, r),
       /** The evenings out, for the journal's passport page (stamps date_<her>_<place>). */

@@ -12,111 +12,37 @@
 // One of a crew (people/vrmCast.js count: a heavy file, several bodies) also has a middle version from MID metres
 // on, with a finer grid and for the parts without a face; all bodies of one file share the copies' geometry.
 import * as THREE from 'three';
+import { attribute, job } from '../core/backroom.js';
+import { coarse } from './coarse.js';
 
 const FAR = 14, NEAR = 11; // metres at the walking lens: the copy from FAR on, the body again within NEAR
 const GRID = 40; // cells along the body's longest side
 const MID = 6, MID_IN = 4.8, GRID_MID = 120;
-const UVQ = 48; // texture coordinates closer than about a 48th of the texture may merge
 const SMALLEST = 900; // triangles: a part smaller than this (a label, a blob shadow) is left alone
 const bodies = new WeakMap();
 const copies = new WeakMap(); // geometry -> { grid: its coarse copy }
-let builtAt = -1e9;
-const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _size = new THREE.Vector3();
-
-/** The geometry with its vertices merged per grid cell (and per leading bone and material, so that legs and
- *  fingers that touch in the bind pose do not weld into one). */
-function coarse(geo, cell) {
-  const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, col = geo.attributes.color;
-  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
-  const index = geo.index, count = index ? index.count : pos.count;
-  const at = index ? (i) => index.getX(i) : (i) => i;
-  const groups = geo.groups.length ? geo.groups : [{ start: 0, count, materialIndex: 0 }];
-  const cells = new Map(); // grid cell -> [x, y, z, n]: where all its vertices come to lie
-  const made = new Map(); // cell + bone + material -> new vertex
-  const P = [], N = [], U = [], C = [], SI = [], SW = [], cellOf = [], out = [], outGroups = [];
-  const bone = (i) => {
-    if (!si) return 0;
-    let best = 0, w = -1;
-    for (let k = 0; k < 4; k++) { const x = sw.getComponent(i, k); if (x > w) { w = x; best = si.getComponent(i, k); } }
-    return best;
-  };
-  const vertex = (i, material) => {
-    _v.fromBufferAttribute(pos, i);
-    const ck = `${Math.floor(_v.x / cell)},${Math.floor(_v.y / cell)},${Math.floor(_v.z / cell)}`;
-    let c = cells.get(ck);
-    if (!c) cells.set(ck, c = [0, 0, 0, 0]);
-    // texture seams stay apart: vertices only merge when their texture coordinates are close as well (they
-    // still share the cell's position, so no cracks open), else one cell's texture spot smears over her
-    const key = uv ? `${ck},${bone(i)},${material},${Math.round(uv.getX(i) * UVQ)},${Math.round(uv.getY(i) * UVQ)}`
-      : `${ck},${bone(i)},${material}`;
-    let v = made.get(key);
-    if (v === undefined) {
-      v = cellOf.length;
-      made.set(key, v);
-      cellOf.push(c);
-      N.push(0, 0, 0);
-      if (uv) U.push(uv.getX(i), uv.getY(i));
-      if (col) for (let k = 0; k < col.itemSize; k++) C.push(col.getComponent(i, k));
-      if (si) for (let k = 0; k < 4; k++) { SI.push(si.getComponent(i, k)); SW.push(sw.getComponent(i, k)); }
-    }
-    c[0] += _v.x; c[1] += _v.y; c[2] += _v.z; c[3]++;
-    if (nor) { N[v * 3] += nor.getX(i); N[v * 3 + 1] += nor.getY(i); N[v * 3 + 2] += nor.getZ(i); }
-    return v;
-  };
-  for (const g of groups) {
-    const start = out.length, seen = new Set(), old = new Map();
-    const end = Math.min(count, g.start + g.count);
-    for (let t = g.start; t + 2 < end; t += 3) {
-      const tri = [0, 0, 0];
-      for (let k = 0; k < 3; k++) {
-        const i = at(t + k);
-        let v = old.get(i);
-        if (v === undefined) old.set(i, v = vertex(i, g.materialIndex ?? 0));
-        tri[k] = v;
-      }
-      const [a, b, c] = tri;
-      if (a === b || b === c || a === c) continue;
-      if (cellOf[a] === cellOf[b] || cellOf[b] === cellOf[c] || cellOf[a] === cellOf[c]) continue; // no area left
-      // one of each, facing each way (two layers that became one sheet stay visible from both sides)
-      const key = a < b && a < c ? `${a},${b},${c}` : b < c ? `${b},${c},${a}` : `${c},${a},${b}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(a, b, c);
-    }
-    outGroups.push({ start, count: out.length - start, materialIndex: g.materialIndex ?? 0 });
-  }
-  const n = cellOf.length;
-  for (let v = 0; v < n; v++) {
-    const c = cellOf[v];
-    P.push(c[0] / c[3], c[1] / c[3], c[2] / c[3]);
-    _n.set(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]);
-    if (_n.lengthSq() < 1e-8) _n.set(0, 1, 0);
-    _n.normalize();
-    N[v * 3] = _n.x; N[v * 3 + 1] = _n.y; N[v * 3 + 2] = _n.z;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  if (nor) g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-  if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(C, col.itemSize));
-  if (si) {
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4));
-    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
-  }
-  g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(out, 1) : new THREE.Uint16BufferAttribute(out, 1));
-  if (geo.groups.length) for (const x of outGroups) g.addGroup(x.start, x.count, x.materialIndex);
-  g.boundingSphere = geo.boundingSphere?.clone() ?? null;
-  g.boundingBox = geo.boundingBox?.clone() ?? null;
-  return g;
-}
+const coming = new WeakSet();
+const _size = new THREE.Vector3();
 
 /** Has this body part's far copy been made (core/phone.js lets go of the full part's vertex arrays then)? */
 export const hasCopy = (geo) => !!copies.get(geo)?.[GRID];
 
-function copyOf(geo, longest, grid) {
+/** Makes the copy of one part with its vertices merged per grid cell (and per leading bone and material, so that legs
+ *  and fingers that touch in the bind pose do not weld into one): some 50 ms, in the back room. */
+async function makeCopy(geo, longest, grid) {
   let made = copies.get(geo);
   if (!made) copies.set(geo, (made = {}));
-  return (made[grid] ||= coarse(geo, longest / grid));
+  if (made[grid]) return;
+  const a = geo.attributes, what = { index: geo.index?.array || null, groups: geo.groups.map(({ start, count, materialIndex }) => ({ start, count, materialIndex })), cell: longest / grid };
+  for (const k of ['position', 'normal', 'uv', 'color', 'skinIndex', 'skinWeight']) what[k] = attribute(a[k]);
+  const d = await job('coarse', what).catch(() => coarse(what));
+  const g = new THREE.BufferGeometry();
+  for (const [k, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', d.colorSize], ['skinIndex', 4], ['skinWeight', 4]]) if (d[k]) g.setAttribute(k, new THREE.BufferAttribute(d[k], size));
+  g.setIndex(new THREE.BufferAttribute(d.index, 1));
+  for (const x of d.groups) g.addGroup(x.start, x.count, x.materialIndex);
+  g.boundingSphere = geo.boundingSphere?.clone() ?? null;
+  g.boundingBox = geo.boundingBox?.clone() ?? null;
+  made[grid] ||= g;
 }
 
 function partsOf(root) {
@@ -129,47 +55,33 @@ function partsOf(root) {
   return parts;
 }
 
-/** For a crew, before the first of them steps out: every copy made ahead, with a breath between (they take some
- *  50 ms each). */
-export async function readyFar(root, breath) {
+/** Every copy of a body made ahead; for a crew, before the first of them steps out. */
+export async function readyFar(root, lean = 1) {
   const parts = partsOf(root);
   let longest = 0;
   for (const o of parts) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); longest = Math.max(longest, ...o.geometry.boundingBox.getSize(_size).toArray()); }
   for (const o of parts) {
-    copyOf(o.geometry, longest, GRID);
-    await breath();
-    if (!o.geometry.morphAttributes.position) { copyOf(o.geometry, longest, GRID_MID); await breath(); }
+    try {
+      // (both asked for at once: a phone lets go of the full part's arrays as soon as the first is there)
+      await Promise.all([GRID, ...(lean && !o.geometry.morphAttributes.position ? [GRID_MID] : [])].map((g) => makeCopy(o.geometry, longest, g)));
+    } catch (e) { console.warn('[mascots] no far version of', o.name, e); }
   }
-  bodies.set(root, build(root, 1));
+  bodies.set(root, build(root, lean));
 }
 
 function build(root, lean) {
-  const parts = partsOf(root);
-  const pairs = [];
-  for (const full of parts) {
-    const geo = full.geometry;
-    if (!geo.boundingBox) geo.computeBoundingBox();
-    // the grid is in the meshes' own units: a share of the largest part's longest side (her height or span)
-    const side = Math.max(...geo.boundingBox.getSize(_size).toArray());
-    pairs.push({ full, far: null, side });
-  }
-  const longest = Math.max(0, ...pairs.map((p) => p.side));
+  const pairs = partsOf(root).map((full) => ({ full, far: null }));
   const twin = (full, grid) => {
+    const geo = copies.get(full.geometry)?.[grid];
+    if (!geo) return null;
     let copy;
-    const material = full.material;
-    try {
-      const geo = copyOf(full.geometry, longest, grid);
-      if (full.isSkinnedMesh) {
-        copy = new THREE.SkinnedMesh(geo, material);
-        copy.bindMode = full.bindMode;
-        copy.bind(full.skeleton, full.bindMatrix);
-        if (full.boundingSphere) copy.boundingSphere = full.boundingSphere.clone();
-        if (full.boundingBox) copy.boundingBox = full.boundingBox.clone();
-      } else copy = new THREE.Mesh(geo, material);
-    } catch (e) {
-      console.warn('[mascots] no far version of', full.name, e);
-      return null;
-    }
+    if (full.isSkinnedMesh) {
+      copy = new THREE.SkinnedMesh(geo, full.material);
+      copy.bindMode = full.bindMode;
+      copy.bind(full.skeleton, full.bindMatrix);
+      if (full.boundingSphere) copy.boundingSphere = full.boundingSphere.clone();
+      if (full.boundingBox) copy.boundingBox = full.boundingBox.clone();
+    } else copy = new THREE.Mesh(geo, full.material);
     copy.name = `${full.name}_farbody`;
     copy.position.copy(full.position);
     copy.quaternion.copy(full.quaternion);
@@ -192,15 +104,13 @@ function build(root, lean) {
 
 /** Call every frame for every mascot: `dist` metres from the camera (anything when she is not drawn), `scale`
  *  the lens (1 = walking), `lean` for one of a crew (a number: her distances are multiplied by it). The copies
- *  are made in the first frames, one body at a time (some 50 ms each). */
+ *  are made when she is first seen. */
 export function farBody(root, dist, scale = 1, lean = 0) {
   let body = bodies.get(root);
   const k = Math.max(1, scale || 1) * (lean || 1);
   if (!body) {
-    const now = performance.now();
-    if (now - builtAt < 150) return;
-    bodies.set(root, body = build(root, lean));
-    builtAt = performance.now();
+    if (!coming.has(root)) { coming.add(root); readyFar(root, lean); } // (she is drawn in full until they are there)
+    return;
   }
   const level = dist > (body.level === 2 ? NEAR : FAR) * k ? 2 : lean && dist > (body.level ? MID_IN : MID) * k ? 1 : 0;
   if (level === body.level) return;

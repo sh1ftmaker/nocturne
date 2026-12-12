@@ -9,8 +9,11 @@
 //     source, root motion is taken out (the brain moves her, not the clip) and the tail is eased into the
 //     first frame so loops do not pop.
 // Call it while vrm.scene still has an identity world transform (before she is scaled and parented).
-import * as THREE from 'three';
-import { VRMHumanBoneParentMap } from 'three-vrm';
+//
+// The sum takes some 200 ms, so it is done in a worker: fitClips() writes the two skeletons and the clips down as plain
+// data, core/backroom.worker.js makes them up again and runs retargetPlain(), and the tracks come back.
+import * as THREE from '../../vendor/three.module.js'; // (by path: a worker has no import map; it is the same file)
+import { job } from '../core/backroom.js';
 
 const CENTER_PARTS = {
   hips: 'hips', pelvis: 'hips', spine: 'spine', chest: 'chest', upperchest: 'upperChest',
@@ -78,11 +81,12 @@ const smoothstep = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t 
  * @returns {{ clips: Object<string, THREE.AnimationClip>, walkSpeed: number, info: object }}
  *          walkSpeed is how fast the walk clip's planted foot slides back, in the VRM's own units per second.
  */
-export function retargetClips(gltf, vrm, { names, loops = ['idle', 'walk', 'dance', 'sit'], fps = 30, armDrop = 0 } = {}) {
+export function retargetClips(gltf, vrm, { parents, names, loops = ['idle', 'walk', 'dance', 'sit'], fps = 30, armDrop = 0 } = {}) {
   const src = gltf.scene;
   const humanoid = vrm.humanoid;
   let skeleton = null;
-  src.traverse((o) => { if (!skeleton && o.isSkinnedMesh) skeleton = o.skeleton; });
+  if (gltf.skeleton) skeleton = gltf.skeleton;
+  else src.traverse((o) => { if (!skeleton && o.isSkinnedMesh) skeleton = o.skeleton; });
   if (!skeleton) throw new Error('motion source has no skinned mesh');
 
   // ---- match bones
@@ -96,8 +100,8 @@ export function retargetClips(gltf, vrm, { names, loops = ['idle', 'walk', 'danc
   const used = new Set(bones);
   const parentOf = {};
   for (const hb of bones) {
-    let p = VRMHumanBoneParentMap[hb];
-    while (p && !used.has(p)) p = VRMHumanBoneParentMap[p];
+    let p = parents[hb];
+    while (p && !used.has(p)) p = parents[p];
     parentOf[hb] = p ?? null;
   }
   const depth = (hb) => (parentOf[hb] ? depth(parentOf[hb]) + 1 : 0);
@@ -342,8 +346,12 @@ export function retargetClips(gltf, vrm, { names, loops = ['idle', 'walk', 'danc
     info.clips[name] = +out[name].duration.toFixed(2);
   }
   humanoid.resetNormalizedPose();
+  info.walkSpeed = +walkSpeed.toFixed(3);
+  return { clips: out, walkSpeed, info };
+}
 
-  // relaxed, slightly curled fingers (the plush mascots have mittens, so their clips carry no finger acting)
+/** Relaxed, slightly curled fingers (the plush mascots have mittens, so their clips carry no finger acting). */
+export function curlFingers(humanoid) {
   const fingers = [];
   for (const side of ['left', 'right']) {
     const sign = side === 'left' ? -1 : 1; // curl towards the palm, which faces down in the T-pose
@@ -361,7 +369,80 @@ export function retargetClips(gltf, vrm, { names, loops = ['idle', 'walk', 'danc
     }
   }
   for (const f of fingers) f.node.quaternion.copy(f.q);
+}
 
-  info.walkSpeed = +walkSpeed.toFixed(3);
-  return { clips: out, walkSpeed, info };
+// ------------------------------------------------------------------ as plain data, and back
+
+const treeOf = (nodes) => {
+  const at = new Map(nodes.map((n, i) => [n, i]));
+  return nodes.map((n) => ({ name: n.name, uuid: n.uuid, parent: at.get(n.parent) ?? -1, bone: !!n.isBone, trs: [...n.position.toArray(), ...n.quaternion.toArray(), ...n.scale.toArray()] }));
+};
+const grow = (tree) => {
+  const nodes = tree.map((t) => {
+    const n = t.bone ? new THREE.Bone() : new THREE.Object3D();
+    n.name = t.name; n.uuid = t.uuid;
+    n.position.fromArray(t.trs, 0); n.quaternion.fromArray(t.trs, 3); n.scale.fromArray(t.trs, 7);
+    return n;
+  });
+  tree.forEach((t, i) => { if (t.parent >= 0) nodes[t.parent].add(nodes[i]); });
+  nodes[0].updateMatrixWorld(true);
+  return nodes;
+};
+
+function writeSource(gltf, names) {
+  const nodes = [];
+  let skeleton = null;
+  gltf.scene.traverse((o) => { nodes.push(o); if (!skeleton && o.isSkinnedMesh) skeleton = o.skeleton; });
+  if (!skeleton) throw new Error('motion source has no skinned mesh');
+  const at = new Map(nodes.map((n, i) => [n, i]));
+  return {
+    tree: treeOf(nodes), bones: skeleton.bones.map((b) => at.get(b)), inverses: skeleton.boneInverses.map((m) => m.toArray()),
+    clips: (gltf.animations || []).map((c) => ({ name: c.name, duration: c.duration, tracks: c.tracks.map((t) => ({ name: t.name, type: t.ValueTypeName, times: t.times, values: t.values })) }))
+      .filter((c) => names.some((n) => c.name.toLowerCase().includes(n))),
+  };
+}
+
+function writeRig(vrm) {
+  const { humanoid, scene } = vrm, human = {}, nodes = [];
+  const root = humanoid.getNormalizedBoneNode('hips').parent;
+  for (let n = root; n; n = n === scene ? null : n.parent) nodes.unshift(n);
+  root.traverse((o) => { if (o !== root) nodes.push(o); });
+  const at = new Map(nodes.map((n, i) => [n, i]));
+  for (const hb of Object.keys(humanoid.humanBones)) { const i = at.get(humanoid.getNormalizedBoneNode(hb)); if (i !== undefined) human[hb] = i; }
+  return { tree: treeOf(nodes), human };
+}
+
+const TRACK = { quaternion: THREE.QuaternionKeyframeTrack, vector: THREE.VectorKeyframeTrack };
+const trackOf = (t) => new (TRACK[t.type] || THREE.NumberKeyframeTrack)(t.name, t.times, t.values);
+
+/** The worker's side of fitClips(). */
+export function retargetPlain(source, rig, opts) {
+  const nodes = grow(source.tree);
+  const gltf = {
+    scene: nodes[0], skeleton: { bones: source.bones.map((i) => nodes[i]), boneInverses: source.inverses.map((m) => new THREE.Matrix4().fromArray(m)) },
+    animations: source.clips.map((c) => new THREE.AnimationClip(c.name, c.duration, c.tracks.map(trackOf))),
+  };
+  const hers = grow(rig.tree);
+  const reset = () => hers.forEach((n, i) => { const t = rig.tree[i].trs; n.position.fromArray(t, 0); n.quaternion.fromArray(t, 3); n.scale.fromArray(t, 7); });
+  const r = retargetClips(gltf, { scene: hers[0], humanoid: { getNormalizedBoneNode: (hb) => hers[rig.human[hb]] || null, resetNormalizedPose: reset } }, opts);
+  for (const [name, c] of Object.entries(r.clips)) r.clips[name] = { name, duration: c.duration, tracks: c.tracks.map((t) => ({ name: t.name, type: t.ValueTypeName, times: t.times, values: t.values })) };
+  return r;
+}
+
+const sent = new Set();
+/** retargetClips() in the back room. key: what the motion file is called (it is sent there once). */
+export async function fitClips(gltf, vrm, opts, key) {
+  vrm.humanoid.resetNormalizedPose();
+  let r;
+  try {
+    const source = sent.has(key) ? null : writeSource(gltf, opts.names);
+    sent.add(key);
+    r = await job('retarget', { key, source, rig: writeRig(vrm), opts });
+    for (const [name, c] of Object.entries(r.clips)) r.clips[name] = new THREE.AnimationClip(c.name, c.duration, c.tracks.map(trackOf));
+  } catch (e) {
+    sent.delete(key);
+    r = retargetClips(gltf, vrm, opts);
+  }
+  curlFingers(vrm.humanoid);
+  return r;
 }
