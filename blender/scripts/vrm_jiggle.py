@@ -21,7 +21,10 @@ import bpy
 from mathutils import Vector
 
 ROOT = Path("/bigdata/agent-tom/projects/nocturne/web/assets/vrm")
-MODELS = ["darkness.vrm", "erza.vrm", "erza-sculpted.vrm", "plush.vrm"]
+MODELS = [
+    "darkness.vrm", "erza.vrm", "erza-sculpted.vrm", "plush.vrm",
+    "jezza.vrm", "juno.vrm", "morwenna.vrm", "sunniva.vrm", "wren.vrm",
+]
 
 # Model-space spring settings. The runtime multiplies stiffness, gravity and
 # radii by the avatar's scale, so these are tuned on the unscaled file.
@@ -129,15 +132,31 @@ def cluster(cands, sign):
         return None
     if sign < 0:
         extreme = min(t[2] for t in cands)
-        depth = lambda t: t[2] - extreme
-        reach = 0.045
+        # A coat hem is a few verts past the seat. Skip that lip when a thicker shell sits just inward.
+        bins = []
+        for i in range(10):
+            lo = extreme + i * 0.015
+            hi = lo + 0.015
+            bins.append([t for t in cands if lo <= t[2] < hi])
+        start = 0
+        while start < 6 and len(bins[start]) < 18:
+            later = bins[start + 1:start + 7]
+            thick = max((len(b) for b in later), default=0)
+            # Only step past a lip when a much thicker shell sits inward of it.
+            if thick < max(24, len(bins[start]) * 3):
+                break
+            start += 1
+        shell = [t for b in bins[start:start + 3] for t in b]
+        if len(shell) < 20:
+            shell = [t for t in cands if t[2] <= extreme + 0.045]
     else:
         extreme = max(t[2] for t in cands)
         depth = lambda t: extreme - t[2]
-        reach = 0.035
-    shell = [t for t in cands if depth(t) <= reach]
-    if len(shell) < 20:
-        shell = sorted(cands, key=depth)[:max(24, len(cands) // 6)]
+        shell = [t for t in cands if depth(t) <= 0.035]
+        if len(shell) < 20:
+            shell = sorted(cands, key=depth)[:max(24, len(cands) // 6)]
+    if len(shell) < 15:
+        return None
     n = float(len(shell))
     return (
         sum(abs(t[0]) for t in shell) / n,
@@ -633,7 +652,8 @@ def process(path, out_dir, get_armature_extension, update):
                 report["weights"][root] = {"verts": changed, "peak": round(peak, 3),
                                            "center": [round(x, 4) for x in center[:3]],
                                            "radii": [round(x, 4) for x in radii]}
-                if changed < 40 or peak < 0.3:
+                # A heavy weight on a few dozen verts is the shell. A wide, weak smear is not.
+                if changed < 30 or peak < 0.45:
                     raise RuntimeError(f"{root} took weight on {changed} verts, peak {peak:.2f}")
                 if backward:
                     seat_paint.append((donors, root, center, radii))
@@ -765,25 +785,25 @@ def process(path, out_dir, get_armature_extension, update):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out_dir = Path("/tmp/vrm_jiggle")
-    only = []
+    picked = []
     if "--out" in argv:
         out_dir = Path(argv[argv.index("--out") + 1])
     for arg in argv:
         if arg.endswith(".vrm"):
-            only.append(Path(arg).name)
+            path = Path(arg)
+            picked.append(path if path.is_file() else ROOT / path.name)
+    targets = picked or [ROOT / name for name in MODELS]
     out_dir.mkdir(parents=True, exist_ok=True)
     get_armature_extension, update = enable_addon()
     reports = []
-    for name in MODELS:
-        if only and name not in only:
-            continue
+    for path in targets:
         try:
-            reports.append(process(ROOT / name, out_dir, get_armature_extension, update))
+            reports.append(process(path, out_dir, get_armature_extension, update))
         except Exception:
             import traceback
             err = traceback.format_exc()
             print(err, flush=True)
-            reports.append({"file": name, "ok": False, "error": err})
+            reports.append({"file": path.name, "ok": False, "error": err})
     (out_dir / "report.json").write_text(json.dumps(reports, indent=2))
     failed = [r["file"] for r in reports if not r.get("ok")]
     print("WROTE", out_dir / "report.json", "failed", failed, flush=True)
