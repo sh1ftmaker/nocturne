@@ -239,7 +239,7 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
     nkL.direction = vec3( -0.3511, -0.2107, 0.9123 );
     NK_APPLY
   }
-  #if defined( STANDARD ) && ! defined( NK_CHARACTER )
+  #if defined( STANDARD ) && ! defined( NK_CHARACTER ) && ( NK_CUT & 1 ) == 0
   // the lamps whose light lies in the volume still glint: all of them together as one broad lamp from where most of it comes
   if ( nkBaked > 0.0 ) {
     float nkGL = length( nkGDir );
