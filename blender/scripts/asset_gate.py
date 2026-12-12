@@ -441,7 +441,8 @@ def emblem(shape, n=24):
 class _Gate:
     def __init__(self, p):
         self.p = p
-        self.D = p["depth"]
+        # 2 cm deeper than the model says, so that its faces stand proud of the rim wall a land runs up to it (coplanar: z-fight)
+        self.D = p["depth"] + 0.04
         self.out = dict(banners=[], lanterns=[], lights=[], colliders=[], occluders=[], sign={}, crest={})
         self.rng = random.Random(p["seed"])
         self.seg = {0: 1.0, 1: 0.6, 2: 0.35}[p["lod"]]
