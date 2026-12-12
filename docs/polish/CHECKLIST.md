@@ -3,6 +3,25 @@
 Started 2026-12-11. Every item is closed by a reviewer who did not write the fix, not by its author. Numbers come from
 `tools/qa.sh` (see the top of `tools/qa.mjs`). One file per area, `docs/polish/<area>.md`, holds what was found, fixed and left.
 
+## Where it stands (paused 2026-12-11)
+
+Every area had at least one round of fixes, and most one or two hostile reviews. Passed review: sound, attractions, speed. Measured over the six
+lands together after the merge, against the baseline below (same commands, `zfight --step 10`):
+
+| land | z-fighting weight | walk-through (cells) | sunk (places) | traps |
+|---|---|---|---|---|
+| hub | 92163 > 16461 | 844 > 317 | 49 > 31 | 1 > 0 |
+| court | 42532 > 2300 | 741 > 348 | 82 > 34 | 0 |
+| hexwood | 52487 > 5324 | 1012 > 897 | 170 > 134 | 4 > 0 |
+| circuit | 54614 > 10585 | 857 > 564 | 77 > 59 | 0 |
+| lagoon | 83953 > 8311 | 279 > 205 | 42 > 14 | 0 |
+| revue | 138788 > 10530 | 1759 > 1345 | 114 > 87 | 8 > 0 |
+
+Merged without a review: navigation (all of it), the last rounds of court, hexwood, life and shared geometry (relief), the second
+pass of revue, and round 2 of light-air (its night floor was too strong and flat: turned down by hand when merging). To do:
+A11 to A14 (look and ambience) in every land, invisible walls (A5 hardly moved), walk-through and lanes in hexwood and revue,
+D1 walls drawn without a collider, views while held. No box below is ticked: none has been closed by a reviewer in all lands.
+
 ## Baseline (places, before any polish)
 
 | check | hub | court | hexwood | circuit | lagoon | revue |
