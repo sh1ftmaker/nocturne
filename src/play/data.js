@@ -7,6 +7,8 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const items = (list) => list.map(([name, price, icon, desc, id]) => ({ id: id || slug(name), name, price, icon, desc }));
 const place = (name, zone, blurb, list) => ({ name, zone, blurb, items: items(list) });
 
+import { postOf } from '../people/vrmCast.js';
+
 export const MASCOTS = {
   knight: { name: 'Dame Solina Varrow', short: 'Solina', zone: 'court', color: '#e8c35a' },
   roxy: { name: 'Fenna Rask', short: 'Fenna', zone: 'circuit', color: '#ff4fb4' },
@@ -15,6 +17,8 @@ export const MASCOTS = {
   princess: { name: 'Princess Marcella Rosemere', short: 'Marci', zone: 'revue', color: '#f6a5c0' },
   valkyrie: { name: 'Revna Harth', short: 'Revna', zone: 'court', color: '#d2452f' },
 };
+
+for (const id of Object.keys(MASCOTS)) { const her = postOf(id); if (her) Object.assign(MASCOTS[id], { name: her.name, short: her.short, color: her.color }); }
 
 export const FALLBACK = {
   currency: 'Glimmers',

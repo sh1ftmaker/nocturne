@@ -1,0 +1,124 @@
+{
+ "called": [
+  "Wren",
+  "Calloway"
+ ],
+ "about": "A poncho, a long way to go and no plan to leave. Slow talker, tall tales, naps standing up.",
+ "moments": {
+  "hug_start": [
+   "Come here. I need something to lean on.",
+   "Get under the poncho, it's warm."
+  ],
+  "hug_mid": [
+   "I could fall asleep right here.",
+   "No rush. I'm not going anywhere.",
+   "I hugged a bear once. You're nicer."
+  ],
+  "hug_wriggle": [
+   "Shh. I'm resting."
+  ],
+  "hug_end": [
+   "Well, I'm awake now.",
+   "That was a good one. Top three."
+  ],
+  "carry_start": [
+   "Your feet hurt. I can tell. Up you come.",
+   "I'm going that way anyway. Get on."
+  ],
+  "carry_mid": [
+   "I carried a piano once. Uphill.",
+   "We'll get there when we get there.",
+   "Are you comfy? I am."
+  ],
+  "carry_wriggle": [
+   "Careful, I'm half asleep."
+  ],
+  "carry_down": [
+   "This'll do. Look at that view.",
+   "Here we are. I think."
+  ],
+  "drag_start": [
+   "Come on. I'll show you my favourite."
+  ],
+  "drag_mid": [
+   "It's this way. Or it was on Tuesday.",
+   "I've been on it forty times."
+  ],
+  "drag_heels": [
+   "You can't be slower than me. That's my job."
+  ],
+  "drag_end": [
+   "Told you I'd find it. Hop on."
+  ],
+  "place_start": [
+   "You want the good spot? I'll put you in it."
+  ],
+  "place_end": [
+   "There you go. I nap there."
+  ],
+  "pin_start": [
+   "Hold up. I've got a story for you."
+  ],
+  "pin_mid": [
+   "So there were nine of them and one of me.",
+   "All right, it was two of them."
+  ],
+  "pin_wriggle": [
+   "I'm getting to the good part."
+  ],
+  "pin_end": [
+   "Anyway, I won. Go and have fun."
+  ],
+  "selfie": [
+   "Wake me up when you press the button."
+  ],
+  "dance": [
+   "A slow one, though. My boots are heavy."
+  ]
+ },
+ "lines": {
+  "wren_bark_1": "Hey there. Got a minute?",
+  "wren_bark_2": "You've got a kind face. Come here.",
+  "wren_bark_3": "I'm leaving tomorrow. I said that yesterday too.",
+  "wren_bark_4": "Come and sit down. I'm going to.",
+  "wren_greet_first": "I'm Wren. I'm only passing through. I've been passing through since March. Do you want company?",
+  "wren_greet_again": "Well, look who's back. I saved you half my bench.",
+  "wren_reply_a": "Good. I walk slowly, so you'll have to as well.",
+  "wren_reply_b": "Take your time. I do.",
+  "wren_reply_c": "Fair enough. I'll be right here if you change your mind.",
+  "wren_bye": "See you around. I'm always around.",
+  "wren_walkoff": "All right. I'll finish the story next time."
+ },
+ "barks": [
+  "wren_bark_1",
+  "wren_bark_2",
+  "wren_bark_3",
+  "wren_bark_4"
+ ],
+ "greeting": {
+  "first": "wren_greet_first",
+  "again": "wren_greet_again",
+  "replies": [
+   {
+    "line": "wren_reply_a",
+    "anim": "cheer",
+    "mood": "joy"
+   },
+   {
+    "line": "wren_reply_b",
+    "anim": "giggle",
+    "mood": "happy"
+   },
+   {
+    "line": "wren_reply_c",
+    "anim": "wave",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "wren_bye"
+  ],
+  "walkoff": "wren_walkoff"
+ }
+}

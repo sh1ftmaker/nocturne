@@ -3,6 +3,13 @@
 // to VRM_CAST; everything else below has a default. Sizes are not written here: people/vrmActor.js measures
 // her at load and people/vrmFit.js turns that into where her hands, knees and the guest go in each hold.
 // Her words live in data/vrm/<persona>.json (optional; without it she is wordless). Adults only, 21 or over.
+//
+// post: 'witch' and so on gives her the place of one of the six clip mascots: her spot, corner, shows, quests and pin on
+// the map. The park goes on calling that place by the old id; her name, words, body and memory are her own
+// (people/recast.js). ready: false keeps an entry out of the park until her file is there (tools/add_vrm.py).
+// In the address: ?cast=<id> brings in one who is not ready, ?post=witch:erza puts anyone on any post for a look,
+// ?post=witch:none puts the old one back.
+import { SAFE } from '../core/phone.js';
 
 const DEFAULTS = {
   title: 'Wanderer', color: '#f3d98a',
@@ -21,13 +28,17 @@ const DEFAULTS = {
   // what she does on her own initiative, and how close you have to be first (heart.tier), as in director.js
   holds: [['hug', 0], ['place', 0], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 1]],
   // what she does about it: walkedOff, ignored, jealous, wave, offer, touch
-  react: { walkedOff: 'hug', ignored: 'hug', touch: 'hug', offer: 'drag' },
+  react: { walkedOff: 'hug', ignored: 'hug', touch: 'hug', offer: 'drag', stage: 'place' },
   takes: ['view', 'nook'], // where a carry ends: a viewpoint, a quiet corner nobody is using
   eager: 5,         // seconds of the guest's company before she has ideas of her own
   fine: [],         // names of meshes drawn only close up (shell fur)
   // count: so many bodies of her, as a crew who share one file and one mind (people/crew.js); land: the one they
   // keep to. Their ids are <id>_1, <id>_2 and so on.
   count: 0, land: null,
+  post: null,       // the clip mascot whose place she has taken: knight, roxy, witch, pirate, princess or valkyrie
+  ready: true,
+  views: {},        // { hug: { yaw, back, up, pitch } }: another side for the hold camera if her hair or hat hides the faces (holds/views.js)
+  crown: null,      // metres from her soles to the top of her head in the file, if a hat or horns hide it
   rides: null,      // ride ids she drags you to, favourites first; null: whichever is near
 };
 
@@ -49,7 +60,7 @@ const ERZA = {
   rides: ['coaster', 'swingship', 'carousel'],
 };
 
-export const VRM_CAST = [
+const ALL = [
   vrm({
     id: 'darkness', name: 'Orla Calder', title: 'Wandering Vigil', age: 31, color: '#f3d98a',
     model: 'assets/vrm/darkness.vrm', data: 'data/wanderer.json', words: 'data/vrm/orla.json',
@@ -74,13 +85,97 @@ export const VRM_CAST = [
     react: { walkedOff: null, ignored: 'hug', touch: 'hug', wave: 'hug', offer: 'hands' },
     rides: ['coaster'],
   }),
+
+  // ---- on their way (2026-12): written from the drawings, waiting for their files. `python3 tools/add_vrm.py add <id>
+  // <file.vrm>` brings the file in and takes `ready: false` away.
+  // The laughing witch in the big hat: Delyth's place in Hexwood.
+  vrm({
+    id: 'morwenna', name: 'Morwenna Pyre', title: 'High Hex', age: 34, color: '#b45cff', post: 'witch',
+    model: 'assets/vrm/morwenna.vrm', crown: 1.601, words: 'data/vrm/morwenna.json',
+    favourite: /caramel|toffee|apple|violet/i,
+    temper: { bold: 0.8, shy: 0.2, playful: 1 },
+    hug: 'stand', grip: 'bridal', hurry: 2.4,
+    holds: [['hug', 0], ['selfie', 0], ['place', 0], ['pin', 0], ['block', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
+    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', wave: 'hug', offer: 'drag', touch: 'hug', leaving: 'block' },
+  }),
+  // The blonde knight with the red bows: Solina's place at the Court.
+  vrm({
+    id: 'sunniva', name: 'Dame Sunniva Brandt', short: 'Sunniva', title: 'Knight of the Gilded Court', age: 26, color: '#f0c24a', post: 'knight',
+    model: 'assets/vrm/sunniva.vrm', crown: 1.595, words: 'data/vrm/sunniva.json',
+    favourite: /almond|cocoa|honey|toast/i,
+    temper: { bold: 1, shy: 0.35, playful: 0.7 },
+    hug: 'lift', grip: 'bridal', hurry: 4,
+    views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } }, // the ponytail hangs on her left
+    holds: [['hug', 0], ['carry', 0], ['place', 0], ['pin', 0], ['selfie', 0], ['drag', 1], ['dance', 1]],
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', wave: 'hug', offer: 'carry', touch: 'hug' },
+  }),
+  // Horns and a crown of her own making: bets on everything.
+  vrm({
+    id: 'jezza', name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
+    model: 'assets/vrm/jezza.vrm', words: 'data/vrm/jezza.json', start: 40,
+    temper: { bold: 1, shy: 0.2, playful: 0.9 }, eager: 3.5,
+    hug: 'lift', grip: 'shoulder', hurry: 3.6,
+    holds: [['hug', 0], ['pin', 0], ['place', 0], ['carry', 0], ['drag', 1], ['selfie', 1], ['dance', 2]],
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', offer: 'drag' },
+    rides: ['swingship', 'coaster', 'ferris'],
+  }),
+  // Silver hair, black hat, red tie.
+  vrm({
+    id: 'juno', name: 'Juno Ransom', title: 'Finds People', age: 31, color: '#c9d0de',
+    model: 'assets/vrm/juno.vrm', crown: 1.56, words: 'data/vrm/juno.json', start: 55,
+    temper: { bold: 0.5, shy: 0.65, playful: 0.15 }, eager: 7,
+    hug: 'stand', grip: 'bridal', hurry: 2.8,
+    views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } },
+    holds: [['pin', 0], ['place', 0], ['hug', 1], ['drag', 1], ['carry', 1], ['selfie', 1], ['dance', 2]],
+    react: { walkedOff: null, ignored: 'place', jealous: 'pin', touch: 'hug', offer: 'drag' },
+    rides: ['ferris', 'boat', 'carousel'],
+  }),
+  // Brown hair, red poncho.
+  vrm({
+    id: 'wren', name: 'Wren Calloway', title: 'Passing Through', age: 28, color: '#c8763a',
+    model: 'assets/vrm/wren.vrm', crown: 1.558, words: 'data/vrm/wren.json', start: 70,
+    temper: { bold: 0.6, shy: 0.1, playful: 0.75 }, eager: 6,
+    hug: 'stand', grip: 'shoulder', hurry: 2.1,
+    holds: [['hug', 0], ['pin', 0], ['place', 0], ['selfie', 0], ['drag', 1], ['carry', 1], ['dance', 1]],
+    react: { walkedOff: null, ignored: 'pin', jealous: 'hug', touch: 'hug', wave: 'hug', offer: 'hug' },
+    rides: ['boat', 'ferris', 'carousel'],
+  }),
+  // Crown, fur and a cape to the floor. There was no vote.
+  vrm({
+    id: 'ottoline', name: 'Ottoline Roux', title: 'Queen of the Park', age: 33, color: '#ff3f9f',
+    ready: false, // her file is not here yet
+    model: 'assets/vrm/ottoline.vrm', words: 'data/vrm/ottoline.json', start: 85,
+    temper: { bold: 0.95, shy: 0.3, playful: 0.85 }, eager: 4,
+    hug: 'lift', grip: 'bridal', hurry: 2.5,
+    holds: [['place', 0], ['pin', 0], ['hug', 0], ['selfie', 0], ['carry', 1], ['drag', 1], ['dance', 1]],
+    react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry', touch: 'hug', wave: 'hug', offer: 'drag' },
+    rides: ['carousel', 'ferris', 'swingship'],
+  }),
 ];
+
+const ask = new URLSearchParams(globalThis.location?.search || '');
+const asked = (ask.get('cast') || '').split(',');
+const [askPost, askWho] = (ask.get('post') || '').split(':');
+// whose place is whose tonight: post -> entry, with the post for an id. (After a phone has crashed twice the old
+// bodies, which are light, stand in again: core/phone.js)
+const POSTS = new Map();
+if (!SAFE) {
+  for (const c of ALL) if (c.post && (c.ready || asked.includes(c.id))) POSTS.set(c.post, c);
+  const who = ALL.find((c) => c.id === askWho);
+  if (who) POSTS.set(askPost, who); else if (askWho) POSTS.delete(askPost);
+  for (const [post, c] of POSTS) POSTS.set(post, { ...c, id: post, post, own: c.id, count: 0, land: null });
+}
+/** Who has taken over a post: her entry (its id is the post's), or null. */
+export const postOf = (id) => POSTS.get(id) || null;
+
+/** Those who walk the park. */
+export const VRM_CAST = ALL.filter((c) => !c.post && (c.ready || asked.includes(c.id)) && ![...POSTS.values()].some((p) => p.own === c.id));
 
 /** The bodies an entry stands for: itself, or a crew's. */
 export const bodiesOf = (c) => (c.count ? Array.from({ length: c.count }, (_, i) => ({ ...c, id: `${c.id}_${i + 1}`, crew: c.id, nth: i })) : [c]);
 const BODIES = VRM_CAST.flatMap(bodiesOf);
 export const VRM_IDS = BODIES.map((c) => c.id);
-const byId = new Map([...VRM_CAST, ...BODIES].map((c) => [c.id, c]));
+const byId = new Map([...VRM_CAST, ...BODIES, ...POSTS.values()].map((c) => [c.id, c]));
 export const vrmOf = (id) => byId.get(id) || null;
 /** The key she is remembered under (talk/heart.js): her persona, or the id itself for everybody else. */
 export const personaOf = (id) => byId.get(id)?.persona || id;

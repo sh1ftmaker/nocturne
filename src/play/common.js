@@ -1,6 +1,9 @@
 // Shared helpers for the games, shops, journal and photo modules.
 import { FALLBACK, SPOTS, MASCOTS } from './data.js';
 
+import { postOf } from '../people/vrmCast.js';
+import { recast } from '../people/recast.js';
+
 export { MASCOTS, SPOTS };
 
 let parkPromise = null;
@@ -23,7 +26,7 @@ export function loadPark() {
       .catch(() => null)
       .then((d) => {
         if (!d) console.warn('[play] park.json missing, using fallback data');
-        return merge(FALLBACK, d);
+        return recast(merge(FALLBACK, d));
       });
   }
   return parkPromise;
@@ -38,7 +41,7 @@ export function loadDialogue() {
 // the writer's names win over the built-in ones
 if (typeof window !== 'undefined') {
   loadDialogue().then((d) => {
-    for (const [id, m] of Object.entries(MASCOTS)) if (d?.[id]?.name) m.name = d[id].name;
+    for (const [id, m] of Object.entries(MASCOTS)) if (d?.[id]?.name && !postOf(id)) m.name = d[id].name;
   });
 }
 
@@ -58,7 +61,7 @@ export function h(tag, attrs, ...children) {
   }
   for (const c of children.flat()) {
     if (c === undefined || c === null || c === false) continue;
-    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    el.append(c.nodeType ? c : document.createTextNode(recast(String(c))));
   }
   return el;
 }

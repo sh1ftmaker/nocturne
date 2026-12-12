@@ -69,7 +69,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   const greeting = data.greeting || null;
 
   const actor = new VrmActor(id, color, ctx);
-  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop, crew: !!crew, fine: def.fine });
+  await actor.load(ctx.world, { url: webURL(def.model), motion: webURL(def.motion), armDrop: def.armDrop, crew: !!crew, fine: def.fine, crown: def.crown });
   if (crew) {
     await readyFar(actor.root, frame);
     if (!crew.members.length) await compileShaders(ctx, actor.root);

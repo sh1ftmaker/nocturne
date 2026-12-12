@@ -1,5 +1,7 @@
 // Character facts (from the park bible) and dialogue.json loading with a small fallback.
 import { webURL } from './util.js';
+import { postOf } from './vrmCast.js';
+import { recastDialogue } from './recast.js';
 
 // spot = Blender (x, y, yaw) from the contract, used only if the MASCOT mark is missing.
 export const CAST = {
@@ -41,6 +43,15 @@ export const CAST = {
   },
 };
 
+// whoever has taken over a post tonight (people/vrmCast.js `post`): the spot and the show are the post's, the rest is hers
+for (const id of Object.keys(CAST)) {
+  const her = postOf(id);
+  if (!her) continue;
+  const { name, short, title, age, color, favourite, farewell, gift } = her;
+  Object.assign(CAST[id], { name, short, title, age, color, farewell: farewell || 'See you later.', gift: gift || 'For me? Thank you.' });
+  if (favourite) CAST[id].favourite = favourite;
+}
+
 export const MASCOT_IDS = Object.keys(CAST);
 
 // The roaming VRM mascots are not in CAST (no post, no dialogue tree, no dates): people/vrmCast.js.
@@ -71,6 +82,7 @@ export function loadDialogue() {
         console.warn('[people] dialogue.json unavailable, using fallback lines:', e.message);
         return {};
       })
+      .then(recastDialogue)
       .then((json) => {
         const out = { ...json, lines: { ...(json.lines || {}) } };
         for (const id of MASCOT_IDS) {

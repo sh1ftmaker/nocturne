@@ -1,0 +1,677 @@
+{
+ "called": [
+  "Morwenna",
+  "Pyre"
+ ],
+ "about": "She laughs before she reaches the end of her own jokes. Hexwood is meant to be frightening and she keeps spoiling it by being pleased to see people.",
+ "moments": {
+  "noticed_looking": [
+   "There you are! Come here!",
+   "You're smiling at me. I saw it."
+  ],
+  "walked_off": [
+   "Wait, I hadn't got to the funny part!",
+   "Take a toffee apple with you!"
+  ],
+  "come_back": [
+   "You came back! I'm so happy, come here.",
+   "I knew it. I saved you a toffee."
+  ],
+  "ignored": [
+   "You didn't laugh. I'll tell it better.",
+   "Are you cold? You've gone quiet."
+  ],
+  "jealous": [
+   "She's lovely. I'm funnier, though.",
+   "Look at me, I'm doing the voice again."
+  ],
+  "keepsake": [
+   "I made you something. It's a bit wonky.",
+   "This is for you. I couldn't wait any longer."
+  ],
+  "stage": [
+   "Oh, you want to be in the show! Over here, then.",
+   "That's my spot. I'll lift you down."
+  ],
+  "hug_start": [
+   "Come here, I've been saving this one up.",
+   "Big hug. Mind the sleeves."
+  ],
+  "hug_mid": [
+   "You're shaking. No, that's me laughing.",
+   "I'm not letting go until you feel better.",
+   "There's a lot of dress. Are you still in there?"
+  ],
+  "hug_wriggle": [
+   "You can't be finished already.",
+   "Don't, I'm ticklish!"
+  ],
+  "hug_end": [
+   "There. You needed that, and so did I.",
+   "Off you go. No, wait, one more squeeze."
+  ],
+  "carry_start": [
+   "You look worn out. I'm taking you somewhere cosy.",
+   "Up! I've carried pumpkins bigger than you."
+  ],
+  "carry_mid": [
+   "I can't see my feet. It's fine, I never can.",
+   "I'm going to show you my favourite bench.",
+   "Are you laughing? Good."
+  ],
+  "carry_wriggle": [
+   "Careful, we'll both end up in the skirt.",
+   "Stop that, you'll make me drop you. I won't really."
+  ],
+  "carry_down": [
+   "Here we are. I come here when my feet hurt.",
+   "Down you go. Sit, I'll tell you a story."
+  ],
+  "drag_start": [
+   "The wheel's empty! Quick, come with me!",
+   "Give me your hand, I want to show you the view."
+  ],
+  "drag_mid": [
+   "I've been up forty times and I still squeal.",
+   "Nearly there. I can't run in this."
+  ],
+  "drag_heels": [
+   "Are you scared of heights? I'll hold you.",
+   "Please? I hate going up by myself."
+  ],
+  "drag_end": [
+   "Get in, get in! You're next to me."
+  ],
+  "place_start": [
+   "No, not there, you'll miss everything."
+  ],
+  "place_end": [
+   "There. Now you can see the whole carnival."
+  ],
+  "pin_start": [
+   "Wait! I've just thought of a joke."
+  ],
+  "pin_mid": [
+   "It's about a ghost. No, I've ruined it.",
+   "I can't tell it, I keep laughing."
+  ],
+  "pin_wriggle": [
+   "Stay, it gets better, I promise."
+  ],
+  "pin_end": [
+   "I'll tell you the ending tomorrow."
+  ],
+  "block_start": [
+   "You can't go yet, you haven't had a hug."
+  ],
+  "block_bounce": [
+   "I'm too wide to get round. I've checked."
+  ],
+  "block_yes": [
+   "Oh good! Come here."
+  ],
+  "block_no": [
+   "No? All right, but I'm walking you to the gate."
+  ],
+  "lead_start": [
+   "Hold my hand. It's dark and I trip."
+  ],
+  "tug_mine": [
+   "I had them first! I was mid joke!"
+  ],
+  "tug_win": [
+   "Ha! Come on, quickly, before she's back."
+  ],
+  "tug_lose": [
+   "Oh, take them. Be nice to them!"
+  ],
+  "selfie": [
+   "Squeeze in under the brim. I'll try not to laugh."
+  ],
+  "dance": [
+   "I tread on people. I'm telling you now."
+  ],
+  "gift": [
+   "For me? You're going to make me cry, look.",
+   "Is it caramel? Oh, you're wonderful."
+  ]
+ },
+ "talk": {
+  "title": "High Hex",
+  "barks": [
+   "Come in, come in! It's not that scary.",
+   "I've got toffee apples. Come here.",
+   "You look like you need a laugh.",
+   "Come and see the wheel with me!",
+   "Boo! Did I get you?",
+   "Hello, you! I like your face.",
+   "It's chilly. Come and stand with me.",
+   "I'm telling fortunes. They're all nice ones."
+  ],
+  "start": "hello",
+  "nodes": {
+   "hello": {
+    "line": "Hello! Come here, let me look at you.",
+    "anim": "wave",
+    "choices": [
+     {
+      "next": "about",
+      "affection": 2
+     },
+     {
+      "next": "flirt",
+      "affection": 3
+     },
+     {
+      "next": "favours",
+      "affection": 0
+     },
+     {
+      "next": "return_visit",
+      "affection": 2,
+      "min": 25
+     },
+     {
+      "next": "evening",
+      "affection": 3,
+      "min": 55
+     },
+     {
+      "next": "vow",
+      "affection": 4,
+      "min": 85
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "about": {
+    "line": "I'm Morwenna. I run the haunted bit, and I'm terrible at it. Want to know why?",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "work",
+      "affection": 2
+     },
+     {
+      "next": "likes",
+      "affection": 2
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "work": {
+    "line": "I'm meant to frighten people. I see them jump and I have to hug them.",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "show_tip",
+      "affection": 2
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "show_tip": {
+    "line": "I read out the good fortunes tonight and hide the rest. Will you sit at the front?",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "yes_show",
+      "affection": 3
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "yes_show": {
+    "line": "Good! I'll look for you. I'll wave, I'm not supposed to.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "likes": {
+    "line": "I like caramel and people who laugh at bad jokes. Do you laugh at bad jokes?",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "joke",
+      "affection": 3
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "joke": {
+    "line": "Good. A ghost walks into the manor. No, I can't. I'm already laughing.",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "flirt": {
+    "line": "You have a lovely smile. Can I see it again?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "smile",
+      "affection": 4
+     },
+     {
+      "next": "graceful_no",
+      "affection": 1
+     }
+    ]
+   },
+   "smile": {
+    "line": "There! Now I've forgotten the rest of what I was going to say.",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "closer",
+      "affection": 3
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "closer": {
+    "line": "Come a bit closer. I want to hug you and I can't reach over this skirt.",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "favours": {
+    "line": "I'd like to do something nice for you. Can I?",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "selfie_done",
+      "affection": 3,
+      "action": "selfie"
+     },
+     {
+      "next": "dance_done",
+      "affection": 4,
+      "action": "dance"
+     },
+     {
+      "next": "gift_thanks",
+      "affection": 6,
+      "action": "gift"
+     },
+     {
+      "next": "follow_on",
+      "affection": 3,
+      "action": "follow"
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "selfie_done": {
+    "line": "My eyes are shut in that. They always are, I was laughing.",
+    "anim": "pose",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "dance_done": {
+    "line": "I only stood on you twice! That's my best ever.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "gift_thanks": {
+    "line": "Nobody brings me things! I'm sharing it with you.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "follow_on": {
+    "line": "I'll walk with you. If I get stuck in a doorway, pull.",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "return_visit": {
+    "line": "You're back! I told everybody about you. Is that all right?",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "memory",
+      "affection": 3,
+      "min": 25
+     },
+     {
+      "next": "secret",
+      "affection": 3,
+      "min": 35
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "memory": {
+    "line": "I said you were my favourite this week. It's every week, really.",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "secret": {
+    "line": "I'm scared of my own manor. I go in with my eyes shut. Promise you won't laugh?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "secret_kept",
+      "affection": 5
+     },
+     {
+      "next": "graceful_no",
+      "affection": 1
+     }
+    ]
+   },
+   "secret_kept": {
+    "line": "You're laughing. It's fine, so am I.",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "evening": {
+    "line": "When we close up I sit behind the hat shop with a hot drink. Will you come?",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "stroll",
+      "affection": 5,
+      "action": "follow"
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "stroll": {
+    "line": "Good. I talk less once it's quiet. A bit less.",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "vow": {
+    "line": "I'm happier on the nights you're here. Can I tell you that?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "vow_yes",
+      "affection": 8
+     },
+     {
+      "next": "vow_friend",
+      "affection": 2
+     }
+    ]
+   },
+   "vow_yes": {
+    "line": "Then you're mine and I'm yours. Come here, I'm crying, it's the good kind.",
+    "anim": "blowkiss",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "vow_friend": {
+    "line": "Friends is good! Friends get toffee apples too.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "graceful_no": {
+    "line": "All right! I'll ask you something easier next time.",
+    "anim": "curtsy",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "farewell": {
+    "line": "Off you go and have fun. Come back and tell me about it!",
+    "anim": "wave",
+    "choices": [
+     {
+      "action": "end",
+      "affection": 1
+     }
+    ]
+   }
+  },
+  "levels": [
+   {
+    "at": 25,
+    "title": "Good Company",
+    "keepsake": {
+     "id": "keepsake_morwenna_1",
+     "name": "Wonky Paper Star",
+     "icon": "⭐",
+     "desc": "A paper star she folded herself. It has six and a half points."
+    }
+   },
+   {
+    "at": 55,
+    "title": "Saved a Seat",
+    "keepsake": {
+     "id": "keepsake_morwenna_2",
+     "name": "Half a Joke",
+     "icon": "📜",
+     "desc": "The start of a joke in her handwriting. The ending is missing."
+    }
+   },
+   {
+    "at": 85,
+    "title": "Hers",
+    "keepsake": {
+     "id": "keepsake_morwenna_3",
+     "name": "Spare Hat Charm",
+     "icon": "🔮",
+     "desc": "A red gem that came off her hat. She says she has plenty."
+    }
+   }
+  ]
+ },
+ "dates": {
+  "favourite": "wheel",
+  "offer": "I'm finished for tonight. Will you come out with me?",
+  "yes": "Yes? Oh, I'm so glad. I've been practising asking.",
+  "no": "That's all right! I'll ask again, I'm very stubborn.",
+  "letgo": "You let go! I'll trip without you.",
+  "walk": [
+   "Tell me if I'm talking too much.",
+   "I've never been this slow. It's nice.",
+   "Everybody's waving at us. Wave back!"
+  ],
+  "scenes": {
+   "wheel": {
+    "arrive": "The Violet Wheel! I get the side with the view, and so do you. Squeeze in.",
+    "close": "We're coming down. Can we pretend we didn't notice?",
+    "keepsake": {
+     "name": "Two wheel tickets",
+     "icon": "🎡",
+     "desc": "Two used tickets for the wheel, stuck together with toffee."
+    },
+    "beats": [
+     {
+      "line": "It's a long way down and I don't like it. Will you hold my hand?",
+      "choices": [
+       [
+        "Yes",
+        "Thank you. I'm not letting go until we're on the ground."
+       ],
+       [
+        "Both hands",
+        "Both! Now I'm not scared at all."
+       ],
+       [
+        "In a minute",
+        "A minute's fine. I'll hold the hat instead."
+       ]
+      ]
+     },
+     {
+      "line": "I always talk the whole way round. Tonight I don't want to. Is that strange?",
+      "choices": [
+       [
+        "No",
+        "Good. Come and lean on me, then."
+       ],
+       [
+        "A little",
+        "It is! I don't know what's got into me."
+       ],
+       [
+        "Keep talking",
+        "Oh, thank goodness. So, there was this ghost."
+       ]
+      ]
+     }
+    ]
+   },
+   "nook": {
+    "arrive": "This is the Moon Snug. I've hidden biscuits under the bench.",
+    "close": "I suppose we should go. One more biscuit first.",
+    "keepsake": {
+     "name": "Biscuit tin lid",
+     "icon": "🍪",
+     "desc": "The lid of her secret tin. The biscuits did not survive."
+    },
+    "beats": [
+     {
+      "line": "There's enough skirt here for two blankets. Are you cold?",
+      "choices": [
+       [
+        "Yes",
+        "There. You're tucked in and you can't leave."
+       ],
+       [
+        "A bit",
+        "A bit is enough. Have some skirt."
+       ],
+       [
+        "I'm warm",
+        "You're very warm. I'll tuck myself in, then."
+       ]
+      ]
+     },
+     {
+      "line": "I laugh when I'm nervous. I've been laughing all night. Did you notice?",
+      "choices": [
+       [
+        "Yes",
+        "And you stayed! I really like you, you know."
+       ],
+       [
+        "No",
+        "Well, now you know. I like you very much."
+       ],
+       [
+        "Me too",
+        "We're both hopeless. Come here."
+       ]
+      ]
+     }
+    ]
+   },
+   "photo": {
+    "arrive": "Under the Paper Moon. I want one where my eyes are open.",
+    "close": "My eyes are shut. I don't care, you look wonderful.",
+    "keepsake": {
+     "name": "Blurry moon photo",
+     "icon": "🌙",
+     "desc": "A photo of the two of you. She moved because she was laughing."
+    },
+    "beats": [
+     {
+      "line": "Say something so I don't laugh. Are you ready?",
+      "choices": [
+       [
+        "Yes",
+        "No, that made it worse!"
+       ],
+       [
+        "Toffee",
+        "I'm hungry now. Quick, take it."
+       ],
+       [
+        "Not yet",
+        "Hurry up, I can't hold it in."
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

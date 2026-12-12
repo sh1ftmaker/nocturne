@@ -1,0 +1,637 @@
+{
+ "called": [
+  "Sunniva",
+  "Brandt",
+  "Dame"
+ ],
+ "about": "The keenest knight there has ever been. She rescues people who are not in any danger and keeps count.",
+ "moments": {
+  "noticed_looking": [
+   "You're looking at me! Do you need rescuing?",
+   "Hello! I'm coming over!"
+  ],
+  "walked_off": [
+   "Wait! I haven't rescued you yet!",
+   "I'll be right here if anything happens!"
+  ],
+  "come_back": [
+   "You're back! Are you hurt? You look great.",
+   "I counted the minutes! It was four."
+  ],
+  "ignored": [
+   "Did you hear me? I can say it louder.",
+   "I'll wait. I'm bad at it."
+  ],
+  "jealous": [
+   "I could lift you higher than she can.",
+   "Look at me, I've got a cape."
+  ],
+  "keepsake": [
+   "I want you to have this. I polished it.",
+   "This is for you! Open your hand!"
+  ],
+  "stage": [
+   "You're on my mark! I'll move you, I'm very careful.",
+   "Stand with me, not in front of me."
+  ],
+  "hug_start": [
+   "Hugging you now! Ready?",
+   "I'm so glad you're here. Come here!"
+  ],
+  "hug_mid": [
+   "Is the armour cold? It warms up.",
+   "This is my favourite part of the job.",
+   "I won't squeeze too hard. Is this too hard?"
+  ],
+  "hug_count": [
+   "Five more seconds!",
+   "Two, one, and I'm starting again."
+  ],
+  "hug_wriggle": [
+   "Am I squashing you? Only a bit more.",
+   "You're strong! I'm stronger."
+  ],
+  "hug_end": [
+   "Done! That was a really good one.",
+   "You've got a dent from my buckle. Sorry!"
+  ],
+  "carry_start": [
+   "Don't worry, I've got you! Nothing's wrong, I just like it.",
+   "I'm rescuing you! Arms up!"
+  ],
+  "carry_mid": [
+   "You're my ninth rescue tonight.",
+   "I could run the whole way. I'm being sensible.",
+   "Everyone can see you're safe now."
+  ],
+  "carry_wriggle": [
+   "You're all right! I've never dropped anyone. Today.",
+   "Hold on to my neck, not the ribbon!"
+  ],
+  "carry_down": [
+   "Safe! That makes nine.",
+   "There you go. You were very brave."
+  ],
+  "drag_start": [
+   "The carousel's starting! Run with me!"
+  ],
+  "drag_mid": [
+   "Come on, come on! I want the white horse!",
+   "I'm holding on, don't worry."
+  ],
+  "drag_heels": [
+   "I can just pick you up. I'd love to."
+  ],
+  "drag_end": [
+   "We made it! You're on the horse next to mine."
+  ],
+  "place_start": [
+   "You can't see from there. I'll fix it."
+  ],
+  "place_end": [
+   "Perfect! I'm standing right next to you."
+  ],
+  "pin_start": [
+   "Wait, stay there! I'm guarding you."
+  ],
+  "pin_mid": [
+   "I'm checking for danger. There isn't any.",
+   "You have really nice eyes. Sorry, I'm on duty."
+  ],
+  "pin_wriggle": [
+   "Nearly done! I haven't checked behind you."
+  ],
+  "pin_end": [
+   "All clear! Off you go!"
+  ],
+  "lead_start": [
+   "Hold my hand. I know a place!"
+  ],
+  "tug_mine": [
+   "I'm rescuing them! Let go!"
+  ],
+  "tug_win": [
+   "Got you! That's ten!"
+  ],
+  "tug_lose": [
+   "I lost. I'm not upset. I'm a bit upset."
+  ],
+  "selfie": [
+   "Can I hold you up for this one? Say yes!"
+  ],
+  "dance": [
+   "I learned this yesterday! Watch my feet!"
+  ],
+  "gift": [
+   "For me? I'm going to keep it forever!",
+   "You thought about me! Thank you!"
+  ]
+ },
+ "talk": {
+  "title": "Knight of the Gilded Court",
+  "barks": [
+   "Hello! Do you need any help?",
+   "I can carry that! I can carry you!",
+   "Over here! Come and see the steps!",
+   "Are you lost? Please be lost.",
+   "I've got a cape and everything. Come here!",
+   "You look nice today! Come and say hi!",
+   "Eight rescues tonight! Want to be nine?",
+   "I can see your house from up here. Maybe."
+  ],
+  "start": "hello",
+  "nodes": {
+   "hello": {
+    "line": "Hi! I hoped you'd come over!",
+    "anim": "wave",
+    "choices": [
+     {
+      "next": "about",
+      "affection": 2
+     },
+     {
+      "next": "flirt",
+      "affection": 3
+     },
+     {
+      "next": "favours",
+      "affection": 0
+     },
+     {
+      "next": "return_visit",
+      "affection": 2,
+      "min": 25
+     },
+     {
+      "next": "evening",
+      "affection": 3,
+      "min": 55
+     },
+     {
+      "next": "vow",
+      "affection": 4,
+      "min": 85
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "about": {
+    "line": "I'm Sunniva. I'm the knight, and I've had the job for three weeks. Can you tell?",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "work",
+      "affection": 2
+     },
+     {
+      "next": "likes",
+      "affection": 2
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "work": {
+    "line": "I rescue people. Mostly from benches. Do you want to be rescued?",
+    "anim": "pose",
+    "choices": [
+     {
+      "next": "rescued",
+      "affection": 3
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "rescued": {
+    "line": "Really? People never say yes! I'm going to pick you up in a minute.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "likes": {
+    "line": "I like almonds, the white horse, and winning. Do you want to see the white horse?",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "horse",
+      "affection": 3
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "horse": {
+    "line": "He's on the carousel. I've named him and I'm not telling anyone the name.",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "flirt": {
+    "line": "I practised something to say to you and I've forgotten it. Can I just say you're pretty?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "pretty",
+      "affection": 4
+     },
+     {
+      "next": "graceful_no",
+      "affection": 1
+     }
+    ]
+   },
+   "pretty": {
+    "line": "You're pretty! I said it! My face is so hot right now.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "closer",
+      "affection": 3
+     },
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "closer": {
+    "line": "Can you come closer? I want to hug you, and I'm meant to stay on this step.",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "favours": {
+    "line": "Give me something to do for you! Anything! Yes?",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "selfie_done",
+      "affection": 3,
+      "action": "selfie"
+     },
+     {
+      "next": "dance_done",
+      "affection": 4,
+      "action": "dance"
+     },
+     {
+      "next": "gift_thanks",
+      "affection": 6,
+      "action": "gift"
+     },
+     {
+      "next": "follow_on",
+      "affection": 3,
+      "action": "follow"
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "selfie_done": {
+    "line": "I'm putting that on my shield. On the inside.",
+    "anim": "pose",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "dance_done": {
+    "line": "We were amazing! I was mostly amazing. You were very amazing.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "gift_thanks": {
+    "line": "A present! I've never had one on duty before!",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "follow_on": {
+    "line": "I'm your guard now! I'll walk right next to you.",
+    "anim": "pose",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "return_visit": {
+    "line": "You remembered me! Do you want to know how many I'm up to?",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "memory",
+      "affection": 3,
+      "min": 25
+     },
+     {
+      "next": "secret",
+      "affection": 3,
+      "min": 35
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "memory": {
+    "line": "Forty one. Thirty of them are you.",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "secret": {
+    "line": "The armour squeaks, so I hum all night to hide it. Can you keep that quiet?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "secret_kept",
+      "affection": 5
+     },
+     {
+      "next": "graceful_no",
+      "affection": 1
+     }
+    ]
+   },
+   "secret_kept": {
+    "line": "Thank you! Now I can stop humming near you.",
+    "anim": "bow",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "evening": {
+    "line": "There's a place with roses where nobody needs rescuing. Will you come with me?",
+    "anim": "beckon",
+    "choices": [
+     {
+      "next": "stroll",
+      "affection": 5,
+      "action": "follow"
+     },
+     {
+      "next": "graceful_no",
+      "affection": 0
+     }
+    ]
+   },
+   "stroll": {
+    "line": "I'm taking the long way. I want people to see us.",
+    "anim": "giggle",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "vow": {
+    "line": "I'd stop counting if I could just have you. Would that be all right?",
+    "anim": "shy",
+    "choices": [
+     {
+      "next": "vow_yes",
+      "affection": 8
+     },
+     {
+      "next": "vow_friend",
+      "affection": 2
+     }
+    ]
+   },
+   "vow_yes": {
+    "line": "Yes? You said yes! I need to lift something. I'm going to lift you.",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "vow_friend": {
+    "line": "Then I'll be the best friend you've ever had. I'm starting now!",
+    "anim": "cheer",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "graceful_no": {
+    "line": "That's okay! I've got loads more ideas.",
+    "anim": "bow",
+    "choices": [
+     {
+      "next": "farewell",
+      "affection": 0
+     }
+    ]
+   },
+   "farewell": {
+    "line": "Bye! Shout if you need me, or if you don't!",
+    "anim": "wave",
+    "choices": [
+     {
+      "action": "end",
+      "affection": 1
+     }
+    ]
+   }
+  },
+  "levels": [
+   {
+    "at": 25,
+    "title": "Rescue Number Nine",
+    "keepsake": {
+     "id": "keepsake_sunniva_1",
+     "name": "Rescue Tally Card",
+     "icon": "📋",
+     "desc": "A card with far too many ticks on it. Most of them are you."
+    }
+   },
+   {
+    "at": 55,
+    "title": "Guarded",
+    "keepsake": {
+     "id": "keepsake_sunniva_2",
+     "name": "Bent Armour Buckle",
+     "icon": "🛡️",
+     "desc": "It came off during a hug. She was very proud."
+    }
+   },
+   {
+    "at": 85,
+    "title": "Hers",
+    "keepsake": {
+     "id": "keepsake_sunniva_3",
+     "name": "Red Hair Bow",
+     "icon": "🎀",
+     "desc": "The bow she always wears. She has tied it on your wrist herself."
+    }
+   }
+  ]
+ },
+ "dates": {
+  "favourite": "carousel",
+  "offer": "My shift's over! Can I take you out? Properly?",
+  "yes": "Yes! I'll try to walk at a normal speed!",
+  "no": "Okay! I'm still really happy I asked.",
+  "letgo": "You let go! I'm getting that hand back.",
+  "walk": [
+   "I'm walking slowly. This is me walking slowly.",
+   "Can you hear that? It's the armour. I'm sorry.",
+   "I told the gate I'm busy for an hour. Maybe two."
+  ],
+  "scenes": {
+   "carousel": {
+    "arrive": "That's my horse, and the one next to him is yours!",
+    "close": "It stopped! Can we go again? I'll lift you down first.",
+    "keepsake": {
+     "name": "White horse ribbon",
+     "icon": "🎠",
+     "desc": "A ribbon from the white horse's mane. She asked him first."
+    },
+    "beats": [
+     {
+      "line": "I've told you I named him. Do you want to know what it is?",
+      "choices": [
+       [
+        "Yes",
+        "It's Gerald. You're the only one who knows."
+       ],
+       [
+        "Guess",
+        "You'll never guess. It's Gerald."
+       ],
+       [
+        "Keep it",
+        "You're so thoughtful! It's Gerald, though."
+       ]
+      ]
+     }
+    ]
+   },
+   "nook": {
+    "arrive": "The Rose Alcove! I've checked it. There's nobody in it and one beetle.",
+    "close": "I have to go back to being tall now. Walk with me?",
+    "keepsake": {
+     "name": "Pressed rose",
+     "icon": "🌹",
+     "desc": "A rose, flattened by accident under a breastplate."
+    },
+    "beats": [
+     {
+      "line": "I've never sat still this long. Is it all right if I put my head on your shoulder?",
+      "choices": [
+       [
+        "Yes",
+        "Oh. That's really nice. I'm not moving."
+       ],
+       [
+        "Other side",
+        "This side! Good, the buckle's on the other one."
+       ],
+       [
+        "My lap",
+        "Your lap? I'm going to fall asleep in about ten seconds."
+       ]
+      ]
+     },
+     {
+      "line": "I say I'm rescuing people, but I just want them to stay. Is that silly?",
+      "choices": [
+       [
+        "No",
+        "You're staying, aren't you? I'm so happy."
+       ],
+       [
+        "A bit",
+        "I know! I'm still doing it."
+       ],
+       [
+        "I stayed",
+        "You did stay. Come here."
+       ]
+      ]
+     }
+    ]
+   },
+   "dance": {
+    "arrive": "There's music and nobody's watching! I've been practising with a broom!",
+    "close": "You're so much better than the broom.",
+    "keepsake": {
+     "name": "Dance card",
+     "icon": "💃",
+     "desc": "Every line has your name on it. One says Broom, crossed out."
+    },
+    "beats": [
+     {
+      "line": "I want to dip you. I've only ever dipped the broom. Do you trust me?",
+      "choices": [
+       [
+        "Yes",
+        "Got you! I did it! Did you see that?"
+       ],
+       [
+        "Slowly",
+        "Very slowly. There. You're safe."
+       ],
+       [
+        "You first",
+        "You're going to dip me? In armour? Try it!"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

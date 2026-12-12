@@ -1,0 +1,124 @@
+{
+ "called": [
+  "Juno",
+  "Ransom"
+ ],
+ "about": "Silver hair, black hat, red tie, everything pressed. She says little and means all of it. A compliment ruins her for a full minute.",
+ "moments": {
+  "hug_start": [
+   "Come here. One hug.",
+   "Stand still a moment. Please."
+  ],
+  "hug_mid": [
+   "I don't do this often.",
+   "You can stay there.",
+   "I'm fine. It's warm tonight."
+  ],
+  "hug_wriggle": [
+   "Easy. I've got you."
+  ],
+  "hug_end": [
+   "Thank you, I needed that.",
+   "Right. My hat's crooked now."
+  ],
+  "carry_start": [
+   "You look tired. I'll carry you.",
+   "Hold on to my shoulder."
+  ],
+  "carry_mid": [
+   "You're no weight at all.",
+   "Look ahead, not down.",
+   "Let them stare."
+  ],
+  "carry_wriggle": [
+   "Settle down. We're nearly there."
+  ],
+  "carry_down": [
+   "Here. It's quieter.",
+   "Down you go. Mind the step."
+  ],
+  "drag_start": [
+   "This way. I'll lead."
+  ],
+  "drag_mid": [
+   "Stay close to me.",
+   "I checked the queue. It's short."
+  ],
+  "drag_heels": [
+   "Trust me on this one."
+  ],
+  "drag_end": [
+   "You go in first."
+  ],
+  "place_start": [
+   "You're standing in the draught. Let me."
+  ],
+  "place_end": [
+   "That's better."
+  ],
+  "pin_start": [
+   "Wait. You have something on your collar."
+  ],
+  "pin_mid": [
+   "There. Got it.",
+   "You've got a good face. I wanted to say that."
+  ],
+  "pin_wriggle": [
+   "Hold still. I'm being careful."
+  ],
+  "pin_end": [
+   "That's it. You can go."
+  ],
+  "selfie": [
+   "One picture. I'll try to smile."
+  ],
+  "dance": [
+   "I know one dance. Come here."
+  ]
+ },
+ "lines": {
+  "juno_bark_1": "Evening. You look lost.",
+  "juno_bark_2": "You can stand with me.",
+  "juno_bark_3": "Nice coat. I mean it.",
+  "juno_bark_4": "I've walked the whole park twice.",
+  "juno_greet_first": "I'm Juno. I look after people who wander off. Are you wandering off?",
+  "juno_greet_again": "You again. I was hoping so.",
+  "juno_reply_a": "Then I'll walk with you. Nobody bothers you with me here.",
+  "juno_reply_b": "No hurry. I've got all night.",
+  "juno_reply_c": "Good. Then you don't need me. Have a nice evening.",
+  "juno_bye": "Stay where the lamps are.",
+  "juno_walkoff": "Go on, then. I'll keep an eye out."
+ },
+ "barks": [
+  "juno_bark_1",
+  "juno_bark_2",
+  "juno_bark_3",
+  "juno_bark_4"
+ ],
+ "greeting": {
+  "first": "juno_greet_first",
+  "again": "juno_greet_again",
+  "replies": [
+   {
+    "line": "juno_reply_a",
+    "anim": "cheer",
+    "mood": "joy"
+   },
+   {
+    "line": "juno_reply_b",
+    "anim": "giggle",
+    "mood": "happy"
+   },
+   {
+    "line": "juno_reply_c",
+    "anim": "wave",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "juno_bye"
+  ],
+  "walkoff": "juno_walkoff"
+ }
+}
