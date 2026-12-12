@@ -2070,10 +2070,11 @@ def lips_on_face(margin=0.08, far=2.6, ids=None):
 
 
 # ================================================================ polish: stairs without coplanar faces
-def stairs(a, b, width, mat="plaza_stone", rise=0.17, side=None, cheek=None, cheek_h=0.9, tread_lift=0.02, cheek_gap=0.02):
+def stairs(a, b, width, mat="plaza_stone", rise=0.17, side=None, cheek=None, cheek_h=0.9, cheek_gap=0.02):
     """nk.stairs with the two coplanar faults taken out (the tread lay 2 mm over the block top, and the cheek wall's
-    inner face lay in the block's side face). The tread now stands tread_lift proud, the cheek stands cheek_gap
-    off the blocks and sinks into the ground; the walk surface and the colliders are as nk.stairs lays them."""
+    inner face lay in the block's side face). The tread is the stepped block's own top (nothing stands proud of it),
+    the cheek stands cheek_gap off the blocks and sinks into the ground. The walk ramp runs through the middle of the
+    treads; only the cheek colliders are laid (as nk.stairs does, the blocks themselves have none)."""
     a, b, d, s, L = nk._span(a, b, width)
     if b.z < a.z:
         a, b = b, a

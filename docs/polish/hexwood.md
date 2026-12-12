@@ -59,3 +59,19 @@ private debug port, because the shared qa browser on 9351 was not running). Base
 * `nk.rail`: double posts at polyline joints (iron vs iron, 805).
 * `nk.rim`: no inner-face offset against a neighbour's wall on a seam.
 * `asset_hexhouse` windows/trim vs plaster; `asset_rock.cliff` against terrain.
+
+## Round 2 (reviewer findings)
+
+* **hexwood_parts.stairs docstring and `tread_lift`**: reproduced by reading the code; the docstring was wrong (the tread is
+  the stepped block's own top, `tread_lift` was never used, only cheek colliders are laid). Fixed: argument removed (no
+  caller passed it, grep), docstring rewritten. No change in geometry; `py_compile` clean.
+* **Trap beside the manor stair (24 cells)**: not fixed here, as the reviewer says. The cause is the seam rule forcing
+  terrain to the court's height at x = -44, in the terrain function (shared-geometry). Handed off. The other two traps,
+  (-99.6, 26, -94) and (-70, 8, -34), also remain.
+* **Walk counts (walk-through 97, invisible-wall 104, head-hits 59, lane-blocked 30, sunk 140), and A2, A8, A10, A11, A12,
+  A14**: still not worked through. The reviewer's reading of the invisible-wall and lane figures (bucket shifts of old
+  places, not new faults) matches what I see; I did not re-measure this round.
+* **West stair on the Mile (pale tread strips left, dark cobble right)**: identical in the baseline, so not caused by
+  this branch; looks like terrain showing over half the stair. Handed to shared-geometry (terrain/stair routine).
+* **Remaining z-fights** (house kit, cliff skins, waterfall ribbons/proxy, doubled rail posts): shared modules, handed off
+  as listed above; they still show on the zfight list.
