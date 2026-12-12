@@ -3,6 +3,10 @@
 import * as THREE from 'three';
 
 const uTime = { value: 0 };
+// the ambient petals follow the floor the camera is over, and thin out where it is under a roof
+const uFloor = { value: 0 };
+const uOpen = { value: 1 };
+const uTone = { value: new THREE.Color(1, 1, 1) };
 
 const MOTION = {
   // aA = origin, aB = (vx, vy, vz, lifetime), aC = (size, -, -, -)
@@ -35,7 +39,7 @@ const MOTION = {
     vec3 p = aA + vec3((aSeed.x - 0.5) * 2.0 * aB.x + sin(t * 0.7 + aSeed.y * 20.0) * 0.9,
                        (aSeed.y - 0.5) * 2.0 * aB.y + sin(t * 1.1 + aSeed.z * 20.0) * 0.5,
                        (aSeed.z - 0.5) * 2.0 * aB.z + cos(t * 0.9 + aSeed.x * 20.0) * 0.9);
-    p.y = max(p.y, 0.25);
+    p.y = max(p.y, aC.y + 0.25);
     size = aC.x;
     alpha = pow(0.5 + 0.5 * sin(uTime * (1.2 + aSeed.w * 2.0) + aSeed.x * 40.0), 2.0);
   `,
@@ -44,7 +48,7 @@ const MOTION = {
     float n = floor(cycle), k = fract(cycle);
     vec3 r = fract(vec3(aSeed.x, aSeed.y, aSeed.z) + n * vec3(0.6180, 0.4142, 0.7320));
     vec3 p = aA + (r - 0.5) * 2.0 * aB.xyz;
-    p.y = max(p.y, 0.2);
+    p.y = max(p.y, aC.y + 0.2);
     size = aC.x * (0.6 + aSeed.y);
     alpha = pow(sin(k * 3.14159), 6.0);
   `,
@@ -71,7 +75,7 @@ const MOTION = {
     vec3 p = aA + vec3((aSeed.y - 0.5) * 2.0 * aB.x + sin(uTime * 0.9 + aSeed.x * 30.0) * 0.6 + k * 1.2,
                        -k * aB.y,
                        (aSeed.z - 0.5) * 2.0 * aB.z + cos(uTime * 0.7 + aSeed.y * 30.0) * 0.6);
-    p.y = max(p.y, 0.09);
+    p.y = max(p.y, aC.y + 0.09);
     size = aC.x * (0.7 + aSeed.y * 0.6);
     alpha = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.9, 1.0, k));
     spin = uTime * (1.0 + aSeed.w * 2.0) + aSeed.x * 20.0;
@@ -83,11 +87,11 @@ const MOTION = {
     vec3 drift = vec3(uTime * 0.55 + sin(uTime * 0.6 + aSeed.x * 30.0) * 0.7,
                       -uTime * (0.35 + aSeed.w * 0.35),
                       uTime * 0.18 + cos(uTime * 0.5 + aSeed.y * 30.0) * 0.7);
-    vec3 centre = vec3(cameraPosition.x, 0.0, cameraPosition.z);
+    vec3 centre = vec3(cameraPosition.x, uFloor, cameraPosition.z);
     vec3 q = mod(aSeed.xyz * box + drift - centre, box);
     vec3 p = centre + q - vec3(box.x * 0.5, 0.0, box.z * 0.5);
     size = aC.x * (0.7 + aSeed.y * 0.6);
-    alpha = smoothstep(0.1, 1.2, p.y) * (1.0 - smoothstep(13.0, 18.0, length(p.xz - cameraPosition.xz)));
+    alpha = uOpen * smoothstep(0.1, 1.2, p.y - uFloor) * (1.0 - smoothstep(13.0, 18.0, length(p.xz - cameraPosition.xz)));
     spin = uTime * (0.8 + aSeed.w * 2.0) + aSeed.x * 20.0;
     squash = 0.35 + 0.65 * abs(sin(uTime * 1.5 * (0.5 + aSeed.z) + aSeed.y * 9.0));
   `,
@@ -113,10 +117,10 @@ function material(type) {
     depthWrite: false,
     blending: ADDITIVE.has(type) ? THREE.AdditiveBlending : THREE.NormalBlending,
     side: THREE.DoubleSide,
-    uniforms: { uTime },
+    uniforms: { uTime, uFloor, uOpen, uTone },
     vertexShader: `
       attribute vec3 aA; attribute vec4 aB; attribute vec4 aC; attribute vec4 aSeed; attribute vec3 aColor;
-      uniform float uTime;
+      uniform float uTime, uFloor, uOpen; uniform vec3 uTone;
       varying vec2 vUv; varying vec3 vColor; varying float vAlpha;
       void main() {
         float size = 0.1, alpha = 1.0, spin = 0.0, squash = 1.0;
@@ -128,7 +132,7 @@ function material(type) {
         float d = -mv.z;
         mv.xy += off * size;
         vUv = corner * 2.0;
-        vColor = aColor;
+        vColor = aColor * ${type === 'ambient' ? 'uTone' : 'vec3(1.0)'};
         vAlpha = alpha * smoothstep(0.25, size * 1.5 + 0.8, d) * (1.0 - smoothstep(130.0, 200.0, d));
         gl_Position = vAlpha > 0.002 ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0);
       }`,
@@ -149,10 +153,10 @@ function material(type) {
 
 class Batch {
   constructor() { this.a = []; this.b = []; this.c = []; this.seed = []; this.color = []; this.n = 0; this.box = []; }
-  push(a, b, size, color) {
+  push(a, b, size, color, floor = 0) {
     this.a.push(a.x, a.y, a.z);
     this.b.push(...b);
-    this.c.push(size, 0, 0, 0);
+    this.c.push(size, floor, 0, 0);
     this.seed.push(Math.random(), Math.random(), Math.random(), Math.random());
     this.color.push(color.r, color.g, color.b);
     this.n++;
@@ -184,7 +188,7 @@ const DEFAULTS = {
 };
 
 // Each emitter gets its own mesh so that distant ones can be switched off.
-function buildEmitter(m) {
+function buildEmitter(m, world) {
   const type = m.id;
   const p = m.props;
   const color = col(p.color || DEFAULTS[type]);
@@ -196,6 +200,8 @@ function buildEmitter(m) {
   const batch = new Batch();
   const pos = m.pos;
   const tmp = new THREE.Vector3();
+  // the floor under the emitter: what falls or drifts near the ground stops there, not at the world's zero
+  const floor = world.hasFloor?.(pos.x, pos.z) ? Math.min(pos.y, world.ground(pos.x, pos.z, pos.y)) : 0;
   const count = (n) => Math.max(4, Math.round(p.count ?? n * rate));
 
   if (type === 'fountain') {
@@ -221,11 +227,11 @@ function buildEmitter(m) {
   } else if (type === 'fireflies') {
     const x = hx ?? 4, z = hz ?? 4;
     const n = count(Math.min(110, 12 + x * z * 0.5));
-    for (let i = 0; i < n; i++) batch.push(pos, [x, Math.min(2.2, pos.y + 0.6), z, 1], 0.2 * scale, color);
+    for (let i = 0; i < n; i++) batch.push(pos, [x, Math.min(2.2, pos.y - floor + 0.6), z, 1], 0.2 * scale, color, floor);
   } else if (type === 'sparkle') {
     const x = hx ?? 1.6, z = hz ?? 1.6;
     const n = count(Math.min(70, 14 + x * 7));
-    for (let i = 0; i < n; i++) batch.push(pos, [x, Math.max(0.8, x * 0.55), z, 1], 0.32 * scale, color);
+    for (let i = 0; i < n; i++) batch.push(pos, [x, Math.max(0.8, x * 0.55), z, 1], 0.32 * scale, color, floor);
   } else if (type === 'mist') {
     const x = hx ?? 4, z = hz ?? 4;
     const n = count(Math.max(10, Math.min(46, (x * z) / 3)));
@@ -237,19 +243,89 @@ function buildEmitter(m) {
   } else if (type === 'petals') {
     const x = hx ?? 4, z = hz ?? 4;
     const n = count(Math.min(150, 24 + x * 9));
-    const fall = Math.max(1.5, pos.y);
+    const fall = Math.max(1.5, pos.y - floor);
     const alt = col(p.color || '#ffd0e8');
-    for (let i = 0; i < n; i++) batch.push(pos, [x, fall, z, 3 + fall * 1.2], 0.14 * scale, i % 4 ? color : alt);
+    for (let i = 0; i < n; i++) batch.push(pos, [x, fall, z, 3 + fall * 1.2], 0.14 * scale, i % 4 ? color : alt, floor);
   } else {
     return null;
   }
   const mesh = batch.mesh(type);
-  return { mesh, pos, reach: 80 + (hx ?? 4) * 3 };
+  return { mesh, pos, reach: 80 + (hx ?? 4) * 3, type, floor, hx, hz };
+}
+
+// what drifts in the air of each land: the pink petals are the hub's; elsewhere they take the land's own colours
+const TONES = {
+  hub: [1, 1, 1], court: [1.0, 0.86, 0.62], hexwood: [0.62, 0.95, 0.55],
+  circuit: [0.45, 0.8, 1.0], lagoon: [0.82, 0.95, 1.0], revue: [1.0, 0.45, 0.5],
+};
+const toneNow = new THREE.Color(1, 1, 1);
+const toneGoal = new THREE.Color(1, 1, 1);
+const spot = { x: 0, z: 0 };
+
+/** The floor under the camera and whether a deck or roof closes the sky above it: the air-borne petals follow. */
+function ambientAir(dt, cam) {
+  const world = ctxRef.world;
+  const k = Math.min(1, dt * 4);
+  let floor = uFloor.value, open = 1;
+  if (world.hasFloor?.(cam.x, cam.z)) {
+    floor = world.ground(cam.x, cam.z, cam.y);
+    open = world.ground(cam.x, cam.z, 1e6) > floor + 2.5 ? 0 : 1; // something walkable overhead: a bridge, a stand
+  }
+  uFloor.value += (floor - uFloor.value) * (Math.abs(floor - uFloor.value) > 3 ? 1 : k);
+  uOpen.value += (open - uOpen.value) * Math.min(1, dt * 2);
+  spot.x = cam.x; spot.z = cam.z;
+  const t = TONES[world.zoneAt?.(spot)] || TONES.hub;
+  toneGoal.setRGB(t[0], t[1], t[2]);
+  toneNow.lerp(toneGoal, Math.min(1, dt * 1.5));
+  uTone.value.copy(toneNow);
 }
 
 const emitters = [];
 let timer = 0;
 let ctxRef = null;
+
+// The walkable floor is not always the drawn one: a boardwalk or a ledge may be solid to the eye and not to
+// the feet. Petals, sparkles and fireflies stop on the first upward-facing drawn surface under the mark
+// (centre and the four edges of the volume), a few milliseconds a frame once the park stands.
+const SETTLE = new Set(['petals', 'fireflies', 'sparkle']);
+const _ray = new THREE.Raycaster(), _o = new THREE.Vector3(), _d = new THREE.Vector3(0, -1, 0), _n = new THREE.Vector3();
+let solids = null, settleAt = 0, frames = 0;
+function settle(e, scene) {
+  if (!solids) {
+    solids = [];
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => { // not only the visible: the lands far from the camera are switched off at the start
+      const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry?.attributes?.position && !mat?.transparent && !/^(particles_|far_|shell_|ltmid_|water_|wet)|DYN__|SKY__/.test(o.name)) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        solids.push([o, new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)]);
+      }
+    });
+  }
+  const { pos } = e;
+  let top = e.floor;
+  for (const [fx, fz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    _o.set(pos.x + fx * (e.hx ?? 0) * 0.8, pos.y, pos.z + fz * (e.hz ?? 0) * 0.8);
+    _ray.set(_o, _d); _ray.far = 30;
+    let best = null;
+    for (const [o, box] of solids) {
+      if (_o.x < box.min.x || _o.x > box.max.x || _o.z < box.min.z || _o.z > box.max.z || box.max.y > pos.y + 40 || box.min.y > pos.y) continue;
+      let hits; try { hits = _ray.intersectObject(o, false); } catch { continue; }
+      for (const h of hits) if (h.face && h.point.y < pos.y - 0.3 && _n.copy(h.face.normal).transformDirection(o.matrixWorld).y > 0.5 && (!best || h.point.y > best)) best = h.point.y;
+    }
+    if (best != null && best > top) top = best;
+  }
+  (window.__lifelog ||= []).push([e.type, pos.x, pos.y, pos.z, e.floor, top, solids.length, solids.filter(([o, b]) => pos.x >= b.min.x && pos.x <= b.max.x && pos.z >= b.min.z && pos.z <= b.max.z && b.min.y <= pos.y).map(([o, b]) => o.name + ':' + o.geometry.index?.count + ':' + (Array.isArray(o.material) ? 'arr' : o.material.side) + ':' + b.min.y.toFixed(1) + '/' + b.max.y.toFixed(1)).slice(0, 6)]);
+  if (top <= e.floor + 0.05) return;
+  e.floor = top;
+  const g = e.mesh.geometry, c = g.getAttribute('aC'), b = g.getAttribute('aB');
+  const fall = e.type === 'petals' ? Math.max(1.5, pos.y - top) : e.type === 'fireflies' ? Math.min(2.2, pos.y - top + 0.6) : null;
+  for (let i = 0; i < c.count; i++) {
+    c.setY(i, top);
+    if (fall != null) { b.setY(i, fall); if (e.type === 'petals') b.setW(i, 3 + fall * 1.2); }
+  }
+  c.needsUpdate = b.needsUpdate = true;
+}
 
 export default {
   id: 'particles',
@@ -257,7 +333,7 @@ export default {
     ctxRef = ctx;
     const unknown = new Set();
     for (const m of ctx.world.marks('EMITTER')) {
-      const e = buildEmitter(m);
+      const e = buildEmitter(m, ctx.world);
       if (!e) { unknown.add(m.id); continue; }
       ctx.scene.add(e.mesh);
       emitters.push(e);
@@ -272,6 +348,15 @@ export default {
   },
   update(dt, t) {
     uTime.value = t;
+    if (ctxRef) ambientAir(dt, ctxRef.camera.position);
+    if (ctxRef && ++frames > 20 && settleAt <= emitters.length) {
+      const t0 = performance.now(); // a few milliseconds a frame, at least one emitter
+      do {
+        const e = emitters[settleAt++];
+        if (!e) { ctxRef.lifeSettled = true; break; }
+        if (SETTLE.has(e.type)) settle(e, ctxRef.scene);
+      } while (performance.now() - t0 < 4);
+    }
     timer -= dt;
     if (timer > 0 || !ctxRef) return;
     timer = 0.3;
