@@ -5,6 +5,7 @@ import { EMBRACE, embrace } from '../embrace.js';
 
 export default {
   kind: 'hug',
+  limp: true,
   warmth: 3,
   lets: true,
   styles: {

@@ -377,6 +377,8 @@ export async function createGuestBody(world, root = new THREE.Group(), { type = 
       const a = arms[side];
       if (target) { a.target.copy(target); a.want = 1; } else a.want = 0;
     },
+    /** Where an arm is reaching for, or null. */
+    reach(side) { return arms[side].want ? arms[side].target : null; },
     /** How high the hips sit in a clip (metres above the root), for seats. */
     clipHips(name) {
       const clip = clips[name] || clips.idle;

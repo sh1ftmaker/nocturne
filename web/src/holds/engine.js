@@ -14,6 +14,8 @@ import { viewFor } from './views.js';
 class Cancelled extends Error {}
 class Refused extends Cancelled {} // the guest shook their head
 const OWNER = 'hold';
+/** The parts of the guest she has hold of (c.limp): with a physical body, the rest hangs limp from them (physics/bodies.js). */
+const UPRIGHT = ['pelvis', 'torso'];
 /** m/s: as fast as a mascot's own legs go (physics/bodies.js MASCOT_MAX); no hold takes anybody along faster. */
 export const LEGS = 2.8;
 const MOVE_KEYS = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/;
@@ -106,7 +108,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     const c = {
       mode, kind: mode.kind, id: m.id, m, rig, guest, opts, ctx,
       style: { ...(mode.styles?.default || {}), ...((!m.styles && mode.styles?.[m.id]) || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
-      t: 0, alive: true, seized: false, result: {},
+      t: 0, alive: true, seized: false, limp: null, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
       no: false, cam: null, tick: null, crowd: null, lines: null, phase: null, others: [], next: null, props: [], look: orbit,
       tr: { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), byHips: false },
@@ -178,6 +180,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       seize() {
         if (c.seized) return;
         c.seized = true;
+        if (mode.limp) c.limp = UPRIGHT;
         player.lock(OWNER, { body: true });
         const p = player.position;
         const yaw = player.heading;
@@ -195,6 +198,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       /** Stand the guest on the ground at a point, facing yaw. */
       stand(pos, yaw, blend = 0.5) {
         const at = pos.clone();
+        if (c.limp) c.limp = UPRIGHT; // put down on their feet
         at.y = world.ground(at.x, at.z, at.y);
         const q = new THREE.Quaternion().setFromAxisAngle(UP, yaw);
         c.attach((tr) => { tr.pos.copy(at); tr.quat.copy(q); tr.byHips = false; }, blend);
@@ -518,7 +522,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     start,
     rigOf,
     pickLine,
-    get active() { return h ? { kind: h.kind, id: h.id, no: !!h.no, seized: h.seized, struggle: h.struggle.level } : null; },
+    get active() { return h ? { kind: h.kind, id: h.id, no: !!h.no, seized: h.seized, limp: h.alive ? h.limp : null, hands: [h.id, ...h.others.map((o) => o.id)], struggle: h.struggle.level } : null; },
     /** Seconds of game time since the last hold ended. */
     get quiet() { return h ? 0 : clock - ended; },
     get lastKind() { return lastKind; },

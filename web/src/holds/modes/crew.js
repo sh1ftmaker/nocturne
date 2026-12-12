@@ -81,6 +81,7 @@ function joiner(h, o, rig, angle) {
 export const grouphug = {
   ...hug,
   kind: 'grouphug',
+  limp: true,
   warmth: 4,
   can: (ctx, id) => helpers(ctx, id).length > 0,
   async run(h) {
@@ -100,6 +101,7 @@ const APART = 1.12;
 
 export const groupcarry = {
   kind: 'groupcarry',
+  limp: true,
   lets: true,
   warmth: 5,
   can: (ctx, id) => helpers(ctx, id).length > 0,
@@ -181,6 +183,7 @@ export const groupcarry = {
     // up: the palms under the body are what carries it, as high as the arms go
     const palms = b.shoulder + b.arm * 1.04;
     guest.setPose('surf', null, 0.6);
+    h.limp = ['pelvis', 'torso', 'right_shin', 'left_shin'];
     h.attach((tr) => {
       const sway = m.moving ? Math.sin(h.t * 6.2) * 0.035 : Math.sin(h.t * 1.8) * 0.01;
       tr.pos.copy(m.pos).lerp(back.pos, 0.5);
@@ -308,6 +311,10 @@ export const hands = {
       const swing = line.speed > 0.1 ? Math.sin(h.t * 4.6) * 0.1 : 0;
       _c.x += sin * (0.2 + swing); _c.z += cos * (0.2 + swing);
       _c.y = guest.root.position.y + 1.0 + Math.abs(swing) * 0.4;
+      if (player.legs?.held) { // limp between them, by the wrists
+        const cos1 = Math.cos(line.yaw), sin1 = Math.sin(line.yaw), s1 = yours === 'L' ? 1 : -1;
+        _c.set(line.pos.x + cos1 * s1 * BESIDE * 0.6 + sin1 * (0.2 + swing), who.pos.y + 1.12, line.pos.z - sin1 * s1 * BESIDE * 0.6 + cos1 * (0.2 + swing));
+      }
       r[mine].curl = 0.7;
       r[mine].to(_c);
       guest.arm(yours, _c);
@@ -319,10 +326,11 @@ export const hands = {
     h.tick = (dt) => {
       near = place(m, 1, dt);
       if (mate) near2 = place(mate, -1, dt);
-      if (near < 0.35) clasp(rig, 1, 'R', 'L');
-      if (mate && near2 < 0.35) clasp(rig2, -1, 'L', 'R');
+      if (near < 0.35) clasp(rig, 1, 'R', 'L', m);
+      if (mate && near2 < 0.35) clasp(rig2, -1, 'L', 'R', mate);
     };
     await h.until(() => near < 0.2 && (!mate || near2 < 0.2), 3.5);
+    h.limp = mate ? ['left_hand', 'right_hand'] : ['left_hand'];
     let s = 0, said = 0;
     const dir = new THREE.Vector3();
     const len = Math.min(path.length, 45);
@@ -344,6 +352,7 @@ export const hands = {
       return s >= len;
     }, 45);
     line.speed = 0;
+    h.limp = null;
     h.say(h.no ? 'let_go' : 'hands_end');
     h.tick = null;
     player.autopilot = null;
