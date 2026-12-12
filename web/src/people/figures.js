@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { webURL } from './util.js';
+import { dressCloth } from './cloth.js';
 
 export const PARTS = ['body', 'legL', 'legR', 'armL', 'armR'];
 const PART_RE = /^(body|leg[LR]|arm[LR])_(\d+)$/;
@@ -280,16 +281,19 @@ vec3 nkSkin( vec3 v, float isPoint ) {
 }
 `;
 
+/** The crowd, its physical copies and the guest's own body (people/guestBody.js) are of the same cloth, so that one can
+ *  stand in for another. */
+export const GUEST_CLOTH = { nap: 0.7, fuzz: 0.9, face: 0 };
+
 export function figureMaterial(pose) {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, emissive: '#140c1e' });
-  material.onBeforeCompile = (shader) => {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+  return dressCloth(material, { ...GUEST_CLOTH, before: function nkPosed(shader) {
     shader.uniforms.uPose = { value: pose.texture };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${SKIN_PARS}`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = nkSkin( normal, 0.0 );')
       .replace('#include <begin_vertex>', 'vec3 transformed = nkSkin( position, 1.0 );');
-  };
-  return material;
+  } });
 }
 
 /** @returns {Promise<{types: object[], clips: object, fps: number}>} */
