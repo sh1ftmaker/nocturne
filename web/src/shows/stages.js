@@ -131,7 +131,7 @@ export function createCabaret(ctx, { borrow, sparks }) {
         for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 8) * 0.13);
         geo.computeVertexNormals();
         const hinge = new THREE.Group();
-        hinge.position.set(side * half, 0, 2.4);
+        hinge.position.set(side * half, 0, marked ? 2.46 : 2.4); // the land has its own wing drapes: stand 6 cm proud of them
         mesh(geo, velvet, -side * half / 2, height / 2, 0, hinge);
         g.add(hinge);
         return hinge;
@@ -292,6 +292,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
             gl_FragColor = vec4(uColor * across * along * 1.5, 1.0);
           }`,
         transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, // a beam that ends on the boardwalk wins its depth test
       }));
       lasers.frustumCulled = false;
       g.add(lasers);
@@ -402,7 +403,7 @@ export function createChanging(ctx, { borrow, sparks }) {
       });
       pools = [-3, 3].map((x) => {
         const p = glowPool(0xffcf6e, 5, 0.35);
-        p.position.copy(ground(x, front + 2.4, 0.08));
+        p.position.copy(ground(x, front + 2.4, 0.1));
         root.add(p);
         return p;
       });
