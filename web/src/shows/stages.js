@@ -292,6 +292,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
             gl_FragColor = vec4(uColor * across * along * 1.5, 1.0);
           }`,
         transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, // a beam that ends on the boardwalk wins its depth test
       }));
       lasers.frustumCulled = false;
       g.add(lasers);
