@@ -428,9 +428,17 @@ function render() {
   }
 }
 
+let bare = false;
 function draw(renderer, scene, camera, lights, surfaces) {
   renderer.setRenderTarget(sceneRT);
   renderer.render(scene, camera);
+  if (bare) {
+    final.material.uniforms.tColor.value = sceneRT.texture;
+    final.material.uniforms.tBloom.value = black;
+    renderer.setRenderTarget(null);
+    renderer.render(final, quadCam);
+    return;
+  }
 
   const u = resolve.material.uniforms;
   u.tColor.value = sceneRT.texture;
@@ -560,6 +568,8 @@ export default {
       get quality() { return level; },
       get gpuMs() { return gpu.ms; },
       get scale() { return scale; },
+      set scale(v) { if (v !== scale) { scale = v; build(); } },
+      set bare(v) { bare = !!v; }, // the scene alone, without what comes after it (core/bench.js)
       get size() { return [width, height]; },
       uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms },
       bakeWet,

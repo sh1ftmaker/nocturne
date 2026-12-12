@@ -793,6 +793,7 @@ export default {
     enabled = flag !== '0' && !(SAFE && flag !== '1');
     ctx.physics = {
       ready: false,
+      still: false, // set by core/bench.js: everybody stops where they are
       get enabled() { return enabled; },
       get bodies() { return alive; },
       get stats() { return phys?.stats || null; },
@@ -813,7 +814,7 @@ export default {
     const had = framed;
     framed = false;
     // the physics clock stops while the game is paused or the tab is hidden
-    if (ctx.pause?.active || document.hidden) return;
+    if (ctx.pause?.active || document.hidden || ctx.physics.still) return;
     if (!had) { takeFrame(); framed = false; }
     const p = ctx.player.position;
     const list = ctx.mascots?.list?.() || [];
