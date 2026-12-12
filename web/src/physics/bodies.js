@@ -23,6 +23,9 @@
 // controls wait. The guest's position is where the body has got to, as a walker would get there. Only a hold that has seized the guest, a ride and the photo mode pose the
 // body themselves.
 //
+// Held (hugged, carried, taken by the hand: the hold says which parts she has, holds/engine.js limp): the body goes limp and
+// all but weightless and hangs from her hands (limpPlayer). Let go, it has to catch its balance by itself.
+//
 // ?physics=0 turns all of it off, ?physics=1 on (the default). Nothing is fetched before the park is entered.
 import * as THREE from 'three';
 import { OFF_DOWN, OFF_UP, OFF_VEL, STRIDE } from './physics.js';
@@ -548,9 +551,63 @@ function takeFrame() {
   state = phys.frame(performance.now());
 }
 
+const held = { points: [], by: [] };
+const LINK = { pelvis: 0, torso: 1, right_hand: 5, left_hand: 8, right_shin: 10, left_shin: 13 };
+const GRIP = { pelvis: 700, torso: 700, right_hand: 1100, left_hand: 1100, right_shin: 220, left_shin: 220 }; // stiffness of each hold
+const SPINE = 0.236 * 1.07;    // metres from the pelvis' origin to the torso's
+const FACING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2); // a body faces +X, the guest +Z
+const _hips = new THREE.Vector3();
+
+/** The guest limp in somebody's hands: the clips' pose (core/player.js has just made it) says where those hands are. */
+function limpPlayer(hold, dt) {
+  const c = player, body = ctx.player.body, p = ctx.player.position;
+  if (!c.id) { if (!spawn(c, p, ctx.player.heading)) return; c.last.copy(p); }
+  if (!read(c)) return;
+  if (!c.held) { c.held = true; c.on = true; c.pending = false; c.slip = new THREE.Vector3(); arms(c, false, dt); c.rig.upperTo(0, 0.15); c.rig.fadeTo(1, 0.15); }
+  body.root.getWorldQuaternion(_quat).multiply(FACING);
+  const turn = [_quat.x, _quat.y, _quat.z, _quat.w];
+  body.point('hips', _hips);
+  const pts = held.points;
+  pts.length = 0;
+  for (const link of hold.limp) {
+    let q = null;
+    if (link === 'pelvis') { _p.copy(_hips); q = turn; } else if (link === 'torso') {
+      body.point('chest', _p).sub(_hips).normalize().multiplyScalar(SPINE).add(_hips);
+      q = turn;
+    } else {
+      const side = link.startsWith('right') ? 'R' : 'L';
+      if (link.endsWith('shin')) body.point('knee' + side, _p); else _p.copy(body.reach(side) || body.point('hand' + side, _q));
+    }
+    pts.push({ link, k: GRIP[link], q, p: [_p.x, _p.y, _p.z] });
+  }
+  held.by.length = 0;
+  for (const id of hold.hands) { const m = ctx.mascots.get(id), b = m && mascots.get(m); if (b?.id) held.by.push(b.id); }
+  phys.hold(c.id, pts, held.by);
+  setGround(c, p.y);
+  // drawn so that the first hand has hold of it exactly (the simulation is a step behind)
+  const o = LINK[pts[0].link] * 7, t = pts[0].p;
+  _p.set(t[0] - c.buf[o], t[1] - c.buf[o + 1], t[2] - c.buf[o + 2]);
+  if (_p.length() > 0.5) _p.setLength(0.5);
+  c.slip.lerp(_p, Math.min(1, dt * 14));
+  for (let i = 0; i < 15; i++) { c.buf[i * 7] += c.slip.x; c.buf[i * 7 + 1] += c.slip.y; c.buf[i * 7 + 2] += c.slip.z; }
+  c.rig.ground = c.buf[1]; // (no scaling of heights)
+  c.rig.apply(dt);
+}
+/** Let go: on its own feet again, from wherever it hangs. */
+function freePlayer() {
+  const c = player;
+  if (!c.held) return;
+  c.held = false;
+  phys.hold(c.id, null);
+  c.last.copy(ctx.player.position);
+  c.downFor = 0;
+}
+const limpHold = () => { const a = ctx.holds?.active; return a?.limp && !ctx.rides?.active && !ctx.photo?.active ? a : null; };
+
 const taken = () => ctx.player.isLocked() || !!ctx.rides?.active || !!ctx.photo?.active;
 
 const legs = {
+  get held() { return !!player?.held; },
   walkSpeed: 2.1, // m/s, for core/player.js
   runSpeed: PLAYER_MAX,
   yaw: 0,
@@ -560,6 +617,7 @@ const legs = {
   /** core/player.js: go this way at this speed. Moves the guest's position to where the body has got to. */
   walk(v, dt, { face }) {
     const c = player, p = ctx.player.position;
+    if (c?.held) { if (limpHold()) return false; freePlayer(); }
     if (!c || c.never || !phys || !enabled || ctx.pause?.active) return false;
     if (!c.id && !spawn(c, p, ctx.player.heading)) return false;
     if (!c.on) { c.on = true; c.pending = true; c.last.copy(p); c.downFor = 0; }
@@ -620,7 +678,7 @@ const legs = {
   },
 };
 
-function updatePlayer() {
+function updatePlayer(dt) {
   const pl = ctx.player;
   if (!pl.body || !ctx.started) return;
   if (!player) {
@@ -634,9 +692,11 @@ function updatePlayer() {
       console.warn('[physics] the guest has no body:', e.message);
     }
   }
+  const hold = !player.never && limpHold();
+  if (hold) { limpPlayer(hold, dt); return; }
   // somebody else poses the body
   if (player.on && taken()) {
-    player.on = false;
+    player.on = player.held = false;
     drop(player);
     player.armsOn = false;
     player.rig.armsOut = null;
@@ -700,6 +760,6 @@ export default {
     for (let i = 0; i < list.length; i++) updateMascot(list[i], dt, p);
     if ((selectTimer -= dt) <= 0) { selectTimer = 0.5; selectCrowd(p); }
     for (const [g, c] of crowd) updateGuest(g, c, dt, p);
-    updatePlayer();
+    updatePlayer(dt);
   },
 };

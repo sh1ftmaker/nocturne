@@ -39,6 +39,7 @@ export default {
     const letGo = async () => {
       h.tick = null;
       player.autopilot = null;
+      h.limp = null;
       rig.rest();
       guest.arm('R', null);
       guest.setPose(null, null, 0.4);
@@ -63,10 +64,12 @@ export default {
     const grip = new THREE.Vector3();
     let slow = 0, heels = 0, said = 0;
     player.autopilot = () => behind;
+    h.limp = ['right_hand'];
     h.tick = () => {
       // her left hand has the right wrist; the arm between them is straight
       grip.copy(rig.point('shoulderL')).lerp(guest.point('shoulderR'), 0.5);
       grip.y = guest.root.position.y + (style.gripY || 1.12);
+      if (player.legs?.held) rig.local(0.3, style.gripY || 1.12, -0.38, grip); // limp: the guest comes along behind her hand
       rig.L.to(grip);
       guest.arm('R', grip);
       rig.want.twist = 0.25;

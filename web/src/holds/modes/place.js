@@ -23,6 +23,7 @@ function preferred(ctx, m) {
 
 export default {
   kind: 'place',
+  limp: true,
   warmth: 2,
   styles: { default: { speed: 1.9 } },
 
@@ -42,6 +43,7 @@ export default {
     await h.wait(0.6);
     guest.setPose('dangle', null, 0.4);
     h.carry(grip.hips, grip.up, grip.front, 0.5, 0.02);
+    h.limp = grip.limp;
     rig.want.bend = 0.05;
     await h.wait(0.7);
     // she walks you there at arm's length

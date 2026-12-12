@@ -139,6 +139,15 @@ function applyOp(o) {
       break;
     }
     case 'ground': c.setGround(o.h); break;
+    case 'hold': {
+      c.hold(o.points);
+      // whoever has hold of them does not bump into them
+      for (const k of byId.values()) {
+        const on = !!o.points && o.by.includes(k.id);
+        if (k.holding !== on) { k.holding = on; k.setFilter(k.ground.group); }
+      }
+      break;
+    }
     case 'arms': c.setArms(o.to, o.sides); break;
     case 'teleport': c.teleport(o.x, o.y, o.h, o.heading); break;
     case 'reset': c.reset(o.x, o.y, o.h, o.heading); break;
@@ -164,6 +173,7 @@ async function controlStep() {
     const act = outs[j][k.outName].data, A = k.model.act_dim;
     for (let i = 0; i < k.live.length; i++) {
       const c = k.live[i];
+      if (c.held) continue;
       if (c.limp > 0) { c.limp--; c.relax(); } else c.applyActions(act, i * A);
     }
   }
@@ -221,7 +231,7 @@ function nearHeroes() {
     const pp = c.links[0].getGlobalPose().get_p();
     const x = pp.get_x(), y = pp.get_y(), z = pp.get_z();
     for (const o of byId.values()) {
-      if (o === c || !o.inScene) continue;
+      if (o === c || !o.inScene || o.holding) continue;
       const q = o.links[0].getGlobalPose().get_p();
       const dx = q.get_x() - x, dy = q.get_y() - y, d = Math.hypot(dx, dy) || 1e-3;
       if (d > (HERO.reach[o.kind] || 0.66) + 0.15 || Math.abs(q.get_z() - z) > 1.2) continue;
@@ -264,7 +274,7 @@ function heroBefore(list) {
 function heroAfter(list) {
   const E = world.E;
   for (const n of list) {
-    if (n.who.down || n.who.fallen) continue;
+    if (n.who.down || n.who.fallen || n.who.held) continue;
     const back = 1 - n.keep, ux = n.ux * n.sign, uy = n.uy * n.sign;
     const links = n.who.heavy;
     for (let i = 0; i < links.length; i++) {
@@ -280,6 +290,7 @@ function heroAfter(list) {
 }
 
 function flags(c) {
+  if (c.held) { c.down = c.fallen = c.gettingUp = false; return; }
   const sz = c.model.stand_z, h = c.rootHeight();
   c.down = h < DOWN_FRAC * sz;
   if (c.down) { c.fallen = true; c.upTime = 0; }
