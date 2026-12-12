@@ -36,7 +36,7 @@ try {
   await send('Page.navigate', { url: `${base}?auto&safe=0&${opt('query', '')}` }); await send('Page.bringToFront');
   while (Date.now() - t0 < 240000 && !(await ev('!!(window.__nk?.started && window.__nk.modules)').catch(() => false))) await sleep(300);
   const ready = (Date.now() - t0) / 1000; const atReady = net.bytes;
-  let idle = net.n; for (let i = 0, calm = 0; i < 120 && calm < 6; i++) { await sleep(500); calm = net.n === idle ? calm + 1 : 0; idle = net.n; }
+  let idle = net.n; for (let i = 0, calm = 0; i < 240 && calm < 20; i++) { await sleep(500); calm = net.n === idle ? calm + 1 : 0; idle = net.n; }
   const report = { base, phone: !!phone, q, readyS: ready, readyMB: atReady / 1e6, settledS: (Date.now() - t0) / 1000, totalMB: net.bytes / 1e6, views: {} };
   if (opt('eval')) console.log(JSON.stringify(await ev(opt('eval'))));
   await ev(`(()=>{const nk=__nk,T=nk.THREE; nk.post.adaptive=false; nk.post.setQuality('${q}'); nk.player.lock?.('qa');
