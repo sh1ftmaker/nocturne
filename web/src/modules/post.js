@@ -414,6 +414,7 @@ function bakeWet() {
 const gpu = { ext: null, query: null, pending: [], ms: 0 };
 function render() {
   const { renderer, scene, camera, lights, surfaces } = ctxRef;
+  const t0 = document.timeline?.currentTime;
   const gl = renderer.getContext();
   let q = null;
   if (gpu.ext && gpu.pending.length < 3) {
@@ -425,6 +426,7 @@ function render() {
       gl.endQuery(gpu.ext.TIME_ELAPSED_EXT);
       gpu.pending.push(q);
     }
+    if (t0) busy += (Math.min(250, Math.max(0, performance.now() - t0)) - busy) * 0.1;
   }
 }
 
@@ -501,6 +503,7 @@ function pollGpu() {
 // without one after half a minute of full frame rate, and more rarely each time that turned out too much.
 const adaptState = { last: 0, warm: 6, frames: 0, spent: 0, over: 0, under: 0, before: 0, hold: 0, vain: 30, patience: 30, raised: 0 };
 let adaptive = true;
+let busy = 0; // ms of a frame the page itself worked, smoothed: what is left of a long frame is the graphics chip's
 function adapt() {
   pollGpu();
   if (!adaptive) return;
@@ -516,6 +519,11 @@ function adapt() {
   const frame = a.spent / a.frames;
   a.frames = 0;
   a.spent = 0;
+  // no timer, and the page is done long before the frame is: it is the pixels, whatever the last step down bought (a
+  // phone that grows warm gets slower meanwhile). Down fast, and not up again because it "did not help". An even 33 ms is
+  // a phone saving power, which fewer pixels do not change
+  const pixels = !gpu.ms && frame > 24 && Math.abs(frame - 33.4) > 0.8 && busy < frame * 0.5;
+  if (pixels) a.before = a.hold = 0;
   if (a.hold > 0) { a.hold--; return; }
   const load = gpu.ms || frame;
   if (a.before) {
@@ -528,10 +536,10 @@ function adapt() {
   a.over = slow ? a.over + 1 : 0;
   a.under = fast ? a.under + 1 : 0;
   if (a.raised > 0) a.raised--;
-  if (a.over >= 3 && scale > 0.61) {
+  if (a.over >= (pixels ? 2 : 3) && scale > 0.61) {
     if (a.raised > 0) { a.patience = Math.min(3600, a.patience * 4); a.raised = 0; }
-    a.before = load;
-    scale = Math.max(0.6, scale - 0.15);
+    a.before = pixels ? 0 : load;
+    scale = Math.max(0.6, scale - (pixels && frame > 32 ? 0.4 : 0.15));
     a.over = 0; a.warm = 2;
     build();
   } else if (a.under >= (gpu.ms ? 5 : a.patience) && scale < 1) {

@@ -87,3 +87,12 @@ times by part of the frame, slow frames with what took the time, what the graphi
 (`https://terminal.sels.tech/lp/<n>/`; same origin, behind the login); `?bench` also times the park without one thing after another
 (`core/bench.js`, a minute and a half). `node tools/phone/read.mjs [visit|last]` reads it. A visit that ends without `closed` or `hidden` was killed,
 crashed or lost its net. The published park has no telemetry.
+
+### What an iPhone waits for (2026-12-12, two visits, low quality, 603 x 1026)
+Cool, the park runs at 60; after a minute or so the same view at the gate went from 18 to 55 ms. Then, in the street: 47 ms as it is, 36 with
+0.36 of the pixels, 19 with plain materials (`overrideMaterial`), 45 to 50 without mascots, crowd, physics, particles or buildings. So it is the
+shading of each pixel, made worse by heat. The page's own work was 8 to 18 ms. Note that plain materials also lack the dissolve's `discard`
+(core/lod.js), which can keep an Apple chip from skipping hidden pixels: which part of the shading it is, `?bench` now asks (`?bench=parts` is the old one).
+A desktop card cannot answer it: it draws the view in 2 ms and the noise is larger than the differences.
+What phones leave out since: 12 of 16 looks at the moon's shadow map, highlights of all but the brightest lamp of a cell, 3 of 4 looks for a roof
+(`CUT` in core/lighting.js). The resolution no longer goes back up because a step down "did not help" while the chip is what the frame waits for.
