@@ -1837,6 +1837,9 @@ def _lift_once(lift=0.02, gap=0.008, min_area=0.002, report="REVUE", dry=False):
             for g in grow:
                 d_ += g * (amount if (b["v"][i] - ctr).dot(g) > 0 else -amount)
             b["v"][i] = b["v"][i] + d_
+        if os.environ.get('REVUE_DBG'):
+            cc = sum((b["v"][i] for i in done), Vector((0.0, 0.0, 0.0))) / max(1, len(done))
+            print('MOVE', key[1], tuple(round(x, 1) for x in cc), 'lev', lev((key, rt)), 'faces', len(done), 'shift', tuple(round(x, 3) for x in shift), 'grow', [tuple(round(x,1) for x in g) for g in grow])
         moved.add((key, rt))
     print(f"{report} coplanar pieces lifted {lift * 100:.0f} cm a layer: {len(moved)}, deepest {max(level.values(), default=0)}")
     return len(moved)
