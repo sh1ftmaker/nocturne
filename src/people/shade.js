@@ -58,7 +58,9 @@ export function createShade(ctx, most, name) {
     /** Feet at x, y, z; tall and wide (half) in metres. near: 0..1, fades the long part out in the distance. who, what: near
      *  the camera their real shadow takes the long part's place (people/cast.js). */
     put(x, y, z, tall, wide, near = 1, who = null, what = null) {
-      if (who) near *= 1 - castFor(who, x, y, z, what);
+      const soft = who ? 1 - castFor(who, x, y, z, what) : 1;
+      if (soft < 0.02) return; // nothing but the real one
+      near *= soft;
       if (mesh.count >= most) return;
       const i = mesh.count++;
       let length = 0.05, dark = 0, yaw = 0;
@@ -69,7 +71,7 @@ export function createShade(ctx, most, name) {
       }
       _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _one);
       mesh.setMatrixAt(i, _m);
-      cast.setXYZW(i, length, dark, 0.9, wide);
+      cast.setXYZW(i, length, dark, 0.9 * soft, wide);
     },
     end() { mesh.instanceMatrix.needsUpdate = true; cast.needsUpdate = true; },
   };

@@ -19,26 +19,40 @@ import { coarseParts } from './farbody.js';
 const ON = new URLSearchParams(location.search).get('cast') !== '0' && !SAFE;
 /** cast.on = false: without them, from the next frame on (to compare). */
 export const cast = { on: ON };
-const SIZE = PHONE ? 640 : 1024, HALF = PHONE ? 14 : 20; // pixels, metres either side of the middle: about 4 cm a pixel
+const SIZE = PHONE ? 1024 : 2048, HALF = PHONE ? 14 : 20; // pixels, metres either side of the middle: 2 to 3 cm a pixel
+// the player's own figure has a picture to itself, some 1 cm a pixel: it is the one always right in front of the camera
+const OWN = PHONE ? 768 : 1024, OWN_HALF = 4;
 const MOST = PHONE ? 8 : 16;  // people with a skeleton (mascots, physical guests, the player), nearest first
 const CROWD = 48;             // of one guest type
 const TURN = 3.5;             // 1/s: how fast a shadow follows its lamp
 const LONG = 4.2;             // metres, no shadow is longer
 
 /** What modules/post.js reads: uCast = middle x, z, 1 / width (0: nothing there), height that 0.5 stands for. */
-export const castUniforms = { tCast: { value: null }, uCast: { value: new THREE.Vector4() } };
+export const castUniforms = { tCast: { value: null }, uCast: { value: new THREE.Vector4() },
+  tOwn: { value: null }, uOwn: { value: new THREE.Vector4() }, uOwnFeet: { value: new THREE.Vector2() } };
 export const CAST_PARS = /* glsl */`
-uniform sampler2D tCast; uniform vec4 uCast;
+uniform sampler2D tCast; uniform vec4 uCast; uniform sampler2D tOwn; uniform vec4 uOwn; uniform vec2 uOwnFeet;
 // r how dark, g the height of the ground the shadow lies on
 float nkCastTap( vec2 q, float y ) { vec2 c = texture2D( tCast, q ).rg; return c.r * ( 1.0 - smoothstep( 0.3, 0.55, abs( y - ( c.g - 0.5 ) * 16.0 - uCast.w ) ) ); }
-float nkCast( vec3 P ) {
+// the player's: sharp at the feet, softer the further it falls
+float nkOwnTap( vec2 q, float y ) { vec2 c = texture2D( tOwn, q ).rg; return c.r * ( 1.0 - smoothstep( 0.3, 0.55, abs( y - ( c.g - 0.5 ) * 16.0 - uOwn.w ) ) ); }
+float nkOwn( vec3 P ) {
+  if ( uOwn.z == 0.0 ) return 0.0;
+  vec2 q = ( P.xz - uOwn.xy ) * uOwn.z + 0.5;
+  if ( q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 ) return 0.0;
+  float r = ( 0.009 + 0.016 * length( P.xz - uOwnFeet ) ) * uOwn.z, s = nkOwnTap( q, P.y );
+  for ( int i = 0; i < 8; i ++ ) { float a = float( i ) * 2.39996; s += nkOwnTap( q + vec2( cos( a ), sin( a ) ) * r * sqrt( ( float( i ) + 1.0 ) / 8.0 ), P.y ); }
+  return s / 9.0;
+}
+float nkCastAll( vec3 P ) {
   if ( uCast.z == 0.0 ) return 0.0;
   vec2 q = ( P.xz - uCast.xy ) * uCast.z + 0.5;
   if ( q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 ) return 0.0;
-  float t = 1.3 / ${SIZE}.0;
+  float t = 1.5 / ${SIZE}.0;
   return ( nkCastTap( q, P.y ) * 2.0 + nkCastTap( q + vec2( t, 0.4 * t ), P.y ) + nkCastTap( q + vec2( -0.4 * t, t ), P.y )
     + nkCastTap( q - vec2( t, 0.4 * t ), P.y ) + nkCastTap( q - vec2( -0.4 * t, t ), P.y ) ) / 6.0;
 }
+float nkCast( vec3 P ) { return max( nkCastAll( P ), nkOwn( P ) ); }
 `;
 
 const FLAT = /* glsl */`
@@ -59,7 +73,8 @@ const FRAG = 'varying vec2 vDark; void main() { gl_FragColor = vec4( vDark, 0.0,
 const uMid = { value: castUniforms.uCast.value };
 const look = { fragmentShader: FRAG, side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true,
   blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor };
-const bodyMaterial = () => new THREE.ShaderMaterial({ ...look, uniforms: { uMid, uLamp: { value: new THREE.Vector4() }, uFeet: { value: 0 } }, vertexShader: /* glsl */`
+const uMidOwn = { value: castUniforms.uOwn.value };
+const bodyMaterial = (own) => new THREE.ShaderMaterial({ ...look, uniforms: { uMid: own ? uMidOwn : uMid, uLamp: { value: new THREE.Vector4() }, uFeet: { value: 0 } }, vertexShader: /* glsl */`
 uniform vec4 uLamp; uniform float uFeet;
 ${FLAT}
 #include <skinning_pars_vertex>
@@ -70,21 +85,23 @@ void main() {
   nkFlatten( ( modelMatrix * vec4( transformed, 1.0 ) ).xyz, uLamp.xyz, uFeet, uLamp.w );
 }` });
 
-const scene = new THREE.Scene(), eye = new THREE.OrthographicCamera();
-scene.matrixWorldAutoUpdate = false; scene.matrixAutoUpdate = false;
+const scene = new THREE.Scene(), ownScene = new THREE.Scene(), eye = new THREE.OrthographicCamera();
+for (const s of [scene, ownScene]) s.matrixWorldAutoUpdate = s.matrixAutoUpdate = false;
 const crowds = new Map(); // the crowd's mesh -> its flat twin
 const bodies = new Map(); // root -> { parts, material, used }
 const people = [];        // this frame: { root, dist, lamp, y }
 const lamps = new WeakMap(); // whoever -> the lamp their shadow is thrown by just now
 const spot = { x: 0, y: 0, z: 0, dark: 0 };
 const _frustum = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _f = new THREE.Vector3();
-let target = null, ctx = null, clock = 0, has = false;
+let target = null, ownTarget = null, ctx = null, clock = 0, has = false;
 
 export function startCast(c) {
   if (!ON || ctx) return;
   ctx = c;
   target = new THREE.WebGLRenderTarget(SIZE, SIZE, { depthBuffer: false });
   castUniforms.tCast.value = target.texture;
+  ownTarget = new THREE.WebGLRenderTarget(OWN, OWN, { depthBuffer: false });
+  castUniforms.tOwn.value = ownTarget.texture;
 }
 
 export function crowd(mesh, anim, pose) {
@@ -119,9 +136,10 @@ export function put(who, x, y, z, what) {
   if (!aimed) { aim(ctx.camera); aimed = true; clock = performance.now(); }
   const u = castUniforms.uCast.value, edge = HALF - 1 - Math.max(Math.abs(x - u.x), Math.abs(z - u.y));
   if (edge <= 0 || Math.abs(y - u.w) > 7.5) return 0;
-  if (!ctx.lights.lampAt?.(x, y, z, spot)) return 0;
-  const near = Math.min(1, edge / 2.5);
   let l = lamps.get(who);
+  // (where no lamp reaches, the last one's shadow fades out)
+  if (!ctx.lights.lampAt?.(x, y, z, spot)) { spot.dark = 0; if (l) { spot.x = l.x; spot.y = l.y; spot.z = l.z; } else { spot.x = x; spot.y = y + 4; spot.z = z; } }
+  const near = what.own ? 1 : Math.min(1, edge / 2.5);
   if (!l) lamps.set(who, (l = { x: 0, y: 0, z: 0, dark: 0, t: 0 }));
   const dt = (clock - l.t) / 1000;
   if (dt > 0.5) { l.x = spot.x; l.y = spot.y; l.z = spot.z; l.dark = spot.dark; } else { // (somebody new, or long out of sight)
@@ -137,26 +155,35 @@ export function put(who, x, y, z, what) {
     c.aAnim.array.set(c.anim.array.subarray(what.index * 3, what.index * 3 + 3), i * 3);
     c.aLamp.setXYZW(i, l.x, l.y, l.z, l.dark * near);
   } else {
-    if (people.length >= MOST || !what.root || !bodyOf(what.root, what.body)) return 0; // (no coarse copy of her yet: the soft one)
-    people.push({ root: what.root, mesh: what.body || null, lamp: l, y, near });
+    if ((!what.own && people.length >= MOST) || !what.root || !bodyOf(what.root, what.body, what.own)) return 0; // (no coarse copy of her yet: the soft one)
+    people.push({ root: what.root, mesh: what.body || null, lamp: l, y, near, own: !!what.own });
+    if (what.own) aimOwn(x, y, z, l);
   }
   has = true;
   return near;
 }
 
+/** The player's picture: from the feet to where the head's shadow falls, on whole pixels. */
+function aimOwn(x, y, z, l) {
+  const k = 1.78 / Math.max(l.y - y - 1.78, 0.45), dx = (x - l.x) * k, dz = (z - l.z) * k, far = Math.hypot(dx, dz), half = far > LONG ? (0.5 * LONG) / far : 0.5;
+  const step = (2 * OWN_HALF) / OWN;
+  castUniforms.uOwn.value.set(Math.round((x + dx * half) / step) * step, Math.round((z + dz * half) / step) * step, 1 / (2 * OWN_HALF), y);
+  castUniforms.uOwnFeet.value.set(x, z);
+}
+
 /** The flat twins of one body's parts: the coarse copy where there is one (made when she is first seen), else none yet. */
-function bodyOf(root, mesh) {
+function bodyOf(root, mesh, own) {
   let b = bodies.get(root);
   if (b?.parts.length) return b;
   const parts = mesh ? [{ geometry: mesh.geometry, shown: () => mesh }] : coarseParts(root);
   if (!parts?.length) return null;
-  b = { material: bodyMaterial(), parts: [] };
+  b = { material: bodyMaterial(own), parts: [] };
   for (const p of parts) {
     const from = p.shown();
     const twin = from.isSkinnedMesh ? new THREE.SkinnedMesh(p.geometry, b.material) : new THREE.Mesh(p.geometry, b.material);
     if (from.isSkinnedMesh) { twin.skeleton = from.skeleton; twin.bindMatrix = from.bindMatrix; }
     twin.frustumCulled = false; twin.matrixAutoUpdate = false; twin.visible = false;
-    scene.add(twin);
+    (own ? ownScene : scene).add(twin);
     b.parts.push({ twin, shown: p.shown });
   }
   bodies.set(root, b);
@@ -166,11 +193,13 @@ function bodyOf(root, mesh) {
 export function render(renderer, camera) {
   const u = castUniforms.uCast.value;
   aimed = false;
+  const own = people.some((p) => p.own);
+  if (!own) castUniforms.uOwn.value.z = 0;
   if (!has) { u.z = 0; return; }
   has = false;
   _frustum.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   for (const p of people) {
-    const b = bodyOf(p.root, p.mesh);
+    const b = bodyOf(p.root, p.mesh, p.own);
     if (!b) continue;
     // out of view nobody keeps the bones' places up to date (core/matrices.js), but the shadow may be in view
     _s.center.setFromMatrixPosition(p.root.matrixWorld); _s.radius = 2.2;
@@ -193,6 +222,7 @@ export function render(renderer, camera) {
   renderer.setRenderTarget(target);
   renderer.clear(true, false, false);
   renderer.render(scene, eye);
+  if (own) { renderer.setRenderTarget(ownTarget); renderer.clear(true, false, false); renderer.render(ownScene, eye); }
   renderer.setRenderTarget(was);
   renderer.setClearColor(_c, a);
   renderer.shadowMap.needsUpdate = auto;
