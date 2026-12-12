@@ -30,7 +30,7 @@ import { OFF_DOWN, OFF_UP, OFF_VEL, STRIDE } from './physics.js';
 import { rigActor, rigGuest, rigVrm } from './retarget.js';
 import { createGuestBody } from '../people/guestBody.js';
 import { isTouch } from '../core/touch.js';
-import { SAFE } from '../core/phone.js';
+import { CARE, SAFE } from '../core/phone.js';
 
 const FADE = 0.3;              // seconds between clips and physics
 const MIN_ON = 2;              // seconds a mascot stays physical before a soft reason (speed) hands her back
@@ -56,7 +56,8 @@ const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a 
 const BUSY = new Set(['hold', 'held']);
 const RADIUS = 0.45;           // walker radius for world.walk (as modules/mascots.js)
 // crowd: per device, how many guests and how many bodies in all (mascots and the guest's own included)
-const CAPS = { desktop: [22, 32], low: [10, 32], touch: [6, 14] };
+const CAPS = { desktop: [22, 32], low: [10, 32], touch: [10, 22], care: [4, 14] }; // (nine mascots and the guest take ten of the bodies)
+const touchCaps = () => (CARE ? CAPS.care : CAPS.touch);
 const STAND_ROLES = new Set(['chat', 'queue', 'fan', 'audience']);
 const LOOP_CLIPS = new Set(['idle', 'walk_f', 'walk_m']);
 
@@ -390,7 +391,7 @@ function release(g, c) {
 function selectCrowd(p) {
   const list = ctx.guests?.list;
   if (!list) return;
-  const caps = isTouch() ? CAPS.touch : ctx.post?.quality === 'low' ? CAPS.low : CAPS.desktop;
+  const caps = isTouch() ? touchCaps() : ctx.post?.quality === 'low' ? CAPS.low : CAPS.desktop;
   crowdMax = caps[0];
   const near = [];
   for (const g of list) {
@@ -644,7 +645,7 @@ function freeFeet() {
 async function start() {
   if (loading || phys) return;
   loading = true;
-  const caps = isTouch() ? CAPS.touch : CAPS.desktop;
+  const caps = isTouch() ? touchCaps() : CAPS.desktop;
   maxBodies = caps[1];
   crowdMax = isTouch() ? caps[0] : ctx.post?.quality === 'low' ? CAPS.low[0] : caps[0];
   try {
