@@ -124,6 +124,13 @@ export function farBody(root, dist, scale = 1, lean = 0) {
   body.level = level;
 }
 
+/** The parts of a body's far version, for her shadow (people/cast.js): geometry, and shown() -> the mesh that is drawn for
+ *  that part just now (its place is up to date), or null. Null while there is no far version. */
+export function coarseParts(root) {
+  const body = bodies.get(root);
+  return body ? body.pairs.map((p) => ({ geometry: p.far.geometry, shown: () => (p.full.visible ? p.full : p.mid?.visible ? p.mid : p.far.visible ? p.far : null) })) : null;
+}
+
 /** For the triangle report: [full, far, middle] triangles of a body that has its far version. */
 export function farBodyCost(root) {
   const body = bodies.get(root);

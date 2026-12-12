@@ -15,6 +15,7 @@ import { shared as water, WAVES } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
 import { bakedUniforms, VOLUME_PARS } from '../light/baked.js';
 import { CARE, PHONE } from '../core/phone.js';
+import { CAST_PARS, castUniforms, render as renderCast } from '../people/cast.js';
 
 const QUALITY = {
   high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, ao: 0.9, aoSize: 2, air: 10, taps: 2, label: 'High' },
@@ -59,6 +60,7 @@ uniform vec3 uSsr; // steps, growth, strength
 // the baked volume (light/baked.js): how much lamp light hangs in the air; uAir = steps of the walk, strength
 ${VOLUME_PARS}
 uniform vec2 uAir;
+${CAST_PARS}
 uniform sampler2D tAo; uniform float uAo; uniform sampler2D tHaze; uniform float uHaze;
 uniform float uTime;
 varying vec2 vUv;
@@ -179,6 +181,8 @@ void main() {
   float d = texture2D(tDepth, vUv).r;
   if (d < 1.0) {
     vec3 P = worldAt(vUv, d);
+    // the shadows of whoever stands about (people/cast.js); a little of the night's violet stays in them
+    col *= 1.0 - nkCast(P) * vec3(1.0, 0.98, 0.9);
     // corners and contacts: less where a lamp shines straight in
     if (uAo > 0.0) { float ao = texture2D(tAo, vUv).r; col *= mix(vec3(1.0), mix(vec3(ao), vec3(1.0), 0.45 * smoothstep(0.3, 1.6, max(col.r, max(col.g, col.b)))), uAo); }
     // the wet mask also holds the height of the glossy surface it saw (b, a): paving and water mirror at
@@ -342,6 +346,7 @@ const resolve = pass(RESOLVE, {
   tLand: { value: white }, uSea: { value: new THREE.Vector4(0, -4, 3, 0.4) }, uSeaColor: { value: new THREE.Color(0.2, 0.14, 0.34) },
   uBounds: { value: new THREE.Vector4(-100, 100, -104, 100) },
   uNkVol: bakedUniforms.uNkVol, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
+  ...castUniforms,
   uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 }, tHaze: { value: black }, uHaze: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
@@ -515,6 +520,7 @@ function draw(renderer, scene, camera, lights, surfaces) {
     return;
   }
 
+  renderCast(renderer, camera);
   const u = resolve.material.uniforms;
   u.tColor.value = sceneRT.texture;
   u.tDepth.value = sceneRT.depthTexture;

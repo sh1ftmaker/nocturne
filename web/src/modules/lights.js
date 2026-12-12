@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { HEIGHT } from '../people/actor.js';
 import { createShade } from '../people/shade.js';
+import { startCast } from '../people/cast.js';
 
 const SIGN_LIGHT = {
   neon_pink: ['#ff3fae', 1.3, 13],
@@ -30,19 +31,20 @@ export default {
     if (!shade) return;
     const cam = ctxRef.camera.position;
     shade.begin();
+    avatar ||= ctxRef.scene.getObjectByName('player_avatar');
+    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.33, 1, avatar, { root: avatar, body: ctxRef.player.body?.mesh });
     for (const m of ctxRef.mascots?.list?.() || []) {
       const { root, body } = m.actor || {};
       if (!root || root.visible === false) continue;
       const p = root.position, near = Math.min(1, (SEEN - cam.distanceTo(p)) / 15);
-      if (near > 0) shade.put(p.x, p.y + LIFT, p.z, HEIGHT, body ? Math.min(0.65, Math.max(0.4, body.skirt)) : 0.42, near);
+      if (near > 0) shade.put(p.x, p.y + LIFT, p.z, HEIGHT, body ? Math.min(0.65, Math.max(0.4, body.skirt)) : 0.42, near, m, { root });
     }
-    avatar ||= ctxRef.scene.getObjectByName('player_avatar');
-    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.33);
     shade.end();
   },
   async init(ctx) {
     ctxRef = ctx;
     shade = createShade(ctx, MOST, 'contact_shadows');
+    startCast(ctx);
     const L = ctx.lights;
     if (!L) return;
     const Y = new THREE.Vector3(0, 1, 0);
