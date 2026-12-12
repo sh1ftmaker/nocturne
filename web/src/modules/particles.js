@@ -250,7 +250,7 @@ function buildEmitter(m, world) {
     return null;
   }
   const mesh = batch.mesh(type);
-  return { mesh, pos, reach: 80 + (hx ?? 4) * 3 };
+  return { mesh, pos, reach: 80 + (hx ?? 4) * 3, type, floor, hx, hz };
 }
 
 // what drifts in the air of each land: the pink petals are the hub's; elsewhere they take the land's own colours
@@ -284,6 +284,49 @@ const emitters = [];
 let timer = 0;
 let ctxRef = null;
 
+// The walkable floor is not always the drawn one: a boardwalk or a ledge may be solid to the eye and not to
+// the feet. Petals, sparkles and fireflies stop on the first upward-facing drawn surface under the mark
+// (centre and the four edges of the volume), a few milliseconds a frame once the park stands.
+const SETTLE = new Set(['petals', 'fireflies', 'sparkle']);
+const _ray = new THREE.Raycaster(), _o = new THREE.Vector3(), _d = new THREE.Vector3(0, -1, 0), _n = new THREE.Vector3();
+let solids = null, settleAt = 0, frames = 0;
+function settle(e, scene) {
+  if (!solids) {
+    solids = [];
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => { // not only the visible: the lands far from the camera are switched off at the start
+      const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.geometry?.attributes?.position && !mat?.transparent && !/^(particles_|far_|shell_|ltmid_|water_|wet)|DYN__|SKY__/.test(o.name)) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        solids.push([o, new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)]);
+      }
+    });
+  }
+  const { pos } = e;
+  let top = e.floor;
+  for (const [fx, fz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    _o.set(pos.x + fx * (e.hx ?? 0) * 0.8, pos.y, pos.z + fz * (e.hz ?? 0) * 0.8);
+    _ray.set(_o, _d); _ray.far = 30;
+    let best = null;
+    for (const [o, box] of solids) {
+      if (_o.x < box.min.x || _o.x > box.max.x || _o.z < box.min.z || _o.z > box.max.z || box.max.y > pos.y + 40 || box.min.y > pos.y) continue;
+      let hits; try { hits = _ray.intersectObject(o, false); } catch { continue; }
+      for (const h of hits) if (h.face && h.point.y < pos.y - 0.3 && _n.copy(h.face.normal).transformDirection(o.matrixWorld).y > 0.5 && (!best || h.point.y > best)) best = h.point.y;
+    }
+    if (best != null && best > top) top = best;
+  }
+  (window.__lifelog ||= []).push([e.type, pos.x, pos.y, pos.z, e.floor, top, solids.length, solids.filter(([o, b]) => pos.x >= b.min.x && pos.x <= b.max.x && pos.z >= b.min.z && pos.z <= b.max.z && b.min.y <= pos.y).map(([o, b]) => o.name + ':' + o.geometry.index?.count + ':' + (Array.isArray(o.material) ? 'arr' : o.material.side) + ':' + b.min.y.toFixed(1) + '/' + b.max.y.toFixed(1)).slice(0, 6)]);
+  if (top <= e.floor + 0.05) return;
+  e.floor = top;
+  const g = e.mesh.geometry, c = g.getAttribute('aC'), b = g.getAttribute('aB');
+  const fall = e.type === 'petals' ? Math.max(1.5, pos.y - top) : e.type === 'fireflies' ? Math.min(2.2, pos.y - top + 0.6) : null;
+  for (let i = 0; i < c.count; i++) {
+    c.setY(i, top);
+    if (fall != null) { b.setY(i, fall); if (e.type === 'petals') b.setW(i, 3 + fall * 1.2); }
+  }
+  c.needsUpdate = b.needsUpdate = true;
+}
+
 export default {
   id: 'particles',
   async init(ctx) {
@@ -306,6 +349,14 @@ export default {
   update(dt, t) {
     uTime.value = t;
     if (ctxRef) ambientAir(dt, ctxRef.camera.position);
+    if (ctxRef && ++frames > 20 && settleAt <= emitters.length) {
+      const t0 = performance.now(); // a few milliseconds a frame, at least one emitter
+      do {
+        const e = emitters[settleAt++];
+        if (!e) { ctxRef.lifeSettled = true; break; }
+        if (SETTLE.has(e.type)) settle(e, ctxRef.scene);
+      } while (performance.now() - t0 < 4);
+    }
     timer -= dt;
     if (timer > 0 || !ctxRef) return;
     timer = 0.3;

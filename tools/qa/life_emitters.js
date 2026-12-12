@@ -1,3 +1,5 @@
+// Particle volumes against drawn solids (roofs above steam/smoke/mist, rock). It still measures from the mark, not from the
+// floor the emitter settled on: for floors use life_floor.js.
 (async()=>{
 const nk=window.__nk,w=nk.world,Q=window.__qa;const out=[];
 for(const m of w.marks('EMITTER')){const p=m.props||{};const r=p.radius??p.r;const hx=p.w?p.w/2:(r??4),hz=p.d?p.d/2:(r??4);const t=m.id,s=p.scale??1;
