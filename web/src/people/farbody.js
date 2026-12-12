@@ -110,6 +110,9 @@ function coarse(geo, cell) {
   return g;
 }
 
+/** Has this body part's far copy been made (core/phone.js lets go of the full part's vertex arrays then)? */
+export const hasCopy = (geo) => !!copies.get(geo)?.[GRID];
+
 function copyOf(geo, longest, grid) {
   let made = copies.get(geo);
   if (!made) copies.set(geo, (made = {}));

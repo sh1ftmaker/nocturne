@@ -521,6 +521,30 @@ def column(x, y, z0, z1, r=0.22, mat=STEEL, glow=None, collide=True, base=True):
         nk.collider_circle(x, y, r + 0.15, z0=z0 - 1.0, z1=z1 - 0.2)
 
 
+def stairs(a, b, width, mat, rise=0.16, solid=True, side=None, lift=0.02):
+    """nk.stairs with the tread sheet `lift` (2 cm) over the step block instead of 2 mm: at 10 m the 2 mm tread
+    and the block's own top fought (shared-geometry owns nk.stairs; the same flight, walked the same)."""
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d = -d
+        s = -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    yaw = math.atan2(d.x, -d.y) + math.pi
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    for i in range(n):
+        c = a + d * (run * (i + 0.5))
+        z1 = a.z + h * (i + 1)
+        z0 = foot if solid else z1 - max(h, 0.12)
+        nk.box((width, run + 0.02, z1 - z0), (c.x, c.y, z0), mat if side is None else side, yaw=yaw)
+        nk.add([Vector((c.x, c.y, z1 + lift)) + s * k + d * (run * m) for k, m in ((1, -0.5), (-1, -0.5), (-1, 0.5), (1, 0.5))],
+               [[0, 1, 2, 3]], mat)
+    up = Vector((0, 0, h / 2 + lift))                       # the walk plane through the middle of the treads (it ran along the
+    nk.walk([a - s + up, a + s + up, b + s + up, b - s + up])   # nosings: every tread stood 8 to 16 cm over the feet)
+    return n
+
+
 def steel_deck(x0, x1, y0, y1, z, legs=True, leg_step=6.0, mat=GLOSS, edge="neon_violet", skip_legs=(), ref_low=None):
     """A walkable steel deck (rectangle) with a fascia, a neon edge and legs down to the ground below."""
     nk.deck([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z, mat, thick=0.4, side=STEEL)
@@ -547,9 +571,31 @@ def steel_deck(x0, x1, y0, y1, z, legs=True, leg_step=6.0, mat=GLOSS, edge="neon
                 column(x, y, g, z - 0.4, 0.2, glow="neon_pink" if (i + j) % 2 else None)
 
 
+def under_flight(a, b, width, headroom=2.1, step=0.9):
+    """An open stair leaves a wedge under it that a walker at the foot could enter with the treads at his chest or his
+    head (head-hits, feet 'sunk' under a tread). Colliders for the part with less than `headroom` m under the treads,
+    cut in slices so that each stops just under its lowest tread (a body on the treads, 0.35 m up from its feet, passes over; a body under them does not)."""
+    A, B = V(a), V(b)
+    if B.z < A.z:
+        A, B = B, A
+    d = V((B.x - A.x, B.y - A.y, 0))
+    L = d.length
+    d.normalize()
+    n = max(1, int(L / step))
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        zlow = A.z + (B.z - A.z) * t0
+        c = A + (B - A) * ((t0 + t1) / 2)
+        g = nk.ground(c.x, c.y, zlow - 1.0)
+        if zlow - g >= headroom:
+            continue
+        along_y = abs(d.y) >= abs(d.x)
+        nk.collider_box(c.x, c.y, width if along_y else L / n, L / n if along_y else width, 0.0, z0=g - 1.0, z1=zlow - 0.1)
+
+
 def flight(a, b, width=3.2, mat=GLOSS, rails=True, glow="neon_cyan", solid=False):
     """A steel stair (open treads) from a to b, centre line, with stringers and guard rails both sides."""
-    nk.stairs(a, b, width, mat, rise=0.16, solid=solid, side=STEEL)
+    stairs(a, b, width, mat, rise=0.16, solid=solid, side=STEEL)
     A, B = V(a), V(b)
     if B.z < A.z:
         A, B = B, A
@@ -560,6 +606,8 @@ def flight(a, b, width=3.2, mat=GLOSS, rails=True, glow="neon_cyan", solid=False
         nk.tube([p - V((0, 0, 0.25)), q - V((0, 0, 0.25))], 0.12, STEEL, sides=4)
         if rails:
             guard([tuple(p), tuple(q)], h=1.05, glow=glow, spacing=1.8)
+    if not solid:
+        under_flight(a, b, width)
     if not solid:                                              # a leg under the head if it floats
         g = nk.ground(B.x, B.y, B.z - 1.5)
         if B.z - g > 1.5:
@@ -585,12 +633,17 @@ def cable_bridge(a, b, z, w=3.2, hump=0.35, mast_h=6.0, glow=("neon_pink", "neon
         quad = [p0 - s * w / 2, p0 + s * w / 2, p1 + s * w / 2, p1 - s * w / 2]
         zs = [top(t0), top(t0), top(t1), top(t1)]
         nk.walk([(q.x, q.y, zz) for q, zz in zip(quad, zs)])
+    for k in range(n):                                         # a dark plate under the grate: the walk had nothing drawn under it
+        t0, t1 = k / n, (k + 1) / n
+        p0, p1 = A + d * (L * t0), A + d * (L * t1)
+        nk.add([p0 - s * w / 2 + V((0, 0, top(t0) - 0.03)), p1 - s * w / 2 + V((0, 0, top(t1) - 0.03)),
+                p1 + s * w / 2 + V((0, 0, top(t1) - 0.03)), p0 + s * w / 2 + V((0, 0, top(t0) - 0.03))], [[0, 1, 2, 3]], "iron")
     m = int(L / 0.4)
     yaw = math.atan2(d.x, -d.y)
     for k in range(m + 1):                                     # the grate
         t = k / m
         c = A + d * (L * t)
-        nk.box((w, 0.2, 0.06), (c.x, c.y, top(t) - 0.06), "iron" if k % 5 else "chrome", yaw=yaw)
+        nk.box((w, 0.2, 0.06), (c.x, c.y, top(t) - 0.04), "iron" if k % 5 else "chrome", yaw=yaw)
     for sg, gl in zip((-1, 1), glow):
         e = s * sg * (w / 2 + 0.05)
         edge = [A + d * (L * k / 24) + e for k in range(25)]
@@ -647,6 +700,10 @@ def bolt_tube(F, x, y, z, s, mat="neon_gold", r=0.08):
     nk.tube([F(x + px * s, y, z + py * s) for px, py in poly], r, mat, sides=4, closed=True)
 
 
+PANE = 0.04      # panes stand this much further out of the wall than their facade plane: 3 cm was inside the depth
+                 # precision of the eye at 25 to 50 m (brick against pane flickered); 7 cm is not
+
+
 def windows_grid(F, w, h, z0, y, cols, rows, rnd, mats=None, fill=0.75, gap_z=1.0):
     """Flat lit windows on a facade (local -Y front at y)."""
     cw = w / cols
@@ -659,7 +716,8 @@ def windows_grid(F, w, h, z0, y, cols, rows, rnd, mats=None, fill=0.75, gap_z=1.
             xl, xr = -w / 2 + cw * (c + 0.18), -w / 2 + cw * (c + 0.82)
             za = z0 + r * rh + 0.2
             zb = za + rh - gap_z * 0.6
-            nk.quad(F(xl, y, za), F(xr, y, za), F(xr, y, zb), F(xl, y, zb), m)
+            y_ = y - PANE
+            nk.quad(F(xl, y_, za), F(xr, y_, za), F(xr, y_, zb), F(xl, y_, zb), m)
 
 
 def club_block(x, y, z, w, d, h, yaw, rnd, wall=WALL, neon=("neon_pink", "neon_cyan"), roof_kit=True, collide=True,
@@ -885,8 +943,8 @@ def screen(F, yaw, x, y, z, w, h, pattern="eq", seed=0):
     pattern: eq (equaliser bars), heart (pixel heart), scan (scan lines and a heart), wave, board (departures)."""
     R = _random.Random(seed)
     lbox(F, yaw, (w + 0.24, 0.12, h + 0.24), x, y + 0.06, z - 0.12, "black", bevel=0.03)
-    face_quad(F, x - w / 2, x + w / 2, z, z + h, y - 0.005, SCR_D)
-    yy = y - 0.012
+    face_quad(F, x - w / 2, x + w / 2, z, z + h, y - 0.02, SCR_D)    # (2 cm proud of the bezel's front: 5 mm fought it)
+    yy = y - 0.04
     if pattern == "eq":
         n = max(6, int(w / 0.35))
         bw = w / n
@@ -949,7 +1007,7 @@ def shopfront(F, yaw, x0, x1, y, z, R, glow="neon_pink", awn="velvet_red", door=
     w = x1 - x0
     # a dark warm interior behind the glass (review r3 #2: not a white grid), a transom of small lit panes over
     # it, and something glowing on a shelf in every bay
-    face_quad(F, x0 + 0.2, x1 - 0.2, z + 0.45, z + 2.7, y - 0.02, INTERIOR)
+    face_quad(F, x0 + 0.2, x1 - 0.2, z + 0.45, z + 2.7, y - 0.03, INTERIOR)
     nb = max(2, int(w / 1.6))
     bw = (w - 0.4) / nb
     tint = lit_pane(R)
@@ -957,16 +1015,16 @@ def shopfront(F, yaw, x0, x1, y, z, R, glow="neon_pink", awn="velvet_red", door=
         xa = x0 + 0.2 + bw * k
         if k:
             lbox(F, yaw, (0.08, 0.06, 2.25), xa, y - 0.05, z + 0.45, "iron")
-        face_quad(F, xa + 0.1, xa + bw - 0.1, z + 2.2, z + 2.62, y - 0.035, tint)
+        face_quad(F, xa + 0.1, xa + bw - 0.1, z + 2.2, z + 2.62, y - 0.06, tint)
         if door and abs(xa + bw / 2 - (x0 + w / 2)) < 0.6 + bw / 2 - 0.25:
             continue
         cx, sw = xa + bw / 2, min(0.9, bw - 0.5) * R.uniform(0.6, 1.0)
         zz = z + R.uniform(0.9, 1.35)
-        face_quad(F, cx - sw / 2, cx + sw / 2, zz, zz + R.uniform(0.3, 0.6), y - 0.035, (SCR_P, W_AMBER, SCR_B, W_AMBER)[int(R.random() * 4)])
+        face_quad(F, cx - sw / 2, cx + sw / 2, zz, zz + R.uniform(0.3, 0.6), y - 0.06, (SCR_P, W_AMBER, SCR_B, W_AMBER)[int(R.random() * 4)])
     lbox(F, yaw, (w - 0.4, 0.06, 0.07), (x0 + x1) / 2, y - 0.05, z + 2.12, "iron")
     if door:
-        face_quad(F, x0 + w / 2 - 0.6, x0 + w / 2 + 0.6, z, z + 2.12, y - 0.04, "black")
-        face_quad(F, x0 + w / 2 - 0.42, x0 + w / 2 + 0.42, z + 1.2, z + 1.95, y - 0.05, W_AMBER)
+        face_quad(F, x0 + w / 2 - 0.6, x0 + w / 2 + 0.6, z, z + 2.12, y - 0.09, "black")   # (the plinth course stands 8 cm out: the door 3 cm in front of it)
+        face_quad(F, x0 + w / 2 - 0.42, x0 + w / 2 + 0.42, z + 1.2, z + 1.95, y - 0.12, W_AMBER)
     lbox(F, yaw, (w, 0.14, 0.18), (x0 + x1) / 2, y - 0.07, z + 2.75, BAND)
     awning(F, x0 + 0.1, x1 - 0.1, z + 3.35, 1.3, awn, glow, y)
 
@@ -1008,7 +1066,7 @@ def tenement(x, y, z, w, d, floors, yaw, seed=0, storey=3.6, parapet=0.9, shop=T
         lbox(F, yaw, (w + 0.14, d + 0.14, 0.2), 0, 0, f * storey - 0.2, BAND)
     lbox(F, yaw, (w + 0.5, d + 0.5, 0.36), 0, 0, H, GLOSS)
     pz = H + 0.36
-    nk.quad(F(-w / 2, -d / 2, pz + 0.01), F(w / 2, -d / 2, pz + 0.01), F(w / 2, d / 2, pz + 0.01), F(-w / 2, d / 2, pz + 0.01), ROOF)
+    nk.quad(F(-w / 2, -d / 2, pz + 0.02), F(w / 2, -d / 2, pz + 0.02), F(w / 2, d / 2, pz + 0.02), F(-w / 2, d / 2, pz + 0.02), ROOF)
     for (sx, sy, lx, ly) in ((0, -1, w + 0.5, 0.3), (0, 1, w + 0.5, 0.3), (-1, 0, 0.3, d - 0.1), (1, 0, 0.3, d - 0.1)):
         lbox(F, yaw, (lx, ly, parapet), sx * (w / 2 + 0.1), sy * (d / 2 + 0.1), pz, BRICK)
     corners = [F(-w / 2 - 0.27, -d / 2 - 0.27, H + 0.18), F(w / 2 + 0.27, -d / 2 - 0.27, H + 0.18),
@@ -1036,7 +1094,7 @@ def tenement(x, y, z, w, d, floors, yaw, seed=0, storey=3.6, parapet=0.9, shop=T
                 lit_here = R.random() < (lit if f else lit * 0.6)
                 mat = lit_pane(R) if lit_here else "black"
                 z0 = f * storey + 0.55
-                pts = arch_window(Fs, cx, z0, ww, storey - 1.05, -0.03, mat)
+                pts = arch_window(Fs, cx, z0, ww, storey - 1.05, -0.03 - PANE, mat)
                 lbox(Fs, yaw + dy, (ww + 0.3, 0.12, 0.1), cx, -0.06, z0 - 0.12, BAND)          # sill
                 if f == floors - 1 and k == 0:                                                   # neon on the top arches
                     nk.tube([p + (Fs(0, -0.05, 0) - Fs(0, 0, 0)) for p in pts[2:]], 0.025, glow[1], sides=3)
@@ -1362,3 +1420,126 @@ def cave_flare(path, w0, h0, w1, h1, mats, seg=10, rough=0.3, seed=0):
             nk.add(q, [[0, 1, 2, 3]], mat)
             tris += 2
     return tris
+
+
+# ------------------------------------------------------------------ guest lanes that go round what stands in the way
+_PROP_R = {"lamp": 0.24, "lamp_double": 0.26, "banner": 0.18, "tree_blossom": 0.34, "tree_wisteria": 0.34, "tree_pine": 0.45,
+           "barrel": 0.38, "flower_urn": 0.38, "signpost": 0.22, "candelabra": 0.22, "rope_post": 0.14, "bin": 0.3,
+           "tree_oak": 0.5, "tree_willow": 0.45, "tree_birch": 0.25, "tree_maple": 0.4, "topiary_cone": 0.45,
+           "topiary_ball": 0.4, "rock_large": 1.0}                       # web/src/core/world.js PROP_RADIUS
+
+
+def _blockers():
+    """The land's colliders so far, as the game builds them: (kind, x, y, a, b, c, s, z0, z1) in blender x/y."""
+    out = []
+    for m in nk._manifest:
+        p = m["pos"]
+        if m["kind"] == "COLLIDER":
+            pr = m["props"]
+            z0, z1 = pr.get("y0", -1e9), pr.get("y1", 1e9)
+            if m["id"] == "circle":
+                out.append((0, p[0], -p[2], pr.get("r", 0.5), 0, 1, 0, z0, z1))
+            else:
+                out.append((1, p[0], -p[2], pr.get("w", 1) / 2, pr.get("d", 1) / 2, math.cos(m.get("yaw", 0)), math.sin(m.get("yaw", 0)), z0, z1))
+        elif m["kind"] == "PROP" and m["id"] in _PROP_R:
+            out.append((0, p[0], -p[2], _PROP_R[m["id"]] * m["props"].get("scale", 1.0), 0, 1, 0, p[1] - 0.8, p[1] + 2.6))
+    return out
+
+
+def route(points, z=None, margins=(0.6, 0.5, 0.4), cell=0.5, pad=7.0):
+    """The way along `points` (2D waypoints) that keeps a margin (the first of `margins` that leaves a way) from
+    every collider a walker at level z would meet. Each leg is found on a grid and pulled straight; a leg that is
+    already clear stays as drawn. z = the level (a deck's lane stays on its deck); None = whatever floor is there.
+    Returns 2D points."""
+    import heapq
+    B = _blockers()
+
+    def hit(x, y, feet, rr):
+        for k, cx, cy, a, b, c, s, z0, z1 in B:
+            if not (feet + 0.35 <= z1 and feet + 1.6 >= z0):
+                continue
+            dx, dy = x - cx, y - cy
+            if k == 0:
+                if dx * dx + dy * dy < (a + rr) ** 2:
+                    return True
+            else:
+                lx, ly = c * dx + s * dy, s * dx - c * dy       # (the game's rotation of the point: it works in three's z = -y)
+                if abs(lx) < a + rr and abs(ly) < b + rr:
+                    return True
+        return False
+
+    def clear(p, q, ref, rr):
+        n = max(1, int(math.hypot(q[0] - p[0], q[1] - p[1]) / 0.25))
+        for i in range(n + 1):
+            x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n
+            if hit(x, y, nk.ground(x, y, ref), rr):
+                return False
+        return True
+
+    def find(p, q, ref, rr):
+        x0, y0 = min(p[0], q[0]) - pad, min(p[1], q[1]) - pad
+        nx, ny = int((max(p[0], q[0]) + pad - x0) / cell) + 1, int((max(p[1], q[1]) + pad - y0) / cell) + 1
+        cache = {}
+
+        def free(i, j):
+            if (i, j) not in cache:
+                x, y = x0 + i * cell, y0 + j * cell
+                f = nk.ground(x, y, ref)
+                cache[(i, j)] = not hit(x, y, f, rr) and (z is None or abs(f - z) < 0.6)     # (a deck's lane stays on its deck)
+            return cache[(i, j)]
+
+        def nearest(pt):                                        # a waypoint inside a margin steps out to the nearest free cell
+            i0, j0 = round((pt[0] - x0) / cell), round((pt[1] - y0) / cell)
+            for rad in range(0, 7):
+                for di in range(-rad, rad + 1):
+                    for dj in range(-rad, rad + 1):
+                        if 0 <= i0 + di < nx and 0 <= j0 + dj < ny and free(i0 + di, j0 + dj):
+                            return (i0 + di, j0 + dj)
+            return None
+        s, g = nearest(p), nearest(q)
+        if s is None or g is None:
+            return None
+        openq, came, cost = [(0, s)], {s: None}, {s: 0.0}
+        while openq:
+            _, cur = heapq.heappop(openq)
+            if cur == g:
+                break
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                nb = (cur[0] + di, cur[1] + dj)
+                if not (0 <= nb[0] < nx and 0 <= nb[1] < ny) or not free(*nb):
+                    continue
+                c2 = cost[cur] + math.hypot(di, dj)
+                if c2 < cost.get(nb, 1e9):
+                    cost[nb], came[nb] = c2, cur
+                    heapq.heappush(openq, (c2 + math.hypot(g[0] - nb[0], g[1] - nb[1]), nb))
+        if g not in came:
+            return None
+        path, cur = [], g
+        while cur is not None:
+            path.append((x0 + cur[0] * cell, y0 + cur[1] * cell))
+            cur = came[cur]
+        path.reverse()
+        pts, i = [path[0]], 0                                   # pulled straight: the farthest point seen clear from each one
+        while i < len(path) - 1:
+            j = len(path) - 1
+            while j > i + 1 and not clear(path[i], path[j], ref, rr):
+                j -= 1
+            pts.append(path[j])
+            i = j
+        return pts
+
+    out = [tuple(points[0])]
+    for p, q in zip(points, points[1:]):
+        p, q = tuple(p), tuple(q)
+        ref = z if z is not None else nk.ground(p[0], p[1], None)
+        if clear(p, q, ref, margins[-1]):
+            out.append(q)
+            continue
+        for rr in margins:
+            pts = find(p, q, ref, rr)
+            if pts is not None:
+                out += pts[1:] + ([q] if math.hypot(pts[-1][0] - q[0], pts[-1][1] - q[1]) > 0.05 else [])
+                break
+        else:
+            out.append(q)
+    return out

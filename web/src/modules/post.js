@@ -260,6 +260,7 @@ const pass = (fragmentShader, uniforms) => {
   m.frustumCulled = false;
   return m;
 };
+const blit = pass('uniform sampler2D tMap; varying vec2 vUv; void main() { gl_FragColor = texture2D(tMap, vUv); }', { tMap: { value: null } });
 const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 black.needsUpdate = true;
 const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
@@ -361,8 +362,11 @@ function flat(r, g) {
 }
 function bakeWet() {
   const { renderer, scene } = ctxRef;
+  // the picture is drawn with a depth buffer (16.8 MB) that is dropped again: what stays is the colour alone, copied 1:1
+  const drawRT = new THREE.WebGLRenderTarget(WET_SIZE, WET_SIZE, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+  drawRT.texture.colorSpace = THREE.NoColorSpace;
   if (!wetRT) {
-    wetRT = new THREE.WebGLRenderTarget(WET_SIZE, WET_SIZE, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+    wetRT = new THREE.WebGLRenderTarget(WET_SIZE, WET_SIZE, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     wetRT.texture.colorSpace = THREE.NoColorSpace;
   }
   // looking straight down from above the roofs: the topmost surface decides (the park has hills, bridges and
@@ -386,10 +390,15 @@ function bakeWet() {
   const env = scene.environment, auto = renderer.shadowMap.needsUpdate;
   const clear = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
   renderer.shadowMap.needsUpdate = false; // not with half the park hidden
-  renderer.setRenderTarget(wetRT);
+  renderer.setRenderTarget(drawRT);
   renderer.setClearColor(0x000000, 1);
   renderer.clear();
   renderer.render(scene, cam);
+  blit.material.uniforms.tMap.value = drawRT.texture;
+  renderer.setRenderTarget(wetRT);
+  renderer.render(blit, quadCam);
+  blit.material.uniforms.tMap.value = null;
+  drawRT.dispose();
   renderer.setRenderTarget(null);
   renderer.setClearColor(clear, alpha);
   scene.environment = env;

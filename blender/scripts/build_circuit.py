@@ -345,7 +345,7 @@ def retaining(a, b, z_lo, z_hi, mat=WALL, glow=PINK, thick=0.8, beading=True):
     for k in range(n):
         p, q = A.lerp(Bp, k / n), A.lerp(Bp, (k + 1) / n)
         zp, zq = hi(p), hi(q)
-        nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick, z_lo - 0.6, z_lo - 0.6, zp, zq, mat)
+        nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick, z_lo - 0.6, z_lo - 0.6, zp - 0.02, zq - 0.02, mat)   # (top 2 cm under its cap)
         nk._wall_seg((p.x, p.y, 0), (q.x, q.y, 0), thick + 0.14, zp, zq, zp + 0.14, zq + 0.14, "chrome")
     d = (Bp - A).normalized()
     s = V((-d.y, d.x, 0)) * (thick / 2 + 0.03)
@@ -371,9 +371,16 @@ def structure():
     for a, b in (((GX0, YWALL), (x0, YWALL)), ((x1, YWALL), (LEDGE[0], YWALL))):
         retaining(a, b, B, YARD, glow=VIOLET)
     # --- the grand stair: street -> landing -> yard
-    nk.stairs((xc, BY1, B), (xc, l0, D8), w, GLOSS, rise=0.16, side=WALL)
-    nk.deck([(x0 - 2.0, l0), (x1, l0), (x1, l1), (x0 - 2.0, l1)], D8, GLOSS, to_ground=True, side=WALL)
-    nk.stairs((xc, l1, D8), (xc, YWALL + 0.4, YARD), w, GLOSS, rise=0.16, side=WALL)
+    cp.stairs((xc, BY1, B), (xc, l0, D8), w, GLOSS, rise=0.16, side=WALL)
+    nk.deck([(GX0, l0), (x1, l0), (x1, l1), (GX0, l1)], D8, GLOSS, to_ground=True, side=WALL)   # (from the gallery's own edge: they met at a corner)
+    cp.stairs((xc, l1, D8), (xc, YWALL + 0.4, YARD), w, GLOSS, rise=0.16, side=WALL)
+    # the landing is a solid block down to the street and the upper flight a solid stair: nothing kept a walker out
+    # of them from the west (the landing's side, the flight's open flank)
+    nk.collider_box((GX0 + x1) / 2, (l0 + l1) / 2, x1 - GX0, l1 - l0, z0=B - 1.0, z1=D8 - 0.5)
+    ny = 4
+    for k in range(ny):
+        ya, yb = l1 + (YWALL + 0.4 - l1) * k / ny, l1 + (YWALL + 0.4 - l1) * (k + 1) / ny
+        nk.collider_box(xc, (ya + yb) / 2, w, yb - ya, z0=B - 1.0, z1=D8 + (YARD - D8) * k / ny + 0.1)
     for x in (x0 - 0.15, x1 + 0.15):                                     # cheek walls with neon and beading
         nk._wall_seg((x, BY1, 0), (x, l0, 0), 0.3, B - 0.4, B - 0.4, B + 0.9, D8 + 0.9, WALL)
         nk.tube([(x, BY1, B + 1.0), (x, l0, D8 + 1.0)], 0.05, PINK, sides=4)
@@ -420,7 +427,7 @@ def structure():
     cp.steel_deck(sx + sh, s1, s2, s3, D8, legs=False, mat=GLOSS)
     cp.steel_deck(sx - sh, sx + sh, s2, s2 + 1.6, D8, legs=False, mat=GLOSS)
     cp.steel_deck(sx - sh, sx + sh, s3 - 4.4, s3, D8, legs=False, mat=GLOSS)
-    nk.stairs((sx, s2 + 1.6, D8), (sx, s3 - 4.4, D12), 3.2, GLOSS, rise=0.16, solid=False, side=STEEL)
+    cp.stairs((sx, s2 + 1.6, D8), (sx, s3 - 4.4, D12), 3.2, GLOSS, rise=0.16, solid=False, side=STEEL)
     gy = s2 + 3.4                                                        # open at the foot: the way onto the stair
     cp.guard([(sx + 1.7, gy, D8 + (D12 - D8) * (gy - s2 - 1.6) / (s3 - s2 - 6.0)), (sx + 1.7, s3 - 4.4, D12)], h=1.0, glow=CYAN)
     cp.steel_deck(sx + 1.6, s1, s2, s3, D12, legs=False)
@@ -522,13 +529,16 @@ def track_floors(x0, x1, y0, y1, z, want, gap=1.6):
 BLOCKS = []
 
 
+KIT_LIFT = 0.02      # the kit's own floors, door slabs and thresholds lie at the block's z: 2 cm over the street, never in it
+
+
 def cblock(x0, x1, y0, y1, z, floors, facing, seed, **kw):
     """A Circuit block on the rectangle, front facing `facing` (yaw), floors clamped under the coaster."""
     f = track_floors(x0, x1, y0, y1, z, floors)
     x, y = (x0 + x1) / 2, (y0 + y1) / 2
     w, d = (x1 - x0, y1 - y0) if abs(math.sin(facing)) < 0.5 else (y1 - y0, x1 - x0)
     kw["opts"] = dict(kw.get("opts", {}), window_mix=KIT_MIX)
-    r = cp.block(x, y, z, w, d, f, facing, seed, storey=STOREY, parapet=PARA, bead_spacing=P["bulb_spacing"], **kw)
+    r = cp.block(x, y, z + KIT_LIFT, w, d, f, facing, seed, storey=STOREY, parapet=PARA, bead_spacing=P["bulb_spacing"], **kw)
     BOXES.append((x0, x1, y0, y1, r["top"]))
     BLOCKS.append((x0, x1, y0, y1, z, r))
     return r
@@ -544,7 +554,7 @@ def buildings():
     amp_x1 = WWX + P["amp_hall_w"]
     cblock(WWX, amp_x1, SWY, BEAT[0] - 0.8, B, 3, EAST, s + 1, shop=False, glow=(PINK, CYAN))
     for k, (y0, y1) in enumerate(split(SWY, BEAT[0] - 0.2, P["west_row_n"])):
-        cblock(amp_x1 + 0.1, GX0, y0 + 0.05, y1 - 0.05, B, P["west_floors"], EAST, s + 2 + k, glow=(VIOLET, PINK))
+        cblock(amp_x1 + 0.1, GX0 - 0.3, y0 + 0.05, y1 - 0.05, B, P["west_floors"], EAST, s + 2 + k, glow=(VIOLET, PINK))
     cblock(WWX, RASK[0] - 0.05, BEAT[1] + 0.9, GAP_Y[0] - 0.4, B, P["cellar_floors"], SOUTH, s + 5, sides=1, glow=(CYAN, PINK))
     # the east side: two blocks either side of Beat Street's axis, behind the east gallery
     e0, e1 = P["east_row_y"]
@@ -1005,6 +1015,28 @@ def take(region, old, new, yaw=0.0, dz=0.0, kinds=KEEP, **kw):
     return tris
 
 
+def lift_flush(mat, y, x0, x1, z0, z1, dy=0.02):
+    """Faces of `mat` that lie in the plane y between x0..x1, z0..z1 and look towards +y are moved dy out. A transplanted
+    legacy piece lays its steel posts flush with its brick (0 mm: z-fighting from 5 to 15 m, flicker pictures); the
+    transplant is not ours to edit, the faces it made are."""
+    n = 0
+    for (grp, m, ch), b in nk._buckets.items():
+        if m != mat:
+            continue
+        moved = set()
+        for f in b["f"]:
+            vs = [b["v"][i] for i in f]
+            if len(vs) < 3 or not all(abs(v.y - y) < 1e-3 and x0 <= v.x <= x1 and z0 <= v.z <= z1 for v in vs):
+                continue
+            nrm = (vs[1] - vs[0]).cross(vs[2] - vs[0])
+            if nrm.y > 0:
+                moved.update(f)
+        for i in moved:
+            b["v"][i].y += dy
+        n += len(moved)
+    return n
+
+
 def legacy_pieces():
     # Love Byte Cafe: the neon cat, the script sign and the counter, facing Puddle Square (west)
     take((79.6, 92.4, -30.2, -17.0), (86.0, -24.35), tuple(front_of("cafe", 1.6))[:2], 0.0, B)
@@ -1016,6 +1048,7 @@ def legacy_pieces():
     # Amp Sugar: at the head of the grand stair, facing down it
     ax, ay = P["amp_sugar"]
     take((102.3, 109.7, 12.8, 18.2), (106.0, 16.1), (ax, ay), 0.0, YARD)
+    print("AMP back posts lifted", lift_flush("circuit_steel", ay + 1.65, ax - 4.0, ax + 4.0, YARD, YARD + 4.0))
     nk.collider_box(ax, ay + 0.6, 7.4, 3.0, z0=YARD - 1, z1=YARD + 4)
     # Heart Claw: four machines under the west gallery, facing the canyon
     cy = (BEAT[1] + P["bridge_y"][1]) / 2 + 3.0
@@ -1410,8 +1443,9 @@ def lamp_posts():
     put = nk.put
     sp = P["lamp_spacing"]
     for y in kerb_points(BY0 + 4.0, BY1 - 1.0, sp):                               # both kerbs of the canyon
-        put("lamp_double", EX - 0.5, y)
-        if y + sp / 2 < BY1:
+        if nk.ground(EX - 0.5, y) < B + 1.0:                                       # (not where a footbridge crosses: the post stood on its deck)
+            put("lamp_double", EX - 0.5, y)
+        if y + sp / 2 < BY1 and nk.ground(BW + 0.5, y + sp / 2) < B + 1.0:
             put("lamp", BW + 0.5, y + sp / 2)
     for x in kerb_points(HUB[2] + 5.0, GX0 - 3.5, sp):                             # Beat Street (past the gate's apron)
         put("lamp", x, BEAT[0] + 0.3)
@@ -1563,9 +1597,9 @@ def dressing():
     for x, y in ((NEON_X[1] + 2.5, 52.0), (72.0, 55.0)):
         cp.spool(x, y, YARD)
     # --- decks: benches and blossom planters looking over the canyon
-    put("bench", GX0 + 2.9, BEAT[1] + 9.0, EAST, ref=D8)
-    put("bench", GX0 + 2.9, BEAT[1] + 15.0, EAST, ref=D8)
-    put("bench", BALC[0] + 1.4, (BALC[2] + BALC[3]) / 2 + 3.0, WEST, ref=D8)
+    put("bench", GX0 + 3.2, BEAT[1] + 9.0, EAST, ref=D8)      # (on the canyon rail side: mid-deck they left the gallery 1 m wide)
+    put("bench", GX0 + 3.2, BEAT[1] + 15.0, EAST, ref=D8)
+    put("bench", BALC[0] + 0.7, (BALC[2] + BALC[3]) / 2 + 3.0, WEST, ref=D8)
     put("bench", (NDECK[0] + NDECK[1]) / 2 - 4.0, NDECK[3] - 0.6, SOUTH, ref=D8)
     put("bench", STACK[1] - 1.6, STACK[3] - 3.0, EAST, ref=D12)
     put("bench", LANDING[0] + 5.0, LANDING[3] - 3.0, SOUTH, ref=TOP)
@@ -1824,7 +1858,7 @@ def planters():
     """Blossom in planters on the decks, terraces and by the gates (sheet: about 14 trees)."""
     spots = [(GX0 + 1.2, P["gallery_y"][0] + 3.0, D8), (GX0 + 1.2, 20.0, D8), (EGX1 - 1.0, P["east_row_y"][0] + 1.5, D8),
              (STACK[0] + 6.0, STACK[3] - 1.4, D12), (STACK[1] - 1.6, STACK[2] + 1.4, D12),
-             ((NDECK[0] + NDECK[1]) / 2 - 4.0, NDECK[2] + 1.0, D8), (LEDGE[0] + 1.6, LEDGE[3] - 1.6, D12),
+             (LEDGE[0] + 1.6, LEDGE[3] - 1.6, D12),
              (LANDING[0] + 1.5, LANDING[3] - 3.0, TOP), (LANDING[1] - 1.5, LANDING[3] - 3.0, TOP),
              (HUB[2] + 4.5, BEAT[1] - 0.6, B), (SWY + 0.0 + 60.0, SWY + 1.4, B)]
     n = 0
@@ -1842,25 +1876,44 @@ def planters():
 
 
 # ==================================================================================================== 8. LANES, CHECKS
+def yard_row_y1():
+    return P["yard_blocks"][0][3]
+
+
 def lanes():
     xc = (BW + EX) / 2
     nk.lane("lane_circuit_1", [(xc - 2.5, BY0 + 3.0), (xc - 2.5, BY1 - 2.0), (xc + 2.5, BY1 - 2.0), (xc + 2.5, BY0 + 3.0)])
-    nk.lane("lane_circuit_2", [(WWX + 2.0, HUB_Y), (BW, HUB_Y), (xc, BY0 + 9.0), (SMUG[2], BY0 - 1.5), (xc + 1.0, BY0 + 6.0),
-                               (BW + 1.0, HUB_Y - 1.6), (WWX + 2.0, HUB_Y - 1.4)])
-    nk.lane("lane_circuit_3", [(GX0 + 2.0, BEAT[1] + 3.0), (GX0 + 2.0, P["stair_land"][1] - 1.8), (STAIR[1], NDECK[2] + 1.8),
-                               ((BALC[0] + BALC[1]) / 2, NDECK[2] + 1.8), ((BALC[0] + BALC[1]) / 2, BALC[2] + 1.0),
-                               (EX, P["bridge_y"][1]), (BW + 0.5, P["bridge_y"][1])], start_z=D8)
-    nk.lane("lane_circuit_4", [(SQUARE[0] + 1.5, SQUARE[2] + 1.5), (SQUARE[1] - 1.5, SQUARE[2] + 1.5), (SQUARE[1] - 1.5, SQUARE[3] - 2.0),
-                               (SQUARE[0] + 1.5, SQUARE[3] - 2.0)])
+    # the lanes below are drawn as before and then led round whatever stands on them (lamps, planters, benches,
+    # umbrellas, the fire stair's foot): cp.route keeps them 0.6 m from every collider a walker at that level meets
+    nk.lane("lane_circuit_2", cp.route([(WWX + 2.0, HUB_Y), (BW, HUB_Y), (xc, BY0 + 9.0), (SMUG[2], BY0 - 1.5), (xc + 1.0, BY0 + 6.0),
+                                        (BW + 1.0, HUB_Y - 1.6), (WWX + 2.0, HUB_Y - 1.4), (WWX + 2.0, HUB_Y)]), step=1.0)
+    yl = NDECK[2] + 1.6                                                  # the lane over the deck level: gallery, landing, North Deck, balcony, bridge
+    nk.lane("lane_circuit_3", cp.route([(GX0 + 2.6, BEAT[1] + 3.0), (GX0 + 2.6, yl), (STAIR[1], yl), ((BALC[0] + BALC[1]) / 2, yl),
+                                        ((BALC[0] + BALC[1]) / 2, BALC[2] + 1.0), (EX, P["bridge_y"][1]), (BW + 0.5, P["bridge_y"][1]),
+                                        (GX0 + 2.6, P["bridge_y"][1]), (GX0 + 2.6, BEAT[1] + 3.0)], z=D8), start_z=D8, step=1.0)
+    # Soundcheck Square: a loop in front of the stage, clear of the cafe's terrace (umbrellas, fence) and of the fire stair's foot
+    xa, xb = SQUARE[0] + 4.4, SQUARE[1] - 1.4
+    ya, yb = CAFE[3] + P["cafe_terrace"] + 1.4, SQUARE[3] - 3.2
+    xs = BALC[0] - 1.2
+    nk.lane("lane_circuit_4", cp.route([(xa, ya), (xb, ya), (xb, ya + 2.0), (xs, ya + 2.0), (xs, yb), (xa, yb), (xa, ya)]), step=1.0)
     ax, ay = P["amp_sugar"]
-    nk.lane("lane_circuit_5", [((STAIR[0] + STAIR[1]) / 2, YWALL + 2.6), (ax + 6.0, ay - 3.0), (82.0, 56.0), (82.0, 60.0),
-                               (NEON_X[1] + 2.0, 60.0), (NEON_X[1] + 2.0, YWALL + 3.0), (NEON_X[0] - 1.5, YWALL + 2.0),
-                               (NEON_X[0] - 1.5, P["neon_row_y"][1]), ((RAMP[0] + RAMP[1]) / 2, LANDING[2] - 1.0),
-                               ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 6.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 3.0),
-                               (PLATFORM[0] + 18.0, PLATFORM[2] + 3.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 4.0),
-                               ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 4.0), ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0)])
-    nk.lane("lane_circuit_6", [(STACK[1] - 3.0, STACK[2] + 3.0), (STACK[1] - 1.0, P["high_wire_y"]), (LEDGE[0] + 3.0, P["high_wire_y"]),
-                               (LEDGE[0] + 3.0, P["high_wire_y"] + 0.6), (STACK[1] - 1.0, P["high_wire_y"] + 0.6)], start_z=D12)
+    # the yard: out of the stair's head along the gap between the Yard Row and the next block, round that block's east
+    # side and back down the corridor between Neon Row and the stall; then the slot and the ramp as before
+    ys0 = (yard_row_y1() + P["yard_blocks"][1][2]) / 2                   # the middle of that gap
+    nk.lane("lane_circuit_5", cp.route([((STAIR[0] + STAIR[1]) / 2 + 2.5, YWALL + 2.8), ((STAIR[0] + STAIR[1]) / 2 + 3.0, ys0),
+                                        (P["yard_blocks"][1][1] + 0.5, ys0), (P["yard_blocks"][1][1] + 0.5, P["yard_blocks"][1][3] + 1.3),
+                                        (NEON_X[1] + 1.6, P["yard_blocks"][1][3] + 1.3), (NEON_X[1] + 1.6, YWALL + 2.8),
+                                        (NEON_X[0] - 1.5, YWALL + 2.0),
+                                        ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0), ((RAMP[0] + RAMP[1]) / 2, LANDING[2] - 1.0),   # (up the ramp from its foot: its east rail is no gate)
+                                        ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 6.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 3.0),
+                                        (PLATFORM[0] + 18.0, PLATFORM[2] + 3.0), (PLATFORM[0] + 6.0, PLATFORM[2] + 4.0),
+                                        ((LANDING[0] + LANDING[1]) / 2, LANDING[2] + 4.0), ((RAMP[0] + RAMP[1]) / 2, RAMP[2] + 1.0),
+                                        ((STAIR[0] + STAIR[1]) / 2 + 2.5, YWALL + 2.8)]), step=1.0)
+    # the High Wire: along the bridge from the Stack's roof to the Ledge, stopping short of The Green Room's nook
+    # (its seats and the mesh it carries stand at the Ledge's middle: the lane ended in them)
+    hw = P["high_wire_y"]
+    nk.lane("lane_circuit_6", cp.route([(STACK[1] - 3.0, hw), (LEDGE[0] + 0.5, hw), (LEDGE[0] + 0.5, hw + 0.6),
+                                        (STACK[1] - 3.0, hw + 0.6), (STACK[1] - 3.0, hw)], z=D12), start_z=D12, step=1.0)
     nk.lane("lane_circuit_7", [(WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2), (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2),
                                (GX0 - 2.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0), (WWX + 4.0, (GAP_Y[0] + GAP_Y[1]) / 2 - 1.0)])
 
@@ -1969,7 +2022,9 @@ lamp_posts()
 print("BANNERS", banners())
 dressing()
 MOUTH_GAP = (P["cliff_bulge"][1] - 1.0, P["cliff_bulge"][1] + P["portal_n"]["wall_gap"])   # the cliff closes the land here
-nk.rim(P["wall_cap"], skip=[(99.0, 101.0, MOUTH_GAP[0], MOUTH_GAP[1])])
+# pier=False: the Smuggler's gate is the only opening in this land's rim and brings its own piers, lights and
+# colliders; nk.rim's piers stood inside them, their gilt caps (1.6 m wide) exactly in the plane of the gate's wall face
+nk.rim(P["wall_cap"], skip=[(99.0, 101.0, MOUTH_GAP[0], MOUTH_GAP[1])], pier=False)
 nk.collider_box(100.0, (MOUTH_GAP[0] + MOUTH_GAP[1]) / 2, 0.8, MOUTH_GAP[1] - MOUTH_GAP[0] + 8.0, z0=YARD - 1, z1=YARD + 8)
 wall_beading()
 roof_lights()

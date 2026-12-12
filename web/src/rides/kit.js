@@ -86,7 +86,11 @@ export function glowSprite(color, size, opacity = 0.8) {
 /** Fake light pool lying on the floor. */
 export function glowPool(color, size, opacity = 0.5) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
-    new THREE.MeshBasicMaterial({ ...additive(color, opacity), side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({
+      ...additive(color, opacity), side: THREE.DoubleSide,
+      // pulled toward the eye in depth, so it never fights with the carpet or paving it lies on
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    }));
   m.rotation.x = -Math.PI / 2;
   m.renderOrder = 2;
   return m;

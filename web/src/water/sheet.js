@@ -298,6 +298,8 @@ export function createSheet(ctx, { poly, y, zone, style, depth = 1.6, foam = 1, 
   const material = new THREE.ShaderMaterial({
     name: 'nk_water', vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: { NK_WQ: 1 },
     transparent: true, depthWrite: true,
+    // quays, boardwalks and steps are often modelled at the very level of the water: the solid wins such a tie
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4,
   });
   const mesh = new THREE.Mesh(flatGeometry(poly, y), material);
   mesh.name = name || `water_sheet_${serial++}`;

@@ -19,6 +19,8 @@ import { GRID } from '../core/lighting.js';
  * near black: a radiance, keep it under 0.1). floor: 0..1, how much of each lamp's light the land's floors lose
  * (pale paving under rows of lamps: 0.4). farDim / farTint: seen from INSIDE this land, the far versions and
  * shells of the other lands are multiplied by these (a dark land must not be out-shone by its neighbours);
+ * night: gain of the night floor in core/lighting.js (default 1): a radiance in the land's own colour laid on every
+ * face so that none falls to pure black; the dark lands (hexwood, circuit, lagoon) take more.
  * flood: likewise the castle's floodlights (it stays the landmark: keep above 0.5).
  * groundFog: null, or { height, density, color } = a thin fog that lies on the ground of the whole land
  * (a land switches it on with nklight.ground_fog(); see light/index.js).
@@ -26,9 +28,9 @@ import { GRID } from '../core/lighting.js';
 export const LANDS = {
   hub: { ground: [1.15, 0.98, 0.74], ambient: [0.12, 0.06, -0.04], below: 0, fog: [1.25, 1.0, 0.8], fogDensity: 0.9, lift: [0.012, 0.004, -0.006], gain: [1.03, 1.0, 0.95], sat: 1.0, window: ['#ffc070', 0.9], bloom: 1, top: [0.05, 0.04, 0.05], haze: [0, 0, 0], floor: 0.4, farDim: 1, farTint: '#ffffff', flood: 1 },
   court: { ground: [1.3, 1.2, 1.02], ambient: [0.12, 0.135, 0.04], below: 0, fog: [1.2, 1.05, 0.9], fogDensity: 0.8, lift: [0.012, 0.006, 0.0], gain: [1.03, 1.005, 0.96], sat: 0.98, window: ['#ffd08a', 0.92], bloom: 1.05, top: [0.05, 0.05, 0.05], haze: [0, 0, 0], floor: 0.42, farDim: 1, farTint: '#ffffff', flood: 1 },
-  hexwood: { ground: [0.78, 0.66, 0.9], ambient: [0.02, 0.05, 0.06], below: 0, fog: [0.85, 1.05, 1.1], fogDensity: 1.5, lift: [0.0, 0.01, 0.012], gain: [0.99, 1.0, 1.02], sat: 1.04, window: ['#ff9a3c', 0.85], bloom: 1.1, top: [0.05, 0.09, 0.11], haze: [0.004, 0.007, 0.009], floor: 0, farDim: 0.35, farTint: '#6a5a9a', flood: 0.6 },
-  circuit: { ground: [0.42, 0.42, 0.54], ambient: [0.09, 0.0, 0.12], below: 0.3, fog: [1.25, 0.7, 1.2], fogDensity: 1.5, lift: [0.012, -0.004, 0.02], gain: [1.02, 0.98, 1.04], sat: 1.1, window: ['#ff6ad0', 0.75], bloom: 1.25, top: [0.2, 0.15, 0.42], haze: [0.023, 0.018, 0.048], floor: 0, farDim: 0.8, farTint: '#d8c8ff', flood: 0.85 },
-  lagoon: { ground: [1.12, 0.98, 0.78], ambient: [-0.01, 0.13, 0.13], below: 0.75, fog: [0.6, 1.4, 1.15], fogDensity: 1.2, lift: [-0.004, 0.012, 0.014], gain: [0.985, 1.01, 1.02], sat: 1.05, window: ['#ffb866', 0.85], bloom: 1.05, top: [0.02, 0.1, 0.11], haze: [0.002, 0.008, 0.009], floor: 0, farDim: 0.8, farTint: '#d0e8ff', flood: 0.85 },
+  hexwood: { ground: [0.78, 0.66, 0.9], ambient: [0.02, 0.05, 0.06], below: 0, fog: [0.85, 1.05, 1.1], fogDensity: 1.5, lift: [0.0, 0.01, 0.012], gain: [0.99, 1.0, 1.02], sat: 1.04, window: ['#ff9a3c', 0.85], bloom: 1.1, top: [0.05, 0.09, 0.11], haze: [0.004, 0.007, 0.009], floor: 0, farDim: 0.35, farTint: '#6a5a9a', night: 0.9, flood: 0.6 },
+  circuit: { ground: [0.42, 0.42, 0.54], ambient: [0.09, 0.0, 0.12], below: 0.3, fog: [1.25, 0.7, 1.2], fogDensity: 1.5, lift: [0.012, -0.004, 0.02], gain: [1.02, 0.98, 1.04], sat: 1.1, window: ['#ff6ad0', 0.75], bloom: 1.25, top: [0.2, 0.15, 0.42], haze: [0.023, 0.018, 0.048], floor: 0, farDim: 0.8, farTint: '#d8c8ff', night: 1.1, flood: 0.85 },
+  lagoon: { ground: [1.12, 0.98, 0.78], ambient: [-0.01, 0.13, 0.13], below: 0.75, fog: [0.6, 1.4, 1.15], fogDensity: 1.2, lift: [-0.004, 0.012, 0.014], gain: [0.985, 1.01, 1.02], sat: 1.05, window: ['#ffb866', 0.85], bloom: 1.05, top: [0.02, 0.1, 0.11], haze: [0.002, 0.008, 0.009], floor: 0, farDim: 0.8, farTint: '#d0e8ff', night: 0.6, flood: 0.85 },
   revue: { ground: [1.12, 0.88, 0.9], ambient: [0.2, 0.09, 0.04], below: 0, fog: [1.35, 0.85, 0.8], fogDensity: 0.85, lift: [0.016, 0.002, 0.002], gain: [1.04, 0.995, 0.96], sat: 1.03, window: ['#ffd9a0', 0.92], bloom: 1.1, top: [0.08, 0.045, 0.05], haze: [0, 0, 0], floor: 0.3, farDim: 1, farTint: '#ffffff', flood: 1 },
 };
 const ORDER = Object.keys(LANDS);
@@ -83,8 +85,10 @@ export function createAtmosphere(ctx) {
         if (L.top) for (let c = 0; c < 3; c++) tp[c] += L.top[c] * wt;
         if (L.haze) for (let c = 0; c < 3; c++) hz[c] += L.haze[c] * wt;
         tp[3] += (L.floor || 0) * wt;
+        hz[3] += (L.night ?? 1) * wt;
       });
       const rest = Math.max(0, 1 - sum);
+      hz[3] += rest;
       for (let c = 0; c < 4; c++) {
         const row = Math.floor(k / w), colm = k % w, o = (row * w * 3 + colm) * 4 + c;
         ambData[o] = half(a[c]);

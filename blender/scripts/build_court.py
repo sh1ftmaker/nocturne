@@ -53,6 +53,8 @@ PARAMS = {
     "north_y": 102.0,               # north edge of the keep walk
     "wall_t": 3.2,                  # side wall thickness
     "wall_seg": 4.0,                # side walls step with the hill every this many metres (a turret at each step)
+    "seam_gap": 0.03,               # the side walls' south ends stand this far inside the land's border: the circuit's own wall end
+                                    # is flush with it there, and two faces in one plane fight
     "wall_h": 7.0,                  # side wall height over the ground inside
     "curtain_h": 8.0,               # south curtain height over the lower terrace
     "turret_r": 1.4,
@@ -88,6 +90,7 @@ PARAMS = {
         (10.5, 20.5, 2.7, 7.4, "velvet_purple"),
         (26.0, 40.6, 3.1, 7.6, "velvet_red"),
     ),
+    "pavilion_flank_niches": True,             # lit niches on the pavilion sides that look into the side flights' gaps
     "pavilion_y": 53.6,                        # front (loggia) line of the pavilions; they back onto f1
     # ---- the middle terrace
     "lions": (9.8, 64.6, 1.0, 2.5),            # |x|, y, scale (1 = 4 m lion), plinth height
@@ -95,7 +98,9 @@ PARAMS = {
     "knight": (8.0, 50.8),                     # the knight's post, the valkyrie's mirror on the lower terrace
     "dais": (-36.9, 85.7, "up"),               # the Guild Dais (valkyrie's greatsword): x, y, the level it stands on
     "rotunda": (29.2, 75.3, 9.0, 8.6, 14),     # x, y, column radius, column height, columns
-    "rotunda_steps": (0.2, 0.8, 2),            # riser, tread, steps of its plinth
+    "rotunda_steps": (0.2, 0.4, 2),            # riser, tread, steps of its plinth
+    "rotunda_apron": 1.4,                      # the plinth's flat top reaches this far beyond the column ring (the carousel's own
+                                               # platform is 10.1 m across from the centre and must not hide the first tread)
     # ---- the upper terrace
     "stage_y": 93.55,                          # curtain line of the stage (against the rampart face)
     "stage_w": 16.0,
@@ -114,7 +119,7 @@ PARAMS = {
                 (-33.0, 99.6, "ramp", 1.6, SOUTH), (33.0, 99.6, "ramp", 1.6, SOUTH),
                 (-24.5, 99.6, "ramp", 1.5, SOUTH), (-16.0, 99.6, "ramp", 1.5, SOUTH), (26.0, 99.6, "ramp", 1.5, SOUTH),
                 (37.5, 46.5, "low", 1.5, WEST), (-37.5, 46.5, "low", 1.5, EAST)),
-    "kiosk": (2.7, 51.7),                      # the Marble Kiosk: distance from the west wall, y (on the lower promenade)
+    "kiosk": (3.2, 51.7),                      # the Marble Kiosk: distance from the west wall, y (on the lower promenade)
     "walk_dress": ((14.0, 24.0), (19.0, 28.5)),  # keep walk: |x| of the braziers, of the benches (skipped beside a gazebo)
     # ---- the keep walk and beyond
     "gatehouse": (22.0, 14.0, 6.0, 9.0, 8.5),  # width, height, door width, door height, depth
@@ -148,6 +153,7 @@ PARAMS = {
     "fall_niche_light": (0.55, 2.5, "#bfe4ff", 0.6),   # a niche light on the wet rock behind every leap of the crag's
                                     # falls: intensity (0 = none), metres under the lip (at most), colour, glow size
     "pilaster": 4.2,
+    "face_guard": 0.42,             # solid depth along every dressed face (plinth, pilasters, niche surrounds stand 0.25 to 0.4 proud)
     "arcade": (3.0, 2.0),           # lit blind arcade on every face: bay, minimum face height
     "accent": "velvet_red",
     "seed": 11,
@@ -173,12 +179,13 @@ EUP = BOX if P["east_tier"] else UP          # floor of the upper terrace's east
 ROT = P["rotunda"][:2]
 ROT_STEP = P["rotunda_steps"]
 ROT_FLOOR = MID + ROT_STEP[0] * ROT_STEP[2]
-ROT_R = P["rotunda"][2] + 0.6 + ROT_STEP[1] * ROT_STEP[2]       # outer radius of the stepped plinth
+ROT_R = P["rotunda"][2] + P["rotunda_apron"] + ROT_STEP[1] * ROT_STEP[2]       # outer radius of the stepped plinth
 STAGE_C = (0.0, P["stage_y"] - 2.0)                              # centre of the seating rings
 SHARDS = ("leaf", "blossom_pink", "cloth_white", "wisteria")     # the old bush() shards: read as broken crystal
 WALL = parts.IVORY
 
 nk.begin("court")
+parts.track_order()      # face order, for resolve_coplanar() at the end
 nk.CHUNK = 48.0      # this land is seen whole from its upper tiers: fewer, larger static meshes (draw calls)
 L = parts.legacy()
 V = L.V
@@ -355,8 +362,18 @@ def material(x, y):
 BLOCKS = []
 
 
+def under_flight(cx, cy):
+    """Is the whole 1 m cell under one of the straight flights that stand on the ground (not the ones cut into it)? The flight's
+    step blocks fill it, and a walk surface of the paving inside them is a place to stand in stone."""
+    for s in STAIRS:
+        if s["kind"] in ("grand", "side", "rampart", "gatehouse") or (s["kind"] == "postern" and s["a"][0] > 0):
+            if all(in_flight(cx + dx, cy + dy, s, 0.0) for dx in (-0.5, 0.5) for dy in (-0.5, 0.5)):
+                return True
+    return False
+
+
 def hole(cx, cy):
-    if band(cx, cy):
+    if band(cx, cy) or under_flight(cx, cy):
         return True
     lv = cell(cx, cy)
     if lv - min(cell(cx + dx, cy + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) > 0.3:
@@ -458,6 +475,9 @@ def clear_runs(a, b, ok, step=0.5):
 
 # ================================================================ 2. TERRACE FACES (found from the cells)
 FACE_SKIP = []     # rectangles where a face gets no balustrade (stair heads, pavilion backs, the water stair ...)
+TRIM_SKIP = []     # exact rectangles of whatever stands against a face (flights, pavilion backs, the water stair): the face's
+                   # plinth, cornice and pilasters are not drawn inside them (they would share planes with the thing there)
+TRIM_SKIP.append((P["throne"][0] - 10.8, P["throne"][0] + 9.0, F3 - 1.2, F3 + 0.3))    # the lane behind the throne
 
 
 def edges():
@@ -509,7 +529,10 @@ def faces():
     for a, b, lo, hi, (ox, oy) in edges():
         L_ = math.hypot(b[0] - a[0], b[1] - a[1])
         arcade = hi - lo >= P["arcade"][1] and L_ >= 2.5
-        parts.face_trim(a, b, lo, hi, (ox, oy), pil=P["arcade"][0] if arcade else P["pilaster"])
+        for ta, tb in clear_runs(a, b, lambda x, y: not any(in_rect(x + ox * 0.1, y + oy * 0.1, r) for r in TRIM_SKIP), step=0.25):
+            parts.face_trim(ta, tb, lo, hi, (ox, oy), pil=P["arcade"][0] if arcade else P["pilaster"], lift=0.015 if oy else 0.0)
+            if math.hypot(tb[0] - ta[0], tb[1] - ta[1]) >= 0.8:      # the dressing stands proud of the face: solid to the walker too
+                parts.wall_guard(ta, tb, (ox, oy), P["face_guard"], lo - 0.3, lo + 2.6)
         if arcade:
             # a lit arched niche in every bay, broken where a stair, pool or pavilion stands against the face
             for ra, rb in clear_runs(a, b, lambda x, y: not any(in_rect(x + ox * 0.6, y + oy * 0.6, r) for r in FACE_SKIP)):
@@ -547,8 +570,8 @@ def walls():
     zc = LOW + P["curtain_h"]
     for sx in (-1, 1):
         x0, x1 = gx + 2.0, XI - 2.6
-        nk.box((x1 - x0, 2.3, zc - LOW + 1), (sx * (x0 + x1) / 2, yw, LOW - 1.0), WALL)
-        nk.collider_box(sx * (x0 + x1) / 2, yw, x1 - x0, 2.3)
+        nk.box((x1 - x0, 2.3, zc - LOW + 0.7), (sx * (x0 + x1) / 2, yw, LOW - 1.0), WALL)   # to the cap's underside: no shared top plane
+        nk.collider_box(sx * (x0 + x1) / 2, yw, x1 - x0, 2.3 + 2 * P["face_guard"])      # with the niche surrounds on both faces
         nk.occluder((sx * x0, yw), (sx * x1, yw), LOW - 1, zc)
         parts.crenels((sx * x0, yw), (sx * x1, yw), zc, h=0.9, mat=WALL, thick=2.4, collide=False)
         for x, _ in spaced((x0, 0), (x1, 0), 1.9 * 2):
@@ -573,6 +596,7 @@ def walls():
     xc = XI + t / 2
     ys = [YS] + [YS + P["wall_seg"] * k for k in range(1, int((YN - YS) / P["wall_seg"]) + 1)] + [YN]
     ys = sorted(set(round(y, 3) for y in ys if YS <= y <= YN))
+    ys[0] = round(ys[0] + P["seam_gap"], 3)
     py0, py1 = POSTERN_Y - POSTERN_W / 2 - 0.4, POSTERN_Y + POSTERN_W / 2 + 0.4
     segs = []
     for y0, y1 in zip(ys, ys[1:]):
@@ -588,10 +612,10 @@ def walls():
             top = max(lv + P["wall_h"], b_ + 5.5)
             tops.append((y0, y1, top))
             x = sx * xc
-            nk.box((t, y1 - y0, top - lo), (x, (y0 + y1) / 2, lo), WALL)
+            nk.box((t, y1 - y0, top - lo - 0.3), (x, (y0 + y1) / 2, lo), WALL)   # ends under the marble cap
             nk.box((t + 0.2, y1 - y0, 0.3), (x, (y0 + y1) / 2, top - 0.3), "marble")
             nk.box((t + 0.25, y1 - y0, 0.05), (x, (y0 + y1) / 2, top), "gold")
-            nk.collider_box(x, (y0 + y1) / 2, t, y1 - y0)
+            nk.collider_box(x - sx * P["face_guard"] / 2, (y0 + y1) / 2, t + P["face_guard"], y1 - y0)     # with the niche surrounds inside
             nk.occluder((x, y0), (x, y1), lo, top)
             for k in range(int((y1 - y0) / 2.0)):
                 yy = y0 + 1.0 + 2.0 * k
@@ -622,8 +646,8 @@ def walls():
     gw2 = P["gatehouse"][0] / 2 + 0.5
     for sx in (-1, 1):
         xa, xb = sorted((sx * gw2, sx * XI))
-        nk.box((xb - xa, Y1 - YN, RAMP - 6.0), ((xa + xb) / 2, (YN + Y1) / 2, 6.0), WALL)
-        nk.box((xb - xa, Y1 - YN + 0.2, 0.2), ((xa + xb) / 2, (YN + Y1) / 2, RAMP - 0.2), "marble")
+        nk.box((xb - xa, Y1 - YN, RAMP - 6.2), ((xa + xb) / 2, (YN + Y1) / 2, 6.0), WALL)   # ends under the cap
+        nk.box((xb - xa, Y1 - YN + 0.1, 0.2), ((xa + xb) / 2, (YN + Y1) / 2 + 0.05, RAMP - 0.2), "marble")   # starts at YN: no overlap with the keep walk's own paving
         parts.balus((xa, YN + 0.3), (xb, YN + 0.3), RAMP)
         parts.drum_tower(sx * (XI - 2.4), YN - 2.4, RAMP - 1, RAMP + 9.5, 2.6)
 
@@ -642,6 +666,7 @@ def lower():
     ww = P["water_w"] / 2 + 0.4
     parts.basin(-ww, ww, foot - 4.4, foot + 0.25, LOW, jets=[(0, foot - 2.2)], id="court_stair_foot")
     FACE_SKIP.append((-ww - 0.2, ww + 0.2, foot - 5, F1 + 1))
+    TRIM_SKIP.append((-ww - 0.4, ww + 0.4, foot - 5, F1 + 0.3))
     # pavilions backing onto the middle terrace's face
     out = {}
     for k, (a, b, dome_r, h, accent) in enumerate(P["pavilions"]):
@@ -649,7 +674,15 @@ def lower():
             xa, xb = sorted((sx * a, sx * b))
             out[(sx, k)] = parts.pavilion(xa, xb, P["pavilion_y"], F1, LOW, h=h, dome_r=dome_r, accent=accent)
             top = LOW + h + 1.3
+            # the flank that looks into the side flight's gap was a blank slab 8 m tall: the niches the land's faces wear
+            if P["pavilion_flank_niches"]:
+                fx = xa if (k == 1) == (sx > 0) else xb          # k 0: the face turned away from the axis, k 1: the one turned to it
+                fo = (1 if fx == xb else -1, 0)
+                fa, fb_ = (fx, out[(sx, k)]), (fx, F1)
+                parts.blind_arcade(fa, fb_, LOW + 0.2, LOW + h - 1.0, fo, bay=3.0, lit="all")
+                parts.wall_guard(fa, fb_, fo, P["face_guard"], LOW - 0.3, LOW + 3.5, inset=parts.arcade_inset(abs(fb_[1] - fa[1]), 3.0) + 0.45)
             FACE_SKIP.append((xa - 0.1, xb + 0.1, F1 - 1, F1 + 1))
+            TRIM_SKIP.append((xa, xb, F1 - 1, F1 + 0.3))
             if top > MID + 1.5:
                 parts.blind_arcade((xa, F1), (xb, F1), MID, top, (0, 1), bay=3.4, lit=True)
                 nk.box((xb - xa, 0.2, 0.12), ((xa + xb) / 2, F1 + 0.1, MID + 0.5), "gold")
@@ -679,8 +712,9 @@ def stairs():
         if kind == "diag":
             continue
         cheek = "marble" if kind in ("grand", "side", "box") else None
-        nk.stairs(a, b, w, "marble_dark" if kind == "box" else "marble", side="marble", cheek=cheek, cheek_h=0.95)
+        parts.stairs(a, b, w, "marble_dark" if kind == "box" else "marble", side="marble", cheek=cheek, cheek_h=0.95)
         FACE_SKIP.append(rect_of(s, 0.6))
+        TRIM_SKIP.append(rect_of(s, 0.0))
         if kind == "tier":       # a flight in a cut between two walls: lantern glows and small pools along both
             light = parts.asset("nklight")
             for k in (-1, 1) if light else ():
@@ -696,7 +730,7 @@ def stairs():
             n = max(1, round((b[2] - a[2]) / P["rise"]))
             for i in range(n):
                 ya, yb = a[1] + (b[1] - a[1]) * i / n, a[1] + (b[1] - a[1]) * (i + 1) / n
-                zt = a[2] + (b[2] - a[2]) * (i + 1) / n + 0.008
+                zt = a[2] + (b[2] - a[2]) * (i + 1) / n + 0.02
                 hw = (P["carpet"][1] if kind == "grand" else w * 0.4) / 2
                 zr = a[2] + (b[2] - a[2]) * i / n
                 nk.add([(a[0] - hw, ya, zt), (a[0] + hw, ya, zt), (a[0] + hw, yb, zt), (a[0] - hw, yb, zt),
@@ -720,7 +754,7 @@ def stairs():
         a, b = s["a"], s["b"]
         diag = s["kind"] == "diag"
         if diag:
-            nk.stairs(a, b, s["w"], "marble", side="marble")
+            parts.stairs(a, b, s["w"], "marble", side="marble")
         L_ = math.hypot(b[0] - a[0], b[1] - a[1])
         ux, uy = unit(b[0] - a[0], b[1] - a[1])
         for k in (-1, 1):
@@ -767,7 +801,7 @@ def stairs():
                 q = (a[0] + ux * t1 + nx_ * off_c, a[1] + uy * t1 + ny_ * off_c, 0)
                 z0_, z1_ = a[2] + (b[2] - a[2]) * t0 / L_, a[2] + (b[2] - a[2]) * t1 / L_
                 if mode[0] == "high":
-                    zt = mode[1] + 0.012
+                    zt = mode[1] + 0.02
                     nk._wall_seg(p, q, T, z0_ - 0.5, z0_ - 0.5, zt, zt, parts.BORDER)
                     h_ = T / 2
                     nk.walk([(p[0] - nx_ * h_, p[1] - ny_ * h_, zt), (q[0] - nx_ * h_, q[1] - ny_ * h_, zt),
@@ -794,7 +828,7 @@ def stairs():
             cxs, cys = ex + sg * ux * d_ / 2, ey + sg * uy * d_ / 2
             corners = [(cxs + i * -uy * hw_ + j * ux * d_ / 2, cys + i * ux * hw_ + j * uy * d_ / 2) for i, j in ((1, -1), (-1, -1), (-1, 1), (1, 1))]
             lo_ = min([cell(x_, y_, notch=False) for x_, y_ in corners] + [ez])
-            zt = ez + 0.012
+            zt = ez + 0.02
             nk.extrude(corners, ez - lo_ + 0.45, (0, 0, zt - (ez - lo_) - 0.45), parts.BORDER)
             nk.walk([(x_, y_, zt) for x_, y_ in corners])
     # the water stair between the twin flights, its basins on the landing and at the top
@@ -807,6 +841,7 @@ def stairs():
     parts.basin(-ww - 0.4, ww + 0.4, F2, F2 + hp, UP, jets=[(-hj, F2 + hp / 2), (hj, F2 + hp / 2)] if hj else [], id="court_head_pool",
                 spout=0.5)
     FACE_SKIP.append((-ww - 0.6, ww + 0.6, F1 - 1, F2 + hp + 0.4))
+    TRIM_SKIP.append((-ww - 0.4, ww + 0.4, F2 - run(UP - MID) - 1, F2 + 0.3))     # the water stair's head against the f2 face
     nk.light((0, (F1 + F2) / 2 - 3, MID + 2.5), "#bfe6ff", 0.8, 11)
 
 
@@ -822,7 +857,7 @@ def carpets():
     def gold(x0, x1, y0, y1, z):
         x0, x1 = sorted((x0, x1))
         y0, y1 = sorted((y0, y1))
-        nk.add([(x0, y0, z + 0.024), (x1, y0, z + 0.024), (x1, y1, z + 0.024), (x0, y1, z + 0.024)], [[0, 1, 2, 3]], parts.GILT)
+        nk.add([(x0, y0, z + 0.04), (x1, y0, z + 0.04), (x1, y1, z + 0.04), (x0, y1, z + 0.04)], [[0, 1, 2, 3]], parts.GILT)
 
     def strip(x0, x1, y0, y1, z, edges="we"):
         x0, x1 = sorted((x0, x1))
@@ -898,9 +933,10 @@ def middle(cap):
     riser, tread, n = ROT_STEP
     seg = 28
     for k in range(n + 1):
-        r_in = 0.0 if k == 0 else rr + 0.6 + tread * (k - 1)
-        r_out = rr + 0.6 + tread * k
+        r_in = 0.0 if k == 0 else rr + P["rotunda_apron"] + tread * (k - 1)
+        r_out = rr + P["rotunda_apron"] + tread * k
         zt = ROT_FLOOR - riser * k - (0.02 if k == 0 else 0.0)
+        zt = max(zt, MID + 0.02)    # the last tread must not lie in the terrace's own plane (z-fight with the checker)
         for i in range(seg):
             t0, t1 = i / seg * TAU, (i + 1) / seg * TAU
             if k == 0:
@@ -916,7 +952,7 @@ def middle(cap):
     for i in range(12):
         a = (i + 0.5) / 12 * TAU
         px, py = rx + (ROT_R - 0.45) * math.cos(a), ry + (ROT_R - 0.45) * math.sin(a)
-        if py > FE - 1.0 or (py > BY0 - 1 and px < BX1 + 1) or px > XI - 0.8 or py < F1 + 3.5:
+        if py > FE - 1.0 or (py > BY0 - 1 and px < BX1 + 1) or px > XI - 0.8 or py < F1 + 3.5 or not clear_of_lanes(px, py, 0.9):
             continue
         nk.put("lamp", px, py, a, ref=MID + riser)
     nk.light((rx, ry, ROT_FLOOR + 7.5), "#ffbd6a", 1.6, 18)
@@ -954,8 +990,12 @@ def upper(cap):
     # the throne on the west side, facing the axis
     TH = P["throne"]
     n0 = {k: len(b["v"]) for k, b in nk._buckets.items()}
-    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, skip_kinds=("PATH", "LIGHT"), zmin=0.03,
+    parts.take_to(cap, (-34.3, -21.5, 87.4, 100.6), (-29, 94), TH, -PI / 2, UP, skip_kinds=("PATH", "LIGHT", "COLLIDER"), zmin=0.03,
                   skip_mats=SHARDS)
+    # the throne's own collider was one 12.1 x 8.8 m box, 2 m wider each side and 3 m deeper in front than what is drawn (invisible
+    # walls all round it): four boxes that follow the footprint measured from the built mesh (wings, seat, the back row)
+    for bx, by, bw, bd in ((-22.75, 89.9, 1.2, 5.2), (-14.95, 89.9, 1.6, 5.2), (-19.0, 89.2, 3.6, 5.0), (-19.0, 92.1, 12.2, 1.6)):
+        nk.collider_box(bx, by, bw, bd, z0=UP - 1, z1=UP + 5.5)
     vs = [v for k, b in nk._buckets.items() for v in b["v"][n0.get(k, 0):]]
     if vs:
         print("THRONE BBOX", round(min(v.x for v in vs), 1), round(max(v.x for v in vs), 1), round(min(v.y for v in vs), 1),
@@ -1029,6 +1069,8 @@ def rampart():
     parts.blind_arcade((-body, gy), (-dw / 2 - 1.2, gy), zf, RAMP + gh - 3.4, (0, -1), bay=2.2, lit=True)
     parts.blind_arcade((dw / 2 + 1.2, gy), (body, gy), zf, RAMP + gh - 3.4, (0, -1), bay=2.2, lit=True)
     parts.blind_arcade((-body, gy), (body, gy), RAMP + gh - 3.0, RAMP + gh - 0.4, (0, -1), bay=2.0, lit=True)
+    for xa_, xb_ in ((-body, -dw / 2 - 1.2), (dw / 2 + 1.2, body)):      # the niche surrounds of the front hang over the walk: solid to the walker
+        parts.wall_guard((xa_, gy), (xb_, gy), (0, -1), P["face_guard"], RAMP - 0.3, RAMP + 3.2, inset=parts.arcade_inset(abs(xb_ - xa_), 2.2) + 0.45)
     parts.crenels((-body, gy + 0.3), (body, gy + 0.3), RAMP + gh, h=0.9, mat=WALL, thick=0.8, collide=False)
     for x, _ in spaced((-body, 0), (body, 0), 1.9):
         parts.bulb((x, gy + 0.1, RAMP + gh + 1.45), 0.8)
@@ -1107,9 +1149,8 @@ def nooks():
     nk.date_spot("postern_pocket", (px, py, POST), EAST, mascot="valkyrie", name="Postern Pocket", style="bench")
     # ---- THE UNLIT BOX: a dark theatre box over the east side of the steps, looking at the stage and the keep
     a, b, y0, y1 = BX0 + 0.2, BX1 - 0.2, BY0 + 0.2, FE - 0.2
-    parts.balus((a, y0), (b, y0), BOX)
-    parts.balus((b, y0), (b, y1), BOX)
-    parts.balus((a, y0), (a, y1), BOX)
+    # the box's rails along its south, east and west faces are the faces() balustrades (the same line, 5 cm apart: two
+    # rails in one plane z-fought); only the north rail, which has no face under it, is laid here
     if not P["east_tier"]:                      # with the shelf the box is open to it on the north
         st_ = [s_ for s_ in STAIRS if s_["kind"] == "box"][0]
         parts.balus((a, y1), (st_["a"][0] - st_["w"] / 2 - 0.2, y1), BOX)
@@ -1421,11 +1462,11 @@ def lane_defs():
     pts = pts + [(-x, y) for x, y in reversed(pts)]
     out.append(("lane_court_1", pts, LOW, S))
     x0, x1, y0, y1 = P["pool"]
-    ya, yb = y1 + 1.5, y1 + 2.9
+    ya, yb = y1 + 1.75, y1 + 2.45      # (the benches and lamps stand along y1 + 0.6 .. 1.2, the quest board and the lectern at y1 + 3.6)
     w = P["water_w"] / 2 + 2.0
     foot = F1 - run(MID - LOW) - 4.4
-    out.append(("lane_court_2", [(-XI + 5, ya), (-w - 4, ya), (-w, foot - 1.0), (w, foot - 1.0), (w + 4, ya), (XI - 5, ya), (XI - 5, yb),
-                                 (w + 4, yb), (w + 0.5, foot - 2.2), (-w - 0.5, foot - 2.2), (-w - 4, yb), (-XI + 5, yb)], LOW, 1.5))
+    out.append(("lane_court_2", [(-XI + 6.6, ya), (-w - 4, ya), (-w, foot - 1.0), (w, foot - 1.0), (w + 4, ya), (XI - 5, ya), (XI - 5, yb),
+                                 (w + 4, yb), (w + 0.5, foot - 2.2), (-w - 0.5, foot - 2.2), (-w - 4, yb), (-XI + 6.6, yb)], LOW, 1.5))
     side = [s for s in STAIRS if s["kind"] == "side"]
     sw = [s for s in side if s["a"][0] < 0][0]
     d1, d2 = diag_flights()
@@ -1457,10 +1498,12 @@ def lane_defs():
     xb_ = ecx - elen / 2 + (kb + 0.5) * ebay
     east = [(re["a"][0] - 0.8, re["a"][1]), (xb_, ey + 2.2), (xb_, ey), (ecx - elen / 2 + 0.7, ey), (ecx - elen / 2 - 0.8, ey + 0.2)]
     if bs["kind"] == "tier":
-        east += [(bs["b"][0] + 0.7, bs["b"][1]), (bs["a"][0] - 1.0, bs["a"][1])]
+        east += [(bs["b"][0] - 0.8, bs["b"][1]), (bs["a"][0] - 1.0, bs["a"][1])]     # (the tunnel's first post stands at the flight's head)
     else:
         east += [(bs["a"][0] + bs["w"] / 2 + 1.0, re["a"][1] - 0.2), (bs["a"][0] - bs["w"] / 2 - 1.2, re["a"][1] - 0.2)]
-    out.append(("lane_court_4", [(-11.5, F2 + 5.0), (-11.5, F3 - 0.6), (rw["a"][0] + 2.0, F3 - 0.6), (rw["a"][0] + 0.8, rw["a"][1]), (rw["b"][0], rw["b"][1]),
+    # (the throne fills the west corner against the f3 face and the lane passes behind it: its collider ends at y 93.15,
+    # so the lane keeps 0.4 m from it and the f3 face gets no guard there, see TRIM_SKIP below)
+    out.append(("lane_court_4", [(-11.5, F2 + 5.0), (-11.5, F3 - 0.45), (rw["a"][0] + 2.0, F3 - 0.45), (rw["a"][0] + 0.8, rw["a"][1]), (rw["b"][0], rw["b"][1]),
                                  (rw["b"][0] - 0.8, rw["b"][1] + 0.2), (rw["b"][0] - 0.8, yr - 0.5), (rw["b"][0] + 3.0, yr), (-8.0, yr),
                                  (8.0, yr), (re["b"][0] - 3.0, yr), (re["b"][0] + 0.8, yr - 0.5), (re["b"][0] + 0.8, re["b"][1] + 0.2),
                                  (re["b"][0], re["b"][1])] + east + [(11.5, F2 + 5.0)], UP, S))
@@ -1615,6 +1658,7 @@ _step(rampart)
 _step(nooks)
 _step(dressing)
 _step(marks)
+print("COPLANAR pairs, faces removed, faces cut:", parts.resolve_coplanar())
 fix_signs()
 print("LOWPOLY bulbs saved", lowpoly_bulbs())
 bulb_marks()

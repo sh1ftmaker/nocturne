@@ -9,6 +9,7 @@ Conventions are nk's: Blender metres, +X east, +Y north, +Z up; yaw 0 faces sout
 A local frame made by frame(pos, yaw) has its FRONT toward local -Y and the viewer's right toward local +X.
 """
 import math
+import os
 import random
 
 from mathutils import Matrix, Vector
@@ -321,6 +322,16 @@ def collide_seg(a, b, thick, z0, z1):
     if L < 0.05:
         return
     nk.collider_box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + thick * 0.5, thick,
+                    math.atan2(b[0] - a[0], -(b[1] - a[1])) + PI / 2, z0=z0, z1=z1)
+
+
+def collide_strip(a, b, thick, z0, z1, ext=0.0):
+    """A collider box from a to b (2D) of width `thick`, exactly as long as the chord plus `ext` at each end
+    (collide_seg adds half the thickness at each end: right for rails and walls, too long for seat blocks)."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 0.05:
+        return
+    nk.collider_box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + 2 * ext, thick,
                     math.atan2(b[0] - a[0], -(b[1] - a[1])) + PI / 2, z0=z0, z1=z1)
 
 
@@ -995,12 +1006,13 @@ def window_bay(M, w, h, z0, curtains=True, chand=None, mullions=False, depth=0.4
 
 
 def arcade_face(a, b, z0, z1, face_yaw, bay=3.2, collide=True, thick=0.8, wall=True, bulbs=True, every=1, spill=False,
-                lite=False, lod=0):
+                lite=False, lod=0, foot=0.5):
     """An arcaded ivory wall from a to b (2D) between z0 and z1, facing face_yaw: lit window bays between
-    marble pilasters, a gold string course, a bulb over each bay. wall=False dresses an existing wall face.
+    marble pilasters, a gold string course, a bulb over each bay. foot: how far the wall goes below z0 (0 for a storey
+    stacked on another, so its panel does not overlap the one below). wall=False dresses an existing wall face.
     lod=1: the bays as window_bay(lod=1) (faces seen only from far off)."""
     if wall:
-        wall_face(a, b, z0 - 0.5, z0 - 0.5, z1, z1, "revue_ivory", thick=thick, collide=collide)
+        wall_face(a, b, z0 - foot, z0 - foot, z1, z1, "revue_ivory", thick=thick, collide=collide)
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     n = max(1, int(L / bay))
     d = V((b[0] - a[0]) / L, (b[1] - a[1]) / L)
@@ -1021,7 +1033,7 @@ def arcade_face(a, b, z0, z1, face_yaw, bay=3.2, collide=True, thick=0.8, wall=T
     if spill and nklight is not None and hasattr(nklight, "window_spill"):
         nklight.window_spill(a, b, z0, count=n, depth=3.0, out=tuple(out.xy), intensity=0.45)
     if wall:
-        nk.occluder(a, b, z0 - 0.5, z1)
+        nk.occluder(a, b, z0 - foot, z1)
 
 
 def barrel_roof(w, d, rise, M, mat=ROOF, ribs=True, bulbs=True, front=True):
@@ -1346,16 +1358,27 @@ def seating_bank(F, r0, rows, tread, rise, z, span, aisles, aw=3.3, focus=None, 
     for steps in res["aisles"]:
         for q in steps:
             nk.walk(q)
-    rows_by_z = {}
     for k, st in enumerate(res["seats"]):
         q = st["pos"]
         nk.mark("SEAT", "revue", q, yaw_to(q, focus), n=k, seat_height=0.42)
-        rows_by_z.setdefault(round(q[2], 1), []).append(q)
-    for zz, seats in rows_by_z.items():               # chord colliders along each bench (skip across aisles)
-        seats.sort(key=lambda q: math.atan2(q[1] - F[1], q[0] - F[0]))
-        for a, b in zip(seats[::2], seats[2::2]):
-            if math.hypot(b[0] - a[0], b[1] - a[1]) < 1.6:
-                collide_seg(a, b, 0.55, zz - 0.7, zz + 0.9)
+    # A8/A4/A6: the whole of every seat block (legroom, cushion, back: the full row depth) is solid, in chords of
+    # 3 m at most. Before, chords covered every other seat pair only, so one could walk onto the terrain that lies
+    # 0.6 m under the seats, inside the velvet, and could not climb out (sunk / walk-through / traps).
+    for poly in res["rows"]:
+        m = len(poly) // 2
+        front, ztop = poly[:m], poly[0][2]
+        rm = math.hypot(front[0][0] - F[0], front[0][1] - F[1]) + tread / 2
+        ang = [math.atan2(p[1] - F[1], p[0] - F[0]) for p in front]
+        ang = [a if abs(a - ang[0]) < PI else a + TAU * (1 if a < ang[0] else -1) for a in ang]
+        i = 0
+        while i < m - 1:
+            j = i + 1
+            while j < m - 1 and abs(ang[j + 1] - ang[i]) * rm <= 3.0:
+                j += 1
+            pa = (F[0] + rm * math.cos(ang[i]), F[1] + rm * math.sin(ang[i]))
+            pb = (F[0] + rm * math.cos(ang[j]), F[1] + rm * math.sin(ang[j]))
+            collide_strip(pa, pb, tread, ztop - 1.0, ztop + 1.3, ext=0.04)
+            i = j
     BULB_RUNS.extend((r, 0.6, "bulb") for r in res.get("bulb_rows", []))
     return len(res["seats"]), True
 
@@ -1595,6 +1618,201 @@ def poster_niche(M, w=2.0, h=2.6, z0=0.5, art=None, depth=0.25):
 
 
 
+# ================================================================ walkers and the terrain's cliffs
+def _collider_list():
+    """The registered colliders in web space: ('box', x, z, yaw, w, d, y0, y1) / ('circle', x, z, 0, r, 0, y0, y1)."""
+    out = []
+    for m in nk._manifest:
+        if m["kind"] != "COLLIDER":
+            continue
+        p = m["props"]
+        y0, y1 = p.get("y0", -1e9), p.get("y1", 1e9)
+        if m["id"] == "box":
+            out.append(("box", m["pos"][0], m["pos"][2], m["yaw"], p["w"], p["d"], y0, y1))
+        else:
+            out.append(("circle", m["pos"][0], m["pos"][2], 0.0, p["r"], 0.0, y0, y1))
+    return out
+
+
+def _clearance(c, px, pz):
+    """Distance from a point to the collider's surface (0 inside), as world.js push() measures it."""
+    if c[0] == "circle":
+        return max(0.0, math.hypot(px - c[1], pz - c[2]) - c[4])
+    _, x, z, yaw, w, d, _, _ = c
+    dx, dz = px - x, pz - z
+    cs, sn = math.cos(yaw), math.sin(yaw)
+    lx, lz = dx * cs - dz * sn, dx * sn + dz * cs
+    return math.hypot(lx - max(-w / 2, min(w / 2, lx)), lz - max(-d / 2, min(d / 2, lz)))
+
+
+def _push_out(c, px, pz, clear):
+    """Unit direction and distance to move a point at (px, pz) so that it is `clear` from collider c's surface,
+    or None when it is far enough already."""
+    if c[0] == "circle":
+        dx, dz = px - c[1], pz - c[2]
+        d = math.hypot(dx, dz)
+        if d >= c[4] + clear:
+            return None
+        if d < 1e-6:
+            return (1.0, 0.0), c[4] + clear
+        return (dx / d, dz / d), c[4] + clear - d
+    _, x, z, yaw, w, dd, _, _ = c
+    dx, dz = px - x, pz - z
+    cs, sn = math.cos(yaw), math.sin(yaw)
+    lx, lz = dx * cs - dz * sn, dx * sn + dz * cs
+    qx, qz = max(-w / 2, min(w / 2, lx)), max(-dd / 2, min(dd / 2, lz))
+    ex, ez = lx - qx, lz - qz
+    d = math.hypot(ex, ez)
+    if d >= clear:
+        return None
+    if d > 1e-6:
+        u, move = (ex / d, ez / d), clear - d
+    elif w / 2 - abs(lx) < dd / 2 - abs(lz):                       # inside: out through the nearer long face
+        u, move = ((1.0 if lx >= 0 else -1.0), 0.0), w / 2 - abs(lx) + clear
+    else:
+        u, move = (0.0, (1.0 if lz >= 0 else -1.0)), dd / 2 - abs(lz) + clear
+    return (u[0] * cs + u[1] * sn, -u[0] * sn + u[1] * cs), move
+
+
+def lane(id, points, closed=True, step=0.75, start_z=None, clear=0.6, iters=80, **props):
+    """nk.lane, then every point is pushed out of whatever stands within `clear` metres of it (A9: 0.5 m free on both
+    sides of a guest lane, round furniture, never through it): the lane is the polyline of its points, kept
+    off every collider whose height range meets a walker on that floor (as world.js push() decides it)."""
+    P = [list(q) for q in nk._resample(points, step, closed)]
+    cols = _collider_list()
+    out, ref = [], start_z
+    for x, y in P:                                          # the floor each point stands on (before moving)
+        z = nk.ground(x, y, ref)
+        ref = z
+        out.append(z)
+    zs = out
+    n = len(P)
+
+    def normal(k):
+        a, b = P[(k - 1) % n] if (closed or k > 0) else P[k], P[(k + 1) % n] if (closed or k < n - 1) else P[k]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1.0
+        return -ty / L, tx / L                         # blender (x, y) left of the way along
+
+    def relax(rounds):
+        for it in range(rounds):
+            worst = 0.0
+            for k, q in enumerate(P):
+                z = zs[k]
+                nx_, ny_ = normal(k)
+                for c in cols:
+                    if z + 1.6 < c[6] or z + 0.35 > c[7]:
+                        continue
+                    r = _push_out(c, q[0], -q[1], clear)
+                    if r is None:
+                        continue
+                    (ux, uz), mv = r
+                    ux, uy = ux, -uz                    # to blender (x, y)
+                    dn = ux * nx_ + uy * ny_            # the part of the push across the way
+                    side = 1.0 if dn >= 0 else -1.0
+                    amt = min(mv / max(abs(dn), 0.4), 1.6)
+                    q[0] += nx_ * side * amt * 0.5
+                    q[1] += ny_ * side * amt * 0.5
+                    worst = max(worst, mv)
+            if worst < 0.01:
+                break
+
+    relax(40)
+    for _ in range(2):                                  # smooth the bends the detours made, then clear them again
+        Q = [list(q) for q in P]
+        for k in range(n):
+            if not closed and k in (0, n - 1):
+                continue
+            a, b = Q[(k - 1) % n], Q[(k + 1) % n]
+            P[k][0] += 0.35 * ((a[0] + b[0]) / 2 - P[k][0])
+            P[k][1] += 0.35 * ((a[1] + b[1]) / 2 - P[k][1])
+        relax(25)
+    res = []
+    ref = start_z
+    for q in P:
+        z = nk.ground(q[0], q[1], ref)
+        ref = z
+        res.append((q[0], q[1], z))
+    nk.mark("PATH", id, res[0], 0, points=[nk._t3(p) for p in res], closed=closed, **props)
+    short = sum(1 for k, q in enumerate(P) for c in cols if not (zs[k] + 1.6 < c[6] or zs[k] + 0.35 > c[7])
+                and _clearance(c, q[0], -q[1]) < clear - 0.1)
+    print(f"REVUE lane {id}: {len(P)} points, {short} within {clear - 0.1:.2f} m of a collider")
+    return res
+
+
+def guard_cliffs(min_drop=2.0, radius=0.4, inset=0.5, report="REVUE"):
+    """A8/A3/A5: the terrain is a 1 m grid, so every step between two levels (a plateau edge, a palace terrace over
+    the Row) is a 1 m wide ramp of 4 to 12 m. world.walk() refuses a drop of more than 1.25 m per step but takes a
+    10 cm step down that ramp, and a walker cannot climb it back: a trap behind a rail that ends 0.3 m short, or
+    under a wall collider that stops at the upper floor. Every terrain cell with a rise of `min_drop` or more that
+    a walker could enter (a 10 cm grid of points on its steep middle, `inset` m under its top and over its foot, at
+    the terrain's own height, clear of every collider by less than a body radius) gets a collider box over that
+    steep part: z from 1 m under its low side to 1 m over its high side, merged along rows and columns. A cell
+    crossed by a sloping walk surface (a stair or ramp between the levels) is left open.
+    Returns (cells found open, boxes added)."""
+    t = nk._state["terrain"]
+    if not t:
+        return 0, 0
+    H, nx, ny, cell, x0, y0 = t["H"], t["nx"], t["ny"], t["cell"], t["x0"], t["y0"]
+    cols = _collider_list()
+    sloped = [tri for tri in nk._state["walks"] if max(v.z for v in tri) - min(v.z for v in tri) > 0.2]
+    boxes = {}
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            if j * (nx - 1) + i in t["holes"]:
+                continue
+            h = (H[j][i], H[j][i + 1], H[j + 1][i + 1], H[j + 1][i])
+            if None in h or max(h) - min(h) < min_drop:
+                continue
+            lo, hi = min(h), max(h)
+            xa, ya = x0 + i * cell, y0 + j * cell
+            joined = False                            # a stair or ramp over the cell joins its levels: not a wall
+            for tri in sloped:
+                if max(v.x for v in tri) < xa or min(v.x for v in tri) > xa + cell or max(v.y for v in tri) < ya or min(v.y for v in tri) > ya + cell:
+                    continue
+                if lo + 0.3 < sum(v.z for v in tri) / 3 < hi - 0.3:
+                    joined = True
+                    break
+            if joined:
+                continue
+            steep = []                                # the points of the face that a walker could be standing on
+            for a in range(11):
+                for b in range(11):
+                    px, py = xa + cell * a / 10, ya + cell * b / 10
+                    z = nk.terrain_height(px, py)
+                    if z is None or not (lo + inset <= z <= hi - inset):
+                        continue
+                    steep.append((px, py, z))
+            if not steep:
+                continue
+            open_pt = any(not any(not (z + 1.6 < c[6] or z + 0.35 > c[7]) and _clearance(c, px, -py) < radius for c in cols)
+                          for px, py, z in steep if z >= hi - inset - 1.2)
+            if open_pt:
+                boxes[(i, j)] = [min(p[0] for p in steep) - 0.05, max(p[0] for p in steep) + 0.05,
+                                 min(p[1] for p in steep) - 0.05, max(p[1] for p in steep) + 0.05, lo, hi]
+    out = []                                           # merge touching boxes of equal extent (rows, then columns)
+    for key in sorted(boxes, key=lambda k: (k[1], k[0])):
+        bx = boxes[key]
+        for o in out:
+            if abs(o[2] - bx[2]) < 0.2 and abs(o[3] - bx[3]) < 0.2 and abs(o[1] - bx[0]) < 0.12:
+                o[1] = bx[1]; o[4] = min(o[4], bx[4]); o[5] = max(o[5], bx[5])
+                break
+        else:
+            out.append(list(bx))
+    merged = []
+    for bx in sorted(out, key=lambda o: (o[0], o[2])):
+        for o in merged:
+            if abs(o[0] - bx[0]) < 0.2 and abs(o[1] - bx[1]) < 0.2 and abs(o[3] - bx[2]) < 0.12:
+                o[3] = bx[3]; o[4] = min(o[4], bx[4]); o[5] = max(o[5], bx[5])
+                break
+        else:
+            merged.append(list(bx))
+    for xa, xb, ya, yb, lo, hi in merged:
+        nk.collider_box((xa + xb) / 2, (ya + yb) / 2, xb - xa, yb - ya, 0.0, z0=lo - 1.0, z1=hi + 1.0)
+    print(f"{report} guard_cliffs: {len(boxes)} open cliff cells -> {len(merged)} colliders")
+    return len(boxes), len(merged)
+
+
 # ================================================================ export hygiene (cleanup pass)
 def drop_hidden_twins(report="REVUE"):
     """Remove pairs of coincident, opposite-facing faces where two solids touch: the end caps between the segments
@@ -1652,4 +1870,231 @@ def drop_hidden_twins(report="REVUE"):
         b["f"] = [b["f"][i] for i in keep]
         b["s"] = [b["s"][i] for i in keep]
     print(f"{report} hidden twin faces dropped: {sum(len(v) for v in drop.values())} ({tris} triangles)")
+    return tris
+
+
+# ================================================================ export hygiene: no two surfaces in one plane
+def _clip_area(P, Q):
+    """Area of the overlap of two convex 2D polygons (Sutherland-Hodgman); Q is wound either way."""
+    def area(pts):
+        return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    if area(Q) < 0:
+        Q = Q[::-1]
+    out = P if area(P) >= 0 else P[::-1]
+    for i in range(len(Q)):
+        a, b = Q[i], Q[(i + 1) % len(Q)]
+        inp, out = out, []
+        if not inp:
+            break
+        def side(p):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        for j in range(len(inp)):
+            p, q = inp[j], inp[(j + 1) % len(inp)]
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                out.append(p)
+            if (sp >= 0) != (sq >= 0):
+                t = sp / (sp - sq)
+                out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+    return abs(area(out)) if len(out) >= 3 else 0.0
+
+
+SAME_PIECE = []
+FOUND = []
+
+
+def lift_coplanar(passes=3, **kw):
+    """lift_coplanar_once until nothing lies in another's plane (a lift can bring a piece into the plane of a third)."""
+    total = 0
+    for _ in range(passes):
+        n = _lift_once(**kw)
+        total += n
+        if not n:
+            break
+    return total
+
+
+def _lift_once(lift=0.02, gap=0.008, min_area=0.002, report="REVUE", dry=False):
+    """Z-fighting at the source: wherever two faces of one facing lie in one plane (within `gap`) and really overlap,
+    the smaller connected piece (fewer faces; the later one on a tie) is moved `lift` m along its own normal, so it
+    stands proud of what it lies on. Pieces are connected components of shared vertices, so a trim, carpet, panel or
+    box moves whole, with no crack at its edge, and only once. Static buckets only. Returns the number of pieces lifted."""
+    import collections
+    tris, par = [], {}
+    pieces, parea = {}, {}
+    for key, b in nk._buckets.items():
+        if key[0] is not None or not b["f"]:
+            continue
+        V, F = b["v"], b["f"]
+        p = list(range(len(V)))
+
+        def root(i, p=p):
+            while p[i] != i:
+                p[i] = p[p[i]]
+                i = p[i]
+            return i
+        for f in F:
+            for i in f[1:]:
+                ra, rb = root(f[0]), root(i)
+                if ra != rb:
+                    p[ra] = rb
+        par[key] = p
+        for fi, f in enumerate(F):
+            pc = (key, root(f[0]))
+            pieces[pc] = pieces.get(pc, 0) + 1
+            for i in range(1, len(f) - 1):
+                A, B, C = V[f[0]], V[f[i]], V[f[i + 1]]
+                n = (B - A).cross(C - A)
+                ln = n.length
+                if ln < 1e-9:
+                    continue
+                n = n / ln
+                tris.append((pc, key[1], n, n.dot(A), (A, B, C)))
+                parea[pc] = parea.get(pc, 0.0) + ln / 2
+    bins = collections.defaultdict(list)
+    for ti, t in enumerate(tris):
+        n = t[2]
+        bins[(round(n.x * 100), round(n.y * 100), round(n.z * 100))].append((t[3], ti))
+    victims, under, nbrs = {}, {}, {}
+    for k, lst in bins.items():
+        lst.sort()
+        cl = [lst[0]]
+        for e in lst[1:] + [None]:
+            if e is not None and e[0] - cl[-1][0] <= gap:
+                cl.append(e)
+                continue
+            if len(cl) > 1 and cl[-1][0] - cl[0][0] <= 2 * gap:
+                grid = collections.defaultdict(list)
+                for _d, ti in cl:
+                    pts = tris[ti][4]
+                    for gx in range(int(min(p.x for p in pts) // 2), int(max(p.x for p in pts) // 2) + 1):
+                        for gy in range(int(min(p.y for p in pts) // 2), int(max(p.y for p in pts) // 2) + 1):
+                            grid[(gx, gy)].append(ti)
+                seen = set()
+                for cell in grid.values():
+                    for ia in range(len(cell)):
+                        for ib in range(ia + 1, len(cell)):
+                            ta, tb = cell[ia], cell[ib]
+                            if (ta, tb) in seen:
+                                continue
+                            seen.add((ta, tb))
+                            n = tris[ta][2]
+                            ax = max(range(3), key=lambda i: abs(n[i]))
+                            u, v = [i for i in range(3) if i != ax]
+                            P = [(q[u], q[v]) for q in tris[ta][4]]
+                            Q = [(q[u], q[v]) for q in tris[tb][4]]
+                            if _clip_area(P, Q) * abs(n[ax]) < min_area:
+                                continue
+                            pa, pb = tris[ta][0], tris[tb][0]
+                            FOUND.append((round(_clip_area(P, Q) * abs(n[ax]), 3), tris[ta][1], tris[tb][1], tuple(round(c, 1) for c in tris[ta][4][0]), pa == pb))
+                            if pa == pb:                      # within one piece: nothing to lift, reported for the source
+                                SAME_PIECE.append((round(_clip_area(P, Q) * abs(n[ax]), 2), tris[ta][1], tuple(round(c, 2) for c in tris[ta][4][0])))
+                                continue
+                            rank = lambda c: (-round(parea[c], 2), str(c[0]), c[1])     # one total order: the piece of less area is above
+                            hi_, lo_ = (pa, pb) if rank(pa) > rank(pb) else (pb, pa)
+                            under.setdefault(hi_, set()).add(lo_)
+                            nbrs.setdefault(hi_, set()).add(lo_)
+                            nbrs.setdefault(lo_, set()).add(hi_)
+                            nn = tris[ta][2] if hi_ == pa else tris[tb][2]
+                            ent = victims.setdefault(hi_, {}).setdefault((round(nn.x, 2), round(nn.y, 2), round(nn.z, 2)), [nn, 0.0])
+                            ent[1] += _clip_area(P, Q) * abs(n[ax])
+            cl = [e] if e is not None else []
+    involved = set(nbrs)
+    if dry:
+        return 0
+    # layers: a piece goes above every different-material piece it lies on (a carpet on a floor), and takes a layer
+    # of its own against same-material neighbours (stacked wall panels), working from the largest piece down
+    level = {}
+    for c in sorted(involved, key=lambda c: (-round(parea[c], 2), str(c[0]), c[1])):
+        L = max([level[u] + 1 for u in under.get(c, ()) if u in level and u[0][1] != c[0][1]], default=0)
+        taken = {level[u] for u in nbrs[c] if u in level and u[0][1] == c[0][1]}
+        while L in taken:
+            L += 1
+        level[c] = L
+
+    def lev(c):
+        return level[c]
+    if os.environ.get('REVUE_DBG'):
+        import collections as _c
+        print('LEVELS', sorted(_c.Counter(lev(c) for c in victims).items()))
+        for c in sorted(victims, key=lev, reverse=True)[:6]:
+            print('DEEP', lev(c), c[0][1], round(parea[c], 1), [(u[0][1], round(parea[u], 1), lev(u)) for u in list(under[c])[:4]])
+    moved = set()
+    for (key, rt), n in victims.items():
+        b = nk._buckets[key]
+        p = par[key]
+
+        def root(i, p=p):
+            while p[i] != i:
+                i = p[i]
+            return i
+        done = set()
+        for f in b["f"]:
+            if root(f[0]) == rt:
+                done.update(f)
+        amount = lift * min(lev((key, rt)), 4)
+        chosen, grow = [], []                           # off every plane it lies on at once; a slab with both faces on
+        for nn, _ar in sorted(n.values(), key=lambda e: -e[1]):          # something grows along that axis instead
+            if any(nn.dot(c) < -0.9 for c in chosen):
+                grow.append(next(c for c in chosen if nn.dot(c) < -0.9))
+                chosen = [c for c in chosen if nn.dot(c) >= -0.9]
+            elif not any(nn.dot(g) < -0.9 or nn.dot(g) > 0.9 for g in grow):
+                chosen.append(nn)
+        ctr = sum((b["v"][i] for i in done), Vector((0.0, 0.0, 0.0))) / max(1, len(done))
+        for g in list(grow):                            # a flat card has no slab to grow: it simply stands proud
+            ext = [(b["v"][i] - ctr).dot(g) for i in done]
+            if max(ext) - min(ext) < 0.005:
+                grow.remove(g)
+                chosen.append(g)
+        shift = sum(chosen, Vector((0.0, 0.0, 0.0))) * amount
+        pass
+        for i in done:
+            d_ = shift.copy()
+            for g in grow:
+                d_ += g * (amount if (b["v"][i] - ctr).dot(g) > 0 else -amount)
+            b["v"][i] = b["v"][i] + d_
+        if os.environ.get('REVUE_DBG'):
+            cc = sum((b["v"][i] for i in done), Vector((0.0, 0.0, 0.0))) / max(1, len(done))
+            print('MOVE', key[1], tuple(round(x, 1) for x in cc), 'lev', lev((key, rt)), 'faces', len(done), 'shift', tuple(round(x, 3) for x in shift), 'grow', [tuple(round(x,1) for x in g) for g in grow])
+        moved.add((key, rt))
+    print(f"{report} coplanar pieces lifted {lift * 100:.0f} cm a layer: {len(moved)}, deepest {max(level.values(), default=0)}")
+    return len(moved)
+
+
+def drop_duplicate_faces(report="REVUE"):
+    """Remove faces that are given twice, same corners and same facing, in one bucket: the post at the joint of two
+    balustrade runs, a box laid twice. The second copy lies exactly on the first (it z-fights with it for ever).
+    Static buckets only. Returns the number of triangles removed."""
+    seen, drop = {}, {}
+    for key, b in nk._buckets.items():
+        if key[0] is not None or not b["f"]:
+            continue
+        V = b["v"]
+        for fi, f in enumerate(b["f"]):
+            if len(f) < 3:
+                continue
+            pk = frozenset((round(V[i][0], 3), round(V[i][1], 3), round(V[i][2], 3)) for i in f)
+            if len(pk) != len(f):
+                continue
+            n = (V[f[1]] - V[f[0]]).cross(V[f[2]] - V[f[0]])
+            if n.length < 1e-12:
+                continue
+            k = (key, pk)
+            if k in seen and seen[k].dot(n) > 0:
+                drop.setdefault(key, set()).add(fi)
+            else:
+                seen.setdefault(k, n)
+    tris = 0
+    for key, idx in drop.items():
+        b = nk._buckets[key]
+        keep = [i for i in range(len(b["f"])) if i not in idx]
+        tris += sum(len(b["f"][i]) - 2 for i in idx)
+        if b.get("nkbake_x"):
+            before = [0]
+            for i in range(len(b["f"])):
+                before.append(before[-1] + (0 if i in idx else 1))
+            b["nkbake_x"] = [(before[n0], before[min(n1, len(b["f"]))], r_, c_) for n0, n1, r_, c_ in b["nkbake_x"]]
+        b["f"] = [b["f"][i] for i in keep]
+        b["s"] = [b["s"][i] for i in keep]
+    print(f"{report} duplicate faces dropped: {sum(len(v) for v in drop.values())} ({tris} triangles)")
     return tris

@@ -122,9 +122,15 @@ function inject(shader, mode, zone) {
   // is one thing, and a boundary creeping across its front would be seen. Everything else, and every change to
   // the far land, goes by the pixel's own distance.
   const whole = (mode & (OUT1 | IN1)) !== 0;
+  // Where the two representations are both drawn (a pixel in the margin of the boundary) they lie nearly on each other
+  // and fought for the pixel, flickering. The farther one is scaled about the camera by a fraction of its distance: the
+  // same picture on the screen, a few centimetres deeper, so the nearer always wins. (Not polygonOffset: that is in
+  // depth units, which are a millimetre at 30 m but a metre at 1 km.)
+  const push = (mode & IN1) ? 0.003 : (mode & (IN2 | IN3)) ? 0.0015 : 0;
   shader.vertexShader = vs
     .replace('#include <common>', `#include <common>\nvarying vec3 vNkLodV;${whole ? '\nvarying float vNkLodI;' : ''}`)
-    .replace('#include <project_vertex>', `#include <project_vertex>\n\tvNkLodV = mvPosition.xyz;${whole ? `
+    .replace('#include <project_vertex>', `#include <project_vertex>\n\tvNkLodV = mvPosition.xyz;${push ? `
+	gl_Position = projectionMatrix * vec4( mvPosition.xyz * ${(1 + push).toFixed(5)}, 1.0 );` : ''}${whole ? `
 	#ifdef USE_INSTANCING
 		vNkLodI = length( ( modelViewMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz );
 	#else

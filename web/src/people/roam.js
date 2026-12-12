@@ -208,7 +208,7 @@ export function createRoam(ctx) {
     return out.reverse();
   }
 
-  function nearest(pos, { maxDy = 1.6, walkable = false, max = 40, main = false } = {}) {
+  function nearest(pos, { maxDy = 1.6, walkable = false, max = 40, main = false, tries = 8 } = {}) {
     const order = [];
     for (const n of nodes) {
       if (main && !n.main) continue;
@@ -219,7 +219,7 @@ export function createRoam(ctx) {
     }
     order.sort((a, b) => a[0] - b[0]);
     if (!walkable) return order[0]?.[1] || null;
-    for (let i = 0; i < Math.min(8, order.length); i++) if (canWalk(pos, order[i][1].p)) return order[i][1];
+    for (let i = 0; i < Math.min(tries, order.length); i++) if (canWalk(pos, order[i][1].p)) return order[i][1];
     return null;
   }
 

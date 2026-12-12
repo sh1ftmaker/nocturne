@@ -61,7 +61,7 @@ export default {
       nookOf(id) {
         const n = spots.nooks.get(id) || spots.nooks.get('plaza');
         if (!n) return null;
-        return { pos: n.pos, yaw: n.yaw, local: n.local, stand: (d = 1.2) => n.local(0, 0, d).setY(n.pos.y) };
+        return { pos: n.pos, yaw: n.yaw, local: n.local, stand: (d = 1.2) => (n.stand ? n.stand(d) : n.local(0, 0, d).setY(n.pos.y)) };
       },
       /** Every private corner: [{ key (her id, or a name), pos, yaw, local }]. */
       nooks: () => [...spots.nooks.values()],

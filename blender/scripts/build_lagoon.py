@@ -288,6 +288,8 @@ def in_block(x, y):
     return x >= BLOCK_X and (y > BLOCK_Y or (x <= ES_PAD[0] and y > ES_PAD[1]))
 
 
+BOAT_LIFT = 0.04                                                   # a moored boat rides this far above the water sheet
+LIFT = 0.02                                                        # a deck, floor or sign stands this far off the ground it lies on
 DECK_Z = QUAY + 0.05                                               # timber decks lie a plank above the quay
 _cl = P["cluster"]
 # the shelf walk (mid tier, along the rim) passes under the stair's head: no post of the kit may stand on it
@@ -437,18 +439,21 @@ def cliffs():
       kit=walk_edge)
     C([(ES_PAD[0], BLOCK_Y), (99.6, BLOCK_Y)], MID - 0.3, QUAY - 0.5, seed=sg + 18, kit=walk_edge)
     # the west bank under the hub: down to the ledge, then down to the west quay
-    LEDGES.extend(C([(BANK, P["ledge_south_y"]), (BANK, RIM - 0.3)], lambda x, y: bank_z(x - 0.8, y) - 0.3, MID - 0.3, seed=sg + 11))
-    C([(BANK, SEAWALL[0][1]), (BANK, P["ledge_south_y"])], lambda x, y: bank_z(x - 0.8, y) - 0.3, QUAY - 0.3, seed=sg + 12)
+    LEDGES.extend(C([(BANK, P["ledge_south_y"]), (BANK, RIM - 0.3)], lambda x, y: bank_z(x - 0.8, y) - 0.3, MID - 0.3, seed=sg + 11,
+                    kit=walk_face))
+    C([(BANK, SEAWALL[0][1]), (BANK, P["ledge_south_y"])], lambda x, y: bank_z(x - 0.8, y) - 0.3, QUAY - 0.3, seed=sg + 12, kit=walk_face)
     # the crag: its south face over the north-east block, its west face over the street end; the crest stays under
     # the lookout's rail
     cr = CRAGP
     crag_edge = dict(top_rough=0.0, cap=0.4, moss=0.2)
     C([cr[2], cr[3], cr[4]], CRAG_Z - 0.35, MID - 0.3, seed=sg + 13, kit=dict(walk_face, cap=0.4, moss=0.2), lod=P["cliff_lod"]["crag"])
-    C([cr[4], cr[5], cr[0]], CRAG_Z - 0.35, STREET - 0.3, seed=sg + 14, kit=crag_edge, lod=P["cliff_lod"]["crag"])
+    # the west face runs along the crag stair's east edge: upright, as every face along a walk (the full relief stood
+    # 1 m out into the stair: 7 to 9 cells walked through rock at 88,13,33)
+    C([cr[4], cr[5], cr[0]], CRAG_Z - 0.35, STREET - 0.3, seed=sg + 14, kit=dict(walk_face, cap=0.4, moss=0.2), lod=P["cliff_lod"]["crag"])
     C([cr[0], cr[1]], CRAG_Z - 0.35, GATE + 2.0, seed=sg + 15, kit=crag_edge, occlude=False)
     # colliders: the foot and the head of every drop a guest can reach
     CL = lp.collider_line
-    CL([(BANK + 0.15, RIM - RUN * (GATE - MID) - 0.4), (BANK + 0.15, P["ledge_south_y"])], MID - 1, MID + 2.4)
+    CL([(BANK + 0.4, RIM - RUN * (GATE - MID) - 0.4), (BANK + 0.4, P["ledge_south_y"])], MID - 1, MID + 2.4)
     CL([(BANK + 0.5, P["ledge_south_y"] - 3.4), (BANK + 0.5, SEAWALL[0][1])], QUAY - 1, QUAY + 2.4)
     CL([(26.0, RIM - 0.3), (BANK - 0.3, RIM - 0.3)], GATE - 1, GATE + 2.4)
     CL(lp.offset([CRAGP[2], CRAGP[3], CRAGP[4]], -0.4), MID - 1, MID + 2.4)
@@ -535,13 +540,13 @@ def quays():
     # the mid tier
     lp.flat(LEDGE_POLY, MID, P["ledge_mat"])
     lp.flat(NE_POLY, MID, P["ledge_mat"])
-    lp.flat(NE_ROCK, MID, "rock_lagoon_dusk_moss", walk=False, lift=0.02)
+    lp.flat(NE_ROCK, MID, "rock_lagoon_dusk_moss", walk=False, lift=-0.03)   # under the bridge head's deck and the walk beside it
     # the bastion's west face (rail), its timber bridge head on piles out over the water, the shelf's edge
     lp.rope_rail([(BX0 + 0.35, RIM - 0.4, MID), (BX0 + 0.35, BY + 0.3, MID)], spacing=1.5, z0=MID - 0.6)
     bx0, bx1, by1, by0 = BDECK
     # the bridge head: a kit boardwalk on piles off the bastion's south face, open to the rope bridge on its west
     xm = (bx0 + bx1) / 2
-    head = AS.boardwalk([(xm, by1 + 0.5), (xm, by0)], bx1 - bx0, MID, piles_to=rock_z, rail="rope", lanterns=3.0,
+    head = AS.boardwalk([(xm, by1 + 0.5), (xm, by0)], bx1 - bx0, MID + LIFT, piles_to=rock_z, rail="rope", lanterns=3.0,
                         ends=(False, True), openings=[(bx0, P["bridge_y"])], seed=kit_seed(40), lod=kit_lod())
     lp.kit_register(head)
     # the shelf walk's rail (on the rock side, clear of the walk), the block's west and south lips, the pad's lips
@@ -621,7 +626,11 @@ def skull_and_falls():
     LEDGES.extend(lp.cliff(back, headland_top, lambda x, y: MID - 0.3 if y < RIM - 0.1 else STREET - 0.3, seed=sg + 3, lod=1,
                            kit=dict(WALK_FACE, top_rough=0.6, cap=1.6, moss=0.45)))
     lp.flat(back, P["headland"]["top"][0] - 0.2, "rock_lagoon_dusk_moss", walk=False)
-    lp.collider_line(lp.offset(back[:-1], 0.3), STREET - 1, STREET + 4)
+    # on the street side of the rock: its relief stands up to a metre out of its line; the west half (the last four
+    # points, drawn with the 0.5 m walk-face relief) comes in to 0.7 m, it stood in the air at 44.7,8,38.9
+    bk = back[:-1]
+    lp.collider_line([p if i < len(bk) - 4 else q for i, (p, q) in enumerate(zip(lp.offset(bk, -1.2), lp.offset(bk, -0.7)))],
+                     STREET - 1, STREET + 4)
     lp.collider_line([(HX0 - 0.35, RIM), (HX0 - 0.35, FACE[0][1] - 0.35), (NECK0 + 0.5, face_y(NECK0 + 0.5) - 0.4)], MID - 1, MID + 3)
     # the grotto behind the boat arch: water and a sand floor, two lanterns at the back, the mouth's glow
     fl = [(p[0], p[1]) for p in BOAT_ARCH["floor"]]
@@ -660,19 +669,19 @@ def stairs():
     # Harbour Street: a broad stair from the gate level to the street level, the full street's width
     x0, x1 = STREET_STAIR
     sw = RIM - FRONT
-    nk.stairs(((x0, (RIM + FRONT) / 2, GATE)), (x1, (RIM + FRONT) / 2, STREET), abs(sw) - 0.4, st, side="stone_castle")
+    lp.stairs(((x0, (RIM + FRONT) / 2, GATE)), (x1, (RIM + FRONT) / 2, STREET), abs(sw) - 0.4, st, side="stone_castle")
     for y in (RIM + 0.9, FRONT - 0.6):
         lp.post_lantern(x0 - 0.4, y, GATE, glass="lagoon_lantern", low=False)
     # the Smuggler's lane: from the circuit portal down... up to the street
     lw = P["lane_x"][1] - P["lane_x"][0] - 0.6
-    nk.stairs((LANE_MID, P["lane_foot_y"], GATE), (LANE_MID, LANE_TOP_Y, STREET), lw, st, side="stone_castle")
+    lp.stairs((LANE_MID, P["lane_foot_y"], GATE), (LANE_MID, LANE_TOP_Y, STREET), lw, st, side="stone_castle")
     for sx in (-1, 1):       # low rails, not cheek walls: the view from the portal runs down the lane to the basin
         x = LANE_MID + sx * (lw / 2 + 0.1)
         lp.rope_rail([(x, P["lane_foot_y"], GATE), (x, LANE_TOP_Y, STREET)], spacing=1.6)
     # the Smuggler's Stair is the hillside's zigzag (asset_shanty.cluster, built first); here its head: a kit boardwalk
     # from the cluster's back edge over the shelf walk to the street, a signed portal on the rim
     ex, ey = HILL_EXIT[0], HILL_EXIT[1]
-    br = AS.boardwalk([(ex, ey - 0.4), (ex, RIM + 1.3)], SW, STREET, piles_to=None, rail="rope", lanterns=0.0,
+    br = AS.boardwalk([(ex, ey - 0.4), (ex, RIM + 1.3)], SW, STREET + LIFT, piles_to=None, rail="rope", lanterns=0.0,
                       seed=kit_seed(41), lod=kit_lod(), keep_clear=[SHELF_WALK])
     lp.kit_register(br)
     for x in (HEAD[0] + 0.5, HEAD[1] - 0.5):
@@ -685,7 +694,7 @@ def stairs():
     L.pool((ex, RIM - 1.5, STREET + 2.0), r=3.0, intensity=0.5)
     # W1: from the gate's apron down the bank to the west ledge
     w1x = BANK + SW / 2
-    nk.stairs((w1x, RIM - RUN * (GATE - MID), MID), (w1x, RIM, GATE), SW, st, side="stone_castle")
+    lp.stairs((w1x, RIM - RUN * (GATE - MID), MID), (w1x, RIM, GATE), SW, st, side="stone_castle")
     lp.rope_rail([(w1x + SW / 2 + 0.1, RIM - RUN * (GATE - MID), MID), (w1x + SW / 2 + 0.1, RIM, GATE)], spacing=1.5)
     nk.deck([(w1x - SW / 2, RIM - 0.1), (w1x + SW / 2, RIM - 0.1), (w1x + SW / 2, RIM + 1.3), (w1x - SW / 2, RIM + 1.3)], GATE, st,
             thick=0.4, side="stone_castle")
@@ -694,20 +703,20 @@ def stairs():
     top_x = BANK + 2.2
     nk.deck([(BANK, P["ledge_south_y"] - SW - 0.2), (top_x, P["ledge_south_y"] - SW - 0.2), (top_x, P["ledge_south_y"] + 0.4),
              (BANK, P["ledge_south_y"] + 0.4)], MID, st, to_ground=False, thick=MID - QUAY + 0.5, side="stone_castle")
-    nk.stairs((top_x + RUN * (MID - QUAY), w2y, QUAY), (top_x, w2y, MID), SW, st, side="stone_castle", cheek="stone_castle")
+    lp.stairs((top_x + RUN * (MID - QUAY), w2y, QUAY), (top_x, w2y, MID), SW, st, side="stone_castle", cheek="stone_castle")
     lp.collider_seg((BANK, P["ledge_south_y"] - SW - 0.35), (top_x, P["ledge_south_y"] - SW - 0.35), QUAY, MID + 1.6)
     # the crag: a railed stair up its west face to a rock pillar, a short bridge across the cleft
     cx, cy0 = P["crag_stair_x"], P["crag_stair_y0"]
     cy1 = cy0 + RUN * (CRAG_Z - STREET)
-    nk.stairs((cx, cy0, STREET), (cx, cy1, CRAG_Z), SW, st, side="stone_castle", cheek="stone_castle")
+    lp.stairs((cx, cy0, STREET), (cx, cy1, CRAG_Z), SW, st, side="stone_castle", cheek="stone_castle")
     px0, px1 = cx - SW / 2 - 0.3, cx + SW / 2 + 0.3
     pillar = [(px0, cy1), (px1, cy1), (px1, cy1 + 3.4), (px0, cy1 + 3.4)]
-    lp.cliff(pillar + pillar[:1], CRAG_Z, STREET - 0.3, seed=71, bands=2, relief=0.4, cap=0.3, occlude=False)
+    lp.cliff(pillar + pillar[:1], CRAG_Z - 0.3, STREET - 0.3, seed=71, kit=dict(top_rough=0.0, cap=0.5, moss=0.15), occlude=False)   # under the deck, as every wall under a walk
     nk.deck(pillar, CRAG_Z, st, thick=0.5, side="rock")
     lp.rope_rail([(px0 + 0.15, cy1 + 0.2, CRAG_Z), (px0 + 0.15, cy1 + 3.3, CRAG_Z), (px1 - 0.2, cy1 + 3.3, CRAG_Z)], spacing=1.4)
     bx0, bx1 = px1, CRAG_X_AT(cy1 + 1.7) + 0.8
     by = cy1 + 1.7
-    nk.deck([(bx0 - 0.1, by - SW / 2), (bx1, by - SW / 2), (bx1, by + SW / 2), (bx0 - 0.1, by + SW / 2)], CRAG_Z, "wood", thick=0.3, side="wood_dark")
+    nk.deck([(bx0 - 0.1, by - SW / 2), (bx1, by - SW / 2), (bx1, by + SW / 2), (bx0 - 0.1, by + SW / 2)], CRAG_Z + LIFT, "wood", thick=0.3, side="wood_dark")
     for s_ in (-1, 1):
         lp.rope_rail([(bx0, by + s_ * (SW / 2 - 0.05), CRAG_Z), (bx1 - 0.6, by + s_ * (SW / 2 - 0.05), CRAG_Z)], spacing=1.2)
     for y in (cy0 + 0.3, cy1 - 0.3):
@@ -808,7 +817,7 @@ def house(x, y, z, yaw, w, d, h=None, kind="shanty", far=False, key=None, **kw):
         else:
             o["piles"], o["foot"] = 0.0, 0.6
         o.update(kw)
-        info = AS.build(x, y, z, yaw, kind=kind, **o)
+        info = AS.build(x, y, z + LIFT, yaw, kind=kind, **o)
         lp.kit_register(info, door_pool=not o["lod"])
     else:
         f = lp.facing(yaw)
@@ -846,7 +855,7 @@ def north_row():
             HOUSES[name] = (cx, cy, nk.lt(name, cx, cy, SOUTH, plinth="stone_gothic"))
             x += w + 0.3
     nr = P["north_row"]
-    row = AS.row([(STREET_STAIR[1] + 0.8, FRONT), (P["lane_x"][0] - 0.4, FRONT)], seed=nr["seed"], ground=rock_z, side="left",
+    row = AS.row([(STREET_STAIR[1] + 0.8, FRONT), (P["lane_x"][0] - 0.4, FRONT)], seed=nr["seed"], ground=lambda x, y: rock_z(x, y) + LIFT, side="left",
                  storeys=nr["storeys"], depth=nr["depth"], width=nr["width"], lod=kit_lod(), budget=P["kit_budget"], stair=None)
     lp.kit_register(row)
     KIT_HOUSES.extend(row["items"])
@@ -910,7 +919,7 @@ def gate_deck():
     first steps through the gate show the swing ship, the water and the galleon (and the skull in three-quarter)."""
     x0, x1, y1 = GATE_DECK
     xm = (x0 + x1) / 2
-    dk = AS.boardwalk([(xm, RIM + 1.2), (xm, y1)], x1 - x0, GATE, piles_to=rock_z, rail="rope", lanterns=3.0, ends=(False, True),
+    dk = AS.boardwalk([(xm, RIM + 1.2), (xm, y1)], x1 - x0, GATE + LIFT, piles_to=rock_z, rail="rope", lanterns=3.0, ends=(False, True),
                       seed=kit_seed(47), lod=kit_lod())
     lp.kit_register(dk)
     # the ledge under it has under 3 m of headroom: not a walk
@@ -946,7 +955,7 @@ def westquay_houses():
         house(BANK + 0.5 + d, y - w / 2, QUAY, EAST, w, d, kind=kind, **opts)
         y -= w + 1.2
     wr = P["water_row"]
-    row = AS.row([wr["a"], wr["b"]], seed=wr["seed"], ground=rock_z, water_z=WATER, side="right", mix=wr["mix"], storeys=wr["storeys"],
+    row = AS.row([wr["a"], wr["b"]], seed=wr["seed"], ground=lambda x, y: rock_z(x, y) + LIFT, water_z=WATER, side="right", mix=wr["mix"], storeys=wr["storeys"],
                  depth=wr["depth"], width=wr["width"], lod=kit_lod(), budget=P["kit_budget"], barrels=0, crates=0, awning=None,
                  stair=None)
     lp.kit_register(row)
@@ -964,7 +973,7 @@ def ne_hillside():
     fy = P["cluster"]["front_y"]
     x0 = P["cluster"]["x"] - P["cluster"]["width"] / 2
     for bx, by, yaw in ((x0 + 5.0, fy - 2.0, 1.5), (x0 + 12.0, fy - 1.8, 1.7)):
-        lp.rowboat(bx, by, yaw, WATER)
+        lp.rowboat(bx, by, yaw, WATER + BOAT_LIFT)
         nk.tube([(bx, by + 1.0, WATER + 0.8), (bx + 0.4, fy + 0.1, DECK_Z + 0.4)], 0.03, "lagoon_rope", sides=3)
     n = P["garden_palms"]
     gy = SHELF_WALK_S - 0.75
@@ -1142,13 +1151,13 @@ def the_wreck():
     asset_ship.wreck(x, y, WATER, yaw=yaw, length=P["wreck_len"], sunk=P["wreck_sunk"], bed=1.6, seed=P["seed"])
     # lit boats adrift on the open water, rowboats on lines along the west quay
     for k, (bx, by, yaw_) in enumerate(P["lantern_boats"]):
-        asset_ship.lantern_boat(bx, by, WATER, yaw=yaw_, seed=P["seed"] + k)
+        asset_ship.lantern_boat(bx, by, WATER + BOAT_LIFT, yaw=yaw_, seed=P["seed"] + k)
 
 
 def lighthouse():
     """The kit's striped harbour light on the crag; its beam anchor carries the BEAM mark."""
     x, y, h, yaw = P["lighthouse"]
-    lh = AS.lighthouse(x, y, CRAG_Z, yaw, height=h, seed=kit_seed(44), lod=kit_lod())
+    lh = AS.lighthouse(x, y, CRAG_Z + LIFT, yaw, height=h, seed=kit_seed(44), lod=kit_lod())
     lp.kit_register(lh, colliders=False)
     cx, cy, r = lh["anchors"].get("circle", (x, y, 3.0))
     nk.collider_circle(cx, cy, r + 0.1, z0=CRAG_Z - 1, z1=CRAG_Z + 4)
@@ -1200,7 +1209,7 @@ def jetty():
         nk.collider_circle(jx + sx * 1.7, y0 - 1.0, 0.22, z0=QUAY - 1, z1=QUAY + 2)
     nk.garland((jx - 1.9, y0 - 1.0, QUAY + 3.9), (jx + 1.9, y0 - 1.0, QUAY + 3.9), 0.25, 0.35, r=0.06)
     lp.plank_sign("Stolen Tide", jx, y0 - 1.05, QUAY + 3.25, SOUTH, 2.8, 0.5)
-    lp.rowboat(jx + 2.8, y0 + jl * 0.6, 0.3, WATER, parasol=True)
+    lp.rowboat(jx + 2.8, y0 + jl * 0.6, 0.3, WATER + BOAT_LIFT, parasol=True)
     nk.light((jx, y0 + 1.5, QUAY + 2.6), "#ffc477", 0.9, 10)
     nk.mark("RIDE", "boat", (jx, y0 + 1.8, z), NORTH, name="Stolen Tide")
 
@@ -1362,7 +1371,7 @@ def street_dressing():
 
 def tavern_terrace():
     """The tavern's balcony over the drop, east of the stair head: a timber deck on brackets, no piles below."""
-    z = STREET
+    z = STREET + LIFT
     x0, x1 = HEAD[1] + 0.4, min(CRAG_X_AT(RIM + 0.5) - 0.6, HEAD[1] + 7.4)
     y0 = RIM - 3.6
     nk.deck([(x0, y0), (x1, y0), (x1, RIM + 1.3), (x0, RIM + 1.3)], z, "wood", thick=0.3, side="wood_dark")
@@ -1535,9 +1544,9 @@ def out_back(points, off=0.6):
 def lanes():
     L = nk.lane
     ym = (RIM + FRONT) / 2
-    yb = (HBACK + FRONT) / 2
-    L("lane_lagoon_1", out_back([(BANK + 0.5, -40.0), (STREET_STAIR[0] - 1, ym), (STREET_STAIR[1] + 1, ym), (HX0 - 2.0, ym), (HX0 + 1.0, yb),
-                                 (HX1 - 1.0, yb), (HX1 + 2.0, ym), (CRAG_X_AT(ym) - 4.5, ym)], 1.0),
+    yb = FRONT - 2.4                       # the lane's axis along the headland's back: clear of the rock's relief and the street's barrels
+    L("lane_lagoon_1", out_back([(BANK + 0.5, -40.0), (STREET_STAIR[0] - 1, ym), (STREET_STAIR[1] - 0.5, ym), (HX0 - 1.0, yb),
+                                 (HX1 - 1.0, yb), (HX1 + 2.0, ym), (P["crag_stair_x"] - SW / 2 - 1.8, ym)], 0.8),
       step=0.8, start_z=GATE)
     L("lane_lagoon_2", out_back([(LANE_MID, -23.0), (LANE_MID, P["lane_foot_y"]), (LANE_MID, LANE_TOP_Y), (LANE_MID, ym)], 0.8),
       step=0.8, start_z=GATE)

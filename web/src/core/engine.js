@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { BASE_FOV } from './player.js';
 
+// 24-bit depth steps at distance z are z^2 / (NEAR * 2^24): 6 mm at 100 m with 0.1, 3 mm with 0.2. The body keeps 0.4 m from walls
+// (player.js RADIUS), so nothing the eye can reach is nearer than this. rides.js lowers it for the ride camera.
+const NEAR = 0.2;
+
 export function createEngine(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true,
@@ -14,7 +18,7 @@ export function createEngine(canvas) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1d1440);
-  const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, 0.1, 1400);
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, NEAR, 1400);
   camera.position.set(0, 7, 168);
 
   const resizers = new Set();

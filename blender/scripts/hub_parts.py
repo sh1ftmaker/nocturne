@@ -345,6 +345,39 @@ def parapet_pierced(a, b, z, h=0.9, mat="gold", rail="marble", step=0.85):
         p = A.lerp(B, (k + 0.5) / n)
         nk.torus(h * 0.3, 0.05, (p.x, p.y, z + h / 2), mat, seg=10, sides=3, rot=(PI / 2, 0, 0), yaw=th)
 
+def stairs(a, b, width, mat="plaza_stone", rise=0.17, solid=True, side=None, cheek=None, cheek_h=0.9):
+    """nk.stairs with its two coplanar spots mended (nk.py is shared-geometry's): the tread sheet stands 1.5 cm over the
+    step box (it was 2 mm: z-fight on every flight whose side material differs from the tread), the walk ramp runs half a rise
+    higher (it ran on the tread nosings' lower edge: feet up to a whole rise, 17 cm, inside the steps) and the cheek walls
+    stand 2 cm outside the steps' flanks (their inner face lay in the flank's plane)."""
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d = -d
+        s = -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    yaw = math.atan2(d.x, -d.y) + math.pi
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    for i in range(n):
+        c = a + d * (run * (i + 0.5))
+        z1 = a.z + h * (i + 1)
+        z0 = foot if solid else z1 - max(h, 0.12)
+        nk.box((width, run + 0.02, z1 - z0), (c.x, c.y, z0), mat if side is None else side, yaw=yaw)
+        nk.add([Vector((c.x, c.y, z1 + 0.015)) + s * k + d * (run * m) for k, m in ((1, -0.5), (-1, -0.5), (-1, 0.5), (1, 0.5))],
+               [[0, 1, 2, 3]], mat)
+    up = Vector((0, 0, h / 2))      # the ramp through the middle of the treads' heights: feet within half a rise of the step
+    nk.walk([a - s + up, a + s + up, b + s + up, b - s + up])
+    if cheek:
+        off = 1 + 0.16 / (width / 2)
+        for k in (-1, 1):
+            p, q = a + s * k * off, b + s * k * off
+            nk._wall_seg(p, q, 0.28, foot, foot, p.z + cheek_h + h, q.z + cheek_h, cheek)
+            m = (p + q) / 2
+            nk.collider_box(m.x, m.y, 0.3, L, yaw, z0=a.z - 0.5, z1=b.z + cheek_h + 0.6)
+    return n
+
+
 
 def gate_front(cx, y_face, side, half, h, portal, apex, door_w=2.2, door_u=5.4, point=0.6, mat=None, proud=0.8):
     """The gilded gothic front on one face of the gatehouse (side = +1 the inner north face, -1 the outer south

@@ -1,0 +1,7 @@
+// Three laps of the six lands on a phone: memory counters and frame rate at each, then the vertex arrays still held.
+// tools/speed/run.sh '?auto' 20 tools/speed/tour.js [shot.jpg]       (add &vertices=keep for the old behaviour)
+(async () => { const nk = __nk, V = nk.THREE.Vector3, P = nk.player, out = []; const wait = (s) => new Promise((r) => setTimeout(r, s * 1000)); const f = (x) => Math.round(x / 1e6);
+ const spots = { hub: [0, 60], court: [0, -60], hexwood: [-60, 0], circuit: [60, 0], lagoon: [60, 60], revue: [-60, 60] };
+ const held = () => { let b = 0; const seen = new Set(); nk.scene.traverse((o) => { const g = o.geometry; if (!g || seen.has(g)) return; seen.add(g); for (const a of Object.values(g.attributes)) b += a.array?.byteLength || 0; if (g.index) b += g.index.array?.byteLength || 0; }); return b; };
+ for (let lap = 0; lap < 3; lap++) for (const [n, [x, z]] of Object.entries(spots)) { P.teleport(new V(x, nk.world.ground(x, z, 2), z), lap * 2); let k = 0; let on = true; const raf = () => { k++; if (on) requestAnimationFrame(raf); }; raf(); await wait(6); on = false; const m = __mem.total(); out.push(`lap ${lap} ${n}: tex ${f(m.tex)} (${m.nTex}) buf ${f(m.buf)} (${m.nBuf}) rb ${f(m.rb)} bitmaps ${f(m.bitmapBytes - m.closed)} wasm ${f(m.wasm)} heap ${f(performance.memory?.usedJSHeapSize || 0)} vertexArrays ${f(held())} progs ${nk.renderer.info.programs.length} fps ${(k / 6).toFixed(0)} tris ${(nk.renderer.info.render.triangles / 1e3).toFixed(0)}k lost ${m.lost}`); }
+ return out.join('\n'); })()

@@ -523,7 +523,12 @@ float nkmRough = uNkmQ.z, nkmMetal = uNkmQ.w, nkmHt = 0.0, nkmPool = 0.0, nkmFad
         tx = mix( tx, tx2, smoothstep( 0.35, 0.65, n1.b ) );
       #endif
       col *= mix( vec3( 1.0 ), tx, uNkmTex.w * ( 1.0 - fade ) );
-      ht += dot( tx, vec3( 0.3333 ) ) * uNkmTex.z * uNkmTex.w * ( 1.0 - fade );
+      // The tile is an 8-bit texture magnified by the sampler: its heights climb in steps of one level, and the bump
+      // takes the slope per pixel, so within a metre of a wall every step became a speck (the "grain" of qa zfight).
+      // One level of height over the pixel's footprint is a slope: full relief below 0.01, none above 0.06.
+      float nkmQ = uNkmTex.z * uNkmTex.y * 0.004;
+      float nkmTexRelief = smoothstep( nkmQ / 0.06, nkmQ / 0.01, px );
+      ht += dot( tx, vec3( 0.3333 ) ) * uNkmTex.z * uNkmTex.w * ( 1.0 - fade ) * nkmTexRelief;
     }
     #endif
     // what no two stones, houses or metres share: broad brush variation and a warm / cool drift, in world space
@@ -588,7 +593,13 @@ const FRAG_NORMAL = /* glsl */`
     vec3 nkmG = sign( nkmDet ) * ( nkmDH.x * nkmR1 + nkmDH.y * nkmR2 );
     vec3 nkmNn = abs( nkmDet ) * normal - nkmG;
     float nkmLn = dot( nkmNn, nkmNn );
-    if ( nkmLn > 1e-24 ) normal = nkmNn * inversesqrt( nkmLn );
+    if ( nkmLn > 1e-24 ) {
+      // Seen from a hand's breadth the height steps of the tile and the chips have slopes of several hundred per cent
+      // from pixel to pixel: single pixels of a wholly different normal (the grain). A tilt past 20 degrees is such a
+      // step, not stone: the further past, the more of the unperturbed face is kept.
+      vec3 nkmNu = nkmNn * inversesqrt( nkmLn );
+      normal = normalize( mix( normal, nkmNu, smoothstep( 0.93, 0.985, dot( nkmNu, normal ) ) ) );
+    }
   }
 }
 #if NKM_FAMILY == 15
