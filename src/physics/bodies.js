@@ -18,13 +18,13 @@
 // drink, chat, clap) play over the upper body.
 //
 // The guest's body: core/player.js reads the controls and keeps the camera; the walking is done by this body
-// (player.legs), the crowd's controller in a body that shoulders through (worker.js HERO, TRIP). It is never on
+// (player.legs), the crowd's controller in a body that shoulders through (worker.js HERO). It is never on
 // the clips while it is on its feet: what it trips over it trips over, and while it is down or getting up the
 // controls wait. The guest's position is where the body has got to, as a walker would get there. Only a hold that has seized the guest, a ride and the photo mode pose the
 // body themselves.
 //
 // Held (hugged, carried, taken by the hand: the hold says which parts she has, holds/engine.js limp): the body goes limp and
-// all but weightless and hangs from her hands (limpPlayer). Let go, it has to catch its balance by itself.
+// all but weightless and hangs from her hands (limpPlayer). Let go, it is set on its feet first (putDown).
 //
 // ?physics=0 turns all of it off, ?physics=1 on (the default). Nothing is fetched before the park is entered.
 import * as THREE from 'three';
@@ -83,7 +83,7 @@ let framed = false;            // this tick's state has been taken (the guest's 
 function character(kind, extra) {
   return {
     kind, id: 0, rig: null, buf: new Float32Array(STRIDE), have: false, on: false, pending: false,
-    px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, sx: 0, sz: 0, wallT: 0, pace: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
+    px: 0, pz: 0, yaw: 0, speed: 0, down: false, ground: 0, sx: 0, sz: 0, wallT: 0, pin: 0, portT: 0, pace: 0, sentGround: NaN, sentSpeed: -1, sentYaw: 0,
     ok: 0, onFor: 0, slow: 0, kick: 0, wantSpeed: 0, wantYaw: null, moved: 0, last: new THREE.Vector3(),
     ...extra,
   };
@@ -190,8 +190,8 @@ function keepOut(c, safe, dt, radius = RADIUS) {
   if ((c.wallT -= dt) <= 0 && err > 0.04) {
     c.wallT = 1 / 30;
     const nx = ex / err, nz = ez / err;
-    const j = Math.max(0, Math.min(2.5, err * 5) - (c.buf[OFF_VEL] * nx + c.buf[OFF_VEL + 2] * nz)) * phys.kinds[c.kind].mass * 0.4;
-    if (j > 0) for (const b of ['pelvis', 'torso']) phys.impulse(c.id, b, [nx * j, 0, nz * j]);
+    const j = Math.max(0, Math.min(2, err * 4) - (c.buf[OFF_VEL] * nx + c.buf[OFF_VEL + 2] * nz));
+    if (j > 0) phys.shove(c.id, nx * j, nz * j);
   }
   return err <= 0.9;
 }
@@ -304,6 +304,8 @@ function updateMascot(m, dt, p) {
     c.last.copy(m.pos);
     c.rig.fadeTo(1, FADE);
   }
+  if (BUSY.has(m.state) && c.wantYaw === null) { follow(m, c, dt); return; }
+  c.pin = 0;
   // something else moved her (teleport, rescue, a show's mark): the body starts again there
   if (flat(m.pos.x, m.pos.z, c.last.x, c.last.z) > 0.5) {
     reset(c, m.pos, m.yaw);
@@ -312,7 +314,6 @@ function updateMascot(m, dt, p) {
     return;
   }
   arms(c, !!m.actor.shot && !c.down, dt);
-  if (BUSY.has(m.state) && c.wantYaw === null) { follow(m, c, dt); return; }
   // her position follows the pelvis, where a walker could be; her ground goes up and down steps with her
   if (!keepOut(c, _p, dt) || Math.abs(_p.y - c.last.y) > STEP_MAX * 3) { reset(c, c.last, m.yaw); c.pending = true; return; }
   c.moved = flat(_p.x, _p.z, c.last.x, c.last.z);
@@ -346,9 +347,28 @@ function follow(m, c, dt) {
   const wx = c.vx + dx * 2, wz = c.vz + dz * 2;
   if (Math.hypot(c.vx, c.vz) > 0.4) command(c, Math.min(Math.hypot(wx, wz), PLAYER_MAX), Math.atan2(wx, wz), dt);
   else command(c, 0, m.yaw, dt);
-  if (Math.hypot(dx, dz) > 1.5) { reset(c, m.pos, m.yaw); c.pending = true; c.sx = c.sz = 0; return; }
-  shift(c, dx, dz, dt, 12);
+  // too far behind: put the body there as it is, in mid-step. (It shows up a few frames later; since she is drawn from
+  // wherever it is, nobody sees it. Starting again standing would draw her where she was for a moment.)
+  const off = wrap(m.yaw - c.yaw);
+  if ((c.portT -= dt) <= 0 && (Math.hypot(dx, dz) > 0.6 || Math.abs(off) > 1.2)) { phys.teleport(c.id, [m.pos.x, m.pos.y, m.pos.z], m.yaw); c.portT = 0.25; }
+  c.pin = Math.min(1, c.pin + dt * 4);
+  // knocked round: drawn no more than a little off the heading the hold (and the guest in her arms) goes by
+  const turn = Math.sign(off) * Math.max(0, Math.abs(off) - 0.2) * c.pin;
+  if (turn) spin(c, turn);
+  shift(c, dx, dz, 1, c.pin);
 }
+/** Turn what is drawn of a body about the upright through its pelvis. */
+function spin(c, angle) {
+  const b = c.buf, s = Math.sin(angle), k = Math.cos(angle);
+  _turn.set(0, Math.sin(angle / 2), 0, Math.cos(angle / 2));
+  for (let i = 0; i < 15; i++) {
+    const o = i * 7, x = b[o] - c.px, z = b[o + 2] - c.pz;
+    b[o] = c.px + x * k + z * s;
+    b[o + 2] = c.pz - x * s + z * k;
+    _quat.fromArray(b, o + 3).premultiply(_turn).toArray(b, o + 3);
+  }
+}
+const _turn = new THREE.Quaternion();
 
 // ---------------------------------------------------------------- crowd
 
@@ -563,7 +583,8 @@ function limpPlayer(hold, dt) {
   const c = player, body = ctx.player.body, p = ctx.player.position;
   if (!c.id) { if (!spawn(c, p, ctx.player.heading)) return; c.last.copy(p); }
   if (!read(c)) return;
-  if (!c.held) { c.held = true; c.on = true; c.pending = false; c.slip = new THREE.Vector3(); arms(c, false, dt); c.rig.upperTo(0, 0.15); c.rig.fadeTo(1, 0.15); }
+  c.setT = 0;
+  if (!c.held) { c.pin = 0; c.held = true; c.on = true; c.pending = false; c.slip = new THREE.Vector3(); arms(c, false, dt); c.rig.upperTo(0, 0.15); c.rig.fadeTo(1, 0.15); }
   body.root.getWorldQuaternion(_quat).multiply(FACING);
   const turn = [_quat.x, _quat.y, _quat.z, _quat.w];
   body.point('hips', _hips);
@@ -587,20 +608,35 @@ function limpPlayer(hold, dt) {
   // drawn so that the first hand has hold of it exactly (the simulation is a step behind)
   const o = LINK[pts[0].link] * 7, t = pts[0].p;
   _p.set(t[0] - c.buf[o], t[1] - c.buf[o + 1], t[2] - c.buf[o + 2]);
-  if (_p.length() > 0.5) _p.setLength(0.5);
-  c.slip.lerp(_p, Math.min(1, dt * 14));
+  if (_p.length() > 2) _p.setLength(2);
+  c.pin = Math.min(1, c.pin + dt * 4);
+  c.slip.lerp(_p, c.pin);
   for (let i = 0; i < 15; i++) { c.buf[i * 7] += c.slip.x; c.buf[i * 7 + 1] += c.slip.y; c.buf[i * 7 + 2] += c.slip.z; }
   c.rig.ground = c.buf[1]; // (no scaling of heights)
   c.rig.apply(dt);
 }
-/** Let go: on its own feet again, from wherever it hangs. */
-function freePlayer() {
-  const c = player;
-  if (!c.held) return;
+/** Let go: first set on its feet, standing (0.5 s), then its own again. True when it is. */
+function putDown(dt) {
+  const c = player, p = ctx.player.position;
+  if (!read(c)) return false;
+  c.setT = (c.setT || 0) + dt;
+  const yaw = ctx.player.heading, q = _quat.setFromAxisAngle(_p.set(0, 1, 0), yaw).multiply(FACING);
+  const turn = [q.x, q.y, q.z, q.w], y = p.y + phys.kinds.guest.standHeight;
+  c.slip.multiplyScalar(Math.exp(-8 * dt));
+  for (let i = 0; i < 15; i++) { c.buf[i * 7] += c.slip.x; c.buf[i * 7 + 1] += c.slip.y; c.buf[i * 7 + 2] += c.slip.z; }
+  c.rig.ground = p.y;
+  legs.yaw = yaw; legs.low = 0;
+  setGround(c, p.y);
+  if (c.setT < 0.5 || (c.setT < 1.2 && Math.hypot(c.px - p.x, c.buf[1] - y, c.pz - p.z) > 0.12)) {
+    phys.hold(c.id, [{ link: 'pelvis', k: 300, q: turn, p: [p.x, y, p.z] }, { link: 'torso', k: 300, q: turn, p: [p.x, y + SPINE, p.z] }], held.by, true);
+    return false;
+  }
   c.held = false;
+  c.setT = 0;
   phys.hold(c.id, null);
-  c.last.copy(ctx.player.position);
+  c.last.copy(p);
   c.downFor = 0;
+  return true;
 }
 const limpHold = () => { const a = ctx.holds?.active; return a?.limp && !ctx.rides?.active && !ctx.photo?.active ? a : null; };
 
@@ -617,7 +653,7 @@ const legs = {
   /** core/player.js: go this way at this speed. Moves the guest's position to where the body has got to. */
   walk(v, dt, { face }) {
     const c = player, p = ctx.player.position;
-    if (c?.held) { if (limpHold()) return false; freePlayer(); }
+    if (c?.held) { if (limpHold()) return false; if (!putDown(dt)) return true; }
     if (!c || c.never || !phys || !enabled || ctx.pause?.active) return false;
     if (!c.id && !spawn(c, p, ctx.player.heading)) return false;
     if (!c.on) { c.on = true; c.pending = true; c.last.copy(p); c.downFor = 0; }
@@ -742,7 +778,7 @@ export default {
         warm: crowd.size,
         player: !!player?.on,
       }),
-      debug: { mascots, crowd, get player() { return player; }, get phys() { return phys; } }, // console debugging
+      debug: { mascots, crowd, get player() { return player; }, get held() { return held.points; }, get phys() { return phys; } }, // console debugging
     };
     if (!enabled) return;
     ctx.bus.on('park:ready', () => { start(); });
