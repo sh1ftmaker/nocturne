@@ -174,7 +174,7 @@ function hubPads(bar) {
   if (!hubPadLines) {
     let prev = [55, 58, 63];
     let held = [];
-    hubPadLines = bars(hub).map(({ sec, segs }, index, list) => {
+    hubPadLines = bars(waltz).map(({ sec, segs }, index, list) => {
       const out = [];
       if (list[index - 1]?.sec !== sec) held = [];
       for (const s of segs) {
@@ -203,7 +203,7 @@ function hubPads(bar) {
   return hubPadLines[bar];
 }
 
-const hub = {
+const waltz = {
   bpm: 126, beats: 3, jitter: 0.01, level: 1.0,
   mix: {
     low: { gain: 0.9, send: 0.1 }, harp: { gain: 0.9, pan: -0.32, send: 0.36 }, bow: { gain: 0.9, pan: -0.1, send: 0.45 },
@@ -239,7 +239,7 @@ const hub = {
   arrange(b) {
     const v = b.pass % 4;
     const s = HUB_SCORE[v][b.sec];
-    const n = hub.sections[b.sec].length;
+    const n = waltz.sections[b.sec].length;
     const tuneA = b.sec[0] === 'A';
     const chord = b.chordAt(0);
     // the tune's chromatic way in (A natural) is left alone, and so is the held breath before a return
@@ -267,7 +267,7 @@ const hub = {
 
     // ---- bass: one to the bar, the fifth when the chord stays, a step on the way round
     const bass = s.bass === 'tuba' ? 'tuba' : s.bass === 'bow' ? 'bowed' : 'gutbass';
-    const stays = b.i % 2 === 1 && b.i > 0 && hub.sections[b.sec][b.i - 1].chords === hub.sections[b.sec][b.i].chords;
+    const stays = b.i % 2 === 1 && b.i > 0 && waltz.sections[b.sec][b.i - 1].chords === waltz.sections[b.sec][b.i].chords;
     let low = bassNote(chord, 39);
     if (stays) low = fifthNote(chord, 39) > 51 ? fifthNote(chord, 39) - 12 : fifthNote(chord, 39);
     if (bass === 'bowed') b.add('low', 'bowed', 0, low, 3, 0.75 * dyn, { attack: 0.16 });
@@ -470,7 +470,7 @@ const circuit = {
   },
 };
 
-const lagoon = {
+const promenade = { // written for the Lagoon, moved to the promenade (the visitors liked it best there)
   bpm: 94, beats: 4, swing: 0.63, jitter: 0.014, level: 1.05,
   mix: {
     bass: { gain: 0.85, send: 0.15 }, gtr: { gain: 0.85, pan: -0.35, send: 0.35 },
@@ -776,7 +776,7 @@ const ride = {
   },
 };
 
-export const SONGS = { title, hub, court, hexwood, circuit, lagoon, revue, parade, cabaret, fireworks, ride };
+export const SONGS = { title, hub: promenade, court, hexwood, circuit, lagoon: waltz, revue, parade, cabaret, fireworks, ride };
 
 // ---------------------------------------------------------------- composition
 
