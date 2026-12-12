@@ -101,6 +101,7 @@ const FACE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0),
 const _q = new THREE.Quaternion();
 const _qi = new THREE.Quaternion();
 const _pq = new THREE.Quaternion();
+const _armT = new THREE.Quaternion(), _armU = new THREE.Quaternion(), _armL = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
 const _s = new THREE.Vector3();
@@ -332,6 +333,30 @@ export class PhysRig {
   }
 
   /**
+   * The arms the skeleton shows now as the joint targets of phys.arms(): right shoulder x y z (exponential map,
+   * physics frame), right elbow, the left ones after them. Call it on the clip's pose (apply() does, into
+   * `armsOut`, while that is set and the upper body is the clips').
+   */
+  readArms(out) {
+    const q = (i, to) => { const f = this.from[i]; f.bone.updateWorldMatrix(true, false); f.bone.matrixWorld.decompose(_v, to, _s); return to.multiply(f.Cinv); };
+    const inv = q(B.torso, _armT).invert();
+    for (let k = 0; k < 2; k++) {
+      const u = q(k ? B.left_upper_arm : B.right_upper_arm, _armU);
+      const l = q(k ? B.left_lower_arm : B.right_lower_arm, _armL);
+      l.premultiply(_q.copy(u).invert());
+      u.premultiply(inv);
+      const sg = u.w < 0 ? -1 : 1;
+      const s = Math.hypot(u.x, u.y, u.z);
+      const a = s > 1e-6 ? (2 * Math.atan2(s, u.w * sg) * sg) / s : 0;
+      const o = k * 4;
+      out[o] = u.x * a; out[o + 1] = -u.z * a; out[o + 2] = u.y * a;
+      // the elbow's hinge is z (physics), y here
+      out[o + 3] = 2 * Math.atan2(l.y, Math.abs(l.w)) * (l.w < 0 ? -1 : 1);
+    }
+    return out;
+  }
+
+  /**
    * This character's bodies: `data` (Float32Array, STRIDE floats per body from `offset`), kept by reference.
    * `flags`: index in `data` of the down flag, gettingUp after it (physics.js OFF_DOWN), or -1 for none.
    */
@@ -375,6 +400,7 @@ export class PhysRig {
     const w = this.weight * this.weight * (3 - 2 * this.weight);
     if (w <= 0 || !this.data) return;
     const wu = w * (1 - this.upper * this.upper * (3 - 2 * this.upper));
+    if (this.armsOut && this.upperTarget > 0) this.readArms(this.armsOut);
     const d = this.data;
     const o = this.offset;
     const Q = this.Q;

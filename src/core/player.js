@@ -47,6 +47,10 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
   let third = view === 'third' ? 1 : 0; // eased
   let drag = null;
   let pilot = null; // (dt) => where to stand, while somebody leads you by the hand
+  let legs = null; // the balancing body (physics/bodies.js) that does the walking: see `legs` below
+  const eye = new THREE.Vector3(); // what the camera follows: the position without the sway of a real walk
+  const drift = new THREE.Vector3(); // and how fast that is going
+  let low = 0; // 0 standing .. 1 on the ground, for the camera's height
   let bob = 0, stride = 0, boom = BOOM, speed = 0, running = false;
   let viewY = 0; // the camera follows the ground a little softly, so steps and kerbs do not jolt
   let focus = null, focusAge = 9, near = 0; // a mascot to keep in frame
@@ -180,12 +184,25 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     return boom;
   }
 
+  // A body that balances sways with every step: the camera goes the way it goes on average.
+  function follow(dt, sx, sz) {
+    const off = Math.hypot(position.x - eye.x, position.z - eye.z);
+    if (!legs || !(dt > 0) || off > 2.5) { eye.copy(position); if (off > 2.5) drift.set(0, 0, 0); return; }
+    const k = Math.min(1, dt * 7);
+    drift.x += ((position.x - sx) / dt - drift.x) * k;
+    drift.z += ((position.z - sz) / dt - drift.z) * k;
+    const m = Math.min(1, dt * 6);
+    eye.x += drift.x * dt; eye.z += drift.z * dt;
+    eye.x += (position.x - eye.x) * m; eye.z += (position.z - eye.z) * m;
+  }
+
   function placeCamera(dt) {
+    if (!legs || !(dt > 0) || dt >= 1) eye.copy(position);
     third += ((view === 'third' ? 1 : 0) - third) * Math.min(1, dt * 7);
     if (third < 0.02) {
       camera.up.set(0, 1, 0);
       camera.rotation.set(pitch, yaw + Math.PI, 0, 'YXZ');
-      camera.position.set(position.x, viewY + EYE + bob, position.z);
+      camera.position.set(eye.x, viewY + (EYE + bob) * (1 - 0.62 * low), eye.z);
       boom = 0.3;
       return 0;
     }
@@ -197,7 +214,7 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
       wantNear = THREE.MathUtils.smoothstep(4.6 - d, 0, 2.6);
     }
     near += (wantNear - near) * Math.min(1, dt * 2.5);
-    pivot.set(position.x, viewY + 1.5 + 0.55 * near, position.z);
+    pivot.set(eye.x, viewY + (1.5 + 0.55 * near) * (1 - 0.35 * low), eye.z);
     return boomCamera(pivot, yaw, pitch, (BOOM + 1.9 * near) * third, dt, (0.62 - 0.1 * near) * third);
   }
 
@@ -290,7 +307,21 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
 
     const sx = position.x, sz = position.z;
     const led = pilot?.(dt);
-    if (led && dt > 0) {
+    let carried = false;
+    if (legs && dt > 0) {
+      // led by the hand: the way there is what the legs are asked for
+      if (led) {
+        want.set(led.x - position.x, 0, led.z - position.z).multiplyScalar(3.5);
+        if (want.length() > RUN) want.setLength(RUN);
+        velocity.copy(want);
+      } else if (pilot) velocity.set(0, 0, 0);
+      _d.copy(velocity).add(shove);
+      carried = legs.walk(_d, dt, { run: running, face: pilot ? null : faceAt });
+      low += (legs.low - low) * Math.min(1, dt * 5);
+    } else low = 0;
+    if (carried) {
+      // the feet are where the body has got to
+    } else if (led && dt > 0) {
       // looking around stays free; only the feet follow
       position.lerp(led, Math.min(1, dt * 9));
       world.collide(position, RADIUS);
@@ -298,7 +329,7 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
       velocity.set((position.x - sx) / dt, 0, (position.z - sz) / dt);
     }
     const vx = velocity.x + shove.x, vz = velocity.z + shove.z;
-    const dist = led || pilot ? 0 : Math.hypot(vx, vz) * dt;
+    const dist = led || pilot || carried ? 0 : Math.hypot(vx, vz) * dt;
     if (dist > 1e-4) {
       const steps = Math.max(1, Math.ceil(dist / 0.18));
       for (let i = 0; i < steps; i++) world.walk(position, vx * dt / steps, vz * dt / steps, RADIUS);
@@ -309,11 +340,13 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     viewY = Math.abs(gap) > 3 ? position.y : viewY + gap * Math.min(1, dt * 14);
 
     const moved = Math.hypot(position.x - sx, position.z - sz);
-    speed = dt > 0 ? moved / dt : 0;
+    speed = !(dt > 0) ? 0 : carried ? speed + (moved / dt - speed) * Math.min(1, dt * 12) : moved / dt;
+    follow(dt, sx, sz);
 
     // the body turns towards the way it travels; standing in a conversation it turns to her
     let turnTo = null;
-    if (third < 0.5) turnTo = yaw;
+    if (carried) turnTo = legs.yaw;
+    else if (third < 0.5) turnTo = yaw;
     else if (speed > 0.5) turnTo = Math.atan2(position.x - sx, position.z - sz);
     else if (faceAt) turnTo = Math.atan2(faceAt.x - position.x, faceAt.z - position.z);
     if (turnTo !== null) heading += wrap(turnTo - heading) * Math.min(1, dt * (speed > 0.5 ? 11 : 5));
@@ -324,6 +357,7 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
       avatar.rotation.set(0, heading, 0);
       footfall = body.locomote(speed, dt, running && speed > WALK + 0.5);
       body.update(dt);
+      if (carried) footfall = legs.pose(dt);
     } else if (speed > 0.4) {
       const before = Math.floor(stride / Math.PI);
       stride += moved * 2.4;
@@ -364,6 +398,14 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     get input() { return input; },
     keys,
     get autopilot() { return pilot; },
+    /**
+     * The body that walks for the guest, or null (then the guest's position is moved and clips play the steps):
+     * { walk(velocity, dt, { run, face }) moves `position` to where the body is and returns whether it has one,
+     *   pose(dt) after the clips: lays the body's pose over the skeleton and returns whether a foot came down,
+     *   yaw, low: 0 upright .. 1 lying }
+     */
+    set legs(l) { legs = l; },
+    get legs() { return legs; },
     set autopilot(fn) { pilot = fn || null; velocity.set(0, 0, 0); },
     /** A point (her feet) the third-person camera should make room for; set it every frame she is near. */
     set focus(p) { focus = p; focusAge = p ? 0 : 9; },
