@@ -2,16 +2,18 @@
 // heights), the colliders behind world.collide / world.blocked, and the water meshes. Nothing
 // here knows where anything is, so it follows the park when the park moves.
 import * as THREE from 'three';
-import { STEP, DROP } from '../core/world.js';
+import { STEP } from '../core/world.js';
 
 const CELLS = 0.8;     // grid step of the local search (0.4 to get out of a pocket)
 const NODE = 2;        // spacing of lane graph nodes
 const LINK = 12;       // lanes closer than this are joined directly when the way is clear
 const WIDE = 0.8;      // half width two people hand in hand would like
 const NARROW = 0.45;   // and what they accept in a tight spot
+const EDGE = 0.35;     // metres kept from a ledge
+const CLIMB = 0.5;     // metres up or down in 0.4 m of way: stairs, not a ledge
 const TIGHT = 0.3;     // and, to get out of a pocket among chairs, the least
 
-const _p = new THREE.Vector3();
+const _p = new THREE.Vector3(), _s = new THREE.Vector3();
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 class Heap {
@@ -113,22 +115,40 @@ export function createRouter(ctx) {
     return !ctx.world.blocked(_p, r) && !wet(x, y, z);
   }
 
-  /** Ground height near a point, given the height we expect there. */
-  function ground(x, z, hint) {
+  /**
+   * The floor at a point for somebody who comes from height `from`, or null when there is none within `most` of it: a
+   * ledge, the face of a cliff, the far side of a drop. (Never the height that was hoped for: that put routes, and
+   * whoever was carried along them, inside the rock under the upper streets.)
+   */
+  function level(x, z, from, most) {
     const w = ctx.world;
-    if (!w.ground || (w.hasFloor && !w.hasFloor(x, z))) return hint;
-    const y = w.ground(x, z, hint);
-    return Number.isFinite(y) && Math.abs(y - hint) < 1.6 ? y : hint;
+    if (!w.ground) return from;
+    if (w.hasFloor && !w.hasFloor(x, z)) return null;
+    const y = w.ground(x, z, from);
+    return Number.isFinite(y) && Math.abs(y - from) <= most ? y : null;
   }
+  /** Up or down from one cell to the next (0.2 m at a time: stairs as steep as a walker takes them, no ledges): the height there, or null. */
+  function climb(x0, z0, y0, x1, z1) {
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.2));
+    let y = y0;
+    for (let i = 1; i <= n && y !== null; i++) y = level(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n, y, CLIMB);
+    return y;
+  }
+  /** Both feet on it: no ledge within a foot's width. */
+  const firm = (x, y, z) => level(x + EDGE, z, y, CLIMB) !== null && level(x - EDGE, z, y, CLIMB) !== null && level(x, z + EDGE, y, CLIMB) !== null && level(x, z - EDGE, y, CLIMB) !== null;
+  /** Ground height near a point, or the height we expect there. */
+  const ground = (x, z, hint) => level(x, z, hint, 1.6) ?? hint;
   const floor = (x, z) => !ctx.world.hasFloor || ctx.world.hasFloor(x, z);
 
   function clearLine(a, b, r) {
     const n = Math.max(1, Math.ceil(flat(a, b) / 0.4));
-    for (let i = 1; i < n; i++) {
-      const k = i / n;
-      if (!free(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k, r)) return false;
+    let y = a.y;
+    for (let i = 1; i <= n; i++) {
+      const k = i / n, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k;
+      y = level(x, z, y, CLIMB);
+      if (y === null || (i < n && (!free(x, y, z, r) || !firm(x, y, z)))) return false;
     }
-    return true;
+    return Math.abs(y - b.y) < STEP;
   }
 
   // ------------------------------------------------------------ local grid search
@@ -146,23 +166,24 @@ export function createRouter(ctx) {
     const hy = new Float32Array(total); // the floor height of a cell, found from the cell it was reached from
     // (the floor is read where the walker would stand: by the height of the neighbour it comes from, so that
     // stairs, ramps and a bridge over a street each give their own level)
-    const open = (i, py) => {
+    const open = (i, from) => {
       if (!state[i]) {
         const x = x0 + (i % w) * CELL;
         const z = z0 + Math.floor(i / w) * CELL;
-        const y = ground(x, z, py);
+        const y = climb(x0 + (from % w) * CELL, z0 + Math.floor(from / w) * CELL, hy[from], x, z);
+        if (y === null) return false; // not from there; from another side it may be (the edge of a terrace)
         hy[i] = y;
         // the two ends may sit against a counter or a boarding rail
         const near = Math.min(Math.hypot(x - from.x, z - from.z), Math.hypot(x - to.x, z - to.z)) < 1.6;
-        state[i] = floor(x, z) && free(x, y, z, near ? 0.25 : r) ? 1 : 2;
+        state[i] = floor(x, z) && free(x, y, z, near ? 0.25 : r) && (near || r <= TIGHT || firm(x, y, z)) ? 1 : 2;
       }
       return state[i] === 1;
     };
     const index = (p) => Math.round((p.z - z0) / CELL) * w + Math.round((p.x - x0) / CELL);
     const start = index(from);
     const goal = index(to);
-    hy[start] = from.y; state[start] = 1;
-    hy[goal] = to.y;
+    hy[start] = ground(from.x, from.z, from.y); state[start] = 1;
+    hy[goal] = ground(to.x, to.z, to.y);
     const gx = goal % w;
     const gz = Math.floor(goal / w);
     const heap = new Heap();
@@ -185,9 +206,10 @@ export function createRouter(ctx) {
           const z = cz + oz;
           if (x < 0 || z < 0 || x >= w || z >= h) continue;
           const j = z * w + x;
-          if (closed[j] || (j !== goal && !open(j, hy[i]))) continue;
-          if (hy[j] - hy[i] > STEP || hy[i] - hy[j] > DROP) continue;
-          if (ox && oz && (!open(cz * w + x, hy[i]) || !open(z * w + cx, hy[i]))) continue;
+          if (closed[j] || (j !== goal && !open(j, i))) continue;
+          const there = climb(x0 + cx * CELL, z0 + cz * CELL, hy[i], x0 + x * CELL, z0 + z * CELL);
+          if (there === null || Math.abs(there - hy[j]) > 0.3) continue; // (another floor over or under this one)
+          if (ox && oz && (!open(cz * w + x, i) || !open(z * w + cx, i))) continue;
           const cost = g[i] + (ox && oz ? 1.414 : 1) * CELL;
           if (cost >= g[j]) continue;
           g[j] = cost;
@@ -231,9 +253,13 @@ export function createRouter(ctx) {
     // a lane brushes lamp posts and runs where a counter or a wall was put later: its nodes stand on the floor and
     // clear of colliders, and a stretch that cannot be walked is not joined (it is found another way below)
     const stand = (pt) => {
-      const p = new THREE.Vector3(pt.x, ground(pt.x, pt.z, pt.y), pt.z);
+      const y = level(pt.x, pt.z, pt.y, 1.6);
+      if (y === null) return null;
+      const p = new THREE.Vector3(pt.x, y, pt.z);
       ctx.world.collide?.(p, NARROW + 0.05);
-      p.y = ground(p.x, p.z, p.y);
+      const there = level(p.x, p.z, y, 0.8);
+      if (there === null) return null;
+      p.y = there;
       return flat(p, pt) < 1.6 && !ctx.world.blocked(p, NARROW) ? p : null;
     };
     const mend = (a, b) => (clearLine(a.p, b.p, NARROW) ? { cost: flat(a.p, b.p), via: null }
@@ -295,7 +321,7 @@ export function createRouter(ctx) {
       }
       return { label, n };
     };
-    const tried = new Set();
+    const tried = []; // ways that were looked for and are not there: the next try is somewhere else
     for (let round = 0; round < 120; round++) {
       yield;
       const { label, n } = group();
@@ -305,13 +331,13 @@ export function createRouter(ctx) {
         for (let j = 1; j < nodes.length; j += 2) {
           const a = nodes[i];
           const b = nodes[j];
-          if (label[a.i] === label[b.i] || tried.has(`${a.i}:${b.i}`)) continue;
+          if (label[a.i] === label[b.i]) continue;
           const d = flat(a.p, b.p) + Math.abs(a.p.y - b.p.y) * 4;
-          if (!best || d < best.d) best = { a, b, d };
+          if ((!best || d < best.d) && !tried.some((t) => flat(t.a.p, a.p) < 5 && flat(t.b.p, b.p) < 5)) best = { a, b, d };
         }
       }
       if (!best) break;
-      tried.add(`${best.a.i}:${best.b.i}`);
+      tried.push(best, { a: best.b, b: best.a });
       const via = search(best.a.p, best.b.p, 30);
       if (via) join(best.a, best.b, lengthOf(via) * 1.1, via);
     }
@@ -437,7 +463,11 @@ export function createRouter(ctx) {
     const out = [pts[0].clone()];
     for (let i = 1; i < pts.length; i++) {
       const n = Math.max(1, Math.ceil(pts[i - 1].distanceTo(pts[i]) / step));
-      for (let k = 1; k <= n; k++) out.push(pts[i - 1].clone().lerp(pts[i], k / n));
+      for (let k = 1; k <= n; k++) {
+        const p = pts[i - 1].clone().lerp(pts[i], k / n);
+        p.y = level(p.x, p.z, out[out.length - 1].y, 0.6) ?? p.y;
+        out.push(p);
+      }
     }
     return out;
   }
@@ -447,7 +477,10 @@ export function createRouter(ctx) {
     for (let pass = 0; pass < 6; pass++) {
       for (let i = 1; i < pts.length - 1; i++) {
         mid.copy(pts[i - 1]).add(pts[i + 1]).multiplyScalar(0.25).addScaledVector(pts[i], 0.5);
-        if (free(mid.x, mid.y, mid.z, NARROW)) pts[i].copy(mid);
+        const y = level(mid.x, mid.z, pts[i].y, 0.4);
+        if (y === null || !free(mid.x, y, mid.z, NARROW) || !firm(mid.x, y, mid.z)) continue;
+        // (and no corner is cut across the edge of a terrace)
+        if ([pts[i - 1], pts[i + 1]].every((q) => level((mid.x + q.x) / 2, (mid.z + q.z) / 2, y, 0.4) !== null)) pts[i].set(mid.x, y, mid.z);
       }
     }
     return pts;
@@ -457,8 +490,10 @@ export function createRouter(ctx) {
   function settle(pts) {
     for (const p of pts) {
       if (!ctx.world.blocked(p, 0.4)) continue;
-      ctx.world.collide(p, 0.42);
-      p.y = ground(p.x, p.z, p.y);
+      _s.copy(p);
+      ctx.world.collide(_s, 0.42);
+      const y = level(_s.x, _s.z, p.y, 0.5);
+      if (y !== null) p.set(_s.x, y, _s.z);
     }
     return pts;
   }
