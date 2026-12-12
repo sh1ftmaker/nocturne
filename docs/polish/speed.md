@@ -80,3 +80,8 @@ Left: first use of a texture or shader (5-8 ms each, several at once make one fr
   child was a step ago, so its tips stretch and shrink at a collider; ours do not. `?backroom=0` uses the library.
 * `core/slices.js`: the looks at every object in the park (phone pictures twice a second, some 20 ms with the processor slowed four times; the phone's
   clean-up every 4 s; the shadow scan twice a second) are spread over frames.
+
+## Numbers from a real device
+`core/telemetry.js` sends errors, frame times by part of the frame, slow frames with what took the time, and what the graphics card holds, every 4 s.
+Only from a device on which a `?telemetry=<https address>` link was opened and agreed to (`?telemetry=off` ends it); `window.__probe` does not exist
+elsewhere. The address is in the link, not in the code. A visit that ends without `closed` or `hidden` was killed, crashed or lost its net.
