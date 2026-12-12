@@ -325,6 +325,16 @@ def collide_seg(a, b, thick, z0, z1):
                     math.atan2(b[0] - a[0], -(b[1] - a[1])) + PI / 2, z0=z0, z1=z1)
 
 
+def collide_strip(a, b, thick, z0, z1, ext=0.0):
+    """A collider box from a to b (2D) of width `thick`, exactly as long as the chord plus `ext` at each end
+    (collide_seg adds half the thickness at each end: right for rails and walls, too long for seat blocks)."""
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 0.05:
+        return
+    nk.collider_box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + 2 * ext, thick,
+                    math.atan2(b[0] - a[0], -(b[1] - a[1])) + PI / 2, z0=z0, z1=z1)
+
+
 def wall_face(a, b, z0a, z0b, z1a, z1b, mat, thick=0.6, collide=True):
     """A wall slab from a to b (2D) with its own bottom and top heights at both ends."""
     nk._wall_seg((a[0], a[1], 0), (b[0], b[1], 0), thick, z0a, z0b, z1a, z1b, mat)
@@ -1348,16 +1358,27 @@ def seating_bank(F, r0, rows, tread, rise, z, span, aisles, aw=3.3, focus=None, 
     for steps in res["aisles"]:
         for q in steps:
             nk.walk(q)
-    rows_by_z = {}
     for k, st in enumerate(res["seats"]):
         q = st["pos"]
         nk.mark("SEAT", "revue", q, yaw_to(q, focus), n=k, seat_height=0.42)
-        rows_by_z.setdefault(round(q[2], 1), []).append(q)
-    for zz, seats in rows_by_z.items():               # chord colliders along each bench (skip across aisles)
-        seats.sort(key=lambda q: math.atan2(q[1] - F[1], q[0] - F[0]))
-        for a, b in zip(seats[::2], seats[2::2]):
-            if math.hypot(b[0] - a[0], b[1] - a[1]) < 1.6:
-                collide_seg(a, b, 0.55, zz - 0.7, zz + 0.9)
+    # A8/A4/A6: the whole of every seat block (legroom, cushion, back: the full row depth) is solid, in chords of
+    # 3 m at most. Before, chords covered every other seat pair only, so one could walk onto the terrain that lies
+    # 0.6 m under the seats, inside the velvet, and could not climb out (sunk / walk-through / traps).
+    for poly in res["rows"]:
+        m = len(poly) // 2
+        front, ztop = poly[:m], poly[0][2]
+        rm = math.hypot(front[0][0] - F[0], front[0][1] - F[1]) + tread / 2
+        ang = [math.atan2(p[1] - F[1], p[0] - F[0]) for p in front]
+        ang = [a if abs(a - ang[0]) < PI else a + TAU * (1 if a < ang[0] else -1) for a in ang]
+        i = 0
+        while i < m - 1:
+            j = i + 1
+            while j < m - 1 and abs(ang[j + 1] - ang[i]) * rm <= 3.0:
+                j += 1
+            pa = (F[0] + rm * math.cos(ang[i]), F[1] + rm * math.sin(ang[i]))
+            pb = (F[0] + rm * math.cos(ang[j]), F[1] + rm * math.sin(ang[j]))
+            collide_strip(pa, pb, tread, ztop - 1.0, ztop + 1.3, ext=0.04)
+            i = j
     BULB_RUNS.extend((r, 0.6, "bulb") for r in res.get("bulb_rows", []))
     return len(res["seats"]), True
 
@@ -1595,6 +1616,201 @@ def poster_niche(M, w=2.0, h=2.6, z0=0.5, art=None, depth=0.25):
     lights_on([M @ V(-r, -depth - 0.1, z0)] + [M @ V(-r * math.cos(PI * j / 12), -depth - 0.1, z0 + h - w / 2 + r * math.sin(PI * j / 12))
                                                for j in range(13)] + [M @ V(r, -depth - 0.1, z0)], 0.3, 0.07)
 
+
+
+# ================================================================ walkers and the terrain's cliffs
+def _collider_list():
+    """The registered colliders in web space: ('box', x, z, yaw, w, d, y0, y1) / ('circle', x, z, 0, r, 0, y0, y1)."""
+    out = []
+    for m in nk._manifest:
+        if m["kind"] != "COLLIDER":
+            continue
+        p = m["props"]
+        y0, y1 = p.get("y0", -1e9), p.get("y1", 1e9)
+        if m["id"] == "box":
+            out.append(("box", m["pos"][0], m["pos"][2], m["yaw"], p["w"], p["d"], y0, y1))
+        else:
+            out.append(("circle", m["pos"][0], m["pos"][2], 0.0, p["r"], 0.0, y0, y1))
+    return out
+
+
+def _clearance(c, px, pz):
+    """Distance from a point to the collider's surface (0 inside), as world.js push() measures it."""
+    if c[0] == "circle":
+        return max(0.0, math.hypot(px - c[1], pz - c[2]) - c[4])
+    _, x, z, yaw, w, d, _, _ = c
+    dx, dz = px - x, pz - z
+    cs, sn = math.cos(yaw), math.sin(yaw)
+    lx, lz = dx * cs - dz * sn, dx * sn + dz * cs
+    return math.hypot(lx - max(-w / 2, min(w / 2, lx)), lz - max(-d / 2, min(d / 2, lz)))
+
+
+def _push_out(c, px, pz, clear):
+    """Unit direction and distance to move a point at (px, pz) so that it is `clear` from collider c's surface,
+    or None when it is far enough already."""
+    if c[0] == "circle":
+        dx, dz = px - c[1], pz - c[2]
+        d = math.hypot(dx, dz)
+        if d >= c[4] + clear:
+            return None
+        if d < 1e-6:
+            return (1.0, 0.0), c[4] + clear
+        return (dx / d, dz / d), c[4] + clear - d
+    _, x, z, yaw, w, dd, _, _ = c
+    dx, dz = px - x, pz - z
+    cs, sn = math.cos(yaw), math.sin(yaw)
+    lx, lz = dx * cs - dz * sn, dx * sn + dz * cs
+    qx, qz = max(-w / 2, min(w / 2, lx)), max(-dd / 2, min(dd / 2, lz))
+    ex, ez = lx - qx, lz - qz
+    d = math.hypot(ex, ez)
+    if d >= clear:
+        return None
+    if d > 1e-6:
+        u, move = (ex / d, ez / d), clear - d
+    elif w / 2 - abs(lx) < dd / 2 - abs(lz):                       # inside: out through the nearer long face
+        u, move = ((1.0 if lx >= 0 else -1.0), 0.0), w / 2 - abs(lx) + clear
+    else:
+        u, move = (0.0, (1.0 if lz >= 0 else -1.0)), dd / 2 - abs(lz) + clear
+    return (u[0] * cs + u[1] * sn, -u[0] * sn + u[1] * cs), move
+
+
+def lane(id, points, closed=True, step=0.75, start_z=None, clear=0.6, iters=80, **props):
+    """nk.lane, then every point is pushed out of whatever stands within `clear` metres of it (A9: 0.5 m free on both
+    sides of a guest lane, round furniture, never through it): the lane is the polyline of its points, kept
+    off every collider whose height range meets a walker on that floor (as world.js push() decides it)."""
+    P = [list(q) for q in nk._resample(points, step, closed)]
+    cols = _collider_list()
+    out, ref = [], start_z
+    for x, y in P:                                          # the floor each point stands on (before moving)
+        z = nk.ground(x, y, ref)
+        ref = z
+        out.append(z)
+    zs = out
+    n = len(P)
+
+    def normal(k):
+        a, b = P[(k - 1) % n] if (closed or k > 0) else P[k], P[(k + 1) % n] if (closed or k < n - 1) else P[k]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, ty) or 1.0
+        return -ty / L, tx / L                         # blender (x, y) left of the way along
+
+    def relax(rounds):
+        for it in range(rounds):
+            worst = 0.0
+            for k, q in enumerate(P):
+                z = zs[k]
+                nx_, ny_ = normal(k)
+                for c in cols:
+                    if z + 1.6 < c[6] or z + 0.35 > c[7]:
+                        continue
+                    r = _push_out(c, q[0], -q[1], clear)
+                    if r is None:
+                        continue
+                    (ux, uz), mv = r
+                    ux, uy = ux, -uz                    # to blender (x, y)
+                    dn = ux * nx_ + uy * ny_            # the part of the push across the way
+                    side = 1.0 if dn >= 0 else -1.0
+                    amt = min(mv / max(abs(dn), 0.4), 1.6)
+                    q[0] += nx_ * side * amt * 0.5
+                    q[1] += ny_ * side * amt * 0.5
+                    worst = max(worst, mv)
+            if worst < 0.01:
+                break
+
+    relax(40)
+    for _ in range(2):                                  # smooth the bends the detours made, then clear them again
+        Q = [list(q) for q in P]
+        for k in range(n):
+            if not closed and k in (0, n - 1):
+                continue
+            a, b = Q[(k - 1) % n], Q[(k + 1) % n]
+            P[k][0] += 0.35 * ((a[0] + b[0]) / 2 - P[k][0])
+            P[k][1] += 0.35 * ((a[1] + b[1]) / 2 - P[k][1])
+        relax(25)
+    res = []
+    ref = start_z
+    for q in P:
+        z = nk.ground(q[0], q[1], ref)
+        ref = z
+        res.append((q[0], q[1], z))
+    nk.mark("PATH", id, res[0], 0, points=[nk._t3(p) for p in res], closed=closed, **props)
+    short = sum(1 for k, q in enumerate(P) for c in cols if not (zs[k] + 1.6 < c[6] or zs[k] + 0.35 > c[7])
+                and _clearance(c, q[0], -q[1]) < clear - 0.1)
+    print(f"REVUE lane {id}: {len(P)} points, {short} within {clear - 0.1:.2f} m of a collider")
+    return res
+
+
+def guard_cliffs(min_drop=2.0, radius=0.4, inset=0.5, report="REVUE"):
+    """A8/A3/A5: the terrain is a 1 m grid, so every step between two levels (a plateau edge, a palace terrace over
+    the Row) is a 1 m wide ramp of 4 to 12 m. world.walk() refuses a drop of more than 1.25 m per step but takes a
+    10 cm step down that ramp, and a walker cannot climb it back: a trap behind a rail that ends 0.3 m short, or
+    under a wall collider that stops at the upper floor. Every terrain cell with a rise of `min_drop` or more that
+    a walker could enter (a 10 cm grid of points on its steep middle, `inset` m under its top and over its foot, at
+    the terrain's own height, clear of every collider by less than a body radius) gets a collider box over that
+    steep part: z from 1 m under its low side to 1 m over its high side, merged along rows and columns. A cell
+    crossed by a sloping walk surface (a stair or ramp between the levels) is left open.
+    Returns (cells found open, boxes added)."""
+    t = nk._state["terrain"]
+    if not t:
+        return 0, 0
+    H, nx, ny, cell, x0, y0 = t["H"], t["nx"], t["ny"], t["cell"], t["x0"], t["y0"]
+    cols = _collider_list()
+    sloped = [tri for tri in nk._state["walks"] if max(v.z for v in tri) - min(v.z for v in tri) > 0.2]
+    boxes = {}
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            if j * (nx - 1) + i in t["holes"]:
+                continue
+            h = (H[j][i], H[j][i + 1], H[j + 1][i + 1], H[j + 1][i])
+            if None in h or max(h) - min(h) < min_drop:
+                continue
+            lo, hi = min(h), max(h)
+            xa, ya = x0 + i * cell, y0 + j * cell
+            joined = False                            # a stair or ramp over the cell joins its levels: not a wall
+            for tri in sloped:
+                if max(v.x for v in tri) < xa or min(v.x for v in tri) > xa + cell or max(v.y for v in tri) < ya or min(v.y for v in tri) > ya + cell:
+                    continue
+                if lo + 0.3 < sum(v.z for v in tri) / 3 < hi - 0.3:
+                    joined = True
+                    break
+            if joined:
+                continue
+            steep = []                                # the points of the face that a walker could be standing on
+            for a in range(11):
+                for b in range(11):
+                    px, py = xa + cell * a / 10, ya + cell * b / 10
+                    z = nk.terrain_height(px, py)
+                    if z is None or not (lo + inset <= z <= hi - inset):
+                        continue
+                    steep.append((px, py, z))
+            if not steep:
+                continue
+            open_pt = any(not any(not (z + 1.6 < c[6] or z + 0.35 > c[7]) and _clearance(c, px, -py) < radius for c in cols)
+                          for px, py, z in steep if z >= hi - inset - 1.2)
+            if open_pt:
+                boxes[(i, j)] = [min(p[0] for p in steep) - 0.05, max(p[0] for p in steep) + 0.05,
+                                 min(p[1] for p in steep) - 0.05, max(p[1] for p in steep) + 0.05, lo, hi]
+    out = []                                           # merge touching boxes of equal extent (rows, then columns)
+    for key in sorted(boxes, key=lambda k: (k[1], k[0])):
+        bx = boxes[key]
+        for o in out:
+            if abs(o[2] - bx[2]) < 0.2 and abs(o[3] - bx[3]) < 0.2 and abs(o[1] - bx[0]) < 0.12:
+                o[1] = bx[1]; o[4] = min(o[4], bx[4]); o[5] = max(o[5], bx[5])
+                break
+        else:
+            out.append(list(bx))
+    merged = []
+    for bx in sorted(out, key=lambda o: (o[0], o[2])):
+        for o in merged:
+            if abs(o[0] - bx[0]) < 0.2 and abs(o[1] - bx[1]) < 0.2 and abs(o[3] - bx[2]) < 0.12:
+                o[3] = bx[3]; o[4] = min(o[4], bx[4]); o[5] = max(o[5], bx[5])
+                break
+        else:
+            merged.append(list(bx))
+    for xa, xb, ya, yb, lo, hi in merged:
+        nk.collider_box((xa + xb) / 2, (ya + yb) / 2, xb - xa, yb - ya, 0.0, z0=lo - 1.0, z1=hi + 1.0)
+    print(f"{report} guard_cliffs: {len(boxes)} open cliff cells -> {len(merged)} colliders")
+    return len(boxes), len(merged)
 
 
 # ================================================================ export hygiene (cleanup pass)
