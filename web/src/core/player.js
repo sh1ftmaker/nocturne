@@ -19,7 +19,7 @@ import { createGuestBody } from '../people/guestBody.js';
 
 const RADIUS = 0.4;
 const EYE = 1.66;
-const WALK = 4.2;
+const WALK = 4.2;         // without a physical body; with one, its own legs say (legs.walkSpeed, runSpeed)
 const RUN = 7.8;
 const PITCH_MAX = 1.35;
 const BOOM = 3.5;
@@ -297,7 +297,7 @@ export function createPlayer({ camera, canvas, scene, world, ui, audio, state, i
     running = keys.has('ShiftLeft') || keys.has('ShiftRight') || (stick.on && stick.run);
     want.set(Math.sin(yaw) * iz - Math.cos(yaw) * ix, 0, Math.cos(yaw) * iz + Math.sin(yaw) * ix);
     const moving = want.lengthSq() > 0;
-    if (moving) want.normalize().multiplyScalar(running ? RUN : WALK * Math.max(0.35, amount));
+    if (moving) want.normalize().multiplyScalar(running ? legs?.runSpeed || RUN : (legs?.walkSpeed || WALK) * Math.max(0.35, amount));
     // speed builds and bleeds off; it never just appears
     _d.copy(want).sub(velocity);
     const step = (moving ? (running ? 20 : 26) : 32) * dt;

@@ -20,9 +20,6 @@
 //   phys.reset(id, pos, yaw)               start standing again at pos
 //   phys.despawn(id)
 //
-//   phys.glide(id, x, z)                   m/s the character is carried along by, on top of its own legs, as if on a
-//                                          moving walkway: speed the controller does not have, small corrections.
-//                                          The root velocity in the state has it included
 //   phys.arms(id, to, sides)               joint targets for the arms instead of the controller's: right shoulder
 //                                          x y z and elbow, then left (rad, retarget.js readArms); sides 1 right,
 //                                          2 left, 3 both; null gives them back. The legs keep the balance
@@ -176,7 +173,6 @@ export async function createPhysics(opts = {}) {
       op({ op: 'spawn', id, kind, ...toP(pos), heading: yaw - HEADING_OFFSET, state, hero });
       return id;
     },
-    glide(id, x, z) { if (alive.has(id)) op({ op: 'glide', id, x, y: -z }); },
     arms(id, to, sides = 3) { if (alive.has(id)) op({ op: 'arms', id, to: to ? to.slice() : null, sides }); },
     command(id, { speed = 0, yaw = 0 } = {}) {
       const k = kinds[alive.get(id)];
