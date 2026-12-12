@@ -23,6 +23,36 @@ const PROP_RADIUS = {
   rock_large: 1.0,
 };
 
+/** Pieces that never move and share a material become one mesh: the skyline is drawn in every view. */
+function joinByMaterial(root, pieces) {
+  const by = new Map(); root.updateMatrixWorld(true);
+  for (const c of pieces) c.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !Array.isArray(o.material) && !o.children.length) { const k = `${o.material.uuid}|${Object.keys(o.geometry.attributes).sort()}`; if (!by.has(k)) by.set(k, []); by.get(k).push(o); } });
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const list of by.values()) {
+    if (list.length < 2) continue;
+    const first = list[0], names = Object.keys(first.geometry.attributes), g = new THREE.BufferGeometry(), total = list.reduce((a, o) => a + o.geometry.attributes.position.count, 0);
+    for (const name of names) {
+      const n = first.geometry.attributes[name].itemSize, out = new Float32Array(total * n); let at = 0;
+      for (const o of list) {
+        const a = o.geometry.attributes[name]; nm.getNormalMatrix(o.matrixWorld);
+        for (let i = 0; i < a.count; i++, at += n) {
+          if (name === 'position' || name === 'normal' || name === 'tangent') {
+            v.fromBufferAttribute(a, i); if (name === 'position') v.applyMatrix4(o.matrixWorld); else if (name === 'normal') v.applyMatrix3(nm).normalize(); else v.transformDirection(o.matrixWorld);
+            out[at] = v.x; out[at + 1] = v.y; out[at + 2] = v.z; if (n > 3) out[at + 3] = a.getW(i);
+          } else for (let k = 0; k < n; k++) out[at + k] = a.getComponent(i, k);
+        }
+      }
+      g.setAttribute(name, new THREE.BufferAttribute(out, n));
+    }
+    const index = []; let base = 0;
+    for (const o of list) { const ix = o.geometry.index, c = o.geometry.attributes.position.count, flip = o.matrixWorld.determinant() < 0; const m = ix ? ix.count : c; for (let i = 0; i < m; i += 3) { const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, d = ix ? ix.getX(i + 2) : i + 2; index.push(base + a, base + (flip ? d : b), base + (flip ? b : d)); } base += c; }
+    g.setIndex(index);
+    const m = new THREE.Mesh(g, first.material); m.name = first.name; m.castShadow = first.castShadow; m.receiveShadow = first.receiveShadow; Object.assign(m.userData, first.userData);
+    for (const o of list) { o.removeFromParent(); o.geometry.dispose(); }
+    root.add(m);
+  }
+}
+
 export async function createWorld({ scene, onProgress = () => {} }) {
   const loader = capTextures(new GLTFLoader(), CHARACTER);
   const oneByOne = turns(1); // on a phone a land is read before the next one is fetched
@@ -132,6 +162,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
       if (c.name.startsWith('SKY__') || dyn?.props?.vis === 'sky') lift.push(c);
     }
     for (const c of lift) skyRoot.add(c);
+    joinByMaterial(skyRoot, lift.filter((c) => c.name.startsWith('SKY__')));
     scene.add(skyRoot);
   }));
   if (!lodOff) {

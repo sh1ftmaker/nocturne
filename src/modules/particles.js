@@ -163,6 +163,8 @@ class Batch {
     this.color.push(color.r, color.g, color.b);
     this.n++;
   }
+  /** the numbers of one emitter, for its type's shared mesh (class Shared) */
+  arrays() { return { n: this.n, data: [this.a, this.b, this.c, this.seed, this.color].map((d) => new Float32Array(d)) }; }
   mesh(type) {
     const quad = new THREE.PlaneGeometry(1, 1);
     const g = new THREE.InstancedBufferGeometry();
@@ -183,13 +185,34 @@ class Batch {
   }
 }
 
+// Every emitter of a type is drawn by one mesh. Only those near the camera are in its buffers: when that set changes
+// (at most every 0.3 s) they are copied together again, so what is far away costs neither a call nor a vertex.
+const SIZES = [3, 4, 4, 4, 3];
+class Shared {
+  constructor(type, list) {
+    this.list = list; this.shown = ''; this.dirty = true;
+    const all = new Batch(), total = list.reduce((a, e) => a + e.n, 0);
+    this.mesh = all.mesh(type); const g = this.mesh.geometry;
+    this.attrs = ['aA', 'aB', 'aC', 'aSeed', 'aColor'].map((name, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(total * SIZES[k]), SIZES[k]).setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; });
+    this.mesh.visible = false;
+  }
+  show(cam) {
+    const near = this.list.filter((e) => Math.hypot(e.pos.x - cam.x, e.pos.z - cam.z) < e.reach + 40), key = near.map((e) => e.no).join();
+    if (key === this.shown && !this.dirty) return;
+    this.shown = key; this.dirty = false;
+    let at = 0;
+    for (const e of near) { this.attrs.forEach((a, k) => a.array.set(e.data[k], at * SIZES[k])); at += e.n; }
+    this.attrs.forEach((a, k) => { a.clearUpdateRanges(); a.addUpdateRange(0, at * SIZES[k]); a.needsUpdate = true; });
+    this.mesh.geometry.instanceCount = at; this.mesh.visible = at > 0;
+  }
+}
+
 const col = (hex) => new THREE.Color(hex);
 const DEFAULTS = {
   fountain: '#bfe6ff', steam: '#e8d8f0', smoke: '#6a5a80', fireflies: '#d8ff8a',
   sparkle: '#ffe2a0', mist: '#9a86d0', bubbles: '#bfeeff', petals: '#ff9fce',
 };
 
-// Each emitter gets its own mesh so that distant ones can be switched off.
 function buildEmitter(m, world) {
   const type = m.id;
   const p = m.props;
@@ -251,8 +274,7 @@ function buildEmitter(m, world) {
   } else {
     return null;
   }
-  const mesh = batch.mesh(type);
-  return { mesh, pos, reach: 80 + (hx ?? 4) * 3, type, floor, hx, hz };
+  return { ...batch.arrays(), pos, reach: 80 + (hx ?? 4) * 3, type, floor, hx, hz };
 }
 
 // what drifts in the air of each land: the pink petals are the hub's; elsewhere they take the land's own colours
@@ -282,7 +304,7 @@ function ambientAir(dt, cam) {
   uTone.value.copy(toneNow);
 }
 
-const emitters = [];
+const emitters = [], shared = [];
 let timer = 0;
 let ctxRef = null;
 
@@ -327,13 +349,13 @@ function rest(e, top) {
   const { pos } = e;
   if (top <= e.floor + 0.05) return;
   e.floor = top;
-  const g = e.mesh.geometry, c = g.getAttribute('aC'), b = g.getAttribute('aB');
+  const [, b, c] = e.data;
   const fall = e.type === 'petals' ? Math.max(1.5, pos.y - top) : e.type === 'fireflies' ? Math.min(2.2, pos.y - top + 0.6) : null;
-  for (let i = 0; i < c.count; i++) {
-    c.setY(i, top);
-    if (fall != null) { b.setY(i, fall); if (e.type === 'petals') b.setW(i, 3 + fall * 1.2); }
+  for (let i = 0; i < e.n; i++) {
+    c[i * 4 + 1] = top;
+    if (fall != null) { b[i * 4 + 1] = fall; if (e.type === 'petals') b[i * 4 + 3] = 3 + fall * 1.2; }
   }
-  c.needsUpdate = b.needsUpdate = true;
+  e.shared.dirty = true;
 }
 
 export default {
@@ -344,8 +366,14 @@ export default {
     for (const m of ctx.world.marks('EMITTER')) {
       const e = buildEmitter(m, ctx.world);
       if (!e) { unknown.add(m.id); continue; }
-      ctx.scene.add(e.mesh);
+      e.no = emitters.length;
       emitters.push(e);
+    }
+    for (const type of new Set(emitters.map((e) => e.type))) {
+      const one = new Shared(type, emitters.filter((e) => e.type === type));
+      for (const e of one.list) e.shared = one;
+      shared.push(one);
+      ctx.scene.add(one.mesh);
     }
     if (unknown.size) console.warn('[particles] unknown emitter types:', [...unknown].join(', '));
 
@@ -366,6 +394,6 @@ export default {
     if (timer > 0 || !ctxRef) return;
     timer = 0.3;
     const cam = ctxRef.camera.position;
-    for (const e of emitters) e.mesh.visible = Math.hypot(e.pos.x - cam.x, e.pos.z - cam.z) < e.reach + 40;
+    for (const one of shared) one.show(cam);
   },
 };

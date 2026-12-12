@@ -17,6 +17,9 @@
 import * as THREE from 'three';
 import { each } from './slices.js';
 import { isTouch } from './touch.js';
+import { bakedLight, bakedUniforms, BAKED_PARS } from '../light/baked.js';
+import { buildGrid } from '../light/lampgrid.js';
+import { pool } from './pool.js';
 
 export const MOON_DIR = new THREE.Vector3(0.34, 0.46, -0.82).normalize();
 
@@ -40,6 +43,7 @@ const FOUR = `uv -= f * texelSize;
 				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ), f.x ), f.y );`;
 
 const uniforms = {
+  ...bakedUniforms,
   uNkCells: { value: null },
   uNkList: { value: null },
   uNkAmb: { value: null },
@@ -88,7 +92,7 @@ uniform vec4 uNkFlood;
 uniform vec4 uNkFloodP;
 uniform vec4 uNkDynPos[ ${DYNAMIC} ];
 uniform vec3 uNkDynCol[ ${DYNAMIC} ];
-// windowed inverse square: physical near the lamp, exactly zero at its radius
+${BAKED_PARS}// windowed inverse square: physical near the lamp, exactly zero at its radius
 float nkFalloff( float d2, float r2 ) {
   float w = d2 / r2;
   w = saturate( 1.0 - w * w );
@@ -97,6 +101,7 @@ float nkFalloff( float d2, float r2 ) {
 `;
 
 const BODY = /* glsl */`
+float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
 #ifdef NK_CHARACTER
   // how bright it is where she stands, for what her metal and gems reflect (people/cloth.js)
   vec3 nkPlace = vec3( 1.0 );
@@ -128,8 +133,15 @@ const BODY = /* glsl */`
   // pale paving under a row of lamps must not saturate into a cream sheet: floors take less of each lamp
   float nkFloorK = 1.0 - nkLTop.a * smoothstep( 0.55, 0.95, nkN.y );
   // no sky under a deck, an arcade or an eave: a step out along the normal, is there a roof well above? (0..4)
-  float nkOc = 0.0, nkRoof = -1000.0;
-  if ( uNkTone.w > 0.0 ) {
+  float nkOc = 0.0, nkRoof = -1000.0, nkBaked = 0.0, nkSky = 1.0; vec3 nkGI = vec3( 0.0 ), nkGDir = vec3( 0.0 );
+  vec3 nkVP = ( nkP + nkN * uNkVol1.w * 1.3 - uNkVol0.xyz ) * uNkVol1.xyz;
+  if ( uNkVol0.w > 0.5 && all( greaterThan( nkVP, vec3( 0.0 ) ) ) && all( lessThan( nkVP, vec3( 1.0 ) ) ) ) {
+    // the baked volume knows what the height map below only guesses: the light off the walls, and the sky's share
+    vec4 nkVa = nkVolA( nkVP ); nkGDir = nkVolB( nkVP ).xyz * 4.0157 - 2.0157;
+    vec3 nkVE = min( nkVP, 1.0 - nkVP ) * vec3( 50.0, 12.0, 51.0 ); nkBaked = smoothstep( 0.0, 1.0, min( nkVE.x, min( nkVE.y, nkVE.z ) ) ); // fades out over the last 4 m
+    nkGI = nkUnlog( nkVa.rgb ) * uNkBake.y; nkSky = mix( 1.0, nkVa.a, nkBaked );
+    nkOc = 4.0 * ( 1.0 - smoothstep( 0.0, 0.5, nkSky ) ) * uNkBake.w;
+  } else if ( uNkTone.w > 0.0 ) {
     vec2 nkTU = ( nkP.xz + nkN.xz * 0.75 - uNkGrid.xy ) / vec2( ${GRID.w * GRID.cell}.0, ${GRID.h * GRID.cell}.0 );
     nkTU.y = 1.0 - nkTU.y;
     const vec2 nkTS = vec2( 0.55 / ${GRID.w * GRID.cell}.0, 0.55 / ${GRID.h * GRID.cell}.0 );
@@ -143,7 +155,7 @@ const BODY = /* glsl */`
   }
   // lamps have no shadows, but a lamp that stands ABOVE the deck or roof a surface lies under does not reach it
   // (a ride's lights on its platform must not paint the rock beneath it)
-  float nkUnder = 1.0 - nkOc * 0.25 * 0.9;
+  float nkUnder = nkBaked > 0.0 ? 1.0 : 1.0 - nkOc * 0.25 * 0.9, nkShade4 = nkBaked > 0.0 ? 1.0 : uNkTone.w;
   #define NK_SHADE( POS, COL ) { \\
     vec3 nkD = POS.xyz - nkP; \\
     float nkD2 = dot( nkD, nkD ); \\
@@ -191,10 +203,14 @@ const BODY = /* glsl */`
       vec3 nkD = nkA.xyz - nkP;
       float nkD2 = dot( nkD, nkD );
       float nkR2 = nkA.w * nkA.w;
+      #ifdef NK_CHARACTER
       if ( nkD2 < nkR2 ) {
-        vec3 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 ).rgb;
+      #else
+      if ( nkD2 < nkR2 && dot( nkD, nkN ) > 0.0 ) { // turned away from it: no shadow to look up, nothing to add
+      #endif
+        vec4 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 );
         nkL.direction = nkD * inversesqrt( nkD2 );
-        nkL.color = nkB * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );
+        nkL.color = nkB.rgb * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkB.w > 0.5 ? nkLampSeen( nkA, nkB.w, nkP, nkN ) : nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );
         if ( i < ( ( NK_CUT & 1 ) != 0 ? 1 : ${SPECULAR} ) ) { NK_APPLY } else { NK_DIFFUSE }
       }
     }
@@ -208,7 +224,7 @@ const BODY = /* glsl */`
   #endif
   // the afterglow: shapes forms from the south-west, but not under a platform or inside an arcade
   nkL.direction = vec3( -0.6917, 0.3459, 0.6341 );
-  nkL.color = uNkDusk * ( 1.0 - nkOc * 0.25 * step( 0.001, uNkTone.w ) );
+  nkL.color = uNkDusk * ( 1.0 - nkOc * 0.25 * step( 0.001, nkShade4 ) );
   NK_DIFFUSE
   // floodlights on the castle: two banks at its foot, south-east and south-west, aimed up the walls; warm on
   // the fronts, nothing on the sides and backs (those keep the moon), less on the crag under it
@@ -223,11 +239,33 @@ const BODY = /* glsl */`
     nkL.direction = vec3( -0.3511, -0.2107, 0.9123 );
     NK_APPLY
   }
+  #if defined( STANDARD ) && ! defined( NK_CHARACTER ) && ( NK_CUT & 1 ) == 0
+  // the lamps whose light lies in the volume still glint: all of them together as one broad lamp from where most of it comes
+  if ( nkBaked > 0.0 ) {
+    float nkGL = length( nkGDir );
+    if ( nkGL > 0.05 ) {
+      nkRough = material.roughness; material.roughness = max( material.roughness, 0.3 );
+      nkL.direction = nkGDir / nkGL;
+      reflectedLight.directSpecular += saturate( dot( nkN, nkL.direction ) ) * nkGI * nkGL * nkBaked * uNkBake.z * BRDF_GGX( nkL.direction, nkV, nkN, material );
+      material.roughness = nkRough;
+    }
+  }
+  #endif
   #if defined( RE_IndirectDiffuse )
     // light bounced off the lit ground and walls nearby
     vec3 nkBounce = texture2D( uNkAmb, nkG / vec2( ${GRID.w}.0, ${GRID.h}.0 ) ).rgb * uNkParams.x;
     vec3 nkLHaze = texture2D( uNkLand, nkLU + vec2( 2.0 / 3.0, 0.0 ) ).rgb;
-    irradiance += nkBounce * ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 ) * nkUnder;
+    nkBounce *= ( 0.75 - 0.25 * nkN.y ) * exp( - max( nkP.y, 0.0 ) * 0.07 ) * nkUnder;
+    if ( nkBaked > 0.0 ) {
+      nkBounce = mix( nkBounce, nkGI * max( 1.0 + dot( nkGDir, nkN ), 0.0 ) * mix( 1.0, nkFloorK, 0.7 ), nkBaked );
+      irradiance += nkBounce;
+      #if defined( RE_IndirectSpecular ) && defined( STANDARD )
+        // reflections: the one environment picture of the park counts as far as a place is open and lit; the rest of
+        // what a surface mirrors is the light that stands in the air round it
+        nkSpecK = clamp( 0.12 + 0.6 * smoothstep( 0.0, 0.5, nkSky ) + 0.3 * dot( nkGI, vec3( 0.3 ) ), 0.0, 1.1 );
+        nkSpecAdd = nkGI * max( 1.0 + dot( nkGDir, reflect( - nkV, nkN ) ), 0.0 ) * 0.3183 * uNkBake.z * smoothstep( 0.05, 0.4, material.roughness );
+      #endif
+    } else irradiance += nkBounce;
     // the land's own ambient (light/atmosphere.js): gold in the hub, turquoise from below in the lagoon...
     irradiance = max( irradiance + nkLand.rgb * uNkTone.z * mix( 1.0, 1.0 - nkN.y, nkLand.a ), vec3( 0.0 ) );
     // top fill: roofs and floors between lamps must not go black from the air
@@ -236,14 +274,14 @@ const BODY = /* glsl */`
     nkTopFill += nkLTop.rgb * nkUp * uNkParams.z;
     irradiance += nkTopFill;
     // ... whatever their colour: a tar roof has no albedo to light, so part of the fill is haze lying on it
-    float nkOpen = 1.0 - nkOc * 0.25 * step( 0.001, uNkTone.w );
+    float nkOpen = 1.0 - nkOc * 0.25 * step( 0.001, nkShade4 );
     reflectedLight.indirectDiffuse += ( nkTopFill * 0.12 + nkLHaze * nkUp * uNkParams.z ) * nkOpen;
     // night floor: no face may fall to pure black. A small radiance in the colour of the land (its top fill and its
     // ambient), laid on whatever the albedo (a near-black wall or wet tar has none to light); each land sets its gain
     // (haze alpha). A little less on faces that look down and under roofs, never none
     vec3 nkNight = ( vec3( 0.008 ) + nkLTop.rgb * 0.2 + max( nkLand.rgb, vec3( 0.0 ) ) * 0.12 ) * texture2D( uNkLand, nkLU + vec2( 2.0 / 3.0, 0.0 ) ).a;
-    reflectedLight.indirectDiffuse += nkNight * ( 0.8 + 0.2 * nkUp ) * ( 1.0 - nkOc * 0.2 * step( 0.001, uNkTone.w ) ) * uNkParams.z;
-    irradiance *= 1.0 - nkOc * 0.25 * uNkTone.w;
+    reflectedLight.indirectDiffuse += nkNight * ( 0.8 + 0.2 * nkUp ) * ( 1.0 - nkOc * 0.2 * step( 0.001, nkShade4 ) ) * uNkParams.z;
+    irradiance = nkBaked > 0.0 ? nkBounce + ( irradiance - nkBounce ) * ( 1.0 - nkOc * 0.25 * 0.85 ) : irradiance * ( 1.0 - nkOc * 0.25 * uNkTone.w );
     #ifdef NK_ROCK
     {
       // rock (light/emissive.js flags every rock_* material): the air at a cliff's foot, measured from the ground
@@ -252,6 +290,7 @@ const BODY = /* glsl */`
       nkRU.y = 1.0 - nkRU.y;
       float nkGround = texture2D( uNkTop, nkRU ).r;
       float nkFoot = uNkTone.w > 0.0 ? exp( - max( nkP.y - nkGround, 0.0 ) / 3.5 ) * step( nkGround, nkP.y + 1.5 ) : 0.0;
+      nkBounce = min( nkBounce * mix( 1.0, 0.22, nkBaked ), vec3( 0.4 ) ); // (measured for the old, faint bounce)
       vec3 nkAir = vec3( 0.07, 0.06, 0.12 ) + max( nkLand.rgb, vec3( 0.0 ) ) * 0.5 + nkBounce * 1.6;
       reflectedLight.indirectDiffuse += nkAir * ( 0.045 + 0.2 * nkFoot ) * uNkTone.z * nkUnder;
       float nkRim = pow( 1.0 - saturate( dot( nkN, nkV ) ), 3.0 ) * smoothstep( 0.05, 0.6, nkN.y );
@@ -323,6 +362,7 @@ function installHook() {
     shader.fragmentShader = lit
       .replace('#include <common>', `#include <common>\n${PARS}${extras.pars}`)
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n${BODY}${extras.body}`)
+      .replace('#include <lights_fragment_end>', `#if defined( RE_IndirectSpecular )\n\tradiance = radiance * nkSpecK + nkSpecAdd;\n#endif\n#include <lights_fragment_end>`)
       // nothing leaves a material brighter than the half-float target and the bloom can carry
       // Reflected light rolls off above a knee and never passes a ceiling; what a material EMITS is left as it
       // is. So marble under a lamp cannot blow out or bloom, and bulbs, windows and neon keep their HDR range.
@@ -397,105 +437,39 @@ export function createLighting({ renderer, scene }) {
     uniforms.uNkTop.value = none;
   }
 
-  function rebuild() {
+  // Sorting the lamps into cells is done by light/bake.worker.js (the same code on the page where there is none): the
+  // park keeps drawing with the grid it has until the new one is back.
+  const jobs = pool(new URL('../light/bake.worker.js', import.meta.url), { size: 1, fallback: (m) => { if (m.do !== 'grid') throw new Error('no worker'); return buildGrid(m.lamps, m.grid, m.per); } });
+  const baked = bakedLight(renderer, jobs);
+  for (const p of [baked.lamps, baked.volume]) p?.then((ok) => { if (ok) dirty = true; }); // sort again, now knowing what each lamp can reach
+  let busy = false;
+  async function rebuild() {
     dirty = false;
-    const { x0, z0, cell, w, h } = GRID;
-    const buckets = new Array(w * h);
-    const amb = new Float32Array(w * h * 3);
-    for (const l of lights) {
-      if (l.power <= 0) continue;
-      const r = l.radius;
-      const i0 = Math.max(0, Math.floor((l.x - r - x0) / cell)), i1 = Math.min(w - 1, Math.floor((l.x + r - x0) / cell));
-      const j0 = Math.max(0, Math.floor((l.z - r - z0) / cell)), j1 = Math.min(h - 1, Math.floor((l.z + r - z0) / cell));
-      const lum = luma(l.color) * l.power;
-      for (let j = j0; j <= j1; j++) {
-        for (let i = i0; i <= i1; i++) {
-          // nearest point of the cell to the light
-          const cx = Math.max(x0 + i * cell, Math.min(l.x, x0 + (i + 1) * cell));
-          const cz = Math.max(z0 + j * cell, Math.min(l.z, z0 + (j + 1) * cell));
-          const d2 = (cx - l.x) ** 2 + (cz - l.z) ** 2;
-          if (d2 >= r * r) continue;
-          const k = j * w + i;
-          const win = 1 - (d2 / (r * r)) ** 2;
-          (buckets[k] || (buckets[k] = [])).push({ l, score: lum * win * win / (d2 + 4) });
-        }
-      }
-      // bounce: a wide soft splat around each light
-      const br = r * 1.5, bh2 = 9 + l.y * l.y;
-      const a0 = Math.max(0, Math.floor((l.x - br - x0) / cell)), a1 = Math.min(w - 1, Math.floor((l.x + br - x0) / cell));
-      const b0 = Math.max(0, Math.floor((l.z - br - z0) / cell)), b1 = Math.min(h - 1, Math.floor((l.z + br - z0) / cell));
-      for (let j = b0; j <= b1; j++) {
-        for (let i = a0; i <= a1; i++) {
-          const dx = x0 + (i + 0.5) * cell - l.x, dz = z0 + (j + 0.5) * cell - l.z;
-          const d2 = dx * dx + dz * dz;
-          if (d2 >= br * br) continue;
-          const win = 1 - d2 / (br * br);
-          const g = (l.power * win * win) / (d2 + bh2);
-          const k = (j * w + i) * 3;
-          amb[k] += l.color.r * g;
-          amb[k + 1] += l.color.g * g;
-          amb[k + 2] += l.color.b * g;
-        }
-      }
-    }
-    let entries = 0;
-    for (const b of buckets) if (b) entries += Math.min(PER_CELL, b.length);
-    const need = Math.max(1, Math.ceil((entries * 2) / LIST_W));
-    if (need > listHeight) {
-      listHeight = Math.ceil(need * 1.25);
-      listData = new Float32Array(LIST_W * listHeight * 4);
+    if (busy || !lights.length) return;
+    busy = true;
+    const lamps = new Float32Array(lights.length * 8);
+    lights.forEach((l, i) => lamps.set([l.x, l.y, l.z, l.radius, l.color.r * l.power, l.color.g * l.power, l.color.b * l.power, luma(l.color) * l.power], i * 8));
+    try { take(await jobs.run({ do: 'grid', lamps, grid: GRID, per: PER_CELL, soft: baked.soft }, [lamps.buffer])); } catch (e) { console.warn('[lighting] grid', e); }
+    busy = false;
+  }
+  function take(o) {
+    cellData.set(o.cells); cellTex.needsUpdate = true;
+    listData = o.list;
+    if (o.listH > listHeight) {
+      listHeight = Math.ceil(o.listH * 1.25);
       uniforms.uNkList.value?.dispose();
-      const t = new THREE.DataTexture(listData, LIST_W, listHeight, THREE.RGBAFormat, THREE.FloatType);
+      const t = new THREE.DataTexture(new Float32Array(LIST_W * listHeight * 4), LIST_W, listHeight, THREE.RGBAFormat, THREE.FloatType);
       t.minFilter = t.magFilter = THREE.NearestFilter;
       uniforms.uNkList.value = t;
     }
-    let e = 0, fullest = 0;
-    for (let k = 0; k < buckets.length; k++) {
-      const b = buckets[k];
-      cellData[k * 4] = e;
-      if (!b) { cellData[k * 4 + 1] = 0; continue; }
-      b.sort((p, q) => q.score - p.score);
-      const n = Math.min(PER_CELL, b.length);
-      fullest = Math.max(fullest, b.length);
-      cellData[k * 4 + 1] = n;
-      for (let i = 0; i < n; i++, e++) {
-        const l = b[i].l, o = e * 8;
-        listData[o] = l.x; listData[o + 1] = l.y; listData[o + 2] = l.z; listData[o + 3] = l.radius;
-        listData[o + 4] = l.color.r * l.power; listData[o + 5] = l.color.g * l.power; listData[o + 6] = l.color.b * l.power;
-      }
-    }
-    cellTex.needsUpdate = true;
-    uniforms.uNkList.value.needsUpdate = true;
-    // bounce: two blur passes, then to half float
-    const tmp = new Float32Array(amb.length);
-    for (let pass = 0; pass < 2; pass++) {
-      for (let j = 0; j < h; j++) {
-        for (let i = 0; i < w; i++) {
-          for (let c = 0; c < 3; c++) {
-            let s = 0, n = 0;
-            for (let dj = -1; dj <= 1; dj++) {
-              for (let di = -1; di <= 1; di++) {
-                const ii = i + di, jj = j + dj;
-                if (ii < 0 || jj < 0 || ii >= w || jj >= h) continue;
-                s += amb[(jj * w + ii) * 3 + c]; n++;
-              }
-            }
-            tmp[(j * w + i) * 3 + c] = s / n;
-          }
-        }
-      }
-      amb.set(tmp);
-    }
-    for (let k = 0; k < w * h; k++) {
+    const t = uniforms.uNkList.value; t.image.data.set(o.list); t.needsUpdate = true;
+    for (let k = 0; k < GRID.w * GRID.h; k++) {
       // soft ceiling so a cluster of lamps does not wash a wall out
-      for (let c = 0; c < 3; c++) {
-        const v = amb[k * 3 + c] * 0.032;
-        ambData[k * 4 + c] = THREE.DataUtils.toHalfFloat(v / (1 + v * 0.9));
-      }
+      for (let c = 0; c < 3; c++) { const v = o.amb[k * 3 + c] * 0.032; ambData[k * 4 + c] = THREE.DataUtils.toHalfFloat(v / (1 + v * 0.9)); }
       ambData[k * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
     }
     ambTex.needsUpdate = true;
-    api.stats = { lights: lights.length, entries, fullest };
+    api.stats = o.stats;
   }
 
   // ---------------------------------------------------------------- sky and moon
@@ -547,6 +521,8 @@ export function createLighting({ renderer, scene }) {
   const dyn = [];
   const api = {
     uniforms, moon, hemi, dusk, GRID, stats: null,
+    /** baked light (light/baked.js): promises that say whether it came */
+    baked,
     /** Add a fixed light. pos in three space; intensity ~1 is a street lantern. Returns a handle. */
     add({ pos, color = '#ffc477', intensity = 1, radius = 14 }) {
       const l = {
@@ -627,7 +603,7 @@ export function createLighting({ renderer, scene }) {
         api.refreshShadows();
         listeners.forEach((fn) => { try { fn(); } catch (e) { console.warn('[lighting] listener failed', e); } });
       }
-      if (dirty) rebuild();
+      if (dirty && !busy) rebuild();
       for (const d of dyn) {
         uniforms.uNkDynPos.value[d.index].set(d.position.x, d.position.y, d.position.z, d.radius);
         uniforms.uNkDynCol.value[d.index].set(d.color.r, d.color.g, d.color.b).multiplyScalar(d.intensity * UNIT);
@@ -635,6 +611,5 @@ export function createLighting({ renderer, scene }) {
       void camera; void shadowsOn;
     },
   };
-  rebuild();
   return api;
 }
