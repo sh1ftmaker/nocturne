@@ -86,11 +86,14 @@ export function smaller(image, max) {
   return c;
 }
 
+/** three.js knows Safari by "Version/..": Chrome and the others on an iPhone are the same Safari and do not say it. */
+const MODERN = typeof createImageBitmap !== 'undefined' && Number(/(?:iPhone )?OS (\d+)_/.exec(navigator.userAgent)?.[1]) >= 17;
+
 export function capTextures(loader, max) {
   if (!PHONE) return loader;
   loader.register((parser) => {
     const was = parser.textureLoader;
-    if (was.isImageBitmapLoader) {
+    if (was.isImageBitmapLoader || MODERN) {
       parser.textureLoader = new SmallBitmaps(was.manager, max);
     } else {
       // Safari before 17: picture elements

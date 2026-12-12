@@ -110,6 +110,8 @@ async function boot() {
     bus.emit('park:ready', {});
     ctx.ui.captureMouse();
     ctx.ui.showHint();
+    // what does this device wait for? Only where the answer can go (tools/phone/serve.mjs)
+    if (params.has('bench') && window.__probe) import('./core/bench.js').then((m) => m.bench(ctx));
   }
 
   // ---------------------------------------------------------- loop
@@ -124,7 +126,9 @@ async function boot() {
     requestAnimationFrame(frame);
     tick(now);
   }
+  const probe = window.__probe; // frame times by part, only in the copy served by tools/phone/serve.mjs
   function tick(now) {
+    probe?.frame();
     const real = (now - last) / 1000;
     const dt = Math.min(0.05, Math.max(0, real));
     last = now;
@@ -142,8 +146,10 @@ async function boot() {
       camera.position.set(s0.x + a * 4, s0.y + 4.6 + Math.sin(elapsed * 0.11) * 0.5, s0.z + 6 - Math.cos(elapsed * 0.045) * 3);
       camera.lookAt(s0.x + a * 1.5, s0.y + 12, s0.z - 90);
     }
+    probe?.lap('player');
     ctx.interact.update(dt);
     ctx.lights.update(dt, camera, elapsed);
+    probe?.lap('lights');
     if (started && (zoneTimer -= dt) <= 0) { zoneTimer = 0.4; checkZone(); }
 
     for (const r of running) {
@@ -151,10 +157,14 @@ async function boot() {
       try { r.mod.update(dt, elapsed); } catch (e) {
         if (r.errors++ === 0 || r.errors > 30) console.error(`[main] module "${r.name}" update failed`, e);
       }
+      probe?.lap(r.name);
     }
     ctx.audio.update(dt, camera);
     ctx.world.vis.update(dt, camera, renderer);
+    probe?.lap('audio, sight');
     engine.render(dt);
+    probe?.lap('render');
+    probe?.done();
 
     if (fpsBox) {
       frames++;
