@@ -32,7 +32,11 @@ export default {
     const cam = ctxRef.camera.position;
     shade.begin();
     avatar ||= ctxRef.scene.getObjectByName('player_avatar');
-    if (avatar?.visible) shade.put(avatar.position.x, avatar.position.y + LIFT, avatar.position.z, 1.78, 0.33, 1, avatar, { root: avatar, body: ctxRef.player.body?.mesh });
+    if (avatar?.visible) {
+      // (carried, or on a ride: the shadow lies on the ground below, and from higher up there is none)
+      const p = avatar.position, g = ctxRef.world.ground(p.x, p.z, p.y + 0.6), y = g < p.y ? g : p.y;
+      if (p.y - y < 3) shade.put(p.x, y + LIFT, p.z, 1.78, 0.33, 1, avatar, { root: avatar, body: ctxRef.player.body?.mesh, own: true });
+    }
     for (const m of ctxRef.mascots?.list?.() || []) {
       const { root, body } = m.actor || {};
       if (!root || root.visible === false) continue;
