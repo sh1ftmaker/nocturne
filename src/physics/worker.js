@@ -204,13 +204,14 @@ async function controlStep() {
 // walks into and what walks into it is settled by the solver, the glide's speed included (character.js carry).
 // One thing is added for pairs that touch: the guest shoulders through. Of what a contact takes from the guest's
 // speed towards the other one, only a share (HERO.keep, per kind of the other) is kept, the rest given back,
-// while the guest is on its feet. And a run-in bowls them over (TRIP).
-const HERO = { keep: { guest: 0.55, mascot: 1 }, reach: { guest: 0.78, mascot: 0.95 }, min: 0.03 };
+// while the guest is on its feet. And a run-in bowls them over (TRIP). A mascot is stout: she keeps only a share
+// (HERO.stout) of what the guest running into her does to her, and the guest gets all of it.
+const HERO = { keep: { guest: 0.2, mascot: 1 }, stout: 0.5, reach: { guest: 0.78, mascot: 0.95 }, min: 0.03 };
 // The trained controllers catch their balance with a step back from almost any shove, so somebody run into gets
 // their feet taken as well: the torso on along the hit, the feet the other way. from, full: m/s of closing speed
 // where it starts and where it is all there. limp: control steps somebody bowled over goes limp for, and the
 // chance a mascot does too
-const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.25, from: 3.8, full: 6, limp: 12, mascotLimp: 0.35 };
+const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.3, from: 3, full: 5, limp: 22, mascotLimp: 0.12 };
 const HERO_LINKS = ['pelvis', 'torso', 'head'];
 const nearList = [];
 function nearHeroes() {
@@ -224,8 +225,14 @@ function nearHeroes() {
       const q = o.links[0].getGlobalPose().get_p();
       const dx = q.get_x() - x, dy = q.get_y() - y, d = Math.hypot(dx, dy) || 1e-3;
       if (d > (HERO.reach[o.kind] || 0.66) + 0.15 || Math.abs(q.get_z() - z) > 1.2) continue;
-      if (!c.heroLinks) c.heroLinks = HERO_LINKS.map((name) => c.linkByName[name]).filter(Boolean);
-      nearList.push({ c, o, d, ux: dx / d, uy: dy / d, v: new Float64Array(c.heroLinks.length * 2) });
+      // who holds their ground (who), against whom (from), and how much of it they keep
+      const pair = { c, o, d, ux: dx / d, uy: dy / d };
+      const stout = o.kind === 'mascot';
+      pair.who = stout ? o : c; pair.sign = stout ? -1 : 1;
+      pair.keep = stout ? HERO.stout : HERO.keep[o.kind] ?? 1;
+      if (!pair.who.heavy) pair.who.heavy = HERO_LINKS.map((name) => pair.who.linkByName[name]).filter(Boolean);
+      pair.v = new Float64Array(pair.who.heavy.length * 2);
+      nearList.push(pair);
     }
   }
   return nearList;
@@ -246,7 +253,7 @@ function bump({ c, o, d, ux, uy }) {
 }
 function heroBefore(list) {
   for (const n of list) {
-    const links = n.c.heroLinks;
+    const links = n.who.heavy;
     for (let i = 0; i < links.length; i++) {
       const v = links[i].getLinearVelocity();
       n.v[2 * i] = v.get_x(); n.v[2 * i + 1] = v.get_y();
@@ -256,16 +263,16 @@ function heroBefore(list) {
 function heroAfter(list) {
   const E = world.E;
   for (const n of list) {
-    if (n.c.down || n.c.fallen) continue;
-    const back = 1 - (HERO.keep[n.o.kind] ?? 1);
-    const links = n.c.heroLinks;
+    if (n.who.down || n.who.fallen) continue;
+    const back = 1 - n.keep, ux = n.ux * n.sign, uy = n.uy * n.sign;
+    const links = n.who.heavy;
     for (let i = 0; i < links.length; i++) {
       const v = links[i].getLinearVelocity();
-      const lost = (n.v[2 * i] - v.get_x()) * n.ux + (n.v[2 * i + 1] - v.get_y()) * n.uy;
+      const lost = (n.v[2 * i] - v.get_x()) * ux + (n.v[2 * i + 1] - v.get_y()) * uy;
       if (lost < HERO.min) continue;
       const j = links[i].getMass() * lost * back;
       const f = world.tmp.v2;
-      f.set_x(n.ux * j); f.set_y(n.uy * j); f.set_z(0);
+      f.set_x(ux * j); f.set_y(uy * j); f.set_z(0);
       links[i].addForce(f, E.F_IMPULSE, true);
     }
   }
