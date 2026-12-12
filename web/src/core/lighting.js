@@ -197,6 +197,9 @@ const BODY = /* glsl */`
     // ... whatever their colour: a tar roof has no albedo to light, so part of the fill is haze lying on it
     float nkOpen = 1.0 - nkOc * 0.25 * step( 0.001, uNkTone.w );
     reflectedLight.indirectDiffuse += ( nkTopFill * 0.12 + nkLHaze * nkUp * uNkParams.z ) * nkOpen;
+    // night floor: no face may fall to pure black. A small radiance in the colour of the place, laid on whatever the
+    // albedo (a near-black wall has none to light), a little less on faces that look down and under roofs
+    reflectedLight.indirectDiffuse += ( vec3( 0.026, 0.019, 0.046 ) + max( nkLand.rgb, vec3( 0.0 ) ) * 0.12 ) * ( 0.7 + 0.3 * nkUp ) * ( 1.0 - nkOc * 0.4 * step( 0.001, uNkTone.w ) ) * uNkParams.z;
     irradiance *= 1.0 - nkOc * 0.25 * uNkTone.w;
     #ifdef NK_ROCK
     {
