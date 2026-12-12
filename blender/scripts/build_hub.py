@@ -297,7 +297,7 @@ def ground_details():
     for rc in P["plaza_rings"]:
         r0, r1 = rc - P["ring_w"] / 2, rc + P["ring_w"] / 2
         nk.disc_on(0, 0, r1, P["band"], lift=0.035, inner=r0, seg=64, rings=1)
-        nk.disc_on(0, 0, r0 + 0.06, BRASS, lift=0.04, inner=r0 - 0.06, seg=64, rings=1)
+        nk.disc_on(0, 0, r0 + 0.06, BRASS, lift=0.052, inner=r0 - 0.06, seg=64, rings=1)
     nk.disc_on(0, 0, pr + 0.5, TRIM, lift=0.035, inner=pr, seg=64, rings=1)
     for k in range(16):
         a = k / 16 * TAU
@@ -305,7 +305,7 @@ def ground_details():
         w = 0.5
         rr = pr - 1.1
         pts = [(c * rr - s * w, s * rr + c * w), (c * rr + s * w, s * rr - c * w), (c * (pr - 0.2), s * (pr - 0.2))]
-        nk.add([(x, y, PLAZA + 0.045) for x, y in pts], [[0, 1, 2]], BRASS if k % 2 else TRIM)
+        nk.add([(x, y, PLAZA + 0.068 + 0.016 * (k % 2)) for x, y in pts], [[0, 1, 2]], BRASS if k % 2 else TRIM)
     # Lantern Row: marble kerbs, a brass seam down the middle
     for sx in (-1, 1):
         nk.road_on([(sx * (RX - 0.7), GATE_IN + 3), (sx * (RX - 0.7), ROW_TOP - 0.5)], 0.3, TRIM, lift=0.05)
@@ -321,17 +321,17 @@ def ground_details():
     for yb in P["arrival_bands"]:
         nk.pave([(-xw, yb - 0.45), (xw, yb - 0.45), (xw, yb + 0.45), (-xw, yb + 0.45)], P["band"], lift=0.035)
         for d in (-0.5, 0.5):
-            nk.road_on([(-xw, yb + d), (xw, yb + d)], 0.08, BRASS, lift=0.042)
+            nk.road_on([(-xw, yb + d), (xw, yb + d)], 0.08, BRASS, lift=0.052)
     yc = sum(P["arrival_bands"]) / 2
-    nk.disc_on(0, yc, 2.5, BRASS, lift=0.045, inner=2.25, seg=48, rings=1)
-    nk.disc_on(0, yc, 2.0, TRIM, lift=0.045, inner=1.8, seg=48, rings=1)
+    nk.disc_on(0, yc, 2.5, BRASS, lift=0.052, inner=2.25, seg=48, rings=1)
+    nk.disc_on(0, yc, 2.0, TRIM, lift=0.052, inner=1.8, seg=48, rings=1)
     for k in range(8):
         a = k / 8 * TAU + PI / 8
         c, s = math.cos(a), math.sin(a)
         rr = 2.2 if k % 2 == 0 else 1.6
         w = 0.32
         pts = [(-s * w, yc + c * w), (s * w, yc - c * w), (c * rr, yc + s * rr)]
-        nk.add([(x, y, ARRIVAL + 0.05) for x, y in pts], [[0, 1, 2]], "gold" if k % 2 == 0 else TRIM)
+        nk.add([(x, y, ARRIVAL + 0.068 + 0.016 * (k % 2)) for x, y in pts], [[0, 1, 2]], "gold" if k % 2 == 0 else TRIM)
 
 
 # ================================================================ 2. HOUSES
@@ -372,7 +372,14 @@ def overlaps(c, skip=()):
 def lt_house(name, x, y, yaw, scale=1.0):
     w, d, _ = nk.lt_size(name, scale)
     footprint(name, x, y, yaw, w, d)
-    return nk.lt(name, x, y, yaw, scale, plinth=P["plinth"])
+    # nk.lt's plinth tops out exactly at the floor, which is the highest ground under the footprint: on that side it is
+    # coplanar with the paving (z-fight, A1). Same box, 1.5 cm taller, made here.
+    M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(yaw, 4, "Z")
+    gs = [nk.ground(c.x, c.y) for c in [M @ Vector((sx * w / 2, sy * d / 2, 0)) for sx in (-1, 1) for sy in (-1, 1)] + [Vector((x, y, 0))]]
+    floor = nk.lt(name, x, y, yaw, scale, plinth=None)
+    if floor - min(gs) > 0.04:
+        nk.box((w + 0.2, d + 0.2, floor - min(gs) + 0.515), (x, y, min(gs) - 0.5), P["plinth"], yaw=yaw)
+    return floor
 
 
 OWN = []    # deferred: our own houses are built after the decks and stairs exist (they stand on them)
@@ -492,18 +499,18 @@ def canal():
         hp.wall_lamp(x + 1.6, QUAY_S + 0.05, QUAY + 2.6, NORTH, 0.8)
     # quay face and kerb (returning at the basins), the north ledge's face and kerb (broken by the fall pools)
     nk._wall_seg((-BASIN_X, QUAY_EDGE, 0), (BASIN_X, QUAY_EDGE, 0), 0.3, BED, BED, QUAY - 0.02, QUAY - 0.02, "brick")
-    nk.box((2 * BASIN_X, 0.5, 0.18), (0, QUAY_EDGE - 0.1, QUAY - 0.16), TRIM)
+    nk.box((2 * BASIN_X, 0.54, 0.18), (0, QUAY_EDGE - 0.1, QUAY - 0.16), TRIM)
     for sx in (-1, 1):
         X = sx * BASIN_X
         nk._wall_seg((X, QUAY_S, 0), (X, QUAY_EDGE, 0), 0.3, BED, BED, QUAY - 0.02, QUAY - 0.02, "brick")
-        nk.box((0.5, QUAY_EDGE - QUAY_S, 0.18), (X - sx * 0.1, (QUAY_S + QUAY_EDGE) / 2, QUAY - 0.16), TRIM)
+        nk.box((0.54, QUAY_EDGE - QUAY_S, 0.18), (X - sx * 0.1, (QUAY_S + QUAY_EDGE) / 2, QUAY - 0.16), TRIM)
         hp.railing([(X - sx * 0.25, QUAY_S + 0.1, QUAY), (X - sx * 0.25, QUAY_EDGE - 0.1, QUAY)], 1.0)
         nk.prop("lamp", (X - sx * 0.9, QUAY_EDGE - 0.5, QUAY), 0.0, 1.0)
     cuts = sorted([-FALL_X - P["niche_w"] / 2 - 0.3, -FALL_X + P["niche_w"] / 2 + 0.3,
                    FALL_X - P["niche_w"] / 2 - 0.3, FALL_X + P["niche_w"] / 2 + 0.3])
     for a, b in ((x0, cuts[0]), (cuts[1], cuts[2]), (cuts[3], x1)):
         nk._wall_seg((a, LEDGE_S, 0), (b, LEDGE_S, 0), 0.3, BED, BED, QUAY - 0.02, QUAY - 0.02, "brick")
-        nk.box((b - a, 0.5, 0.18), ((a + b) / 2, LEDGE_S + 0.1, QUAY - 0.16), TRIM)
+        nk.box((b - a, 0.54, 0.18), ((a + b) / 2, LEDGE_S + 0.1, QUAY - 0.16), TRIM)
     for x in range(-int(BASIN_X) + 2, int(BASIN_X) - 1, 4):            # mooring rings
         nk.torus(0.16, 0.03, (x + 0.5, QUAY_EDGE + 0.06, QUAY - 0.3), "gold", seg=10, sides=4, rot=(PI / 2, 0, 0))
     # the north wall: a lower arcade of recessed lit arches on the ledge, string course, the bank's balustrade; one bay
@@ -561,7 +568,7 @@ def stairwells():
     for sx in (-1, 1):
         x = sx * WX
         # the flight overruns the hole by a cell at each end so the walker never meets an edge with no floor
-        nk.stairs((x, QUAY_S + 0.7, QUAY), (x, WELL_HEAD - 0.7, PLAZA), 2 * WW, P["paving"], side=WALL)
+        hp.stairs((x, QUAY_S + 0.7, QUAY), (x, WELL_HEAD - 0.7, PLAZA), 2 * WW, P["paving"], side=WALL)
         for dx in (-WW - 0.16, WW + 0.16):
             nk._wall_seg((x + dx, WELL_HEAD, 0), (x + dx, QUAY_S, 0), 0.32, QUAY - 0.5, QUAY - 0.5, PLAZA, PLAZA, WALL)
             hp.railing([(x + dx, WELL_HEAD, PLAZA), (x + dx, QUAY_S - 0.2, PLAZA)], 1.0)
@@ -638,10 +645,10 @@ def grand_stair():
     hw = SW + 0.45
     nk.deck([(-hw, BRIDGE_END - 0.2), (hw, BRIDGE_END - 0.2), (hw, F1_FOOT + 0.05), (-hw, F1_FOOT + 0.05)], zl, P["paving"],
             to_ground=True, side=WALL)
-    nk.stairs((0, F1_FOOT, zl), (0, F1_HEAD, Z_MID), P["stair_w"], P["paving"], rise=(Z_MID - zl) / N1, side=WALL)
+    hp.stairs((0, F1_FOOT, zl), (0, F1_HEAD, Z_MID), P["stair_w"], P["paving"], rise=(Z_MID - zl) / N1, side=WALL)
     nk.deck([(-hw, F1_HEAD - 0.05), (hw, F1_HEAD - 0.05), (hw, F2_FOOT + 0.05), (-hw, F2_FOOT + 0.05)], Z_MID, P["paving"],
             to_ground=True, side=WALL)
-    nk.stairs((0, F2_FOOT, Z_MID), (0, STAIR_HEAD, BANK), P["stair_w"], P["paving"], rise=(BANK - Z_MID) / N2, side=WALL)
+    hp.stairs((0, F2_FOOT, Z_MID), (0, STAIR_HEAD, BANK), P["stair_w"], P["paving"], rise=(BANK - Z_MID) / N2, side=WALL)
     for sx in (-1, 1):
         x = sx * (SW + 0.2)
         # outside the bank: the stair stands free over the water: stepped balustrade on a solid cheek
@@ -649,7 +656,7 @@ def grand_stair():
         hp.railing(pts[:3], 1.05)
         nk._wall_seg((x, BRIDGE_END - 0.2, 0), (x, P["cut_n"], 0), 0.4, BED, BED, zl, lerp(zl, Z_MID, (P["cut_n"] - F1_FOOT) / (F1_HEAD - F1_FOOT)), WALL)
         # inside the bank: retaining walls up to +8 with the bank's balustrade on top
-        nk._wall_seg((x + sx * 0.05, P["cut_n"], 0), (x + sx * 0.05, STAIR_HEAD, 0), 0.5, zl, zl, BANK, BANK, WALL)
+        nk._wall_seg((x + sx * 0.05, P["cut_n"], 0), (x + sx * 0.05, STAIR_HEAD, 0), 0.5, zl, zl, BANK + 0.04, BANK + 0.04, WALL)   # coping 4 cm over the bank, not in its plane
         hp.railing([(x, F1_HEAD, Z_MID), (x, F2_FOOT, Z_MID)], 1.0)
         nk.collider_box(x, (P["cut_n"] + STAIR_HEAD) / 2, 0.5, STAIR_HEAD - P["cut_n"], z0=zl - 1, z1=Z_MID + 1.0)
         nk.collider_box(x, (F2_FOOT + STAIR_HEAD) / 2, 0.5, STAIR_HEAD - F2_FOOT, z0=Z_MID - 0.5, z1=BANK + 0.2)
@@ -661,6 +668,17 @@ def grand_stair():
         L.stair_lights((x - sx * 0.3, F1_FOOT, zl), (x - sx * 0.3, F1_HEAD, Z_MID), spacing=2.8, height=1.2)
         L.stair_lights((x - sx * 0.3, F2_FOOT, Z_MID), (x - sx * 0.3, STAIR_HEAD, BANK), spacing=2.8, height=1.2)
     nk.light((0, (F1_HEAD + F2_FOOT) / 2, Z_MID + 2.8), P["warm"], 0.9, 12)
+
+
+def terrace_walls(x0, x1, y0, y1, z):
+    """nk.terrace is a solid block drawn down to the ground, but the ground under it is still a walk surface: guests
+    walked into the block through its faces. A thin collider inside each face, from the ground up to 0.4 m under
+    the top: it stops bodies below the top (world.js: blocked while feet + 0.35 <= z1) and lets the ones on the top, and
+    those arriving up a flight at the top step, pass."""
+    t = 0.3
+    for cx, cy, sx, sy in (((x0 + x1) / 2, y0 + t / 2, x1 - x0, t), ((x0 + x1) / 2, y1 - t / 2, x1 - x0, t),
+                           (x0 + t / 2, (y0 + y1) / 2, t, y1 - y0), (x1 - t / 2, (y0 + y1) / 2, t, y1 - y0)):
+        nk.collider_box(cx, cy, sx, sy, 0.0, z1=z - 0.4)
 
 
 def bank():
@@ -677,7 +695,8 @@ def bank():
         run = n * 0.34
         xi = xo - 12.6
         nk.terrace(min(sx * xi, sx * xo), max(sx * xi, sx * xo), ty0, ty1, z, P["paving"], side=WALL)
-        nk.stairs((sx * (xi - run), ym, BANK), (sx * xi, ym, z), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
+        terrace_walls(min(sx * xi, sx * xo), max(sx * xi, sx * xo), ty0, ty1, z)
+        hp.stairs((sx * (xi - run), ym, BANK), (sx * xi, ym, z), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
         hp.railing([(sx * xi, ty0, z), (sx * xo, ty0, z)], 1.05)
         hp.railing([(sx * xi, ty0, z), (sx * xi, ym - 1.7, z)], 1.05)
         hp.railing([(sx * xi, ym + 1.7, z), (sx * xi, ty1, z)], 1.05)
@@ -720,7 +739,18 @@ def rim():
     and the gilded gatehouse in the south wall. Runs are derived from park.ZONES and park.PORTALS."""
     H = P["rim_h"]
     xi, xo, ys, yn, yk = INNER_X - RIM, OUTER_X - RIM, SOUTH_Y + RIM, NORTH_Y - RIM, NECK_Y - RIM
-    gap = lambda p: p["width"] / 2 + P["portal_pier"]
+    # the five land gates on our borders (asset_gate, two-faced, our style on our side), the neighbour's name on ours.
+    # Built first: the rim wall ends at the centre of each gate's flank tower (inside it), not in the gate's own
+    # wall body, whose faces would lie in the same planes as the rim's (z-fight on every gate flank).
+    names = {"revue_gate": "The Velvet Revue", "lagoon_gate": "Siren's Lagoon", "hexwood_gate": "Hexwood Carnival",
+             "circuit_gate": "Velvet Circuit", "court_gate": "The Gilded Court"}
+    for pid, name in names.items():
+        GATES[pid] = hp.land_gate(pid, "hub", name, stone=P["gate_stone"], stone_b=None, **P["land_gate"])   # our stone on our face only
+    def tower_gap(pid):
+        g = GATES[pid]
+        half = max(max(abs(q[0] - PORT[pid]["x"]), abs(q[1] - PORT[pid]["y"])) for q in g["footprint"])   # outer edge of the flank
+        return half - g["params"]["flank_r"]
+    gap = lambda p: tower_gap(next(k for k, v in PORT.items() if v is p))
     rv, hx, ct = PORT["revue_gate"], PORT["hexwood_gate"], COURT
     cut_lo, cut_hi = P["cut_s"] - 0.4, BANK_S + 0.4                  # the canal's end blocks close the wall here
     runs = [[(-xi, ys), (-xi, rv["y"] - gap(rv))],
@@ -785,11 +815,6 @@ def rim():
             x = sx * (gate_x + 2.0 + 5.0 * k)
             hp.vine((x, ys + 0.5, H - 0.2), NORTH, 1.7)
             hp.vine((x + sx * 2.2, ys - 0.5, H - 0.2), SOUTH, 1.7)
-    # the five land gates on our borders (asset_gate, two-faced, our style on our side), the neighbour's name on ours
-    names = {"revue_gate": "The Velvet Revue", "lagoon_gate": "Siren's Lagoon", "hexwood_gate": "Hexwood Carnival",
-             "circuit_gate": "Velvet Circuit", "court_gate": "The Gilded Court"}
-    for pid, name in names.items():
-        GATES[pid] = hp.land_gate(pid, "hub", name, stone=P["gate_stone"], stone_b=None, **P["land_gate"])   # our stone on our face only
 
 
 GATE, GATES = {}, {}
@@ -804,10 +829,12 @@ def gardens_terraces():
         y_lo0, y_split, y_hi1 = ROW_Y0, (ROW_Y0 + CK0 - 7.5) / 2, CK0 - 7.5
         nk.terrace(x0, x1, y_lo0, y_split, lv[0], P["street"], side=WALL)
         nk.terrace(x0, x1, y_split, y_hi1, lv[1], P["street"], side=WALL)
+        terrace_walls(x0, x1, y_lo0, y_split, lv[0])
+        terrace_walls(x0, x1, y_split, y_hi1, lv[1])
         # the flight between the levels, against the rim
         xs = sx * (xo - 2.2)
         n = int(round((lv[1] - lv[0]) / 0.17))
-        nk.stairs((xs, y_split - n * 0.36, lv[0]), (xs, y_split, lv[1]), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
+        hp.stairs((xs, y_split - n * 0.36, lv[0]), (xs, y_split, lv[1]), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
         hp.railing([(x0 if sx > 0 else x1, y_split, lv[1]), (xs - sx * 1.7, y_split, lv[1])], 1.0)
         # the alley stair from the Row up to whichever level the alley meets
         ya0, ya1 = alleys[0]
@@ -816,14 +843,16 @@ def gardens_terraces():
         g = nk.ground(sx * (RX + 0.3), ya)
         n = int(round((lvl - g) / 0.17))
         xa = sx * (RX + 0.3 + n * 0.36)
-        nk.stairs((sx * (RX + 0.3), ya, g), (xa, ya, lvl), ya1 - ya0 - 0.2, P["paving"], side=WALL)
+        hp.stairs((sx * (RX + 0.3), ya, g), (xa, ya, lvl), ya1 - ya0 - 0.2, P["paving"], side=WALL)
         nk.deck([(min(xa, sx * xi), ya0 + 0.1), (max(xa, sx * xi), ya0 + 0.1), (max(xa, sx * xi), ya1 - 0.1),
                  (min(xa, sx * xi), ya1 - 0.1)], lvl, P["paving"], to_ground=True, side=WALL)
+        # the ground under that block is still a walk surface (like the terraces'): close its faces to bodies below the top
+        terrace_walls(min(xa, sx * xi), max(xa, sx * xi), ya0 + 0.1, ya1 - 0.1, lvl)
         GARDEN[name] = dict(lv=lv, x0=x0, x1=x1, y0=y_lo0, ys=y_split, y1=y_hi1, ya=ya, xa=xa, xs=xs, lvl=lvl, g=g)
         # the stair from the arrival court
         n = int(round(lv[0] / 0.17))
         xc = sx * (xi + 3.0)
-        nk.stairs((xc, ROW_Y0 - n * 0.36, ARRIVAL), (xc, ROW_Y0, lv[0]), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
+        hp.stairs((xc, ROW_Y0 - n * 0.36, ARRIVAL), (xc, ROW_Y0, lv[0]), 3.0, P["paving"], side=WALL, cheek=WALL, cheek_h=0.9)
         GARDEN[name]["xc"] = xc
         GARDEN[name]["yc"] = ROW_Y0 - n * 0.36
         # the flight's inner cheek frames the spawn view: two lanterns on it
