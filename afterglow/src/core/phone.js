@@ -19,6 +19,7 @@ import { ImageBitmapLoader } from 'three';
 import { isTouch } from './touch.js';
 import { picture, startPictures, streamed } from './pictures.js';
 import { hasCopy } from '../people/farbody.js';
+import { each, inSlices } from './slices.js';
 
 export const PHONE = isTouch(); // as the page opened: a laptop's touch screen used later changes nothing here
 
@@ -106,7 +107,7 @@ export const phoneFile = (url) => (PHONE ? url.replace('assets/vrm/', 'assets/vr
 // ------------------------------------------------------------------ once the park is open
 
 /** Lets go of the decoded pictures (ImageBitmaps) that the graphics card has its own copy of. */
-function freePictures({ scene, renderer }, waiting) {
+function* freePictures({ scene, renderer }, waiting) {
   const bySource = new Map();
   const seen = new Set();
   const note = (t) => {
@@ -117,12 +118,14 @@ function freePictures({ scene, renderer }, waiting) {
     bySource.get(t.source).push(t);
   };
   const mats = new Set();
-  scene.traverse((o) => { for (const m of [].concat(o.material || [])) mats.add(m); });
+  yield* each(scene, null, (o) => { for (const m of [].concat(o.material || [])) mats.add(m); });
   for (const m of mats) {
+    yield;
     for (const k in m) note(m[k]);
     for (const u of Object.values(m.uniforms || {})) note(u?.value);
   }
-  for (const [source, textures] of bySource) {
+  yield;
+  for (const [source, textures] of bySource) { // (in one go: what is closed must be what was just looked at)
     const there = textures.every((t) => { const p = renderer.properties.get(t); return p.__webglTexture && p.__version === t.version; });
     if (!there) { waiting.delete(source); continue; }
     if (!waiting.has(source)) { waiting.add(source); continue; } // seen twice: nobody is still changing it
@@ -177,26 +180,28 @@ function slimNormals(g) {
 }
 
 /** Lets go of the vertex arrays of everything the card has taken. Returns the bytes freed. */
-function freeVertices({ scene }, ready) {
+function* freeVertices({ scene }) {
   if (!uploaded.size) return 0;
   let freed = 0;
   const geometries = new Set(), lands = new Set();
-  const walk = (o, still) => {
+  const visit = (o, still) => {
     if (o.name.startsWith('DYN__')) still = false;
     const g = o.geometry;
     if (g && still && o.isMesh && !o.isSkinnedMesh && !o.userData.nkWater && !KEEP.test(o.name) && !(o.material && KEEP.test([].concat(o.material)[0]?.name || ''))) { geometries.add(g); if (!o.isInstancedMesh) lands.add(g); }
     else if (g && o.isMesh && (o.isSkinnedMesh ? hasCopy(g) : /_farbody$/.test(o.name))) geometries.add(g);
-    for (const c of o.children) walk(c, still);
+    return still;
   };
-  for (const c of scene.children) walk(c, STATIC_ROOT.test(c.name));
+  for (const c of [...scene.children]) yield* each(c, STATIC_ROOT.test(c.name), visit);
   let slimmed = 0;
   for (const g of lands) {
     if (g.nkSlim) continue;
     g.nkSlim = true;
     slimNormals(g);
+    yield;
     if (++slimmed >= 40) break; // a few at a time
   }
   for (const g of geometries) {
+    yield;
     const list = [...Object.values(g.attributes)];
     if (g.index) list.push(g.index);
     if (!list.length || !list.every((a) => !a.array || uploaded.has(a))) continue;
@@ -219,11 +224,16 @@ export function keepInMemory(ctx) {
   startPictures(ctx);
   const waiting = new Set();
   let calm = 0;
-  const sweep = () => {
-    if (document.hidden) return;
-    freePictures(ctx, waiting);
+  let busy = false;
+  const sweep = async () => {
+    if (document.hidden || busy) return;
+    busy = true;
+    try { await work(); } finally { busy = false; }
+  };
+  const work = async () => {
+    await inSlices(freePictures(ctx, waiting));
     // once every module has read what it wants of the geometry (main.js sets ctx.modules last), and two sweeps on
-    if (ctx.modules && ++calm > 1 && new URLSearchParams(location.search).get('vertices') !== 'keep') ctx.vertexBytesFreed = (ctx.vertexBytesFreed || 0) + freeVertices(ctx);
+    if (ctx.modules && ++calm > 1 && new URLSearchParams(location.search).get('vertices') !== 'keep') ctx.vertexBytesFreed = (ctx.vertexBytesFreed || 0) + await inSlices(freeVertices(ctx));
   };
   setInterval(sweep, 4000);
 

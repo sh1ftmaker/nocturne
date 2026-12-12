@@ -2,7 +2,7 @@
 // a ride: the action is the one action (core/interact.js act() calls ctx.rides.action()), and stepping off is
 // on the pause sheet (ctx.rides.stepOff()).
 import * as THREE from 'three';
-import { clamp, safe, cameraQuat, modelQuat, stamp } from '../rides/kit.js';
+import { clamp, safe, cameraQuat, modelQuat, stamp, drawGlows } from '../rides/kit.js';
 import { createCoaster } from '../rides/coaster.js';
 import { createFerris } from '../rides/ferris.js';
 import { createBoat } from '../rides/boat.js';
@@ -288,6 +288,7 @@ export default {
   id: 'rides',
 
   async init(context) {
+    drawGlows(context.scene);
     ctx = context;
     try {
       const res = await fetch('data/park.json');
