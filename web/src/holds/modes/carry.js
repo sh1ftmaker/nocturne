@@ -1,6 +1,6 @@
 // Carry-off: she scoops the guest up and takes them across the park to her own corner (the DATE nook with
 // her id in the manifest), talking on the way. The guest can look around and wriggle. It ends when she sets
-// them down there.
+// them down there, or where they are if the guest shakes their head.
 import { yawTo } from '../../people/util.js';
 import { around } from '../embrace.js';
 
@@ -21,6 +21,7 @@ const GRIPS = {
 export default {
   kind: 'carry',
   warmth: 4,
+  lets: true,
   GRIPS,
   styles: {
     default: { grip: 'bridal', speed: 2.6, lift: 'armsUp' },
@@ -104,6 +105,6 @@ export default {
     h.tick = null;
     rig.rest();
     await h.wait(1.3);
-    h.result.at = 'nook';
+    if (!h.no) h.result.at = 'nook';
   },
 };

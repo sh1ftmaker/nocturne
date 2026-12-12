@@ -1,6 +1,6 @@
 // Drag: she takes the guest's wrist and tows them to her ride, a show or the quest board at her pace. The
 // guest's own legs do the walking (player.autopilot) and the guest's own camera stays, but steering is
-// ignored; pulling back only makes her pull harder. Ends when you are there, and if "there" is a ride, you
+// ignored; pulling back only makes her pull harder, a shake of the head makes her let go. Ends when you are there, and if "there" is a ride, you
 // are on it.
 import * as THREE from 'three';
 import { RIDE_OF } from '../director.js';
@@ -19,6 +19,7 @@ function target(ctx, id) {
 export default {
   kind: 'drag',
   warmth: 3,
+  lets: true,
   target,
   styles: {
     default: { speed: 3.0 },
@@ -34,7 +35,17 @@ export default {
     const goal = h.opts.to ? { pos: h.opts.to.clone(), ride: h.opts.ride } : target(ctx, m.id);
     // she comes and gets the wrist; the guest keeps their own camera
     const p = player.position;
-    const got = await h.until(() => ctx.mascots.walk(m, p, 3.6, h.dt, 1.25) || m.stuck > 1, 7);
+    const got = await h.until(() => h.no || ctx.mascots.walk(m, p, 3.6, h.dt, 1.25) || m.stuck > 1, 7);
+    const letGo = async () => {
+      h.tick = null;
+      player.autopilot = null;
+      rig.rest();
+      guest.arm('R', null);
+      guest.setPose(null, null, 0.4);
+      h.say('let_go');
+      await h.wait(1.2);
+    };
+    if (h.no) { await letGo(); return; }
     const far = () => Math.hypot(p.x - m.pos.x, p.z - m.pos.z);
     if (!got && far() > 4.5) { h.result.fled = true; return; }
     if (far() > 1.6 || Math.abs(m.pos.y - p.y) > 0.5) {
@@ -87,6 +98,7 @@ export default {
       const gap = Math.hypot(player.position.x - m.pos.x, player.position.z - m.pos.z);
       return style.speed * (1 - 0.55 * slow) * (gap > 3 ? 0.4 : 1);
     }, 0, stop);
+    if (h.no) { await letGo(); return; }
     h.say('drag_end');
     await h.wait(1.4);
     h.result.at = goal.ride || 'there';

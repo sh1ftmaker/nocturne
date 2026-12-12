@@ -202,6 +202,7 @@ const dance = {
 
 const evening = {
   kind: 'evening',
+  asks: true,
   warmth: 0,
   can: (ctx, id, opts) => !!(opts?.type || nextEvening(ctx, id)),
   async run(h) {

@@ -80,17 +80,19 @@ export function createGestures(ctx) {
       if (fresh && a.dir !== b.dir && a.amp > STROKE_MIN && b.amp > STROKE_MIN && a.time < STROKE_MAX_TIME && b.time < STROKE_MAX_TIME
         && even && a.cross + b.cross < (a.amp + b.amp) * 0.45) { emit('nod', 'mouse'); return; }
     }
-    // shake: the last three sideways strokes, alternating, quick, little vertical travel
+    // shake: the last three sideways strokes, alternating, quick, little vertical travel. In a hold it is the way out,
+    // and there is nothing to aim at, so a slower or sloppier one will do
+    const held = !!ctx.holds?.active;
     const s = sideways.done;
     if (s.length >= 3) {
       const [a, b, c] = s.slice(-3);
-      const fresh = t - c.end < 0.3 && c.end - a.end < 0.85;
+      const fresh = t - c.end < 0.3 && c.end - a.end < (held ? 1.3 : 0.85);
       const big = Math.min(a.amp, b.amp, c.amp) > STROKE_MIN * 1.2;
-      const quick = Math.max(a.time, b.time, c.time) < STROKE_MAX_TIME;
+      const quick = Math.max(a.time, b.time, c.time) < (held ? 0.5 : STROKE_MAX_TIME);
       // b undoes a, c undoes b: the view ends up near where it started or one stroke off, never far
       const net = Math.abs(a.dir * a.amp + b.dir * b.amp + c.dir * c.amp);
-      if (fresh && big && quick && a.dir !== b.dir && b.dir !== c.dir && net < b.amp * 1.1
-        && a.cross + b.cross + c.cross < (a.amp + b.amp + c.amp) * 0.4) emit('shake', 'mouse');
+      if (fresh && big && quick && a.dir !== b.dir && b.dir !== c.dir && (held || net < b.amp * 1.1)
+        && a.cross + b.cross + c.cross < (a.amp + b.amp + c.amp) * (held ? 0.7 : 0.4)) emit('shake', 'mouse');
     }
   }
 

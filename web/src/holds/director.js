@@ -2,6 +2,7 @@
 //   initiative  she has been talking to you for a while and wants more than talk
 //   reaction    you walked off mid-sentence, ignored her twice, looked at somebody else, stood on her stage,
 //               waved, offered a hand, reached out
+//   invitation  you nodded at her: a hug, a ride in her arms or a walk by the hand, whichever comes up
 //   place       you are by the bench in her corner, her ride, the way out of her land
 // Holds are the point of the game, so one comes along every minute or two while you are near mascots, but
 // never back to back and never during a ride, a game, a shop, a show you are watching or the photo mode.
@@ -41,6 +42,9 @@ const reaction = (why, id) => (vrmOf(id) ? vrmOf(id).react : { [why]: REACT[why]
 // with others of her crew at hand (holds/modes/crew.js) she asks them to join in, most of the time
 const TOGETHER = { hug: 'grouphug', carry: 'groupcarry' };
 const WITH_OTHERS = 0.8;
+// what a nod at her asks for: one of these, the first of each row that she has (her own way of doing it)
+const INVITED = [['hug'], ['carry'], ['hands', 'drag']];
+const REFUSED_FOR = 75; // seconds a shake in a hold keeps her hands off, unless the guest asks for them
 const memoryOf = (id) => vrmOf(id)?.crew || id; // a crew does not repeat itself either
 const EVERYONE = new Set([...MASCOT_IDS, ...VRM_IDS]);
 
@@ -55,6 +59,9 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   let still = 0;
   const used = new Map(); // id -> recent kinds
   const jealousAt = new Map();
+  const refused = new Map(); // id -> until when: the guest shook their head at her
+  const invitedTo = new Map(); // id -> the row of INVITED last time
+  const saidNo = (id) => (refused.get(memoryOf(id)) || 0) > clock;
   const byHerBench = (id) => { const n = ctx.together.nookOf(id); return !!n && flatDist(n.pos, player.position) < 6 && Math.abs(n.pos.y - player.position.y) < 1.5; };
 
   const blocked = () => !ctx.started || ctx.ui.isModalOpen() || !!ctx.rides?.active || gameOn || !!ctx.photo?.active
@@ -84,15 +91,47 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     return best;
   }
 
-  async function run(kind, id, opts = {}) {
-    if (holds.active || blocked() || !can(kind, id, opts)) return null;
+  async function run(kind, id, opts = {}, asked = false) {
+    if (holds.active || blocked() || !can(kind, id, opts) || (!asked && saidNo(id))) return null;
     talk.interrupt();
     remember(id, kind);
     const result = await holds.start(kind, id, opts);
     nextAt = clock + rand(70, 105);
     // back on your feet: she carries on talking if you are still there
-    if (result.ok && !ctx.rides?.active && near(id, 4.5) && !talk.active) talk.begin(id, 'resume');
+    if (result.ok && !result.no && !ctx.rides?.active && near(id, 4.5) && !talk.active) talk.begin(id, 'resume');
     return result;
+  }
+
+  /** Whom a nod is meant for: the one talking to the guest, or whoever they are facing, or who stands right by them. */
+  function nodded() {
+    if (talk.active) return talk.active;
+    let best = null, least = Infinity;
+    const p = player.position, f = player.forward();
+    for (const id of EVERYONE_HERE()) {
+      const m = ctx.mascots.get(id);
+      if (!near(id, 9) || m.state === 'held' || m.state === 'hold' || !m.root.visible) continue;
+      const d = flatDist(m.pos, p) || 0.01;
+      const off = Math.acos(Math.min(1, Math.max(-1, ((m.pos.x - p.x) * f.x + (m.pos.z - p.z) * f.z) / d)));
+      if (off > (d < 3 ? 0.9 : 0.35)) continue;
+      if (d + off * 4 < least) { least = d + off * 4; best = id; }
+    }
+    return best;
+  }
+  const EVERYONE_HERE = () => ctx.mascots.list().map((m) => m.id).filter((id) => EVERYONE.has(id));
+
+  /** What she makes of it: a hug, a carry or a hand, not the same as last time. */
+  function invitation(id) {
+    const has = repertoire(id).map(([kind]) => kind);
+    const rows = INVITED.map((row) => row.find((kind) => has.includes(kind) && can(kind, id))).map((kind, i) => ({ kind, i })).filter((x) => x.kind);
+    const fresh = rows.filter((x) => x.i !== invitedTo.get(memoryOf(id)));
+    const got = pick(fresh.length ? fresh : rows);
+    if (!got) return null;
+    invitedTo.set(memoryOf(id), got.i);
+    refused.delete(memoryOf(id));
+    const m = ctx.mascots.get(id);
+    if (m.crew) m.crew.welcome(); else m.declined = 0;
+    const all = TOGETHER[got.kind];
+    return all && can(all, id) && Math.random() < WITH_OTHERS ? all : got.kind;
   }
 
   /** A reaction: it happens as soon as it decently can, or not at all. */
@@ -100,6 +139,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     let kind = opts.kind || reaction(why, id);
     if (TOGETHER[kind] && can(TOGETHER[kind], id) && Math.random() < WITH_OTHERS) kind = TOGETHER[kind];
     if (!kind || !EVERYONE.has(id) || !can(kind, id, opts)) return false;
+    if (why === 'touch' || why === 'wave' || why === 'offer') refused.delete(memoryOf(id)); else if (saidNo(id)) return false;
     if (queued && queued.until > clock && queued.why !== 'touch') return false;
     // walking off on her is answered even right after a hold: that is the moment it matters
     queued = { kind, id, opts, why, until: clock + (why === 'walkedOff' ? 14 : 9) };
@@ -136,7 +176,25 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     // she would rather end on a hold than on a goodbye
     if (clock >= nextAt - 25 && holds.quiet > MIN_GAP) { const kind = initiative(id); if (kind) queued = { kind, id, opts: {}, why: 'closing', until: clock + 4 }; }
   });
+  bus.on('hold:end', ({ id, others = [], no }) => {
+    if (!no) return;
+    for (const who of [id, ...others]) {
+      refused.set(memoryOf(who), clock + REFUSED_FOR);
+      const m = ctx.mascots.get(who);
+      if (m) m.talkCooldown = 15; // and she does not start talking again at once either
+    }
+    queued = null;
+  });
   bus.on('guest:verb', ({ verb }) => {
+    if (verb === 'shake' && queued?.why === 'nod') queued = null; // changed their mind
+    if (verb === 'nod') {
+      // a yes to a question is talk/converse.js's, which asks invite() itself
+      if (holds.active || blocked() || (talk.active && gestures.waiting)) return;
+      const id = nodded();
+      const kind = id && invitation(id);
+      if (kind) queued = { kind, id, opts: {}, why: 'nod', at: clock + 0.55, until: clock + 6 }; // the nod is seen first
+      return;
+    }
     const id = talk.active || (gestures.gaze.seconds > 0.3 ? gestures.gaze.id : null) || company()?.id;
     if (!id || !near(id, 9) || !reaction(verb, id)) return;
     if (verb === 'touch' && !near(id, 2.6)) return;
@@ -153,6 +211,13 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   return {
     run,
     react,
+    /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (not every time). */
+    invite(id) {
+      if (holds.active || blocked() || holds.quiet < MIN_GAP) return null;
+      const kind = invitation(id);
+      if (kind) { remember(id, kind); nextAt = clock + rand(70, 105); }
+      return kind;
+    },
     get next() { return Math.max(0, nextAt - clock); },
     set next(seconds) { nextAt = clock + seconds; },
     update(dt) {
@@ -163,6 +228,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
       if (queued) {
         const q = queued;
         if (q.until < clock) queued = null;
+        else if (q.why === 'nod') { if (clock >= q.at) { queued = null; run(q.kind, q.id, q.opts, true); return; } }
         else if ((quiet > MIN_GAP || q.why === 'cue' || (q.why === 'walkedOff' && quiet > 4)) && near(q.id, 30) && !(gestures.waiting && q.why === 'closing') && !(q.why === 'cue' && caption.busy)) { queued = null; run(q.kind, q.id, q.opts); return; }
       }
       if ((check -= dt) > 0) return;

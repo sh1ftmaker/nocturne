@@ -12,6 +12,7 @@ import { BASE_FOV } from '../core/player.js';
 import { viewFor } from './views.js';
 
 class Cancelled extends Error {}
+class Refused extends Cancelled {} // the guest shook their head
 const OWNER = 'hold';
 const MOVE_KEYS = /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/;
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -65,9 +66,13 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     h.struggle.level = Math.min(1, h.struggle.level + 0.22);
   });
 
-  // A crew (people/crew.js) takes a clear no even while one of them has you: h.no, and the mode lets go as soon as
-  // it decently can. Nobody else does; their holds end on their own condition.
-  bus.on('guest:verb', ({ verb }) => { if (verb === 'shake' && h?.m.crew) h.no = h.result.no = true; });
+  // A shake of the head gets the guest out of any hold: h.no. The modes marked `lets` watch it themselves and put
+  // the guest down their own way; the rest are cut short and end in letGo(). Where she has asked something, or the
+  // hold is all questions (`asks`), a shake is the answer to that instead. (A crew takes any no as a no.)
+  bus.on('guest:verb', ({ verb }) => {
+    if (verb !== 'shake' || !h || h.no || (!h.m.crew && (gestures.waiting || h.mode.asks))) return;
+    h.no = h.result.no = true;
+  });
 
   function rigOf(m) {
     let rig = rigs.get(m.id);
@@ -97,7 +102,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     const rig = rigOf(m);
     const waits = new Set();
     const c = {
-      kind: mode.kind, id: m.id, m, rig, guest, opts, ctx,
+      mode, kind: mode.kind, id: m.id, m, rig, guest, opts, ctx,
       style: { ...(mode.styles?.default || {}), ...((!m.styles && mode.styles?.[m.id]) || {}), ...(m.styles?.[mode.kind] || {}), ...(opts.style || {}) },
       t: 0, alive: true, seized: false, result: {},
       struggle: { count: 0, total: 0, level: 0, back: 0 },
@@ -270,7 +275,8 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
           return false;
         }, timeout);
         m.moving = 0;
-        if (c.no || (!got && dist() > 4.5)) return false;
+        if (c.no) { c.say('let_go'); await c.wait(0.9); return false; }
+        if (!got && dist() > 4.5) return false;
         c.seize();
         // settle at arm's length, square on
         const yaw = yawTo(m.pos, p);
@@ -338,6 +344,46 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     lastKind = c.kind;
   }
 
+  /** The guest shook their head: hands off, the guest on their feet a step away from her, wherever the mode had got to. */
+  async function letGo(c) {
+    const { m, guest } = c;
+    c.phase = 'out';
+    c.tick = c.crowd = null;
+    for (const who of [m, ...c.others]) { rigOf(who).rest(); who.actor.play('idle'); }
+    for (const o of c.props) o.visible = false;
+    player.autopilot = null;
+    player.avatar.visible = true;
+    ctx.audio.duck?.(false);
+    c.squash(1, 1, 1);
+    c.vignette(0);
+    guest.arm('L', null);
+    guest.arm('R', null);
+    c.say('let_go');
+    if (c.seized) {
+      const y = world.ground(m.pos.x, m.pos.z, m.pos.y + 0.3);
+      // a place to stand, r metres from a point, the nearest there is to the way `yaw`
+      const room = (from, yaw, r) => {
+        for (const a of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+          const at = new THREE.Vector3(from.x + Math.sin(yaw + a) * r, y, from.z + Math.cos(yaw + a) * r);
+          at.y = world.ground(at.x, at.z, y + 0.3);
+          if (Math.abs(at.y - y) < 0.5 && !world.blocked(at, 0.3)) return at;
+        }
+        return null;
+      };
+      const was = m.pos.clone(), tilt = m.root.rotation.z;
+      const hers = (world.blocked(_v.copy(m.pos).setY(y), 0.25) && room(m.pos, m.yaw, 1)) || m.pos.clone().setY(y); // up off a bench
+      const hips = guest.point('hips', new THREE.Vector3());
+      const way = Math.hypot(hips.x - hers.x, hips.z - hers.z) > 0.25 ? yawTo(hers, hips) : m.yaw;
+      const spot = room(hers, way, 1.1) || hips;
+      guest.play('idle', { fade: 0.4 });
+      guest.setPose(null, null, 0.5);
+      c.stand(spot, yawTo(spot, hers), 0.6);
+      const y0 = m.yaw, turn = wrapAngle(yawTo(hers, spot) - y0);
+      await c.over(0.6, (k) => { m.pos.lerpVectors(was, hers, k); m.yaw = y0 + turn * k; m.root.rotation.z = tilt * (1 - k); });
+    }
+    await c.wait(1);
+  }
+
   async function start(kind, id, opts = {}) {
     const mode = modes.get(kind);
     const m = ctx.mascots.get(id);
@@ -347,10 +393,14 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     h = c;
     orbit.yaw = orbit.pitch = 0;
     c.camStart = null;
+    gestures.cancel(); // whatever she was waiting to hear, this is what happens instead
     bus.emit('hold:start', { kind, id });
     let cancelled = false;
     try {
-      await mode.run(c);
+      try { await mode.run(c); } catch (e) {
+        if (!(e instanceof Refused) || !c.alive) throw e;
+        await letGo(c);
+      }
     } catch (e) {
       cancelled = true;
       if (!(e instanceof Cancelled)) console.error(`[holds] ${kind} on ${id} failed`, e);
@@ -364,7 +414,7 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
     }
     const result = { ok: !cancelled && !c.result.fled, kind, id, others: c.others.map((o) => o.id), ...c.result };
     bus.emit('hold:end', result);
-    if (c.next && !cancelled) return start(c.next.kind, c.next.id || id, c.next.opts || {});
+    if (c.next && !cancelled && !c.no) return start(c.next.kind, c.next.id || id, c.next.opts || {});
     return result;
   }
 
@@ -497,6 +547,13 @@ export function createHolds(ctx, { lines, caption, gestures, heart }) {
       c.t += dt;
       c.struggle.level = Math.max(0, c.struggle.level - dt * 0.7);
       for (const who of [c.m, ...c.others]) who.moving = 0;
+      if (c.no && !c.mode.lets && !c.refused && c._waits.size) {
+        c.refused = true;
+        const waits = [...c._waits];
+        c._waits.clear();
+        for (const w of waits) w.reject(new Refused());
+        return; // letGo() has the next frame
+      }
       for (const w of [...c._waits]) {
         w.left -= dt;
         let hit = false;

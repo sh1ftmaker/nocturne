@@ -65,6 +65,9 @@ export function createCrew(ctx, env, def, join) {
       for (const m of members) if (m.state !== 'hold') m.giveRoom?.(rand(0, 0.9));
     },
 
+    /** The guest has asked for them after all. */
+    welcome() { declined = 0; },
+
     physical: (m) => physical.has(m),
     /** Only one of them talks to the guest at a time. */
     mayTalk: (m) => declined <= 0 && (!crew.full || round.includes(m)) && !members.some((o) => o !== m && (o.state === 'talk' || o.state === 'hold')),

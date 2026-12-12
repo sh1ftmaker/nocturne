@@ -100,6 +100,7 @@ const APART = 1.12;
 
 export const groupcarry = {
   kind: 'groupcarry',
+  lets: true,
   warmth: 5,
   can: (ctx, id) => helpers(ctx, id).length > 0,
   styles: { default: { speed: 2.8 } },
@@ -272,6 +273,7 @@ export const groupcarry = {
 const BESIDE = 0.74; // metres from the guest's middle to hers
 export const hands = {
   kind: 'hands',
+  lets: true,
   warmth: 3,
   can: (ctx, id) => !!ctx.mascots.get(id)?.crew,
   styles: { default: { speed: 1.55 } },

@@ -65,7 +65,8 @@ export function createFeel(ctx, m, def) {
   bus.on('hold:end', (e) => {
     if (!mine(e)) return;
     hold = null;
-    if (e.fled) react([['surprised', 0.7], ['sad', 1.8]]);
+    if (e.no) react([['surprised', 0.5], ['smile', 1.8]]);
+    else if (e.fled) react([['surprised', 0.7], ['sad', 1.8]]);
     else react([['tender', 1.4], [playful > 0.5 ? 'happy' : 'smile', 1.6]]);
     wasNear = true;
     stood = 0;

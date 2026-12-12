@@ -174,6 +174,12 @@ export function createTalk(ctx, { dialogue, lines, caption, gestures, heart, hol
       heart.warm(id, Math.max(0, c.affection || 0) * (answer === 'goon' ? 0.5 : 1) + (answer === 'closer' || answer === 'touch' ? 1 : 0));
     }
     if (c.action) await act(s, c.action);
+    else if (answer === 'yes') {
+      // a nod is an invitation too (holds/director.js): she takes it, and then goes on with what she was saying
+      const kind = ctx.together.director.invite(id);
+      const r = kind && await guard(s, holds.start(kind, id));
+      if (r?.no) throw new Gone('cut');
+    }
     if (!c.next || c.next === 'hello' || c.next === 'farewell' || !nodesOf(id)[c.next]) return 'done';
     return runNode(s, c.next, depth + 1);
   }
