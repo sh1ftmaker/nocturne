@@ -163,7 +163,10 @@ void main() {
   vec3 glow = lit / max(tau, 1e-4);
   // a fog bed is a few metres deep: seen from above it would vanish, so rays that dive through it count for more
   tau *= vC.w * len / ${steps}.0 * (1.0 + 3.0 * abs(rdw.y));
+  // thin fog stays as authored; a thick bank (the yard haze under the coaster) is compressed above 0.45 so that it never
+  // hides more than 0.62 of what is behind it
   float a = 1.0 - exp(-tau);
+  a = a < 0.45 ? a : 0.45 + 0.17 * (1.0 - exp(-(a - 0.45) / 0.17));
   // its own colour under the sky, plus whatever lamps stand in it
   vec3 col = vC.rgb * (uFogLight + glow * vD.w * 2.2) + glow * vD.w * 0.25;
   gl_FragColor = vec4(col * a, a);

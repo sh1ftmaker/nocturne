@@ -332,6 +332,7 @@ export class VrmActor {
       if (!o.isMesh || o.userData.fine) return;
       if (o.isSkinnedMesh) o.skeleton.update();
       const pos = o.geometry.attributes.position;
+      if (!pos?.array) return; // a phone has let go of this geometry's arrays (core/phone.js)
       const every = pack && pos.count > 8000 ? 4 : 1; // (a crew arrives while the guest is walking about: be quick)
       for (let i = 0; i < pos.count; i += every) {
         if (o.isSkinnedMesh) o.getVertexPosition(i, _v); else _v.fromBufferAttribute(pos, i);
