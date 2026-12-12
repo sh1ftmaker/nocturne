@@ -531,7 +531,8 @@ function adapt() {
     if (load > a.before * 0.93) { scale = Math.min(1, scale + 0.15); a.hold = a.vain; a.vain = Math.min(3600, a.vain * 4); a.before = 0; a.warm = 2; build(); return; }
     a.before = 0;
   }
-  const slow = gpu.ms ? gpu.ms > 14.5 : frame > 19.5;
+  // (the timer alone does not say it: a chip with time to spare clocks itself down and fills the frame all the same)
+  const slow = gpu.ms ? gpu.ms > 14.5 && frame > 17.8 : frame > 19.5;
   const fast = gpu.ms ? gpu.ms < 8.5 && frame < 17.5 : frame < 17.6;
   a.over = slow ? a.over + 1 : 0;
   a.under = fast ? a.under + 1 : 0;
@@ -576,6 +577,12 @@ export default {
       get quality() { return level; },
       get gpuMs() { return gpu.ms; },
       get scale() { return scale; },
+      /** Makes the shaders of everything in the scene without holding up the page; resolves when the card has them. */
+      warm() {
+        const { renderer, scene, camera } = ctx, was = renderer.getRenderTarget();
+        renderer.setRenderTarget(sceneRT); // (a program depends on what it draws into)
+        try { return renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(was); }
+      },
       set scale(v) { if (v !== scale) { scale = v; build(); } },
       set bare(v) { bare = !!v; }, // the scene alone, without what comes after it (core/bench.js)
       get size() { return [width, height]; },

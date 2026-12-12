@@ -3,10 +3,11 @@
 // Loaded by main.js as a module that updates before the mascots and the crowd; publishes ctx.physics.
 //
 // Mascots inside MASCOT_RANGE of the guest are in the trained controller's hands, balancing, whenever they are
-// on the ground: standing, walking, running, talking, gesturing, holding the guest, in view or not.
+// on the ground: standing, walking, running, talking, gesturing, in view or not. In a hold (a hug, a kidnap, hand in hand)
+// she has no body: her clips and the hold's rig have her to themselves, and the guest hangs from her hands (limpPlayer).
 // modules/mascots.js walk() hands the direction and speed to steer() instead of moving her, and her position
-// follows the pelvis, checked against world.walk so she cannot go through walls or off ledges. Where a hold moves
-// her along itself (holds/engine.js), her body keeps up with that instead (follow). Nobody goes faster than the
+// follows the pelvis, checked against world.walk so she cannot go through walls or off ledges. Where a show or photo mode
+// parks her ('held'), her body keeps to that place instead (follow). Nobody goes faster than the
 // controller's own legs carry them (MASCOT_MAX, PLAYER_MAX). A gesture plays over her upper body (retarget.js upperTo)
 // and her simulated arms are told to do the same (phys.arms), so the balance has to cope with them.
 // Rides, long shows and sitting have her on the clips.
@@ -47,7 +48,7 @@ const PLAYER_RADIUS = 0.4;     // as core/player.js
 const DOWN_MAX = 7;            // seconds the guest may lie about before being stood up (it would block the game)
 const STEP_MAX = 0.35;         // metres of ground change in one frame that no walker makes: hand back
 const SHOW_SHOT = 12;          // seconds: a gesture held longer than this is a show's
-const BUSY = new Set(['hold', 'held']);
+const BUSY = new Set(['held']);
 const RADIUS = 0.45;           // walker radius for world.walk (as modules/mascots.js)
 // crowd: per device, how many guests and how many bodies in all (mascots and the guest's own included)
 const CAPS = { desktop: [22, 32], low: [10, 32], touch: [10, 22], care: [4, 14] }; // (nine mascots and the guest take ten of the bodies)
@@ -247,6 +248,9 @@ function mascotFor(m) {
 // c.why: the last reason she was on her clips (console debugging)
 function mascotEligible(m, c, p) {
   if (c.never || !ctx.started) return !(c.why = 'never');
+  if (m.state === 'hold') return !(c.why = 'hold');
+  // just out of a hold: not while the guest is being set on their feet, nor from inside them
+  if (!c.on && (player?.held || flat(p.x, p.z, m.pos.x, m.pos.z) < 0.8)) return !(c.why = 'beside the guest');
   if (m.crew && !m.crew.physical(m)) return !(c.why = 'crew'); // only so many of a crew at once (people/crew.js)
   const range = c.on ? MASCOT_KEEP : MASCOT_RANGE;
   if (flat(p.x, p.z, m.pos.x, m.pos.z) > range || Math.abs(p.y - m.pos.y) > 8) return !(c.why = 'far');
@@ -262,6 +266,12 @@ function stopMascot(m, c) {
   c.on = false;
   c.pending = false;
   c.ok = 0;
+  if (m.state === 'hold') { // the hold has her from this frame on, where and as it likes: nothing of the body stays about
+    c.rig?.fadeTo(0, 0.15);
+    c.wantYaw = null;
+    drop(c);
+    return;
+  }
   c.rig?.fadeTo(0, FADE);
   if (c.have) m.yaw = c.yaw;
 }
@@ -335,15 +345,13 @@ function updateMascot(m, dt, p) {
 }
 
 /**
- * In a hold she is sure of her feet: the body is kept upright (phys.steady), and if it is down all the same it starts
- * again standing, with her on her clips till it does. Kneeling and crouching are the hold's own (people/mascotRig.js),
- * on the clips' legs: a body that keeps its balance standing has no say in them. False while there is no body to use.
+ * Parked by a show or photo mode she is sure of her feet: the body is kept upright (phys.steady), and if it is down all the
+ * same it starts again standing, with her on her clips till it does. False while there is no body to use.
  */
 function sure(m, c, dt) {
   const busy = BUSY.has(m.state);
   if (c.steady !== busy) { c.steady = busy; phys.steady(c.id, busy); }
-  const w = busy ? ctx.holds?.rigOf?.(m).want : null;
-  const clips = busy && (c.down || w.kneel + w.knees + w.crouch > 0.02);
+  const clips = busy && c.down;
   if (c.rig.target !== (clips ? 0 : 1)) c.rig.fadeTo(clips ? 0 : 1, c.down ? 0.15 : FADE);
   c.riseT = (c.riseT || 0) - dt;
   if (!busy || !c.down) return true;

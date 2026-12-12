@@ -96,3 +96,12 @@ shading of each pixel, made worse by heat. The page's own work was 8 to 18 ms. N
 A desktop card cannot answer it: it draws the view in 2 ms and the noise is larger than the differences.
 What phones leave out since: 12 of 16 looks at the moon's shadow map, highlights of all but the brightest lamp of a cell, 3 of 4 looks for a roof
 (`CUT` in core/lighting.js). The resolution no longer goes back up because a step down "did not help" while the chip is what the frame waits for.
+
+### Shaders before the gate opens (2026-12-12)
+All shaders used to be made by the first frame, which froze the page. A browser keeps them between visits, but by their text: any change to
+core/lighting.js makes everybody's browser make them all again. A MacBook (M5, Chrome) needed 8 to 14 s for the shaders of one view. Now `main.js`
+waits for `ctx.post.warm()` (compileAsync into the scene's own target, after the painted tiles have arrived, since those change the programs) with the
+title's bar up, 30 s at most; `?nowarm` skips it. Nothing kept, desktop, twice: gate after 8.6 s and then a frame of 6.8 s, against gate after 3.6 to 3.9 s and a worst
+frame of 0.8 s. So put changes to the shared shader text together rather than one a day.
+The resolution also no longer goes down because the GPU timer reads over 14.5 ms while the frames arrive on time: a chip with time to spare clocks down
+and fills the frame (that MacBook went to 0.7 at a steady 60).
