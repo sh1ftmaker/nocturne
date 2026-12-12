@@ -2,8 +2,10 @@
 #
 # The park already simulates VRMC_springBone (people/vrmActor.js). This adds a short
 # spring chain on each breast and each glute, parented to the upper chest and the
-# hips, and gives those bones the mesh weight that used to sit on the torso.
-# Erza already has breast bones; those springs are only softened.
+# hips. The head of the bone sits on the chest wall or the back of the pelvis and
+# the tail sits in the apex, so a step nods the outer mass instead of twisting it.
+# Weight is heavy at the tail and gone by the base, which stays on the torso.
+# Erza already has breast bones; those are re-aimed and repainted with the same rule.
 #
 #   blender -b --factory-startup --python-exit-code 1 -P blender/scripts/vrm_jiggle.py -- --out /tmp/vrm_jiggle
 #
@@ -27,13 +29,17 @@ MODELS = [
 ]
 
 # Model-space spring settings. The runtime multiplies stiffness, gravity and
-# radii by the avatar's scale, so these are tuned on the unscaled file.
-# Gravity stays 0: a pull downward would sag the sculpted rest pose.
-# Stiffness is a fixed pull in metres per second, not a Hooke spring. 1.5
-# barely leaves rest on a walk (about 5°). These are soft enough that a
-# 2 cm step shows, and a turn does not throw the bone past 30°.
-BREAST = dict(stiff=0.18, drag=0.30, hit=0.02)
-BUTT = dict(stiff=0.24, drag=0.34, hit=0.032)
+# radii by the avatar's scale, and the bone length scales with it, so the angle
+# is the same on the unscaled file. Drag is not scaled.
+# Stiffness is a fixed pull in metres per second along the rest direction, then
+# the tail is put back on the bone length. It is not a Hooke spring. Drag keeps
+# (1 - drag) of the tail velocity each frame. Gravity stays 0: a pull downward
+# would sag the sculpted rest pose.
+# 1.5 barely leaves rest on a walk. 0.18 keeps most of the velocity, so the mass
+# swings like a pendulum. These come back in one motion: a 2.5 cm walk lags the
+# tip by about a centimetre and a half, and a step is done inside a third of a second.
+BREAST = dict(stiff=0.55, drag=0.66, hit=0.02)
+BUTT = dict(stiff=0.65, drag=0.72, hit=0.032)
 
 TORSO_KEYS = ("hips", "spine", "chest", "upperChest", "neck",
               "leftUpperArm", "rightUpperArm", "leftShoulder", "rightShoulder",
@@ -195,25 +201,40 @@ def smooth(nd):
     return t * t * (3.0 - 2.0 * t)
 
 
-def influence(side, height, forward, center, radii):
-    ds = (abs(side) - center[0]) / radii[0]
-    dh = (height - center[1]) / radii[1]
-    df = (forward - center[2]) / radii[2]
-    return smooth(math.sqrt(ds * ds + dh * dh + df * df)) * 0.88
+def influence(side, height, forward, tail, head, radius):
+    """Heavy at the apex, nothing at the base. tail and head are (side, height, forward)."""
+    dx = side - tail[0]
+    dy = height - tail[1]
+    dz = forward - tail[2]
+    dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if dist >= radius:
+        return 0.0
+    radial = smooth(dist / radius)
+    bx, by, bz = tail[0] - head[0], tail[1] - head[1], tail[2] - head[2]
+    span = bx * bx + by * by + bz * bz
+    if span < 1e-8:
+        return 0.0
+    along = ((side - head[0]) * bx + (height - head[1]) * by + (forward - head[2]) * bz) / span
+    # Inside the chest wall the torso should not follow the spring.
+    if along < 0.32:
+        return 0.0
+    u = min(1.0, (along - 0.32) / 0.58)
+    axial = u * u * (3.0 - 2.0 * u)
+    return radial * axial * 0.84
 
 
-def steal(weights, cos, origin, up, left, front, donors, name, center, radii):
-    """Move a smooth share of the donor bones' weight onto `name`. center/radii are (abs side, height, forward)."""
+def steal(weights, cos, origin, up, left, front, donors, name, tail, head, radius):
+    """Move a share of the donor bones' weight onto `name`. tail/head are (side, height, forward)."""
     changed = 0
     peak = 0.0
     for i, co in enumerate(cos):
         side, height, forward = scalars(co, origin, up, left, front)
         # a left bone only takes left vertices, and the reverse
-        if center[3] > 0 and side < 0.01:
+        if tail[0] > 0.0 and side < 0.008:
             continue
-        if center[3] < 0 and side > -0.01:
+        if tail[0] < 0.0 and side > -0.008:
             continue
-        inf = influence(side, height, forward, center, radii)
+        inf = influence(side, height, forward, tail, head, radius)
         if inf < 0.04:
             continue
         row = weights[i]
@@ -252,8 +273,8 @@ def paint_clothing(body, jobs, origin, up, left, front):
         before = [dict(row) for row in rows]
         cos = world_cos(obj)
         touched = 0
-        for donors, name, center, radii in jobs:
-            changed, _peak = steal(rows, cos, origin, up, left, front, donors, name, center, radii)
+        for donors, name, tail, head, radius in jobs:
+            changed, _peak = steal(rows, cos, origin, up, left, front, donors, name, tail, head, radius)
             touched += changed
         if touched:
             write_changed(obj, before, rows)
@@ -283,31 +304,51 @@ def write_changed(obj, before, after):
     return n
 
 
-def make_bone(arm, name, parent_name, head_w, tail_w):
+def release_bone(weights, name, donors):
+    """Give a bone's weight back to the torso so a fresh paint does not stack on the old one."""
+    for row in weights:
+        held = row.pop(name, None)
+        if not held:
+            continue
+        have = [n for n in donors if n in row]
+        target = max(have, key=lambda n: row[n]) if have else donors[0]
+        row[target] = row.get(target, 0.0) + held
+
+
+def aim_bone(arm, name, parent_name, head_w, tail_w):
+    """Point `name` from head_w to tail_w, creating it under parent_name when it is new."""
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
     ed = arm.data.edit_bones
-    if name in ed:
-        bpy.ops.object.mode_set(mode="OBJECT")
-        return
     inv = arm.matrix_world.inverted()
-    root = ed.new(name)
+    if name in ed:
+        root = ed[name]
+        root.use_connect = False
+    else:
+        root = ed.new(name)
+        root.parent = ed[parent_name]
+        root.use_connect = False
+        root.use_deform = True
     root.head = inv @ head_w
     root.tail = inv @ tail_w
-    root.parent = ed[parent_name]
-    root.use_connect = False
-    root.use_deform = True
     try:
         root.align_roll(Vector((0.0, 0.0, 1.0)))
     except Exception:
         pass
-    end = ed.new(name + "_end")
-    end.parent = root
-    end.use_connect = True
-    end.use_deform = True
     direction = (root.tail - root.head).normalized()
+    end = None
+    for child in root.children:
+        if child.use_connect or child.name.endswith("_end") or "End" in child.name:
+            end = child
+            break
+    if end is None:
+        end = ed.new(name + "_end")
+        end.parent = root
+        end.use_deform = True
+    end.use_connect = False
     end.head = root.tail.copy()
     end.tail = root.tail + direction * max(0.02, root.length * 0.4)
+    end.use_connect = True
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -395,7 +436,7 @@ def deformed_local(obj, index, arm, parent_name):
 
 
 def jiggle_test(arm, obj, ext, update, parent_for, watch, heavy):
-    """Bob and sway the whole body. Springs lag in world space, which is the walk."""
+    """A walk-sized bob, about 2.5 cm at 1.8 Hz. Springs lag in world space."""
     ext.spring_bone1.enable_animation = True
     clear_pose(arm, ext)
     for _ in range(3):
@@ -404,9 +445,9 @@ def jiggle_test(arm, obj, ext, update, parent_for, watch, heavy):
     rest = {name: deformed_local(obj, idx, arm, parent_for[name]) for name, idx in heavy.items()}
     peak = {name: 0.0 for name in watch}
     peak_mesh = {name: 0.0 for name in heavy}
-    for i in range(36):
-        arm.location.z = 0.035 * math.sin(i * 0.85)
-        arm.location.x = 0.05 * math.sin(i * 0.42)
+    for i in range(72):
+        arm.location.z = 0.025 * math.sin(i * 0.188496)
+        arm.location.x = 0.012 * math.sin(i * 0.094248)
         bpy.context.view_layer.update()
         update(bpy.context, 1.0 / 60.0)
         bpy.context.view_layer.update()
@@ -615,65 +656,80 @@ def process(path, out_dir, get_armature_extension, update):
         good = [v for v in measured.values() if v]
         if not good:
             raise RuntimeError(f"no {kind} vertices on {obj.name}")
-        # Bones are mirrored so the two sides swing the same way. Weight uses each
-        # side's own shell, because a skirt or a pauldron can pull one average off the surface.
-        side = sum(v[0] for v in good) / len(good)
-        height = sum(v[1] for v in good) / len(good)
-        forward = sum(v[2] for v in good) / len(good)
+        # Each bone points out through its own apex. A shared head pulled toward the
+        # midline makes one side aim sideways, and that rotation twists the mesh.
         report["placed"][kind] = {
-            "side": round(side, 4), "height": round(height, 4), "forward": round(forward, 4),
             "samples": {k: (None if v is None else [round(x, 4) for x in v[:3]] + [v[3]]) for k, v in measured.items()},
+            "bones": {},
         }
-        depth = max(0.05, min(0.085, abs(forward) * 0.5))
-        inset = 0.012
-        if backward:
-            tail_f = forward + inset
-            head_f = tail_f + depth
-        else:
-            tail_f = forward - inset
-            head_f = tail_f - depth
-        tail_h, head_h = height, height + 0.01
         parent = hum[parent_key]
+        parent_f = scalars(bone_world(arm, parent)[0], origin, up, left, front)[2]
         bones = {}
         for side_name, side_sign in (("L", 1), ("R", -1)):
-            own = measured[side_name] or (side, height, forward, 0)
+            own = measured.get(side_name)
+            if not own:
+                raise RuntimeError(f"no {kind}_{side_name} shell on {obj.name}")
             root = f"{kind}_{side_name}"
-            if root not in arm.data.bones:
-                head_w = compose(origin, up, left, front, side_sign * side * 0.7, head_h, head_f)
-                tail_w = compose(origin, up, left, front, side_sign * own[0], tail_h, tail_f)
-                if (tail_w - head_w).length < 0.03:
-                    raise RuntimeError(f"{root} would be shorter than 3 cm")
-                make_bone(arm, root, parent, head_w, tail_w)
-                made.append(root)
+            apex_side = side_sign * own[0]
+            apex_h, apex_f = own[1], own[2]
+            if backward:
+                # Tail in the cheek. Head on the back of the pelvis, a little higher, almost the same side.
+                tail_s = (apex_side, apex_h, apex_f + 0.005)
+                head_f = min(parent_f - 0.02, tail_s[2] + 0.075)
+                head_s = (apex_side * 0.92, apex_h + 0.012, head_f)
+            else:
+                # Tail at the apex. Head on the chest wall, directly behind it.
+                tail_s = (apex_side, apex_h, apex_f - 0.005)
+                head_f = max(parent_f + 0.02, tail_s[2] - 0.08)
+                head_s = (apex_side * 0.92, apex_h + 0.012, head_f)
+            head_w = compose(origin, up, left, front, *head_s)
+            tail_w = compose(origin, up, left, front, *tail_s)
+            if (tail_w - head_w).length < 0.035:
+                raise RuntimeError(f"{root} would be shorter than 3.5 cm")
+            aim_bone(arm, root, parent, head_w, tail_w)
+            made.append(root)
+            bpy.context.view_layer.update()
+            hw, tw = bone_world(arm, root)
+            delta = tw - hw
+            length = delta.length
+            aim = delta.normalized()
+            aim_s, aim_u, aim_f = aim.dot(left), aim.dot(up), aim.dot(front)
+            report["placed"][kind]["bones"][root] = {
+                "len": round(length, 3),
+                "head": [round(x, 3) for x in head_s],
+                "tail": [round(x, 3) for x in tail_s],
+                "aim": [round(aim_s, 2), round(aim_u, 2), round(aim_f, 2)],
+            }
+            # Mostly straight out of the body. A sideways bone twists when it nods.
+            if length > 0.13 or abs(aim_f) < 0.8 or abs(aim_s) > 0.4:
+                raise RuntimeError(
+                    f"{root} aim side {aim_s:.2f} up {aim_u:.2f} front {aim_f:.2f} len {length:.3f}"
+                )
             chain = chain_of(arm, root)
             set_spring(ext, f"{kind.lower()}_{side_name.lower()}", chain, settings["stiff"], settings["drag"], settings["hit"], gdir)
-            center = (own[0], own[1], own[2], side_sign)
-            # The seat is a wide shell. A tight ball around one point only catches a dimple of it.
-            radii = ((max(0.085, own[0]), 0.09, 0.07) if backward else (max(0.06, own[0] * 0.9), 0.07, 0.055))
             if root in made:
-                changed, peak = steal(weights, cos, origin, up, left, front, donors, root, center, radii)
+                hw, tw = bone_world(arm, root)
+                head_sc = scalars(hw, origin, up, left, front)
+                tail_sc = scalars(tw, origin, up, left, front)
+                # Wide enough to cover the cheek or the breast, not the whole hip.
+                radius = 0.068 if backward else 0.052
+                changed, peak = steal(weights, cos, origin, up, left, front, donors, root, tail_sc, head_sc, radius)
                 report["weights"][root] = {"verts": changed, "peak": round(peak, 3),
-                                           "center": [round(x, 4) for x in center[:3]],
-                                           "radii": [round(x, 4) for x in radii]}
-                # A heavy weight on a few dozen verts is the shell. A wide, weak smear is not.
-                if changed < 30 or peak < 0.45:
+                                           "tail": [round(x, 4) for x in tail_sc],
+                                           "radius": round(radius, 3)}
+                if changed < 16 or peak < 0.45:
                     raise RuntimeError(f"{root} took weight on {changed} verts, peak {peak:.2f}")
                 if backward:
-                    seat_paint.append((donors, root, center, radii))
+                    seat_paint.append((donors, root, tail_sc, head_sc, radius))
             bones[root] = (chain, parent)
         return bones
 
-    # Existing breast bones keep their placement. Their springs are retuned below.
-    breast_bones = {}
+    # An existing breast bone (Erza) is re-aimed and repainted. Releasing its
+    # weight first keeps the new paint from stacking on the old one.
     if "Breast_L" in arm.data.bones and "Breast_R" in arm.data.bones:
         for side_name in ("L", "R"):
-            root = f"Breast_{side_name}"
-            chain = chain_of(arm, root)
-            set_spring(ext, f"breast_{side_name.lower()}", chain, BREAST["stiff"], BREAST["drag"], BREAST["hit"], gdir)
-            breast_bones[root] = (chain, hum["upperChest"])
-        report["placed"]["Breast"] = "already rigged; springs softened"
-    else:
-        breast_bones = place_pair("Breast", breast_band, donors_breast, BREAST, "upperChest", False)
+            release_bone(weights, f"Breast_{side_name}", donors_breast)
+    breast_bones = place_pair("Breast", breast_band, donors_breast, BREAST, "upperChest", False)
 
     butt_bones = place_pair("Butt", butt_band, donors_butt, BUTT, "hips", True)
     written = write_changed(obj, before_weights, weights)
@@ -702,14 +758,14 @@ def process(path, out_dir, get_armature_extension, update):
     report["peak_mm"] = peak_mm
     problems = []
     for name, deg in peak_deg.items():
-        if deg < 6.0:
+        if deg < 4.0:
             problems.append(f"{name} only swung {deg} deg")
-        if deg > 38.0:
+        if deg > 28.0:
             problems.append(f"{name} swung {deg} deg")
     for name, mm in peak_mm.items():
         if mm < 2.0:
             problems.append(f"{name} mesh only moved {mm} mm")
-        if mm > 70.0:
+        if mm > 40.0:
             problems.append(f"{name} mesh moved {mm} mm")
     if problems:
         print("JIGGLE", peak_deg, peak_mm, flush=True)
