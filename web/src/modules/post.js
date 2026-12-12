@@ -13,12 +13,13 @@ import * as THREE from 'three';
 import { GRID } from '../core/lighting.js';
 import { shared as water, WAVES } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
+import { bakedUniforms } from '../light/baked.js';
 import { CARE, PHONE } from '../core/phone.js';
 
 const QUALITY = {
-  high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, label: 'High' },
-  medium: { ratio: 1.25, samples: 4, lights: 8, ssr: 16, grow: 1.46, shadow: 4096, bloom: 6, label: 'Medium' },
-  low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, label: 'Low' },
+  high: { ratio: 2, samples: 4, lights: 16, ssr: 28, grow: 1.26, shadow: 4096, bloom: 6, ao: 0.9, air: 10, taps: 2, label: 'High' },
+  medium: { ratio: 1.25, samples: 4, lights: 8, ssr: 16, grow: 1.46, shadow: 4096, bloom: 6, ao: 0.9, air: 7, taps: 2, label: 'Medium' },
+  low: { ratio: 1, samples: 0, lights: 6, ssr: 0, grow: 1.5, shadow: 2048, bloom: 5, ao: 0, air: 3, taps: 1, label: 'Low' },
 };
 const DEFAULT = 'medium';
 // a phone or tablet starts on the lightest preset, with more pixels than a desktop gets from it (its screen has 3 for
@@ -38,6 +39,9 @@ uniform sampler2D tLand; uniform vec4 uSea; uniform vec3 uSeaColor; uniform vec4
 uniform mat4 uProjInv; uniform mat4 uCamWorld; uniform mat4 uViewProj;
 uniform vec3 uCamPos; uniform vec2 uNearFar; uniform vec4 uPark; uniform vec4 uFog; uniform vec3 uFogColor;
 uniform vec3 uSsr; // steps, growth, strength
+// the baked volume (light/baked.js): how much lamp light hangs in the air; uAir = steps of the walk, strength
+uniform mediump sampler3D uNkVolA; uniform mediump sampler3D uNkVolB; uniform vec4 uNkVol0; uniform vec4 uNkVol1; uniform vec2 uAir;
+uniform sampler2D tAo; uniform float uAo;
 uniform float uTime;
 varying vec2 vUv;
 ${WAVES}
@@ -51,6 +55,21 @@ vec3 worldAt(vec2 uv, float d) {
 }
 vec2 parkUv(vec2 xz) { return (xz - uPark.xy) * uPark.zw; }
 
+// haze round the lamps: light that is really there (and stops at the walls), gathered along the view
+vec3 lampAir(vec3 P) {
+  if (uNkVol0.w < 0.5 || uAir.x < 1.0) return vec3(0.0);
+  vec3 d = P - uCamPos; float L = length(d), far = min(L, 70.0); d /= L;
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), prev = 0.0; vec3 sum = vec3(0.0);
+  for (int i = 0; i < 12; i++) {
+    if (float(i) >= uAir.x) break;
+    float t = (float(i) + 0.5 + (j - 0.5) * 0.9) / uAir.x, s = far * t * t, w = s - prev; prev = s; // closer steps near the eye
+    vec3 q = (uCamPos + d * s - uNkVol0.xyz) * uNkVol1.xyz;
+    if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) continue;
+    vec3 a = exp2(texture(uNkVolA, q).rgb * 10.3242) - 1.0; float g = (exp2(texture(uNkVolB, q).a * 10.3242) - 1.0) * 0.025;
+    sum += a / (dot(a, vec3(0.2126, 0.7152, 0.0722)) + 0.04) * min(g, 3.0) * w * exp(-s * 0.02);
+  }
+  return sum * uAir.y;
+}
 vec3 fog(vec3 col, vec3 P) {
   if (uCamPos.y < -100.0) return col; // the manor's rooms, far below the park: the fog has no end down there
   vec3 d = P - uCamPos;
@@ -157,15 +176,43 @@ void main() {
   float d = texture2D(tDepth, vUv).r;
   if (d < 1.0) {
     vec3 P = worldAt(vUv, d);
+    // corners and contacts: less where a lamp shines straight in
+    if (uAo > 0.0) { float ao = texture2D(tAo, vUv).r; col *= mix(vec3(1.0), mix(vec3(ao), vec3(1.0), 0.45 * smoothstep(0.3, 1.6, max(col.r, max(col.g, col.b)))), uAo); }
     // the wet mask also holds the height of the glossy surface it saw (b, a): paving and water mirror at
     // any level, and nothing above or below them does
     vec2 wq = parkUv(P.xz);
     vec4 wh = texelFetch(tWet, ivec2(vec2(wq.x, 1.0 - wq.y) * float(textureSize(tWet, 0).x)), 0);
     if (abs(P.y - ((wh.b * 255.0 + wh.a) * (128.0 / 255.0) - 32.0)) < 0.35) col += reflection(P, vUv);
     if (P.y < uSea.y + uSea.z + 18.0) col = mistSea(col, P);
-    col = fog(col, P);
+    col = fog(col, P) + lampAir(P);
   }
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+}`;
+
+// contact shade at half size, from the depth alone: eight looks round each point, then a 4x4 blur that stops at edges
+const AO = /* glsl */`
+uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale;
+varying vec2 vUv;
+vec3 at(vec2 uv) { vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, texture2D(tDepth, uv).r * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+void main() {
+  vec3 P = at(vUv); if (-P.z > 60.0) { gl_FragColor = vec4(1.0, -P.z / 256.0, 0.0, 1.0); return; }
+  vec3 r = at(vUv + vec2(uTexel.x, 0.0)) - P, l = P - at(vUv - vec2(uTexel.x, 0.0)), u = at(vUv + vec2(0.0, uTexel.y)) - P, d = P - at(vUv - vec2(0.0, uTexel.y));
+  vec3 N = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
+  ivec2 ip = ivec2(gl_FragCoord.xy) & 3; float turn = float((ip.x * 5 + ip.y * 7 + ((ip.x ^ ip.y) << 2)) & 15) / 16.0 * 6.2832;
+  float R = 0.75, px = min(uScale * R / -P.z, 0.14), sum = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = turn + float(i) * 2.39996, k = (float(i) + 0.6) / 8.0; vec2 o = vec2(cos(a), sin(a)) * px * k; o.x *= uTexel.x / uTexel.y;
+    vec3 v = at(vUv + o) - P; float vv = dot(v, v), vn = dot(v, N) - 0.012 * -P.z * 0.3 - 0.015;
+    float f = max(1.0 - vv / (R * R), 0.0); sum += f * f * max(vn / (sqrt(vv) + 0.01), 0.0);
+  }
+  gl_FragColor = vec4(mix(clamp(1.0 - sum * 0.36, 0.0, 1.0), 1.0, smoothstep(35.0, 60.0, -P.z)), -P.z / 256.0, 0.0, 1.0);
+}`;
+const AOBLUR = /* glsl */`
+uniform sampler2D tMap; uniform vec2 uTexel; varying vec2 vUv;
+void main() {
+  vec2 c = texture2D(tMap, vUv).rg; float s = 0.0, w = 0.0;
+  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 q = texture2D(tMap, vUv + (vec2(x, y) + 0.5) * uTexel).rg; float k = max(1e-3, 1.0 - abs(q.g - c.g) / (0.02 * c.g + 2e-4)); s += q.r * k; w += k; }
+  gl_FragColor = vec4(s / w, c.g, 0.0, 1.0);
 }`;
 
 const DOWN = /* glsl */`
@@ -279,9 +326,14 @@ const resolve = pass(RESOLVE, {
   uFogColor: { value: new THREE.Color(0.075, 0.035, 0.16) },
   tLand: { value: white }, uSea: { value: new THREE.Vector4(0, -4, 3, 0.4) }, uSeaColor: { value: new THREE.Color(0.2, 0.14, 0.34) },
   uBounds: { value: new THREE.Vector4(-100, 100, -104, 100) },
+  uNkVolA: bakedUniforms.uNkVolA, uNkVolB: bakedUniforms.uNkVolB, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
+  uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
 });
+const aoPass = pass(AO, { tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 } });
+const aoBlur = pass(AOBLUR, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() } });
+let aoRT = null, aoRT2 = null;
 const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
 const final = pass(FINAL, {
@@ -303,11 +355,14 @@ function build() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
   height = Math.max(2, Math.round(size.y * scale));
-  for (const t of [sceneRT, resolveRT, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
+  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
   const depth = new THREE.DepthTexture(width, height);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   sceneRT = target(width, height, { samples: q.samples, depthBuffer: true, depthTexture: depth });
   resolveRT = target(width, height);
+  aoRT = q.ao ? target(width >> 1, height >> 1) : null; aoRT2 = q.ao ? target(width >> 1, height >> 1) : null;
+  resolve.material.uniforms.uAo.value = q.ao; resolve.material.uniforms.uAir.value.x = q.air;
+  if (bakedUniforms.uNkBake.value.x) bakedUniforms.uNkBake.value.x = q.taps; else bakedUniforms.uNkBake.want = q.taps;
   downs = [];
   ups = [];
   let w = width, h = height;
@@ -453,6 +508,12 @@ function draw(renderer, scene, camera, lights, surfaces) {
   u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
   u.uNearFar.value.set(camera.near, camera.far);
   u.uTime.value = surfaces?.uniforms.uTime.value || 0;
+  if (aoRT) {
+    const a = aoPass.material.uniforms; a.tDepth.value = sceneRT.depthTexture; a.uProjInv.value.copy(camera.projectionMatrixInverse); a.uTexel.value.set(1 / width, 1 / height); a.uScale.value = camera.projectionMatrix.elements[5] * 0.5;
+    renderer.setRenderTarget(aoRT); renderer.render(aoPass, quadCam);
+    aoBlur.material.uniforms.tMap.value = aoRT.texture; aoBlur.material.uniforms.uTexel.value.set(1 / aoRT.width, 1 / aoRT.height);
+    renderer.setRenderTarget(aoRT2); renderer.render(aoBlur, quadCam); u.tAo.value = aoRT2.texture;
+  } else u.tAo.value = white;
   renderer.setRenderTarget(resolveRT);
   renderer.render(resolve, quadCam);
   // light in the air (light/volumes.js): beams and fog volumes, added to the resolved frame before the bloom.
@@ -551,6 +612,18 @@ function adapt() {
   }
 }
 
+// The eye gets used to the light: exposure follows the light that hangs in the air here and ahead (the baked volume),
+// slowly, and only part of the way, so the lanes stay darker than the squares.
+const look = new THREE.Vector3(); let eye = 0;
+const EYE = { base: 1, pivot: 0.45, power: 0.2, min: 0.66, max: 1.12 };
+function expose(dt) {
+  const b = ctxRef?.lights?.baked, x = final.material.uniforms.uLook.value; if (!b?.glow) return;
+  const { camera } = ctxRef, p = camera.position; camera.getWorldDirection(look); look.y *= 0.3; let s = 0, w = 0;
+  for (const [d, k] of [[0, 1], [5, 1.5], [11, 1.5], [20, 1]]) { const g = b.glowAt(p.x + look.x * d, Math.max(p.y + look.y * d, -9), p.z + look.z * d); if (g >= 0) { s += Math.log(g + 0.03) * k; w += k; } }
+  const want = w ? Math.min(EYE.max, Math.max(EYE.min, EYE.base * (EYE.pivot / Math.exp(s / w)) ** EYE.power)) : 1;
+  eye = eye ? eye + (want - eye) * (1 - Math.exp(-dt * 1.6)) : want; x.x = eye;
+}
+
 function setQuality(next) {
   if (!QUALITY[next]) return;
   level = next;
@@ -588,6 +661,7 @@ export default {
       get size() { return [width, height]; },
       uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms },
       bakeWet,
+      EYE, get eye() { return eye; },
       presets: QUALITY,
       set adaptive(v) { adaptive = !!v; },
     };
@@ -595,5 +669,5 @@ export default {
 
     // the quality is set on the pause sheet and the journal's settings page
   },
-  update() { adapt(); },
+  update(dt) { adapt(); expose(Math.min(0.1, dt || 0)); },
 };
