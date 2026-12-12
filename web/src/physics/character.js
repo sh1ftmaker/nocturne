@@ -307,7 +307,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.faceDir = c.task.tarDir;
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
-    c.pushes.length = 0; c.impulses.length = 0; c.limp = 0;
+    c.pushes.length = 0; c.impulses.length = 0;
     riding = 0; c.arms = null;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
@@ -466,14 +466,14 @@ export function createCharacter(w, model, characterCollision) {
     }
   }
 
-  // Go limp for a moment: every joint's target is where it is now, so the drives only damp (bowled over).
-  function relax() {
-    for (let i = 0; i < nDof; i++) dofJoint[i].setDriveTarget(dofAxis[i], dofJoint[i].getJointPosition(dofAxis[i]));
+  // So much more speed for the whole body at once (a wall gives way to nobody): nothing about it tips.
+  function shove(x, y) {
+    for (const link of links) link.addForce(setVec(w.tmp.v, x * link.getMass(), y * link.getMass(), 0), E.F_IMPULSE, true);
   }
 
   // Held by somebody: points = [{ link, p, q (or null), k }] in the physics frame, each a hand that has hold of that
   // link (a driven joint to a body without a shape that goes where the point goes); null lets go, and the
-  // controller has to catch the balance from wherever that leaves it.
+  // controller has the balance again. firm: being put down, the body pulls itself together into standing first.
   function slack(on) {
     for (const j of hd.joints) {
       const joint = linkByName[j.child_body].getInboundJoint();
@@ -499,7 +499,7 @@ export function createCharacter(w, model, characterCollision) {
     return g;
   }
   const letGo = (g) => { g.joint.release(); scene.removeActor(g.actor); g.actor.release(); return false; };
-  function hold(points) {
+  function hold(points, firm = false) {
     if (!points) {
       if (!c.held) return;
       c.held.forEach(letGo);
@@ -510,9 +510,12 @@ export function createCharacter(w, model, characterCollision) {
       c.fallen = false; c.upTime = 0;
       return;
     }
+    const loose = !firm;
+    if (c.held && c.slack !== loose) { c.slack = loose; slack(loose); }
     if (!c.held) {
+      c.slack = true;
       c.held = [];
-      c.limp = 0; c.arms = null; c.pushes.length = 0; c.impulses.length = 0;
+      c.arms = null; c.pushes.length = 0; c.impulses.length = 0;
       slack(true);
       setFilter(ground.group);
       const rest = hd.stand_states[0].pose;
@@ -581,6 +584,6 @@ export function createCharacter(w, model, characterCollision) {
 
   return Object.assign(c, {
     linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
-    buildObservation, applyActions, relax, hold, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+    buildObservation, applyActions, shove, hold, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }

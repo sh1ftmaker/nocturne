@@ -15,6 +15,7 @@
 //                                          Speed is clamped to the kind's trained range.
 //   phys.push(id, bodyName, force, seconds)  constant force [x, y, z] (game frame, N) for whole 30 Hz steps
 //   phys.impulse(id, bodyName, impulse)    one impulse [x, y, z] (N s) at the next step
+//   phys.shove(id, x, z)                   so much speed (m/s) for the whole body at once; it does not tip it
 //   phys.setGround(id, height)             the character's ground plane height (game y)
 //   phys.teleport(id, pos, yaw)            keeps pose, height above ground and (turned) velocities
 //   phys.reset(id, pos, yaw)               start standing again at pos
@@ -22,11 +23,12 @@
 //
 //   phys.hold(id, points, by)              somebody has hold of the character: it goes limp and all but weightless and hangs from
 //                                          points = [{ link: body name, p: [x, y, z], q: [x, y, z, w] or null, k: stiffness }]
-//                                          (game frame, sent every frame); by: ids it does not collide with. null lets go
+//                                          (game frame, sent every frame); by: ids it does not collide with. null lets go; firm: it
+//                                          pulls itself together into standing, to be put down
 //   phys.arms(id, to, sides)               joint targets for the arms instead of the controller's: right shoulder
 //                                          x y z and elbow, then left (rad, retarget.js readArms); sides 1 right,
 //                                          2 left, 3 both; null gives them back. The legs keep the balance
-//   spawn(..., hero: true)                 the guest's own body: shoulders through and bowls over (worker.js HERO, TRIP)
+//   spawn(..., hero: true)                 the guest's own body: shoulders through (worker.js HERO)
 //   phys.frame(now) -> state               call once per rendered frame with performance.now(); advances the
 //                                          worker in real time and interpolates between the last two physics steps.
 //                                          frame() without an argument returns the latest step as is.
@@ -176,8 +178,8 @@ export async function createPhysics(opts = {}) {
       op({ op: 'spawn', id, kind, ...toP(pos), heading: yaw - HEADING_OFFSET, state, hero });
       return id;
     },
-    hold(id, points, by = []) {
-      if (alive.has(id)) op({ op: 'hold', id, by, points: points && points.map((h) => ({ link: h.link, k: h.k, p: [h.p[0], -h.p[2], h.p[1]], q: h.q && [h.q[0], -h.q[2], h.q[1], h.q[3]] })) });
+    hold(id, points, by = [], firm = false) {
+      if (alive.has(id)) op({ op: 'hold', id, by, firm, points: points && points.map((h) => ({ link: h.link, k: h.k, p: [h.p[0], -h.p[2], h.p[1]], q: h.q && [h.q[0], -h.q[2], h.q[1], h.q[3]] })) });
     },
     arms(id, to, sides = 3) { if (alive.has(id)) op({ op: 'arms', id, to: to ? to.slice() : null, sides }); },
     command(id, { speed = 0, yaw = 0 } = {}) {
@@ -189,12 +191,13 @@ export async function createPhysics(opts = {}) {
       op({ op: 'push', id, body, f: [f[0], -f[2], f[1]], steps: Math.max(1, Math.round(seconds / CONTROL_DT)) });
     },
     impulse(id, body, j) { op({ op: 'impulse', id, body, f: [j[0], -j[2], j[1]] }); },
+    shove(id, x, z) { op({ op: 'shove', id, x, y: -z }); },
     setGround(id, height) { op({ op: 'ground', id, h: height }); },
     teleport(id, pos, yaw) { op({ op: 'teleport', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     reset(id, pos, yaw) { op({ op: 'reset', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     despawn(id) { if (alive.delete(id)) { op({ op: 'despawn', id }); } },
     resetStats() { op({ op: 'resetStats' }); },
-    /** Contact tuning (worker.js HERO, TRIP): { hero, trip }, each merged in. */
+    /** Contact tuning (worker.js HERO): { hero }, merged in. */
     tune(t) { op({ op: 'tune', ...t }); },
 
     frame(now) {

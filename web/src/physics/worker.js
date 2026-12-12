@@ -109,7 +109,7 @@ function applyOp(o) {
     return;
   }
   if (o.op === 'resetStats') { for (const key in stats) stats[key] = 0; return; }
-  if (o.op === 'tune') { Object.assign(TRIP, o.trip || {}); Object.assign(HERO, o.hero || {}); return; }
+  if (o.op === 'tune') { Object.assign(HERO, o.hero || {}); return; }
   const c = byId.get(o.id);
   if (!c) return;
   switch (o.op) {
@@ -138,9 +138,10 @@ function applyOp(o) {
       if (link) c.impulses.push({ link, f: o.f });
       break;
     }
+    case 'shove': c.shove(o.x, o.y); break;
     case 'ground': c.setGround(o.h); break;
     case 'hold': {
-      c.hold(o.points);
+      c.hold(o.points, o.firm);
       // whoever has hold of them does not bump into them
       for (const k of byId.values()) {
         const on = !!o.points && o.by.includes(k.id);
@@ -174,13 +175,12 @@ async function controlStep() {
     for (let i = 0; i < k.live.length; i++) {
       const c = k.live[i];
       if (c.held) continue;
-      if (c.limp > 0) { c.limp--; c.relax(); } else c.applyActions(act, i * A);
+      c.applyActions(act, i * A);
     }
   }
   const t3 = performance.now();
   const scene = world.scene;
   const near = nearHeroes();
-  for (const n of near) bump(n);
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const c of byId.values()) {
       if (s === 0 && c.impulses.length) c.applyImpulses();
@@ -213,15 +213,10 @@ async function controlStep() {
 // walks into and what walks into it is settled by the solver.
 // One thing is added for pairs that touch: the guest shoulders through. Of what a contact takes from the guest's
 // speed towards the other one, only a share (HERO.keep, per kind of the other) is kept, the rest given back,
-// while the guest is on its feet. And a run-in bowls them over (TRIP). A mascot is stout: she keeps only a share
+// while the guest is on its feet. Nothing else is done to anybody: no
+// trips, no going limp. Who falls has lost their balance, and everybody does what they can to keep it. A mascot is stout: she keeps only a share
 // (HERO.stout) of what the guest running into her does to her, and the guest gets all of it.
 const HERO = { keep: { guest: 0.2, mascot: 1 }, stout: 0.5, reach: { guest: 0.78, mascot: 0.95 }, min: 0.03 };
-// The trained controllers catch their balance with a step back from almost any shove, so somebody run into gets
-// their feet taken as well: the torso on along the hit, the feet the other way, into the guest's own: the guest is
-// meant to get tangled up in them now and then. from, full: m/s of closing speed
-// where it starts and where it is all there. limp: control steps somebody bowled over goes limp for, and the
-// chance a mascot does too
-const TRIP = { torso: 0.5, feet: 0.35, share: 0.6, guest: 1, mascot: 0.3, from: 2.2, full: 2.7, limp: 22, mascotLimp: 0.12 };
 const HERO_LINKS = ['pelvis', 'torso', 'head'];
 const nearList = [];
 function nearHeroes() {
@@ -246,21 +241,6 @@ function nearHeroes() {
     }
   }
   return nearList;
-}
-function bump({ c, o, d, ux, uy }) {
-  if (d > (HERO.reach[o.kind] || 0.66) || c.down) return;
-  // (one at a time: PhysX hands back the same object every call)
-  const along = (link) => { const v = link.getLinearVelocity(); return v.get_x() * ux + v.get_y() * uy; };
-  const close = along(c.links[0]) - along(o.links[0]);
-  const torso = o.linkByName.torso;
-  if (close < TRIP.from || o.tripT > simTime) return;
-  o.tripT = simTime + 0.5;
-  const full = Math.min(1, (close - TRIP.from) / (TRIP.full - TRIP.from)), k = (TRIP[o.kind] ?? 1) * full;
-  const j = c.model.mass * close * TRIP.share * k;
-  // a run-in bowls a guest over, and now and then a mascot
-  if (full > 0.6 && (o.kind !== 'mascot' || Math.random() < TRIP.mascotLimp)) o.limp = Math.round(TRIP.limp * full);
-  o.impulses.push({ link: torso, f: [ux * j * TRIP.torso, uy * j * TRIP.torso, 0] });
-  for (const name of ['left_foot', 'right_foot']) o.impulses.push({ link: o.linkByName[name], f: [-ux * j * TRIP.feet, -uy * j * TRIP.feet, 0] });
 }
 function heroBefore(list) {
   for (const n of list) {
