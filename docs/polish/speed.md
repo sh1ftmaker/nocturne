@@ -64,3 +64,19 @@ A worker has no import map: name files by path there (`vendor/three.module.js`).
 SharedArrayBuffer. Phones let go of vertex arrays (`core/phone.js`): ask for everything a job needs before the first wait.
 
 Left: first use of a texture or shader (5-8 ms each, several at once make one frame of 40-75 ms on entering a land). Not measured on a real phone.
+
+## An ordinary frame, nothing loading (desktop, physics on, two runs each, median ms of a step)
+
+| | before | after |
+|---|---|---|
+| hub, at the gate | 12.2, 10.4 | 10.5, 9.9 |
+| Circuit with the crew | 10.9, 9.6 | 6.9, 8.8 |
+| Court | 12.1, 12.1 | 9.9, 10.0 |
+
+* `core/matrices.js`: the renderer's own matrix update skips what is hidden or, for a VRM mascot, outside the view (put right when shown, and at
+  one picture in eight meanwhile). Was about 3 ms a frame, now about 1.3. `?matrices=all` switches it off.
+* `people/swing.js`, `people/swing.worker.js`: hair and cloth in a worker, a frame late, half as often beyond 14 m, a quarter beyond 28. Compared with
+  three-vrm over 150 frames and 1278 joints: within 0.11 degrees, once the library is given the true bone length. The library measures it to where the
+  child was a step ago, so its tips stretch and shrink at a collider; ours do not. `?backroom=0` uses the library.
+* `core/slices.js`: the looks at every object in the park (phone pictures twice a second, some 20 ms with the processor slowed four times; the phone's
+  clean-up every 4 s; the shadow scan twice a second) are spread over frames.

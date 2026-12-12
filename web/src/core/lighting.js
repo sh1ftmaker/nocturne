@@ -15,6 +15,7 @@
 // The shader code is added to every built-in lit material when it is compiled (see installHook), after the
 // material's own onBeforeCompile, so modules do not need to know about it.
 import * as THREE from 'three';
+import { each } from './slices.js';
 
 export const MOON_DIR = new THREE.Vector3(0.34, 0.46, -0.82).normalize();
 
@@ -498,10 +499,10 @@ export function createLighting({ renderer, scene }) {
   // ---------------------------------------------------------------- static scenery scan
   const STATIC_ROOT = /^(zone_|buildings$|props$)/;
   const listeners = new Set();
-  let scanTimer = 0, staticCount = -1, settle = 0, shadowsOn = true;
-  function scan() {
+  let scanTimer = 0, staticCount = -1, settle = 0, shadowsOn = true, scanning = null;
+  function* scan() { // (over some frames: every object in the park)
     let count = 0;
-    const walk = (o, isStatic) => {
+    const visit = (o, isStatic) => {
       if (STATIC_ROOT.test(o.name)) isStatic = true;
       else if (o.name.startsWith('DYN__')) isStatic = false;
       if (o.isMesh) {
@@ -513,9 +514,9 @@ export function createLighting({ renderer, scene }) {
         o.receiveShadow = true;
         if (cast) count += 1 + (o.count || 0);
       }
-      for (const c of o.children) walk(c, isStatic);
+      return isStatic;
     };
-    for (const c of scene.children) walk(c, false);
+    yield* each(scene, false, visit, 600);
     if (count !== staticCount) { staticCount = count; settle = 0.6; }
   }
 
@@ -596,7 +597,8 @@ export function createLighting({ renderer, scene }) {
     update(dt, camera, t = 0) {
       uniforms.uNkParams.value.y = t;
       uniforms.uNkDusk.value.set(dusk.color.r, dusk.color.g, dusk.color.b).multiplyScalar(dusk.visible ? dusk.intensity : 0);
-      if ((scanTimer -= dt) <= 0) { scanTimer = 0.5; scan(); }
+      if ((scanTimer -= dt) <= 0) { scanTimer = 0.5; scanning ||= scan(); }
+      if (scanning?.next().done) scanning = null;
       if (settle > 0 && (settle -= dt) <= 0) {
         api.refreshShadows();
         listeners.forEach((fn) => { try { fn(); } catch (e) { console.warn('[lighting] listener failed', e); } });

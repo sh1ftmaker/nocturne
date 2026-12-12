@@ -17,6 +17,7 @@ import { VRMHumanBoneParentMap } from 'three-vrm';
 import { fitClips } from './vrmRetarget.js';
 import { measureBody } from './vrmMeasure.js';
 import { attribute, job } from '../core/backroom.js';
+import { Swing } from './swing.js';
 import { dressMesh, frame, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { isTouch } from '../core/touch.js';
@@ -293,10 +294,14 @@ export class VrmActor {
         j.settings.gravityPower *= k;
       }
       for (const c of springs.colliders) if (typeof c.shape.radius === 'number') c.shape.radius *= k;
+      try { this.swing = Swing.of(vrm, this.root); } catch (e) { console.warn('[vrm] springs stay in the park:', e); }
     }
+    const norm = vrm.humanoid.getNormalizedBoneNode('hips')?.parent;
+    if (norm && norm !== model) norm.nkQuiet = true; // the posing skeleton: only its turns are used (core/matrices.js)
 
     // ---- meshes: one generous culling sphere each (skinned bounds do not follow the pose), park lighting
     const bound = new THREE.Sphere(new THREE.Vector3(0, (crown + floor) / 2, 0), (crown - floor) * 0.85);
+    model.nkBound = new THREE.Sphere(bound.center.clone(), bound.radius * 1.3);
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.frustumCulled = true;
@@ -534,6 +539,7 @@ export class VrmActor {
       if (!this.asleep) {
         // far away: hair and cloth go back to rest and stay there, the face goes quiet
         vrm.springBoneManager?.reset();
+        if (this.swing) this.swing.still = true;
         vrm.expressionManager?.resetValues();
         vrm.expressionManager?.update();
         for (const k in this.face) this.face[k] = 0;
@@ -608,7 +614,8 @@ export class VrmActor {
     }
 
     vrm.humanoid.update();
-    root.updateMatrixWorld(true);
+    const swinging = this.swing && !this.swing.gone ? this.swing : null; // (it goes by the matrices of the last picture)
+    if (!swinging) root.updateMatrixWorld(true);
 
     // ---- eyes
     if (vrm.lookAt) {
@@ -645,7 +652,7 @@ export class VrmActor {
       const near = this.lean.swing;
       if (this.camDist > near * 2.2) {
         // back to rest and left there
-        if (!this.hung) { springs.reset(); this.hung = true; }
+        if (!this.hung) { springs.reset(); this.hung = true; if (swinging) swinging.still = true; }
         this.wake = true;
         swing = false;
       } else {
@@ -656,7 +663,15 @@ export class VrmActor {
         else { sdt = Math.min(0.05, this.owed); this.owed = 0; }
       }
     }
-    if (swing) {
+    if (swinging) {
+      if (!this.hung) {
+        swinging.still = false;
+        if (this.wake) { swinging.wake(); this.wake = false; }
+        // less often from afar
+        const every = this.camDist > 28 ? 4 : this.camDist > 14 || !swing ? 2 : 1;
+        swinging.step(dt, WIND, (this.beatNo = (this.beatNo || 0) + 1) % every === 0);
+      }
+    } else if (swing) {
       const dt = sdt;
       const p = root.position;
       const jumped = Math.hypot(p.x - this.last.x, p.y - this.last.y, p.z - this.last.z) > Math.max(0.8, 9 * dt)
