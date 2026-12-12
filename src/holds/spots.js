@@ -203,6 +203,7 @@ function extras(motif, { b, group, gold, wood, accent, warm }) {
 
 export function createSpots(ctx, data, router) {
   // the lane graph for carries and walks hand in hand, built a few milliseconds at a time once the park is up
+  router.readWater?.();
   setTimeout(() => router.warm?.(), 6000);
   const world = ctx.world;
   const nooks = new Map(); // mascot id or 'plaza' -> {pos, yaw, group}

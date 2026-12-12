@@ -9,9 +9,11 @@
 //   keepInMemory(ctx)          a decoded picture is let go once the graphics card has it, and so are the vertex arrays
 //                              of the lands, the buildings and the mascots (the card holds them; the page need not
 //                              hold them a second time); and if the tab dies or
-//                              the card gives up, the next start is SAFE: no VRM characters, no physics bodies
+//                              the card gives up, the next start is lighter by one step (CARE):
+//                              1: smaller pictures, no crews, few physical guests; 2 (SAFE): no VRM characters, no physics
+//                              bodies. Three good minutes in the park take one step back, half an hour takes them all.
 //
-// ?safe=1 tries the safe start, ?safe=0 leaves it. ?vertices=keep keeps the vertex arrays (to measure what letting go saves). ?touch=1 gives a desktop browser the phone's loading.
+// ?safe=1 or 2 tries such a start, ?safe=0 leaves it. ?vertices=keep keeps the vertex arrays (to measure what letting go saves). ?touch=1 gives a desktop browser the phone's loading.
 import * as THREE from 'three';
 import { ImageBitmapLoader } from 'three';
 import { isTouch } from './touch.js';
@@ -19,23 +21,27 @@ import { hasCopy } from '../people/farbody.js';
 
 export const PHONE = isTouch(); // as the page opened: a laptop's touch screen used later changes nothing here
 
-const ALIVE = 'nk.alive', SAFE_UNTIL = 'nk.safeUntil';
+const ALIVE = 'nk.alive', STEP = 'nk.care', UNTIL = 'nk.careUntil';
 const store = {
   get(k) { try { return +localStorage.getItem(k) || 0; } catch { return 0; } },
   set(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* private mode */ } },
 };
-const DAY = 864e5;
+const HALF_HOUR = 18e5;
+const step = () => (store.get(UNTIL) > Date.now() ? Math.min(2, store.get(STEP)) : 0);
+const setStep = (n) => { store.set(STEP, n); store.set(UNTIL, n ? Date.now() + HALF_HOUR : 0); };
 const asked = new URLSearchParams(location.search).get('safe');
 if (PHONE) {
-  if (asked === '0') store.set(SAFE_UNTIL, 0);
+  store.set('nk.safeUntil', 0); // (the old way: everything off for a day)
+  if (asked === '0') setStep(0);
   // the mark of a page that was open and on screen a moment ago, and never got to say goodbye
-  else if (Date.now() - store.get(ALIVE) < 40000) store.set(SAFE_UNTIL, Date.now() + DAY);
+  else if (Date.now() - store.get(ALIVE) < 40000) setStep(Math.min(2, step() + 1));
   store.set(ALIVE, 0);
 }
-/** True after a crash (for a day): start with as little as makes a park. */
-export const SAFE = PHONE && (asked === '1' || (asked !== '0' && store.get(SAFE_UNTIL) > Date.now()));
+/** 0, or how carefully to start after crashes: 1 lighter, 2 with as little as makes a park. */
+export const CARE = !PHONE ? 0 : asked !== null ? Math.min(2, Math.max(0, +asked || 0)) : step();
+export const SAFE = CARE === 2;
 
-export const CHARACTER = SAFE ? 512 : 1024; // pixels along the longer side
+export const CHARACTER = CARE ? 512 : 1024; // pixels along the longer side
 export const SCENERY = 512;
 
 /** -> run(job): at most n jobs at once on a phone, all of them at once elsewhere. */
@@ -210,13 +216,17 @@ export function keepInMemory(ctx) {
   const alive = () => store.set(ALIVE, document.hidden ? 0 : Date.now());
   alive();
   setInterval(alive, 10000);
+  if (CARE && asked === null) {
+    let good = 0; // seconds in the park, on screen
+    const t = setInterval(() => { if (ctx.started && !document.hidden && (good += 5) >= 180) { setStep(CARE - 1); clearInterval(t); } }, 5000);
+  }
   document.addEventListener('visibilitychange', alive);
   window.addEventListener('pagehide', () => store.set(ALIVE, 0));
 
   // The card gave up on the page (iOS does this before it kills a tab). Its pictures are gone, so start again, lighter.
   ctx.renderer.domElement.addEventListener('webglcontextlost', () => {
     if (document.hidden) { document.addEventListener('visibilitychange', () => location.reload(), { once: true }); store.set(ALIVE, 0); return; }
-    store.set(SAFE_UNTIL, Date.now() + DAY);
+    setStep(Math.min(2, CARE + 1));
     store.set(ALIVE, 0);
     if (!SAFE || performance.now() > 120000) { location.reload(); return; }
     // even the light start did not hold: say so rather than reload for ever

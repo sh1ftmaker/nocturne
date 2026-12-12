@@ -74,6 +74,7 @@ export function createRouter(ctx) {
       if (!o.isMesh || ![].concat(o.material).some((m) => m?.name === 'water')) return;
       const pos = o.geometry.attributes.position;
       const idx = o.geometry.index;
+      if (!pos?.array || (idx && !idx.array)) return; // let go of on a phone (core/phone.js)
       const n = idx ? idx.count : pos.count;
       for (let i = 0; i + 2 < n; i += 3) {
         a.fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(o.matrixWorld);
@@ -509,7 +510,8 @@ export function createRouter(ctx) {
       path.direct = direct;
       return path;
     },
-    /** Forget cached geometry (after the park is reloaded). */
+    /** Read the water now, while its triangles are in memory (a phone lets go of some of them later). */
+    readWater,
     warm,
     /** Debugging (the park's console): the lane graph and the way into it from a point. */
     debug: () => { buildGraph(); return { graph, enter, search, gridPath, clearLine, free }; },
