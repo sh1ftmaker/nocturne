@@ -2,11 +2,12 @@
 """Bring a VRM mascot into the park.
 
     python3 tools/add_vrm.py check <file.vrm>              what is in it, and whether the park can use it
-    python3 tools/add_vrm.py add <id> <file.vrm>           check it, copy it to web/assets/vrm/<id>.vrm, make the phone copy,
+    python3 tools/add_vrm.py add <id> <file.vrm> [light.vrm]  check it, copy it to web/assets/vrm/<id>.vrm, make the phone copy,
                                                            measure her and take `ready: false` off her entry
     python3 tools/add_vrm.py words [persona ...]           read the words files against bible/v3/STYLE.md
 
 <id> is an entry of web/src/people/vrmCast.js; write that first (docs/interaction/CONTRACT.md, "Adding a VRM mascot").
+With a light version of the same character, phones get that one.
 `add` is also how a newer version of her file comes in. It never touches the file it copies from. Needs ImageMagick."""
 import json
 import pathlib
@@ -153,7 +154,7 @@ def entry(text, who):
     sys.exit('unbalanced entry')
 
 
-def add(who, path):
+def add(who, path, light=None):
     text = CAST.read_text()
     a, b = entry(text, who)
     stop, crown = check(path)
@@ -162,7 +163,7 @@ def add(who, path):
     to = ROOT / 'web/assets/vrm' / f'{who}.vrm'
     shutil.copyfile(path, to)
     to.chmod(0o644)
-    subprocess.run([sys.executable, str(ROOT / 'tools/phone_vrm.py'), who], check=True)
+    subprocess.run([sys.executable, str(ROOT / 'tools/phone_vrm.py'), who, *([light] if light else [])], check=True)
     mine = re.sub(r'\n[ \t]*ready: false,[^\n]*|ready: false, ?', '', text[a:b])
     if crown and 'crown:' not in mine:
         mine = re.sub(r"(model: '[^']*',)", rf'\1 crown: {crown},', mine, count=1)
@@ -206,8 +207,8 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == 'check':
         sys.exit(1 if check(a[1])[0] else 0)
-    elif len(a) == 3 and a[0] == 'add':
-        add(a[1], a[2])
+    elif len(a) in (3, 4) and a[0] == 'add':
+        add(*a[1:])
     elif a and a[0] == 'words':
         words(a[1:])
     else:

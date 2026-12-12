@@ -203,7 +203,7 @@ nothing plays. The holds use the thirteen baked clips plus IK. They are left for
 The short way, for somebody who already has an entry (Morwenna, Sunniva, Jezza, Juno, Wren, Ottoline):
 
     python3 tools/add_vrm.py check <file.vrm>        # what is in it and what would stop her
-    python3 tools/add_vrm.py add <id> <file.vrm>     # copies it in, makes the phone copy, sets her height, opens her entry
+    python3 tools/add_vrm.py add <id> <file.vrm> [light.vrm]   # copies it in, makes the phone copy, sets her height, opens her entry
     tools/qa.sh cast <id>                            # pictures all round and in every hold she has (a post: cast witch)
 
 `add` is also how a newer version of a file comes in. `?cast=<id>` shows one whose entry still says `ready: false`.

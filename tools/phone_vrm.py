@@ -6,6 +6,9 @@ Four 4096 px skins are 270 MB on the graphics card, which alone can get a phone'
 are 17 MB. web/src/core/phone.js picks these files on a phone, so run this after adding or changing a VRM:
 
     python3 tools/phone_vrm.py [name ...]        needs ImageMagick (magick)
+    python3 tools/phone_vrm.py <name> <light.vrm>   from a lighter version of her (fewer triangles and springs)
+
+Without names, those made from a lighter version are left alone (phone/light.json lists them).
 """
 import json
 import pathlib
@@ -65,6 +68,12 @@ def convert(path, to):
 
 
 names = sys.argv[1:]
-for f in sorted(ROOT.glob('*.vrm')):
-    if not names or f.stem in names:
-        convert(f, ROOT / 'phone' / f.name)
+LIST = ROOT / 'phone/light.json'
+light = json.loads(LIST.read_text()) if LIST.exists() else []
+if len(names) == 2 and names[1].endswith('.vrm'):
+    convert(pathlib.Path(names[1]), ROOT / 'phone' / f'{names[0]}.vrm')
+    LIST.write_text(json.dumps(sorted({*light, names[0]})) + '\n')
+else:
+    for f in sorted(ROOT.glob('*.vrm')):
+        if f.stem in names or (not names and f.stem not in light):
+            convert(f, ROOT / 'phone' / f.name)

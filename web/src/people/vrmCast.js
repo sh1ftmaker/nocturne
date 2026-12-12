@@ -91,8 +91,7 @@ const ALL = [
   // The laughing witch in the big hat: Delyth's place in Hexwood.
   vrm({
     id: 'morwenna', name: 'Morwenna Pyre', title: 'High Hex', age: 34, color: '#b45cff', post: 'witch',
-    ready: false, // her file is not here yet
-    model: 'assets/vrm/morwenna.vrm', words: 'data/vrm/morwenna.json',
+    model: 'assets/vrm/morwenna.vrm', crown: 1.601, words: 'data/vrm/morwenna.json',
     favourite: /caramel|toffee|apple|violet/i,
     temper: { bold: 0.8, shy: 0.2, playful: 1 },
     hug: 'stand', grip: 'bridal', hurry: 2.4,
@@ -102,8 +101,7 @@ const ALL = [
   // The blonde knight with the red bows: Solina's place at the Court.
   vrm({
     id: 'sunniva', name: 'Dame Sunniva Brandt', short: 'Sunniva', title: 'Knight of the Gilded Court', age: 26, color: '#f0c24a', post: 'knight',
-    ready: false, // her file is not here yet
-    model: 'assets/vrm/sunniva.vrm', words: 'data/vrm/sunniva.json',
+    model: 'assets/vrm/sunniva.vrm', crown: 1.595, words: 'data/vrm/sunniva.json',
     favourite: /almond|cocoa|honey|toast/i,
     temper: { bold: 1, shy: 0.35, playful: 0.7 },
     hug: 'lift', grip: 'bridal', hurry: 4,
@@ -114,7 +112,6 @@ const ALL = [
   // Horns and a crown of her own making: bets on everything.
   vrm({
     id: 'jezza', name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
-    ready: false, // her file is not here yet
     model: 'assets/vrm/jezza.vrm', words: 'data/vrm/jezza.json', start: 40,
     temper: { bold: 1, shy: 0.2, playful: 0.9 }, eager: 3.5,
     hug: 'lift', grip: 'shoulder', hurry: 3.6,
@@ -125,8 +122,7 @@ const ALL = [
   // Silver hair, black hat, red tie.
   vrm({
     id: 'juno', name: 'Juno Ransom', title: 'Finds People', age: 31, color: '#c9d0de',
-    ready: false, // her file is not here yet
-    model: 'assets/vrm/juno.vrm', words: 'data/vrm/juno.json', start: 55,
+    model: 'assets/vrm/juno.vrm', crown: 1.56, words: 'data/vrm/juno.json', start: 55,
     temper: { bold: 0.5, shy: 0.65, playful: 0.15 }, eager: 7,
     hug: 'stand', grip: 'bridal', hurry: 2.8,
     views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } },
@@ -137,8 +133,7 @@ const ALL = [
   // Brown hair, red poncho.
   vrm({
     id: 'wren', name: 'Wren Calloway', title: 'Passing Through', age: 28, color: '#c8763a',
-    ready: false, // her file is not here yet
-    model: 'assets/vrm/wren.vrm', words: 'data/vrm/wren.json', start: 70,
+    model: 'assets/vrm/wren.vrm', crown: 1.558, words: 'data/vrm/wren.json', start: 70,
     temper: { bold: 0.6, shy: 0.1, playful: 0.75 }, eager: 6,
     hug: 'stand', grip: 'shoulder', hurry: 2.1,
     holds: [['hug', 0], ['pin', 0], ['place', 0], ['selfie', 0], ['drag', 1], ['carry', 1], ['dance', 1]],
