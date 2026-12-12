@@ -192,9 +192,12 @@ def post_plaque(text, x, y, z, yaw, w=2.0, h=0.4, sub="", style="gold"):
     nk.collider_circle(x, y, 0.2, z0=z - 0.5, z1=z + 2.0)
 
 
-def face_trim(a, b, z0, z1, out, pil=4.0, plinth="marble", cornice="marble", line="gold", pil_mat="marble"):
+def face_trim(a, b, z0, z1, out, pil=4.0, plinth="marble", cornice="marble", line="gold", pil_mat="marble", lift=0.0):
     """Dress a bare retaining face: a plinth course, a cornice with a gold line and pilasters.
-    a, b = ends of the face (2D), out = unit normal pointing away from the wall."""
+    a, b = ends of the face (2D), out = unit normal pointing away from the wall. `lift` raises the plinth, cornice and
+    line by that much: the caller gives faces running one way a small lift so that, where two faces meet at a
+    corner, their overlapping courses are not in one plane (z-fighting). Pilasters keep half their width off
+    the ends for the same reason."""
     ox, oy = out
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     if L < 0.5:
@@ -204,16 +207,25 @@ def face_trim(a, b, z0, z1, out, pil=4.0, plinth="marble", cornice="marble", lin
         p = (a[0] + ox * t / 2, a[1] + oy * t / 2, 0)
         q = (b[0] + ox * t / 2, b[1] + oy * t / 2, 0)
         nk._wall_seg(p, q, t, zb, zb, zt, zt, m)
-    seg(0.24, z0 - 0.1, z0 + 0.55, plinth)
-    seg(0.30, z1 - 0.34, z1 - 0.1, cornice)
-    seg(0.36, z1 - 0.1, z1 - 0.03, line)
+    seg(0.24, z0 - 0.1 + lift, z0 + 0.55 + lift, plinth)
+    seg(0.30, z1 - 0.34 + lift, z1 - 0.1 + lift, cornice)
+    seg(0.36, z1 - 0.1 + lift, z1 - 0.03 + lift, line)
     n = max(1, int(round(L / pil)))
     ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
     yaw = math.atan2(ux, -uy) + PI / 2
     for k in range(n + 1):
-        t = L * k / n
+        t = 0.26 + max(L - 0.52, 0.0) * k / n
         x, y = a[0] + ux * t + ox * 0.09, a[1] + uy * t + oy * 0.09
         nk.box((0.5, 0.18, z1 - z0 - 0.35), (x, y, z0), pil_mat, yaw=yaw)
+
+
+def wall_guard(a, b, out, depth, z0, z1):
+    """Collider `depth` m deep along the face a-b on its `out` side (2D unit normal), between heights z0 and z1: whatever
+    a face wears (plinth, pilasters, niche surrounds) is solid to walkers as well as drawn."""
+    ox, oy = out
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    mx, my = (a[0] + b[0]) / 2 + ox * depth / 2, (a[1] + b[1]) / 2 + oy * depth / 2
+    nk.collider_box(mx, my, L_, depth, math.atan2(b[1] - a[1], b[0] - a[0]), z0=z0, z1=z1)
 
 
 def crenels(a, b, z, h=0.9, mat="stone_castle", cap="marble", step=1.9, thick=0.42, collide=True):
@@ -326,7 +338,7 @@ def column(x, y, z, h, r=0.32, mat="marble", seg=10):
     nk.box((r * 2.6, r * 2.6, 0.3), (x, y, z), mat)
     nk.cyl(r * 1.15, 0.14, (x, y, z + 0.3), "gold", seg=seg)
     nk.cyl(r, h - 0.8, (x, y, z + 0.44), mat, seg=seg, r2=r * 0.88, caps=False)
-    nk.cyl(r * 0.9, 0.36, (x, y, z + h - 0.36), "gold", seg=seg, r2=r * 1.35)
+    nk.cyl(r * 0.9, 0.24, (x, y, z + h - 0.36), "gold", seg=seg, r2=r * 1.35)   # stops at the abacus: no shared top plane
     nk.box((r * 2.8, r * 2.8, 0.12), (x, y, z + h - 0.12), mat)
 
 
@@ -370,14 +382,14 @@ def pavilion(x0, x1, y0, y1, z, h=7.2, dome_r=2.6, accent="velvet_red", door=Tru
     nk.occluder((x0 + 0.3, yb + 0.6), (x1 - 0.3, yb + 0.6), z - 0.5, top)
     nk.occluder((cx, yb + 0.4), (cx, y1 - 0.4), z - 0.5, top)
     # entablature over the loggia, cornice and roof balustrade
-    nk.box((W, loggia, 0.5), (cx, y0 + loggia / 2, z + h - 0.5), "marble")
+    nk.box((W, loggia - 0.5, 0.5), (cx, y0 + 0.5 + (loggia - 0.5) / 2, z + h - 0.5), "marble")   # behind the front fascia: no shared plane
     nk.box((W + 0.2, 0.5, 1.0), (cx, y0 + 0.25, z + h - 1.0), "marble")
     nk.box((W + 0.5, loggia + 0.4, 0.22), (cx, y0 + loggia / 2 - 0.05, z + h), "gold")
     nk.box((W + 0.4, 0.6, 1.05), (cx, y0 + 0.3, z + h + 0.22), "marble")
     nk.box((W + 0.6, 0.8, 0.14), (cx, y0 + 0.3, z + h + 1.27), "gold")
     for xx in (x0, x1):
-        nk.box((0.4, y1 - y0, 0.14), (xx, (y0 + y1) / 2, top - 0.02), "gold")
-    nk.box((W, y1 - yb, 0.05), (cx, (yb + y1) / 2, top), "plaza_stone")
+        nk.box((0.4, y1 - y0, 0.12), (xx, (y0 + y1) / 2, top), "gold")
+    nk.box((W - 0.5, y1 - yb, 0.05), (cx, (yb + y1) / 2, top), "plaza_stone")
     # columns and arches
     nb = max(2, int(round(W / 3.3)))
     step = W / nb
@@ -485,6 +497,38 @@ def rotunda(cx, cy, z, r=10.0, h=8.6, n=16, gap=PI, mat="marble", ribs=16, rib_w
     return zt
 
 
+def stairs(a, b, width, mat="marble", rise=0.17, side=None, cheek=None, cheek_h=0.9):
+    """nk.stairs for this land. nk.stairs lays a tread polygon 2 mm over the top of every step box, which is a
+    z-fight at any distance when the tread and the box are the same stone (all of this land's flights but the box
+    stair). Here a flight whose tread and box are one material is boxes only; with two materials it is nk.stairs."""
+    if side is not None and side != mat:
+        return nk.stairs(a, b, width, mat, rise=rise, side=side, cheek=cheek, cheek_h=cheek_h)
+    a, b, d, s, L = nk._span(a, b, width)
+    if b.z < a.z:
+        a, b = b, a
+        d = -d
+        s = -s
+    n = max(1, int(round((b.z - a.z) / rise)))
+    run, h = L / n, (b.z - a.z) / n
+    yaw = math.atan2(d.x, -d.y) + math.pi
+    foot = min(nk.terrain_height(a.x, a.y) or a.z, a.z) - 0.3
+    for i in range(n):
+        c = a + d * (run * (i + 0.5))
+        z1 = a.z + h * (i + 1)
+        nk.box((width, run, z1 - foot), (c.x, c.y, foot), mat, yaw=yaw)   # no overlap: neighbouring side faces share no area
+    # the walk ramp runs through the middle of the treads (half a rise up), so that a foot is never more than half a rise
+    # (8.5 cm) in a tread or over a riser: from the foot of the ramp the nk.stairs way (feet up to a whole rise in) is 17 cm
+    lift = Vector((0, 0, h / 2))
+    nk.walk([a - s + lift, a + s + lift, b + s + lift, b - s + lift])
+    if cheek:
+        for k in (-1, 1):
+            p, q = a + s * k * (1 + 0.14 / (width / 2)), b + s * k * (1 + 0.14 / (width / 2))
+            nk._wall_seg(p, q, 0.28, foot, foot, p.z + cheek_h + h, q.z + cheek_h, cheek)
+            m = (p + q) / 2
+            nk.collider_box(m.x, m.y, 0.3, L, yaw, z0=a.z - 0.5, z1=b.z + cheek_h + 0.6)
+    return n
+
+
 def water_stair(x0, x1, ya, za, yb, zb, steps=10, pool_end=True, id="stair"):
     """A stepped cascade from (ya, za) at the foot up to (yb, zb) at the head between x0 and x1: marble steps with
     gold lips and side kerbs; the water itself is a runtime mark (nk.water_stair). Not walkable (collider)."""
@@ -496,8 +540,6 @@ def water_stair(x0, x1, ya, za, yb, zb, steps=10, pool_end=True, id="stair"):
         y0_, y1_ = ya + run * k, ya + run * (k + 1)
         ztop = za + rise * k
         nk.box((W, abs(y1_ - y0_), ztop - za + 0.3), (cx, (y0_ + y1_) / 2, za - 0.3), "marble")
-        nk.add([(x0 + 0.15, y0_, ztop + 0.002), (x1 - 0.15, y0_, ztop + 0.002), (x1 - 0.15, y1_, ztop + 0.002), (x0 + 0.15, y1_, ztop + 0.002)],
-               [[0, 1, 2, 3]], "marble")
         nk.box((W - 0.3, 0.08, 0.05), (cx, y0_ + 0.04, ztop), "gold")
     for xx in (x0 - 0.18, x1 + 0.18):
         nk._wall_seg((xx, ya, 0), (xx, yb, 0), 0.36, za - 0.3, zb - 0.3, za + 0.55, zb + 0.55, "marble")
@@ -738,8 +780,11 @@ def gazebo(x, y, z, r=2.2, n=8, h=4.0, roses=True, yaw=0.0):
         steps = 2
         res = kit.gazebo(x, y, z, yaw, diameter=2 * r, columns=n, col_h=h * 0.8, steps=steps, lod=0 if r >= 1.8 else 1)
         # walk surfaces: the round steps and the floor; colliders: the columns and the closed bays' balustrades
+        # the walk discs are the kit's own polygons (its segment count, turned by the same yaw): a round of 11 sides drawn
+        # under a 16-sided walk surface left floor 18 cm below the feet at the corners
+        ns = asset("asset_common").segs(max(16, n * 3), 0 if r >= 1.8 else 1)
         for k, (rr, zz) in enumerate([(r + 0.7, 0.18), (r + 0.35, 0.36), (r, res["floor"][2] - z)]):
-            nk.walk([(x + rr * math.cos(i / 16 * TAU), y + rr * math.sin(i / 16 * TAU), z + zz) for i in range(16)])
+            nk.walk([(x + rr * math.cos(yaw + i / ns * TAU), y + rr * math.sin(yaw + i / ns * TAU), z + zz) for i in range(ns)])
         rc = r - 0.35
         for i in range(n):
             a0 = -PI / 2 + (i + 0.5) / n * TAU + yaw
