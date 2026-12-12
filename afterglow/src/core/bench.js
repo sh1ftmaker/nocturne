@@ -2,7 +2,13 @@
 // times the frames without it, so that a phone can tell what it waits for (Safari has no clock for the graphics chip).
 // The plain view comes up again and again between them: a phone that grows warm slows down meanwhile.
 import * as THREE from 'three';
+import { CUT } from './lighting.js';
 
+// ?bench: the shading of one view piece by piece (core/lighting.js CUT), with more pixels than usual, so that a cool phone
+// has more to do than fits a frame and shows the differences too. ?bench=parts: the parts of the park.
+const SHADING = ['as it is', ['as before the cuts', { cut: 0 }], 'as it is', ['no dissolve', { cut: CUT | 4 }], 'as it is', ['no reflections', { cut: CUT | 8 }],
+  'as it is', ['no moon shadow', { cut: CUT | 16 }], 'as it is', ['no lamps', { cut: CUT | 32 }], 'as it is', ['no patterns', { flat: true }],
+  'as it is', ['plain materials', { plain: true }], 'as it is'].map((x) => (Array.isArray(x) ? x : [x]));
 const SETTLE = 700, TAKE = 1500; // ms
 const names = (re) => (o) => re.test(o.name);
 const WITHOUT = [
@@ -29,7 +35,7 @@ export async function bench(ctx) {
   document.body.append(box);
   await wait(12000); // the mascots come in
   const own = engine.render, basic = new THREE.MeshBasicMaterial({ color: 0x8877aa });
-  let now = {}, look = null, gaps = null, last = 0, spent = 0;
+  let now = {}, look = null, gaps = null, last = 0, spent = 0, drawn = 0;
   engine.render = (dt) => {
     const t = performance.now();
     if (gaps && last) gaps.push(t - last);
@@ -42,6 +48,7 @@ export async function bench(ctx) {
     scene.overrideMaterial = null;
     for (const o of hidden) o.visible = true;
     spent += performance.now() - t;
+    drawn++;
   };
   post.adaptive = false;
   const keep = post.scale;
@@ -55,19 +62,25 @@ export async function bench(ctx) {
     camera.lookAt(to);
   };
   const ground = (x, z) => new THREE.Vector3(x, ctx.world.ground(x, z, 6), z);
-  const PLACES = [['gate', ground(0, 90), null], ['street', ground(2, 45), null], ['beside a mascot', ground(0, 66), beside], ['gate again', ground(0, 90), null]];
+  const parts = new URLSearchParams(location.search).get('bench') === 'parts';
+  const setCut = (n) => scene.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.isMaterial && !m.isShaderMaterial && (m.userData.nkCut ?? CUT) !== n) { m.defines = { ...m.defines, NK_CUT: n }; m.userData.nkCut = n; m.needsUpdate = true; } });
+  const flat = (on) => ctx.materials?.debug?.({ flat: on });
+  const PLACES = !parts ? [['street', ground(2, 45), null]] : [['gate', ground(0, 90), null], ['street', ground(2, 45), null], ['beside a mascot', ground(0, 66), beside], ['gate again', ground(0, 90), null]];
   let done = 0;
-  const all = PLACES.length - 1;
+  const all = parts ? (PLACES.length - 1) * WITHOUT.length + 1 : SHADING.length;
   try {
     for (const [place, at, view] of PLACES) {
       player.teleport(at, Math.PI);
       look = view;
-      for (const [name, set = {}] of place === 'gate again' ? WITHOUT.slice(0, 1) : WITHOUT) {
+      for (const [name, set = {}] of !parts ? SHADING : place === 'gate again' ? WITHOUT.slice(0, 1) : WITHOUT) {
         now = set;
-        post.scale = set.scale || 1;
+        post.scale = set.scale || (parts ? 1 : 1.5);
+        if (!parts) { setCut(set.cut ?? CUT); flat(!!set.flat); }
         post.bare = !!set.bare;
         if (ctx.physics) ctx.physics.still = !!set.still;
-        box.textContent = `Measuring, ${Math.round((done++ / (all * WITHOUT.length + 1)) * 100)} %`;
+        box.textContent = `Measuring, ${Math.round((done++ / all) * 100)} %`;
+        // new shaders are made in the first frames, which can take seconds: those frames are over before the clock starts
+        for (const until = drawn + 12; drawn < until;) await wait(50);
         await wait(SETTLE);
         gaps = []; spent = 0;
         await wait(TAKE);
@@ -78,7 +91,8 @@ export async function bench(ctx) {
     }
     box.textContent = 'Done, thank you. Walk on as you like.';
   } catch (e) { console.error('[bench]', e); box.textContent = 'The measuring broke off.'; } finally {
-    engine.render = own; scene.overrideMaterial = null; post.scale = keep; post.bare = false; post.adaptive = true;
+    engine.render = own; scene.overrideMaterial = null;
+    if (!parts) { setCut(CUT); flat(false); } post.scale = keep; post.bare = false; post.adaptive = true;
     if (ctx.physics) ctx.physics.still = false;
     setTimeout(() => box.remove(), 5000);
   }
