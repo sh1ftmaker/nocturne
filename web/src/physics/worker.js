@@ -161,7 +161,7 @@ function applyOp(o) {
     }
     case 'shove': c.shove(o.x, o.y); break;
     case 'wall': c.wall = o.w && !c.held ? { w: o.w, left: 30 } : null; break; // (physics steps)
-    case 'ground': c.setGround(o.h); break;
+    case 'ground': c.setGround(o.h, o.x, o.y, o.sx, o.sy); break;
     case 'hold': {
       c.hold(o.points, o.firm);
       // whoever has hold of them does not bump into them
@@ -216,7 +216,7 @@ async function controlStep() {
       if (c.pushes.length) c.applyForces();
       c.carry();
       if (c.steady) c.brace();
-      if (c.wall) c.fend();
+      if (c.wall) c.fend(); else c.dropPanel();
     }
     heroBefore(near);
     scene.simulate(DT);
@@ -229,7 +229,7 @@ async function controlStep() {
     const h = c.rootHeight();
     if (!(h > -1 && h < 50)) {
       // left the world (or NaN): start again standing where its ground is
-      c.reset(c.ground.cx, c.ground.cy, c.ground.h, 0);
+      c.reset(c.ground.cx, c.ground.cy, c.ground.h, 0); // (h is its height right there)
       stats.resets++;
     }
     c.followGround();

@@ -15,10 +15,11 @@
 //                                          Speed is clamped to the kind's trained range.
 //   phys.push(id, bodyName, force, seconds)  constant force [x, y, z] (game frame, N) for whole 30 Hz steps
 //   phys.impulse(id, bodyName, impulse)    one impulse [x, y, z] (N s) at the next step
-//   phys.wall(id, x, z, nx, nz)            an edge the body may not cross: through x, z, its free side towards nx, nz. Send it
+//   phys.wall(id, x, z, nx, nz, deep)      an edge the body may not cross: through x, z, its free side towards nx, nz. Send it
 //                                          again while it matters (it lapses after a quarter of a second); null ends it
 //   phys.shove(id, x, z)                   so much speed (m/s) for the whole body at once; it does not tip it
-//   phys.setGround(id, height)             the character's ground plane height (game y)
+//   phys.setGround(id, height, x, z, sx, sz)  the character's ground plane: its height (game y), at x, z, and how much it rises
+//                                          a metre along x and z (left out: level). phys.slopes[kind]: may it have a slope
 //   phys.teleport(id, pos, yaw)            keeps pose, height above ground and (turned) velocities
 //   phys.reset(id, pos, yaw)               start standing again at pos
 //   phys.despawn(id)
@@ -71,6 +72,8 @@ export const CONTROL_DT = 1 / 30;
 const POSE = 108, REC = 2 * POSE + 2;
 const HEADING_OFFSET = Math.PI / 2;
 const BODY = { mascot: 'mascot', guest: 'guest178' }; // the trained body of a kind
+// Which controllers have learnt to walk on slopes and to bump into walls (physics/NOTES.md section 9); the others get level ground.
+const SLOPES = { mascot: false, guest: false };
 
 export async function createPhysics(opts = {}) {
   const base = new URL('../../', import.meta.url);
@@ -106,7 +109,7 @@ export async function createPhysics(opts = {}) {
   const rowOf = new Map();
   out.row = id => { const r = rowOf.get(id); return r === undefined ? -1 : r; };
   // frames that wanted a time before the previous step (early) or after the latest one (late, motion holds)
-  const api = { moves: {}, kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
+  const api = { slopes: opts.slopes || SLOPES, moves: {}, kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
 
   worker.onmessage = e => {
     const m = e.data;
@@ -208,9 +211,9 @@ export async function createPhysics(opts = {}) {
       op({ op: 'push', id, body, f: [f[0], -f[2], f[1]], steps: Math.max(1, Math.round(seconds / CONTROL_DT)) });
     },
     impulse(id, body, j) { op({ op: 'impulse', id, body, f: [j[0], -j[2], j[1]] }); },
-    wall(id, x, z, nx, nz) { if (alive.has(id)) op({ op: 'wall', id, w: x === null ? null : [x, -z, nx, -nz] }); },
+    wall(id, x, z, nx, nz, deep = 0) { if (alive.has(id)) op({ op: 'wall', id, w: x === null ? null : [x, -z, nx, -nz, deep] }); },
     shove(id, x, z) { op({ op: 'shove', id, x, y: -z }); },
-    setGround(id, height) { op({ op: 'ground', id, h: height }); },
+    setGround(id, height, x, z = 0, sx = 0, sz = 0) { op({ op: 'ground', id, h: height, x, y: -z, sx, sy: -sz }); },
     teleport(id, pos, yaw) { op({ op: 'teleport', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     reset(id, pos, yaw) { op({ op: 'reset', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
     despawn(id) { if (alive.delete(id)) { op({ op: 'despawn', id }); } },
