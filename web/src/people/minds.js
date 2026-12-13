@@ -46,12 +46,18 @@ const FOUND_GAP = 30;      // seconds between two of them walking up to you
 const SEEKERS = 4;         // as many as that look for you at a time
 const READY = new Set(['errand', 'idle', 'stroll', 'pause', 'travel']);
 const who = (m) => m.id.replace(/_.*/, '');
-const rivals = (a, b) => RIVALS.some((r) => { const [x, y] = r.split(' '); return (x === who(a) && y === who(b)) || (y === who(a) && x === who(b)); });
+const born = (a, b) => RIVALS.some((r) => { const [x, y] = r.split(' '); return (x === who(a) && y === who(b)) || (y === who(a) && x === who(b)); });
 
 export function createMinds(ctx, { walk, teleport, busy, followed, list, pastimes }) {
   let roam = null, clock = 0, planned = 0, lastFound = -99;
   const player = ctx.player;
   const _p = new THREE.Vector3(), _q = new THREE.Vector3();
+
+  // ... and whoever lost you to somebody has a score to settle with her for the rest of the night
+  const grudges = new Set();
+  const rivals = (a, b) => born(a, b) || grudges.has(`${who(a)} ${who(b)}`) || grudges.has(`${who(b)} ${who(a)}`);
+  ctx.bus.on('tug:end', ({ won, lost }) => { const [w, l] = [won, lost].map((id) => ctx.mascots.get(id)); if (w && l) grudges.add(`${who(l)} ${who(w)}`); });
+  let envy = 1;
 
   const mindOf = (m) => (m.mind ||= { wish: null, run: null, aside: null, rest: rand(0, 6), land: null, left: 0, last: null, stepped: -9, again: false });
   const landOf = (m) => ctx.world.zoneAt(m.pos);
@@ -59,9 +65,9 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
 
   // ---------------------------------------------------------------- senses
 
-  function sees(m) {
+  function sees(m, far = SEES) {
     const p = player.position, d = flatDist(p, m.pos);
-    if (d > SEES || Math.abs(p.y - m.pos.y) > 3 || ctx.rides?.active) return false;
+    if (d > far || Math.abs(p.y - m.pos.y) > 3 || ctx.rides?.active) return false;
     const n = Math.ceil(d / 0.8);
     for (let i = 1; i < n; i++) { _q.lerpVectors(m.pos, p, i / n).y += 0.9; if (ctx.world.blocked?.(_q, 0.1)) return false; }
     return true;
@@ -91,7 +97,8 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
         goal.copy(to);
         const a = roam.nearest(m.pos, { walkable: true, main: true, tries: 5 }) || roam.nearest(m.pos, { main: true, max: 12, maxDy: 2 });
         const b = roam.nearest(to, { main: true, maxDy: 2.5 });
-        path = (a && b && roam.route(a, b, m.def?.land)) || null;
+        // (straight there when it is near and nothing is in the way)
+        path = flatDist(m.pos, to) < 16 && roam.canWalk(m.pos, to) ? [] : (a && b && roam.route(a, b, m.def?.land)) || null;
         if (!path) { if (++fails > 2) return false; yield* wait(0.6); continue; }
         path = path.slice();
       }
@@ -205,6 +212,16 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
       }
     },
 
+    /** Somebody else has you, and she has seen it. (Never one of her own ideas: see jealous().) */
+    * claim(m) {
+      const p = player.position;
+      const got = yield* travel(m, p, { speed: 2.5, stop: 2.6, seconds: 14, until: () => !ctx.together.director.mayTug() });
+      if (got !== true) return;
+      const other = rivalFor(m);
+      if (other && ctx.together.director.contest(other.id, m.id)) { yield; return; }
+      yield* found(m);
+    },
+
     /** To one of the others: a friend, or somebody who needs to be shown. */
     * call(m) {
       const free = list.filter((o) => o !== m && who(o) !== who(m) && READY.has(o.state) && !o.crew && !mindOf(o).aside && !followed(o) && flatDist(o.pos, m.pos) < 110);
@@ -265,6 +282,23 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
     return Math.random() < 0.6;
   }
 
+  /** Who has you just now: the one you are talking to, or who has kept you company for a while. */
+  const rivalFor = (m) => list.filter((o) => o !== m && who(o) !== who(m) && (o.state === 'talk' || (o.company || 0) > 3) && flatDist(o.pos, player.position) < 6)[0] || null;
+  /** Once a second: does anybody mind? Her rivals do, most of the time; the others now and then. */
+  function jealous() {
+    if (!roam || !ctx.started || !ctx.together?.director.mayTug()) return;
+    for (const m of list) {
+      if (!READY.has(m.state) || m.declined > 0 || m.riding || followed(m) || m.crew?.leader(m) || m.mind?.wish === 'claim' || flatDist(m.pos, player.position) > 24) continue;
+      const o = rivalFor(m);
+      if (!o) return;
+      if (Math.random() > (rivals(m, o) ? 0.12 : 0.03) || !sees(m, 24)) continue;
+      pastimes.stop(m);
+      wish(m, 'claim');
+      m.state = 'errand';
+      return;
+    }
+  }
+
   // ---------------------------------------------------------------- choosing
 
   function wish(m, kind = null) {
@@ -275,7 +309,7 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
     const all = Object.entries(WISHES[who(m)] || { wander: 2, mingle: 2, seek: 1 }).filter(([k]) => k !== mind.last && !(k === 'seek' && seeking >= SEEKERS));
     let r = Math.random() * all.reduce((n, [, w]) => n + w, 0);
     kind ||= all.find(([, w]) => (r -= w) <= 0)?.[0] || 'wander';
-    Object.assign(mind, { wish: kind, last: kind, run: wishes[kind](m, mind.land), until: clock + 200 });
+    Object.assign(mind, { wish: kind, last: kind === 'claim' ? mind.last : kind, run: wishes[kind](m, mind.land), until: clock + 200 });
     mind.run.next();
   }
   function done(m) {
@@ -318,6 +352,7 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
     /** Once a frame for everybody, whatever they are doing. */
     update(dt) {
       clock += dt;
+      if ((envy -= dt) <= 0) { envy = 1; jealous(); }
       for (const m of list) {
         const mind = mindOf(m);
         mind.rest -= dt;
@@ -327,6 +362,7 @@ export function createMinds(ctx, { walk, teleport, busy, followed, list, pastime
       }
     },
     wish(id, kind) { const m = ctx.mascots.get(id); if (!m || !roam || !wishes[kind]) return false; pastimes.stop(m); wish(m, kind); if (READY.has(m.state) || m.state === 'return') m.state = 'errand'; return true; },
+    rivals,
     tell: () => list.map((m) => `${m.id}: ${m.mind?.wish || 'resting'} (${m.state}${m.play ? ` ${m.play.kind}` : ''}) in ${landOf(m)}`),
     kinds: Object.keys(wishes),
   };

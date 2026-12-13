@@ -9,6 +9,7 @@
 import { CAST, MASCOT_IDS } from '../people/data.js';
 import { VRM_IDS, vrmOf } from '../people/vrmCast.js';
 import { flatDist, pick, rand } from '../people/util.js';
+import { freeToTug } from './modes/tug.js';
 
 // what each of them does on her own initiative, and how close you have to be first (heart.tier; not for the ones in STEPS)
 const REPERTOIRE = {
@@ -50,6 +51,9 @@ const REACT = {
 export const RIDE_OF = { knight: 'carousel', roxy: 'coaster', witch: 'ferris', pirate: 'swingship' };
 const LAND_OF = { knight: 'court', valkyrie: 'court', roxy: 'circuit', witch: 'hexwood', pirate: 'lagoon', princess: 'revue' };
 const MIN_GAP = 22;
+const TUG_GAP = 240;   // seconds between two tugs of war
+const TUG_NEAR = 8;    // metres from the guest at which two of them may both have hold of them
+const TUG_ODDS = 0.04; // a second, while two are that near (rivals: three times that)
 const CROWD_GAP = 40; // seconds since the last hold (anybody's) after which a crew standing round the guest has ideas
 // the VRM mascots bring their own (people/vrmCast.js holds, react); everything else about them is the same
 // (also one who has taken over a post: what the old one did there is not hers)
@@ -74,6 +78,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   const used = new Map(); // id -> recent kinds
   const jealousAt = new Map();
   const refused = new Map(); // id -> until when: the guest shook their head at her
+  let tuggedAt = -60;
   const turn = new Map(); // id -> { at: where she is in her order, hand: walked by her hand since she last carried the guest off }
   const saidNo = (id) => (refused.get(memoryOf(id)) || 0) > clock;
   const byHerBench = (id) => { const n = ctx.together.nookOf(id); return !!n && flatDist(n.pos, player.position) < 6 && Math.abs(n.pos.y - player.position.y) < 1.5; };
@@ -147,6 +152,21 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     const m = ctx.mascots.get(id);
     if (m.crew) m.crew.welcome(); else m.declined = 0;
     return withOthers(got, id);
+  }
+
+  /** Two of them both want the guest: is this the moment? */
+  const mayTug = () => !holds.active && !blocked() && holds.quiet > MIN_GAP && clock - tuggedAt > TUG_GAP && !ctx.mascots.hunt?.on; // (in the middle of a question, too)
+  function contest(a, b) {
+    if (!mayTug() || a === b || memoryOf(a) === memoryOf(b) || saidNo(a) || saidNo(b) || !near(a, 14) || !near(b, 14)) return null;
+    tuggedAt = clock;
+    queued = null;
+    return run('tug', a, { other: b });
+  }
+  /** Those of them who are free and near enough to have a go, one of each character, nearest first. */
+  function suitors() {
+    const p = player.position, seen = new Set();
+    return ctx.mascots.list().filter((m) => (m.state === 'talk' || freeToTug(ctx, m)) && flatDist(m.pos, p) < TUG_NEAR && Math.abs(m.pos.y - p.y) < 1.5 && !saidNo(m.id))
+      .sort((a, b) => flatDist(a.pos, p) - flatDist(b.pos, p)).filter((m) => { const k = memoryOf(m.id).replace(/_.*/, ''); return !seen.has(k) && seen.add(k); });
   }
 
   /** A reaction: it happens as soon as it decently can, or not at all. */
@@ -227,6 +247,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     /** A no she was given is forgotten. */
     forgive(id) { refused.delete(memoryOf(id)); },
     react,
+    contest,
+    mayTug,
     /** `kind`, or the walk by the hand that has to come before it. */
     inOrder: (kind, id) => (tooSoon(kind, id) ? wayTo('hand', id) : kind),
     /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (right after another hold). */
@@ -270,15 +292,15 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
           if (react('stage', who)) return;
         }
       }
+      // two of them and one of you, whatever else she had in mind
+      if (mayTug()) {
+        const [a, b] = suitors();
+        if (b && Math.random() < TUG_ODDS * 0.4 * (ctx.mascots.minds?.rivals(a, b) ? 3 : 1)) { contest(a.id, b.id); return; }
+      }
       const crowd = !id && company();
       const crowded = !!crowd?.crew && crowd.crew.round.length > 1 && quiet > CROWD_GAP;
       if ((clock < nextAt && !crowded) || quiet < MIN_GAP) return;
 
-      // two of them and one of you
-      if (id && can('tug', id)) {
-        const other = MASCOT_IDS.find((o) => o !== id && near(o, 13) && ctx.mascots.get(o).state !== 'held' && heart.tonight.met.has(o));
-        if (other && !(used.get(id) || []).includes('tug') && Math.random() < 0.5) { run('tug', id, { other }); return; }
-      }
       // by her ride, or sitting-distance from a bench
       for (const who of MASCOT_IDS) {
         if (!near(who, 16) || heart.tier(who) < 1) continue;
