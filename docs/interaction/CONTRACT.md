@@ -130,9 +130,10 @@ stick presses W A S D while a hold has the guest, so wiggling it is struggling a
 | `evening` | all | the scene from `data/dates.json` has played; grants its keepsake and the `date_<id>_<place>` stamp |
 
 **The order of the big ones** (`ORDER`, `ORDERS` in `holds/director.js`): a hug, a walk by the hand, a dance, then a carry, round and round,
-with an order of her own for most. It moves on whenever one starts, whoever asked. Whatever her order, she does not pick the guest up
+always the hug first and the hand second; after that some carry before they dance. It moves on whenever one starts, whoever asked. Until she has hugged
+the guest that night, anything else she would do (a reaction, her ride, her bench) becomes the hug. She does not pick the guest up
 (`carry`, `groupcarry`, `place`) before they have walked by her hand since the last carry; a reaction or a block that would have becomes the
-hand. Exceptions: her own words in a conversation, being put off her stage, and The Hunt. Three times in ten she does one of her other things in between.
+hand. Exceptions: her own words in a conversation, an evening out, a tug of war and The Hunt; being put off her stage, once hugged. Three times in ten she does one of her other things in between.
 
 The director starts one on her initiative (by `heart.tier`), as a reaction (walked off mid-line, ignored
 twice, looked at somebody else, stood on her stage, waved, offered a hand, reached out, her own words
@@ -280,8 +281,7 @@ The short way, for somebody who already has an entry (Morwenna, Sunniva, Jezza, 
 
 | Drawing | Entry | Who | In the park |
 |---|---|---|---|
-| witch | `morwenna` | Morwenna Pyre, 34. Laughs before the end of her own jokes, cannot frighten anyone | roams near Delyth's post in Hexwood |
-| knight | `sunniva` | Dame Marigold, 26. Rescues people who are in no danger, keeps count | roams near Valentine's steps at the Court |
+| knight | `sunniva` | Dame Marigold, 26. Rescues people who are in no danger, keeps count | roams near the steps at the Court |
 | demon | `jezza` | Jezza Malvane, 29. Bets on everything, goes quiet when someone is kind | roams |
 | cowgirl | `juno` | Juno Ransom, 31. Few words, all meant. A compliment ruins her | roams |
 | ranger | `wren` | Wren Calloway, 28. Passing through since March. Tall tales, naps | roams |

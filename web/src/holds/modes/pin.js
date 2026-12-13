@@ -6,7 +6,6 @@ export default {
   styles: {
     default: { where: 'headTop', gap: 0.72, lines: 2, bend: 0.15 },
     valkyrie: { where: 'headTop', gap: 0.72, lines: 3, bend: 0.1, pats: 2, untilStill: true },
-    knight: { where: 'chest', gap: 0.75, lines: 3, bend: 0.2 },
     witch: { where: 'face', gap: 0.8, lines: 3, bend: 0.25 },
   },
 

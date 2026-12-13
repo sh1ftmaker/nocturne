@@ -116,7 +116,8 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   };
 
   // holds: what she says in them, where she takes the guest (holds/modes/carry.js, drag.js)
-  if (ctx.together) ctx.together.lines[id] = { ...words.moments, ...ctx.together.lines[id] };
+  if (ctx.together) ctx.together.lines[id] = { ...ctx.together.lines[def.persona], ...words.moments, // (a second body of somebody with a post says what she says)
+    ...ctx.together.lines[id] };
   const feel = createFeel(ctx, m, def);
   m.feel = feel.update;
   m.company = 0;     // seconds the guest has been with her (holds/director.js)

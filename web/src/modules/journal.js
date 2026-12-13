@@ -18,7 +18,7 @@ const SEALS = {
   hub: '⛲', court: '⚔️', hexwood: '🔮', circuit: '⚡', lagoon: '⚓', revue: '🎭',
   carousel: '🎠', ferris: '🎡', manor: '👻', coaster: '🎢', boat: '🛶', swingship: '🏴‍☠️',
   soundcheck: '🎸', changing: '🛡️', paperstar: '⭐', watch: '🔭', cabaret: '💃', parade: '🏮', fireworks: '🎆',
-  knight: '🎀', roxy: '🎤', witch: '🌙', pirate: '🧭', princess: '👑', valkyrie: '🗡️', finale: '💞',
+  witch: '🌙', pirate: '🧭', princess: '👑', valkyrie: '🗡️', finale: '💞',
 };
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];

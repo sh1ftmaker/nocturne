@@ -14,8 +14,6 @@ import { webURL } from './util.js';
 
 // as they are written in the park's texts, longest first
 const WAS = {
-  knight: ['Dame Valentine', 'Valentine', 'Valentine'],
-  roxy: ['Cogs', 'Cogs'],
   witch: ['Velvet', 'Velvet'],
   pirate: ['Captain Misty', 'Misty', 'Misty'],
   princess: ['Queen Seraphina', 'Seraphina', 'Queen Seraphina', 'Seraphina', 'Seraphina'],
@@ -27,7 +25,6 @@ for (const [post, was] of Object.entries(WAS)) {
   if (!her) continue;
   for (const w of was) names.set(w, w === was[0] || w.includes(' ') ? her.name : her.short);
   names.set(was[0].split(' ').pop(), her.name.split(' ').pop()); // over a shop door: "Velvet's Ring Toss"
-  if (post === 'knight') names.set('Dame Valentine', her.name);
   if (post === 'pirate') names.set('Captain Misty', her.name);
 }
 const rx = names.size ? new RegExp(`\\b(${[...names.keys()].sort((a, b) => b.length - a.length).join('|')})\\b`, 'g') : null;

@@ -97,9 +97,8 @@ export default {
   howto: 'Hit D F J K (or arrow keys, or tap the lanes) as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute.',
   howtoTouch: 'Tap the lanes as each heart crosses the gold line. Chain hits for a bigger multiplier. Half a minute.',
   prizes: [
-    { id: 'prize_rhythm_pick', name: "Cogs's Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
-    { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'A shiny front-row pass from Cogs\'s show.' },
-    { id: 'prize_plush_roxy', name: 'Mini Cogs Plush', icon: '🧸', desc: 'A small plush Cogs, spiky hair and all.', color: '#ff4fb4' },
+    { id: 'prize_rhythm_pick', name: "Loud Guitar Pick", icon: '🎸', desc: 'Warm. Deliberate.' },
+    { id: 'prize_front_row', name: 'Holographic FRONT ROW Pass', icon: '🎫', desc: 'A shiny front-row pass for the Circuit stage.' },
   ],
   create(api) {
     const { fx, ctx } = api;

@@ -42,8 +42,8 @@ const DEFAULTS = {
   same: false,      // with post: she is the one who always had it, in a new body. Name, words, memory and voice stay the post's
   shape: null,      // 'clip' with same: her body is the clip mascot's own, bone for bone. Then her holds, what she does about things and
                     // the hold cameras are the ones made for that body (the modes' styles, director.js, views.js), nothing is fitted
-  spare: false,     // with post: somebody else has the place. ?post=knight:solina shows her there
-  post: null,       // the clip mascot whose place she has taken: knight, roxy, witch, pirate, princess or valkyrie
+  spare: false,     // with post: somebody else has the place. ?post=witch:erza shows her there
+  post: null,       // the clip mascot whose place she has taken: witch, pirate, princess or valkyrie
   ready: true,
   views: {},        // { hug: { yaw, back, up, pitch } }: another side for the hold camera if her hair or hat hides the faces (holds/views.js)
   crown: null,      // metres from her soles to the top of her head in the file, if a hat or horns hide it
@@ -65,12 +65,14 @@ export function vrm(def) {
 const BEATS = {
   gate: { x: 0, z: 70, r: 24 }, promenade: { x: 0, z: 14, r: 26 },
   court: { x: 0, z: -54, r: 20 }, hexwood: { x: -48, z: -4, r: 22 }, circuit: { x: 50, z: -4, r: 28 },
-  steps: { x: 15.6, z: -52, r: 13 }, hex: { x: -55, z: -8.5, r: 13 }, // some 8 m from Valentine and from Velvet: she starts in the middle of it
+  steps: { x: 15.6, z: -52, r: 13 }, // some 8 m from where the knight stood
   lagoon: { x: 40, z: 42, r: 22 }, revue: { x: -40, z: 42, r: 22 },
 };
 
-const ERZA = {
-  persona: 'erza', name: 'Briar', title: 'The Hunter', age: 27, color: '#e0553f', words: 'data/vrm/erza.json',
+// Ember: two bodies of her, one with loose hair (at the Court, with all that a post brings: talk, evenings, quests) and one with
+// solid hair (roams Hexwood). One persona, so one name, voice, memory and set of lines.
+const EMBER = {
+  persona: 'valkyrie', name: 'Ember', title: 'The Guard', age: 28, color: '#d2452f', words: 'data/vrm/valkyrie.json',
   temper: { bold: 0.9, shy: 0.25, playful: 0.45 },
   hug: 'lift', grip: 'shoulder', hurry: 3.4,
   holds: [['place', 0], ['hug', 0], ['pin', 0], ['drag', 0], ['carry', 1], ['selfie', 1], ['dance', 2]],
@@ -91,9 +93,8 @@ const ALL = [
     rides: ['carousel', 'ferris', 'boat'],
     cloth: { tripo_mat_01a253aa: { nap: 0.4, face: 0.7 }, 'tripo_mat_01a253aa.001': { nap: 0.4, face: 0.7 } }, // her head
   }),
-  // one character, two hair builds (hair cards and modelled hair)
-  vrm({ ...ERZA, id: 'erza', beat: BEATS.court, model: 'assets/vrm/erza.vrm' }),
-  vrm({ ...ERZA, id: 'erza_sculpted', beat: BEATS.hexwood, model: 'assets/vrm/erza-sculpted.vrm' }),
+  vrm({ ...EMBER, id: 'erza', post: 'valkyrie', same: true, model: 'assets/vrm/erza.vrm', holds: [['inspect', 0], ...EMBER.holds] }),
+  vrm({ ...EMBER, id: 'erza_sculpted', beat: BEATS.hexwood, model: 'assets/vrm/erza-sculpted.vrm' }),
   // seven of her, in the Circuit.
   vrm({
     id: 'plush', beat: BEATS.circuit, name: 'Mimi', title: 'The Sisterhood', age: 25, color: '#ff6fb8',
@@ -109,18 +110,7 @@ const ALL = [
 
   // ---- on their way (2026-12): written from the drawings, waiting for their files. `python3 tools/add_vrm.py add <id>
   // <file.vrm>` brings the file in and takes `ready: false` away.
-  // The laughing witch in the big hat. She walks near Velvet's spot in Hexwood, which was hers for a day.
-  vrm({
-    id: 'morwenna', beat: BEATS.hex, name: 'Belladonna', title: 'Terror of Hexwood', age: 34, color: '#b45cff',
-    model: 'assets/vrm/morwenna.vrm', crown: 1.601, words: 'data/vrm/morwenna.json',
-    favourite: /caramel|toffee|apple|violet/i,
-    temper: { bold: 0.8, shy: 0.2, playful: 1 },
-    hug: 'stand', grip: 'bridal', hurry: 2.4,
-    holds: [['hug', 0], ['selfie', 0], ['place', 0], ['pin', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
-    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug' },
-    rides: ['ferris', 'carousel', 'swingship'],
-  }),
-  // The blonde knight with the red bows. She walks near Valentine's steps at the Court.
+  // The blonde knight with the red bows. She walks near the steps at the Court.
   vrm({
     id: 'sunniva', beat: BEATS.steps, name: 'Dame Marigold', short: 'Marigold', title: 'Knight of the Gilded Court', age: 26, color: '#f0c24a',
     model: 'assets/vrm/sunniva.vrm', crown: 1.595, words: 'data/vrm/sunniva.json',
@@ -132,29 +122,8 @@ const ALL = [
     react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
     rides: ['carousel', 'coaster', 'ferris'],
   }),
-  // Ember herself, in a new body. Everything she says, remembers and is called stays where it was (CAST, data/*.json); what
-  // she does is what she did (holds/director.js REPERTOIRE and REACT, the modes' styles), at her new size.
-  vrm({
-    id: 'revna', persona: 'valkyrie', name: 'Ember', title: 'The Guard', age: 28, color: '#d2452f', post: 'valkyrie', same: true,
-    model: 'assets/vrm/revna.vrm',
-    temper: { bold: 0.6, shy: 0.45, playful: 0.2 },
-    hug: 'stand', grip: 'armpits', hurry: 2.4,
-    holds: [['pin', 0], ['inspect', 0], ['place', 0], ['hug', 1], ['smush', 1], ['drag', 1], ['carry', 2]],
-    react: { walkedOff: 'pin', ignored: 'pin', jealous: 'hug', stage: 'carry' },
-    views: { pin: { yaw: 0.6 } }, // from further in front: her hair hangs over the guest
-    ways: {
-      pin: { lines: 3, bend: 0.1, pats: 2, untilStill: true },
-      smush: { how: 'lean', seconds: 24, lean: 0.42, slow: true, tries: 1, wake: true },
-      hug: { seconds: 13, struggle: -2, pat: true },
-    },
-  }),
-  // The other five of the old cast in new bodies: the same shapes with a face that moves, hair and cloth that swing.
+  // Three more of the old cast in new bodies: the same shapes with a face that moves, hair and cloth that swing.
   // Everything they say, remember, do and are called is the post's. 2.15 m to the top of the hair, as the old files were measured.
-  vrm({
-    id: 'fenna', persona: 'roxy', name: 'Cogs', title: 'The Engineer', age: 26, color: '#ff4fb4', post: 'roxy', same: true, shape: 'clip',
-    model: 'assets/vrm/fenna.vrm', crown: 2.15,
-    temper: { bold: 0.85, shy: 0.1, playful: 0.8 },
-  }),
   vrm({
     id: 'nima', persona: 'pirate', name: 'Captain Misty', title: 'Siren of the Lagoon', age: 30, color: '#29c6c9', post: 'pirate', same: true, shape: 'clip',
     model: 'assets/vrm/nima.vrm', crown: 2.15,
@@ -164,11 +133,6 @@ const ALL = [
     id: 'marcella', persona: 'princess', name: 'Queen Seraphina', title: 'The Queen', age: 27, color: '#ff8fc4', post: 'princess', same: true, shape: 'clip',
     model: 'assets/vrm/marcella.vrm', crown: 2.15,
     temper: { bold: 0.75, shy: 0.2, playful: 0.7 },
-  }),
-  vrm({
-    id: 'solina', persona: 'knight', name: 'Dame Valentine', title: 'Knight of the Court', age: 29, color: '#e6b455', post: 'knight', same: true, shape: 'clip',
-    model: 'assets/vrm/solina.vrm', crown: 2.15,
-    temper: { bold: 0.6, shy: 0.5, playful: 0.35 },
   }),
   vrm({
     id: 'delyth', persona: 'witch', name: 'Velvet', title: 'High Hex', age: 32, color: '#a35cff', post: 'witch', same: true, shape: 'clip',

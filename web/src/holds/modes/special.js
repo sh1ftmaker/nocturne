@@ -1,6 +1,4 @@
 // One of her own for each of them (bible/v3/cast.md):
-//   knight    rise     a stand-up hug: lifts you off your feet, turns once, counts to five
-//   roxy      armrest  leans her elbow on your head and reviews your gaming, then a headlock
 //   witch     hat      puts her hat over you; step out and she drops it on you again
 //   pirate    cling    hides behind you and holds on (she is afraid of heights, and of looking afraid)
 //   princess  preen    takes your chin and fixes your hair; look away and she turns your face back
@@ -12,110 +10,9 @@ import { EMBRACE, embrace } from '../embrace.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const fwdOf = (yaw, out = new THREE.Vector3()) => out.set(Math.sin(yaw), 0, Math.cos(yaw));
-// the knight's stand-up hug and the pirate's cling from behind (see embrace.js)
-const RISE = { ...EMBRACE, y: 0.04 };
+// the pirate's cling from behind (see embrace.js)
 const CLING = { ...EMBRACE, at: 'front', y: -0.02 };
 const one = (kind, id, warmth, run, style = {}) => ({ kind, warmth, only: true, styles: { [id]: style }, can: (ctx, who) => who === id, run });
-
-const rise = one('rise', 'knight', 4, async (h) => {
-  const { m, rig, guest } = h;
-  if (!await h.approach({ reach: 0.8 })) { h.result.fled = true; return; }
-  h.cam = {
-    pivot: (out) => guest.point('chest', out).lerp(rig.point('chest'), 0.5),
-    yaw: () => m.yaw + Math.PI + 1.35, pitch: -0.05, dist: 3.9, fov: 54, free: 1.2,
-  };
-  h.say('special_start');
-  rig.want.bend = 0.4;
-  rig.want.crouch = 0.2;
-  // round the guest's back, a mitten each side of the spine, elbows out past their shoulders
-  const st = h.style;
-  const hold = { ...RISE, ...st.arms };
-  const arms = () => embrace(rig, guest, hold);
-  h.tick = arms;
-  await h.wait(0.6);
-  guest.setPose('lifted', null, 0.4);
-  h.carry([0, st.up, st.ahead], [0, 1, -0.06], [0, 0, -1], 0.5, 0.01);
-  rig.want.bend = st.bend; // upright, taking the weight
-  rig.want.crouch = 0;
-  let squeeze = 0;
-  h.tick = (dt) => {
-    arms();
-    squeeze = Math.max(0, squeeze - dt * 1.5);
-    if (h.struggled()) squeeze = 1;
-    h.squash(1 - 0.1 * squeeze, 1 + 0.04 * squeeze, 1 - 0.14 * squeeze);
-  };
-  await h.wait(1.1);
-  h.say('special_mid', { text: h.ctx.together.lines.knight.special_mid[0] });
-  await h.wait(1.6);
-  h.say('special_mid', { text: h.ctx.together.lines.knight.special_mid[1] });
-  await h.herTurn(m.yaw + Math.PI * 2 - 0.001, 2.6);
-  h.say('special_mid', { text: h.ctx.together.lines.knight.special_mid[2] });
-  await h.wait(2.4);
-  h.say('special_end');
-  rig.want.bend = 0.35;
-  guest.setPose(null, null, 0.4);
-  h.stand(h.at(0, 0, 0.8), m.yaw + Math.PI, 0.5);
-  await h.wait(0.6);
-  h.tick = null;
-  rig.rest();
-  await h.wait(1.2);
-}, { up: 1.2, ahead: 0.6, bend: 0.05, arms: { y: 0.12 } }); // where your hips are held (her frame), how she leans
-
-const armrest = one('armrest', 'roxy', 3, async (h) => {
-  const { m, rig, guest, ctx } = h;
-  if (!await h.approach({ reach: 0.95 })) { h.result.fled = true; return; }
-  const spot = guest.root.position.clone();
-  const gyaw = m.yaw + Math.PI;
-  h.cam = {
-    pivot: (out) => guest.point('head', out).lerp(rig.point('chest'), 0.4),
-    yaw: gyaw + Math.PI - 0.35, pitch: -0.04, dist: 3.5, fov: 52, free: 1.1,
-  };
-  h.say('special_start');
-  // she comes round to the guest's left and props her elbow on their head
-  const side = spot.clone().addScaledVector(fwdOf(gyaw + Math.PI / 2), 0.62);
-  const from = m.pos.clone();
-  await h.over(0.5, (k) => { m.pos.lerpVectors(from, side, k); m.yaw = gyaw + 0.25 * k + (1 - k) * Math.PI; });
-  let weight = 0, extra = 0, lock = 0;
-  const tilt = new THREE.Quaternion();
-  h.attach((tr) => {
-    tr.pos.copy(spot).addScaledVector(fwdOf(gyaw + Math.PI / 2), 0.22 * lock);
-    tr.quat.setFromAxisAngle(UP, gyaw).multiply(tilt.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -0.3 * lock));
-  }, 0.2);
-  guest.setPose('squeezed');
-  h.tick = (dt) => {
-    weight = Math.min(1, weight + dt * 2.5);
-    extra = Math.max(0, extra - dt * 0.5);
-    const top = guest.point('headTop');
-    if (lock < 0.5) {
-      // forearm flat along the top of the head, her weight on it
-      rig.R.to(top.setY(top.y + 0.05), new THREE.Vector3(0, 1, 0));
-      rig.L.drop();
-      rig.want.lean = -0.3 * weight;
-      h.squash(1 + 0.05 * weight, 1 - (0.07 + 0.06 * extra) * weight, 1 + 0.05 * weight);
-    } else {
-      rig.R.to(guest.point('shoulderR'));
-      rig.L.to(guest.point('headTop'));
-      rig.want.lean = -0.15;
-      h.squash(0.92, 1, 1);
-    }
-    if (h.struggled()) extra = 1;
-  };
-  await h.wait(1.4);
-  for (let i = 0; i < 3; i++) {
-    await h.say('special_mid', { text: ctx.together.lines.roxy.special_mid[i] });
-    await h.wait(0.5);
-  }
-  h.say('special_end');
-  await h.over(0.5, (k) => { lock = k; });
-  // five seconds of headlock, with a knuckle rub
-  await h.until(() => { const t = guest.point('headTop'); t.x += Math.sin(h.t * 16) * 0.05; rig.L.to(t); return false; }, 4.2);
-  await h.over(0.4, (k) => { lock = 1 - k; });
-  h.tick = null;
-  rig.rest();
-  guest.setPose(null);
-  h.squash(1, 1, 1);
-  await h.wait(1.1);
-});
 
 const hat = one('hat', 'witch', 3, async (h) => {
   const { m, rig, guest } = h;
@@ -317,4 +214,4 @@ const inspect = one('inspect', 'valkyrie', 3, async (h) => {
   await h.wait(1.1);
 });
 
-export default [rise, armrest, hat, cling, preen, inspect];
+export default [hat, cling, preen, inspect];
