@@ -54,6 +54,7 @@ The action, in order:
 | `web/src/modules/together.js` | Builds all of the above; publishes `ctx.together`, `ctx.heart`, `ctx.holds`, `ctx.talk` |
 | `web/src/people/vrmCast.js` | The VRM mascots, one entry each: file, words, temperament, what she does and how (see Adding a VRM mascot) |
 | `web/src/people/vrmLoad.js`, `vrmActor.js` | Reads a .vrm once however many bodies it has, compiles its shaders a mesh a frame; plays the park's clips on it, measures it (`actor.body`), hair springs, blinking, gaze, mouth, fingers |
+| `web/src/talk/voices.js`, `mouths.js` | The recordings and what her mouth does in each (`assets/audio/mouth/`). `actor.lips(line)` goes by the clock of the sound; `actor.speak(text, seconds)` is the guess from the letters, for lines without a recording. After new recordings: `python voice/lipsync.py` (voice/RUN.md, step 7) |
 | `web/src/people/vrmFeel.js` | What her face and head do about the guest: the moods and when each comes |
 | `web/src/people/vrmFit.js`, `vrmPlaces.js` | Each hold's numbers worked out from her measurements; where she takes the guest |
 | `web/src/people/wanderer.js`, `roam.js` | Her evening: walking the lanes, noticing, coming over, talking |

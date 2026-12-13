@@ -158,6 +158,18 @@ The game (web/src/talk/voices.js) finds a recording by the exact words of the li
 changed after rendering stays silent until it is rendered again; `export_web.py` lists those.
 Trim, 10 ms fades, one gain per character to -16 LUFS, -1.5 dBTP ceiling, AAC-LC mono 80 kbps, 44.1 kHz.
 
+### And the mouths
+
+```bash
+pip install cmudict         # once; the rest is in env/ already
+python lipsync.py           # after every export_web.py: web/assets/audio/mouth/<character>.json
+python lipsync.py --check   # every line again, with a report on how well the phonemes sit on the sound (25 s on the GPU)
+```
+It lines each recording up with its words phoneme by phoneme and writes what the mouth does. It knows a recording by its content
+and its text: only new and changed ones are done, and lines that are gone are dropped, so it is safe to run at any time. A line it has
+no track for (or an old one, of another length) is spoken with the mouth going by the letters. New names: `NAMES` in the script.
+Commit the JSON with the recordings.
+
 ## 8. Clean up
 
 `sbg stop voice-render voice-server` if they are still up, check `pgrep -fa audiocpp_server` is empty, delete
