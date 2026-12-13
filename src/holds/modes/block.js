@@ -60,7 +60,7 @@ export default {
     const yes = answer === 'yes' || answer === 'love';
     await h.say(yes ? 'block_yes' : 'block_no');
     const then = yes ? style.yes : style.no;
-    if (then && ctx.holds.mode(then)) h.next = { kind: then };
+    if (then && ctx.holds.mode(then)) h.next = { kind: ctx.together.director.inOrder(then, m.id) };
     else await h.wait(yes ? 0.3 : 2.5);
   },
 };
