@@ -1,6 +1,7 @@
-// The programme: the shows of core/clock.js SHOW_TIMES (the rest of PROGRAMME is off) on the 600 s park clock, their passport stamps, the hosts' recorded show lines
-// and the park announcer. Nothing here is shown as text during play: the pause sheet lists the times
-// (ctx.shows.tonight()), and show and announcer lines are heard only (talk/voices.js).
+// The programme: the shows of core/clock.js SHOW_TIMES (the rest of PROGRAMME is off) on the 600 s park clock, their
+// passport stamps and the hosts' recorded show lines.
+// Nothing here is shown as text during play: the pause sheet lists the times (ctx.shows.tonight()), and the hosts' lines
+// are heard only (talk/voices.js). There is no park announcer any more: nobody speaks who is not somewhere in the park.
 import { SHOW_TIMES } from '../core/clock.js';
 import { safe, stamp, markOf } from '../rides/kit.js';
 import { Sparks } from '../shows/sparks.js';
@@ -21,10 +22,6 @@ const PROGRAMME = {
   fireworks: { start: 540, duration: 55, name: 'Fireworks in the Key of Gold', where: 'over the castle' },
 };
 const ORDER = Object.keys(PROGRAMME).filter((id) => id in SHOW_TIMES);
-// the announcer's lines that belong to a show, 45 s before it starts
-const SHOW_PA = { cabaret: 'pa_07', parade: 'pa_09', fireworks: 'pa_12' };
-// and the one that speaks of the fireworks all the same ("open until the fireworks finish")
-const FIREWORKS_PA = 'fireworks' in SHOW_TIMES ? [] : ['pa_01'];
 let bill = ORDER; // the shows that could be staged from the lands' marks (all of them, normally)
 const FACTORIES = {
   soundcheck: createSoundcheck, changing: createChanging, paperstar: createPaperStar, watch: createWatch,
@@ -33,15 +30,10 @@ const FACTORIES = {
 let ctx = null;
 let sparks = null;
 let lines = {};
-let announcements = []; // [{ id, text }] from park.json
 const shows = new Map();
 let mortars = null; // the finale's, for a volley now and then
 const running = new Map(); // id -> { line, watched, stamped }
-const lastNext = new Map();
 let hudTimer = 0;
-let paTimer = 14;
-let paBag = [];
-let quiet = 0; // seconds during which the announcer holds back
 let time = 0;
 let inDialogue = false;
 let riding = null;
@@ -65,25 +57,6 @@ function distanceTo(show) {
 // one recording at a time: a mascot's own words come first
 const free = () => !inDialogue && !ctx.holds?.active && !ctx.together?.caption.busy && !ctx.ui.isModalOpen?.();
 
-function announce(id) {
-  if (!id || !free() || riding === 'boat' || riding === 'manor') return false;
-  safe('pa', () => ctx.voices?.play(id, announcements.find((a) => a.id === id)?.text));
-  quiet = 12;
-  return true;
-}
-
-function nextAnnouncement() {
-  if (!paBag.length) {
-    const reserved = [...Object.values(SHOW_PA), ...FIREWORKS_PA];
-    paBag = announcements.map((a) => a.id).filter((id) => !reserved.includes(id));
-    for (let i = paBag.length - 1; i > 1; i--) {
-      const j = 1 + Math.floor(Math.random() * i); // keeps the welcome first
-      [paBag[i], paBag[j]] = [paBag[j], paBag[i]];
-    }
-  }
-  return paBag[0];
-}
-
 /** The host's lines, spread over the show, heard from the stage by whoever is near enough. */
 function speakShowLine(show, state, elapsed, duration) {
   const ids = PROGRAMME[show.id].lines || [];
@@ -92,17 +65,6 @@ function speakShowLine(show, state, elapsed, duration) {
   const id = ids[state.line++];
   if (elapsed - at > 6 || riding || distanceTo(show) > show.hear || !free()) return;
   safe('line', () => ctx.voices?.play(id, lines[id], show.hear < 200 ? show.center : undefined));
-  quiet = Math.max(quiet, 8);
-}
-
-function countdowns() {
-  for (const id of bill) {
-    const n = untilOf(id);
-    const was = lastNext.get(id);
-    lastNext.set(id, n);
-    if (was === undefined || running.has(id) || !SHOW_PA[id]) continue;
-    if (was > 45 && n <= 45 && was - n < 5) announce(SHOW_PA[id]);
-  }
 }
 
 // Revna's guild muster fills the quiet minute at the top of the cycle: her lines only,
@@ -229,7 +191,6 @@ export default {
     ctx = context;
     const [park, dialogue] = await Promise.all([loadJson('data/park.json'), loadJson('data/dialogue.json')]);
     lines = dialogue?.lines || {};
-    announcements = park?.announcements || [];
     for (const [id, info] of Object.entries(park?.shows || {})) {
       const p = PROGRAMME[id];
       if (!p) continue;
@@ -259,7 +220,7 @@ export default {
     safe('ambience', () => placeAmbience(ctx.world));
 
     ctx.bus.on('talk:start', () => { inDialogue = true; });
-    ctx.bus.on('talk:end', () => { inDialogue = false; quiet = Math.max(quiet, 5); });
+    ctx.bus.on('talk:end', () => { inDialogue = false; });
     ctx.bus.on('ride:start', (e) => { riding = e?.id || 'ride'; musicShow = null; });
     ctx.bus.on('ride:end', () => { riding = null; });
     ctx.bus.on('park:ready', () => { started = true; });
@@ -273,7 +234,6 @@ export default {
     time = Number.isFinite(t) ? t : time + step;
     if (!started && !ctx.started) return;
     started = true;
-    quiet -= step;
 
     // ends first, so a mascot is free before the next show asks for her
     for (const id of [...running.keys()]) {
@@ -311,17 +271,7 @@ export default {
     hudTimer -= step;
     if (hudTimer <= 0) {
       hudTimer = 0.4;
-      countdowns();
       music();
-    }
-
-    paTimer -= step;
-    if (paTimer <= 0) {
-      paTimer = 6;
-      if (running.size === 0 && quiet <= 0 && announce(nextAnnouncement())) {
-        paBag.shift();
-        paTimer = 75 + Math.random() * 30;
-      }
     }
   },
 };

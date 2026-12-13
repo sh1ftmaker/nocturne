@@ -1,6 +1,6 @@
 // The park clock: a repeating 600 s cycle, which is one night from 6 PM to 4 AM at a park minute a second, with fixed show
 // start times. SHOW_TIMES is the programme: a show that is not in it is off everywhere (stage, seat, pause sheet, journal,
-// passport, its announcement). Off for now, 2026-12-12: parade: 420 (1 AM), fireworks: 540 (3 AM).
+// passport). Off for now, 2026-12-12: parade: 420 (1 AM), fireworks: 540 (3 AM).
 export const CYCLE = 600;
 export const SHOW_TIMES = {
   soundcheck: 60, changing: 150, paperstar: 210, watch: 270, cabaret: 330,

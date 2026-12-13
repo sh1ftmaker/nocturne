@@ -177,7 +177,7 @@ mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id
 During play the only text is the park's time (top left), the control list at the start (once per browser session, about nine
 seconds: five lines on a desktop, three on a touch screen, `KEYS` in `core/ui.js` and `TOUCH_KEYS` in
 `core/touch.js`) and the mascots' own words (`talk/caption.js`: her lines, barks, hold lines, Revna's
-muster, the wanderer). There are no land titles, toasts, announcer or show lines, ride titles or ride HUD,
+muster, the wanderer). There are no land titles, toasts, show lines, ride titles or ride HUD,
 stamp seals, quest rows or prompt labels. `ui.subtitle()` is a no-op kept for callers; `ui.toast()` prints
 only inside an open sheet (a shop's or a game's receipt).
 
