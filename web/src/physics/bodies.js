@@ -110,6 +110,7 @@ function spawn(c, pos, yaw) {
   alive++;
   c.have = false;
   c.ground = c.sentGround = pos.y;
+  c.plane = null; // (the physics has it level again)
   c.sentSpeed = -1;
   c.slow = c.kick = 0;
   c.steady = false;
@@ -129,6 +130,7 @@ function drop(c) {
 function reset(c, pos, yaw) {
   phys.reset(c.id, [pos.x, pos.y, pos.z], yaw);
   c.ground = c.sentGround = pos.y;
+  c.plane = null; // (the physics has it level again)
   c.sentSpeed = -1;
   c.have = false; // wait for a step that has it there
   c.px = pos.x; c.pz = pos.z; c.yaw = yaw;
@@ -163,11 +165,32 @@ function command(c, speed, yaw, dt) {
   c.sentYaw = yaw;
 }
 
-/** The character's ground plane; it goes up and down with it. */
+/**
+ * The character's ground plane. Where its controller can walk on slopes the plane lies as the park does there; what is left, and
+ * everything for the others, moves ground and character up and down together.
+ */
 function setGround(c, h) {
   c.ground = h;
+  if (phys.slopes[c.kind]) { lay(c, h); return; }
   if (Math.abs(h - c.sentGround) < 0.01) return;
   phys.setGround(c.id, h);
+  c.sentGround = h;
+}
+const SLOPE = { reach: 0.4, edge: 0.3, most: 0.1, stairs: 0.5 }; // m to either side; a step that is no slope (m); rise a metre (above `most` the rest is a lift)
+function lay(c, h) {
+  const p = c.plane || (c.plane = { h: NaN, x: 0, z: 0, sx: 0, sz: 0 });
+  const R = SLOPE.reach, x = c.px, z = c.pz;
+  if (h === p.h && Math.abs(x - p.atX) + Math.abs(z - p.atZ) < 0.05) return;
+  p.atX = x; p.atZ = z;
+  const side = (dx, dz) => { const d = ctx.world.floorAt(x + dx, z + dz, h) - h; return Math.abs(d) < SLOPE.edge ? d : NaN; }; // (NaN: no floor there)
+  const along = (a, b) => (a === a && b === b ? (a - b) / (2 * R) : a === a ? a / R : b === b ? -b / R : 0);
+  let sx = along(side(R, 0), side(-R, 0)), sz = along(side(0, R), side(0, -R));
+  const s = Math.hypot(sx, sz);
+  if (s > SLOPE.stairs) sx = sz = 0; else if (s > SLOPE.most) { sx *= SLOPE.most / s; sz *= SLOPE.most / s; }
+  const off = h - (p.h + p.sx * (x - p.x) + p.sz * (z - p.z));
+  if (Math.abs(off) < 0.01 && Math.abs(sx - p.sx) < 0.01 && Math.abs(sz - p.sz) < 0.01) return; // (NaN goes on)
+  phys.setGround(c.id, h, x, z, sx, sz);
+  p.h = h; p.x = x; p.z = z; p.sx = sx; p.sz = sz;
   c.sentGround = h;
 }
 
@@ -190,7 +213,7 @@ function arms(c, on, dt) {
   c.armsOn = true;
 }
 
-const _edge = new THREE.Vector3();
+const _edge = new THREE.Vector3(), _p2 = new THREE.Vector3();
 /** Walks `at` towards x, z as a walker can. */
 function stride(at, x, z, radius) {
   const w = ctx.world, dx = x - at.x, dz = z - at.z;
@@ -215,7 +238,13 @@ function keepOut(c, safe, dt, radius = RADIUS) {
     const tx = c.px + c.buf[OFF_VEL] * AHEAD, tz = c.pz + c.buf[OFF_VEL + 2] * AHEAD;
     stride(_edge.copy(safe), tx, tz, radius);
     const ex = _edge.x - tx, ez = _edge.z - tz, e = Math.hypot(ex, ez);
-    if (e > 0.03) { phys.wall(c.id, _edge.x, _edge.z, ex / e, ez / e); c.walled = true; } else if (c.walled) { phys.wall(c.id, null); c.walled = false; }
+    if (e > 0.03) {
+      const nx = ex / e, nz = ez / e;
+      // something solid behind that edge (not a ledge or water) is there to bump into
+      const solid = phys.slopes[c.kind] && ctx.world.blocked(_p2.set(_edge.x - nx * 0.2, _edge.y, _edge.z - nz * 0.2), radius);
+      phys.wall(c.id, _edge.x, _edge.z, nx, nz, solid ? radius : 0);
+      c.walled = true;
+    } else if (c.walled) { phys.wall(c.id, null); c.walled = false; }
   }
   return err <= 0.9;
 }
@@ -874,7 +903,7 @@ async function start() {
   crowdMax = isTouch() ? caps[0] : ctx.post?.quality === 'low' ? CAPS.low[0] : caps[0];
   try {
     const { createPhysics } = await import('./physics.js');
-    phys = await createPhysics({ maxBodies });
+    phys = await createPhysics({ maxBodies, slopes: CARE ? {} : undefined }); // (a phone short of memory: no second controller)
     ctx.physics.ready = true;
     warmFigures();
     // (not on a phone that is short of memory: another 5 MB of weights per kind)
