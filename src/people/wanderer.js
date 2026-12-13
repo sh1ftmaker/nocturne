@@ -365,7 +365,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
 
   // ---- round the guest with the others (people/crew.js)
   if (crew) {
-    m.wants = () => !talk && aloof <= 0 && ['travel', 'along', 'pause', 'notice', 'visit', 'wait'].includes(m.state);
+    m.wants = () => !talk && aloof <= 0 && ['travel', 'along', 'errand', 'pause', 'notice', 'visit', 'wait'].includes(m.state);
     m.comeRound = (run) => { path = []; setState('gather'); if (run) { actor.play('cheer'); feel.verb('tap'); } };
     m.giveRoom = (after, friendly = false) => {
       if (talk) endTalk(false, true);
@@ -411,7 +411,8 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     const faceP = (rate = 4) => { m.yaw = dampAngle(m.yaw, yawTo(m.pos, p), rate, dt); };
     const withHer = dist < 4.4 && !env.busy() && ['talk', 'beside', 'notice', 'pause', 'gather'].includes(m.state);
     m.company = withHer ? m.company + dt : Math.max(0, m.company - dt * 3);
-    const roaming = m.state === 'travel' || m.state === 'along' || m.state === 'pause' || m.state === 'wait' || m.state === 'notice';
+    const roaming = m.state === 'travel' || m.state === 'along' || m.state === 'pause' || m.state === 'wait' || m.state === 'notice' || m.state === 'errand';
+    const walking = m.state === 'travel' || m.state === 'along' || m.state === 'errand';
 
     // ---- how she takes the guest in
     if (roaming && free) {
@@ -450,7 +451,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         setState('visit', 10);
       }
       // lingering beside her: she stops for you
-      if ((m.state === 'travel' || m.state === 'along') && dist < 3.4 && env.lingering() > 1.2 && aloof <= 0) setState('notice', 4);
+      if (walking && dist < 3.4 && env.lingering() > 1.2 && aloof <= 0) setState('notice', 4);
       // standing with her, or looking at her for a second or two from close by: she says hello
       const gaze = ctx.together?.gestures.gaze;
       const looked = gaze && gaze.id === id ? gaze.seconds : 0;
@@ -464,7 +465,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         stareCooldown = rand(22, 34);
         stare = 0;
         if (Math.random() < def.temper.shy) { actor.play('shy'); feel.event('caught'); } else actor.play(pick(['pose', 'blowkiss', 'beckon']));
-        if ((m.state === 'travel' || m.state === 'along') && aloof <= 0) setState('notice', 4.5);
+        if (walking && aloof <= 0) setState('notice', 4.5);
         else m.timer = Math.max(m.timer, 4);
       }
     }
@@ -480,6 +481,11 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
           actor.play(pick(['wave', 'pose', 'giggle']));
           m.timer = rand(5, 8);
         }
+        break;
+
+      case 'errand': // what she is out for (people/minds.js)
+        path = [];
+        env.minds.step(m, dt);
         break;
 
       case 'travel': {
@@ -567,6 +573,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
         if (m.timer <= 0 && !actor.shot && !actor.speaking) {
           failures = 0;
           if (crew?.leader(m)) { path = []; setState('along'); }
+          else if (env.minds?.takes(m)) lost = 0;
           else if (path.length) setState('travel');
           else if (roam.ready && plan()) { walked = 0; lost = 0; setState('travel'); }
           else { m.timer = 2; if (++lost > 2) { lost = 0; rescue(); } }
