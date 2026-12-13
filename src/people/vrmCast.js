@@ -40,6 +40,9 @@ const DEFAULTS = {
   count: 0, land: null,
   ways: {},         // { pin: { lines: 3 } }: her own way of doing a hold, over what fits her size (a mode's `styles` are for the clip mascots)
   same: false,      // with post: she is the one who always had it, in a new body. Name, words, memory and voice stay the post's
+  shape: null,      // 'clip' with same: her body is the clip mascot's own, bone for bone. Then her holds, what she does about things and
+                    // the hold cameras are the ones made for that body (the modes' styles, director.js, views.js), nothing is fitted
+  spare: false,     // with post: somebody else has the place. ?post=knight:solina shows her there
   post: null,       // the clip mascot whose place she has taken: knight, roxy, witch, pirate, princess or valkyrie
   ready: true,
   views: {},        // { hug: { yaw, back, up, pitch } }: another side for the hold camera if her hair or hat hides the faces (holds/views.js)
@@ -52,7 +55,8 @@ export function vrm(def) {
   if (!def.id || !def.name || !def.model || !(def.age >= 21)) throw new Error(`vrmCast: ${def.id || 'an entry'} needs id, name, model and an age of 21 or over`);
   return {
     ...DEFAULTS, short: def.name.split(' ')[0], persona: def.id, ...def,
-    temper: { ...DEFAULTS.temper, ...def.temper }, react: { ...DEFAULTS.react, ...def.react },
+    temper: { ...DEFAULTS.temper, ...def.temper },
+    ...(def.shape === 'clip' ? { holds: null, react: null, views: null } : { react: { ...DEFAULTS.react, ...def.react } }),
   };
 }
 
@@ -141,6 +145,34 @@ const ALL = [
       hug: { seconds: 13, struggle: -2, pat: true },
     },
   }),
+  // The other five of the old cast in new bodies: the same shapes with a face that moves, hair and cloth that swing.
+  // Everything they say, remember, do and are called is the post's. 2.15 m to the top of the hair, as the old files were measured.
+  vrm({
+    id: 'fenna', persona: 'roxy', name: 'Fenna Rask', title: 'Headliner', age: 26, color: '#ff4fb4', post: 'roxy', same: true, shape: 'clip',
+    model: 'assets/vrm/fenna.vrm', crown: 2.15,
+    temper: { bold: 0.85, shy: 0.1, playful: 0.8 },
+  }),
+  vrm({
+    id: 'nima', persona: 'pirate', name: 'Captain Nima Corsen', title: 'Mistress of the Lagoon', age: 30, color: '#29c6c9', post: 'pirate', same: true, shape: 'clip',
+    model: 'assets/vrm/nima.vrm', crown: 2.15,
+    temper: { bold: 0.8, shy: 0.35, playful: 0.75 },
+  }),
+  vrm({
+    id: 'marcella', persona: 'princess', name: 'Princess Marcella Rosemere', title: 'Prima', age: 27, color: '#ff8fc4', post: 'princess', same: true, shape: 'clip',
+    model: 'assets/vrm/marcella.vrm', crown: 2.15,
+    temper: { bold: 0.75, shy: 0.2, playful: 0.7 },
+  }),
+  // (Sunniva has Solina's place and Morwenna has Delyth's)
+  vrm({
+    id: 'solina', persona: 'knight', name: 'Dame Solina Varrow', title: 'Knight-Consort', age: 29, color: '#e6b455', post: 'knight', same: true, shape: 'clip', spare: true,
+    model: 'assets/vrm/solina.vrm', crown: 2.15,
+    temper: { bold: 0.6, shy: 0.5, playful: 0.35 },
+  }),
+  vrm({
+    id: 'delyth', persona: 'witch', name: 'Delyth Glynn', title: 'High Hex', age: 32, color: '#a35cff', post: 'witch', same: true, shape: 'clip', spare: true,
+    model: 'assets/vrm/delyth.vrm', crown: 2.15,
+    temper: { bold: 0.65, shy: 0.15, playful: 0.6 },
+  }),
   // Horns and a crown of her own making: bets on everything.
   vrm({
     id: 'jezza', beat: BEATS.revue, name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
@@ -192,7 +224,7 @@ const [askPost, askWho] = (ask.get('post') || '').split(':');
 // bodies, which are light, stand in again: core/phone.js)
 const POSTS = new Map();
 if (!SAFE) {
-  for (const c of ALL) if (c.post && (c.ready || asked.includes(c.id))) POSTS.set(c.post, c);
+  for (const c of ALL) if (c.post && !c.spare && (c.ready || asked.includes(c.id))) POSTS.set(c.post, c);
   const who = ALL.find((c) => c.id === askWho);
   if (who) POSTS.set(askPost, who); else if (askWho) POSTS.delete(askPost);
   for (const [post, c] of POSTS) POSTS.set(post, { ...c, id: post, post, own: c.id, same: c.same && c.post === post, count: 0, land: null });

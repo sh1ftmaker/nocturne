@@ -1,23 +1,22 @@
 // A far version of a mascot's body, made when she is first seen.
 //
-// A mascot is 50,000 to 85,000 triangles, and she is drawn up to 95 m away, where she stands a dozen pixels
-// tall; three of them in the parade were a quarter of a million triangles in a frame that had no room for
-// them (tools/check_park.mjs, the teleport sweep). From FAR metres on she is drawn as a coarse copy of
-// herself: the same skeleton, materials and textures, her vertices merged on a grid of a fortieth of her
-// height (some 4 cm, two pixels at that distance; side by side with the body at 5 m the two are hard to tell
-// apart), which leaves about a seventh of the triangles. The copy
-// has no morph targets (no face is read from there) and moves with the same bones, so nothing else has to
-// know of it.
+// A mascot is 25,000 to 85,000 triangles, drawn up to 95 m away. Up close and at any distance where her face can be made
+// out she is drawn as she is (the user, 2026-12-12: the coarse bodies, then shown from 14 m on, "are terrifying"). From
+// FAR metres on, where she is some 50 pixels tall, she is a copy of herself: the same skeleton, materials and textures,
+// her vertices merged on a grid of 2 cm (GRID_FAR cells along her longest side), less than half a pixel there. The copy has
+// no morph targets and moves with the same bones, so nothing else has to know of it.
 //
-// One of a crew (people/vrmCast.js count: a heavy file, several bodies) also has a middle version from MID metres
-// on, with a finer grid and for the parts without a face; all bodies of one file share the copies' geometry.
+// A much coarser one (GRID, 5 cm) is never looked at: it only casts her shadow (people/cast.js).
+//
+// One of a crew (people/vrmCast.js count: a heavy file, several bodies) has the far version from MID metres on for the
+// parts without a face; all bodies of one file share the copies' geometry.
 import * as THREE from 'three';
 import { attribute, job } from '../core/backroom.js';
 import { coarse } from './coarse.js';
 
-const FAR = 14, NEAR = 11; // metres at the walking lens: the copy from FAR on, the body again within NEAR
-const GRID = 40; // cells along the body's longest side
-const MID = 6, MID_IN = 4.8, GRID_MID = 120;
+const FAR = 45, NEAR = 41; // metres at the walking lens: the copy from FAR on, the body again within NEAR
+const MID = 20, MID_IN = 17;
+const GRID = 40, GRID_FAR = 120; // cells along the body's longest side: for her shadow, and to be seen
 const SMALLEST = 900; // triangles: a part smaller than this (a label, a blob shadow) is left alone
 const bodies = new WeakMap();
 const copies = new WeakMap(); // geometry -> { grid: its coarse copy }
@@ -56,23 +55,23 @@ function partsOf(root) {
 }
 
 /** Every copy of a body made ahead; for a crew, before the first of them steps out. */
-export async function readyFar(root, lean = 1) {
+export async function readyFar(root) {
   const parts = partsOf(root);
   let longest = 0;
   for (const o of parts) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); longest = Math.max(longest, ...o.geometry.boundingBox.getSize(_size).toArray()); }
   for (const o of parts) {
     try {
       // (both asked for at once: a phone lets go of the full part's arrays as soon as the first is there)
-      await Promise.all([GRID, ...(lean && !o.geometry.morphAttributes.position ? [GRID_MID] : [])].map((g) => makeCopy(o.geometry, longest, g)));
+      await Promise.all([GRID, GRID_FAR].map((g) => makeCopy(o.geometry, longest, g)));
     } catch (e) { console.warn('[mascots] no far version of', o.name, e); }
   }
-  bodies.set(root, build(root, lean));
+  bodies.set(root, build(root));
 }
 
-function build(root, lean) {
+function build(root) {
   const pairs = partsOf(root).map((full) => ({ full, far: null }));
-  const twin = (full, grid) => {
-    const geo = copies.get(full.geometry)?.[grid];
+  const twin = (full) => {
+    const geo = copies.get(full.geometry)?.[GRID_FAR];
     if (!geo) return null;
     let copy;
     if (full.isSkinnedMesh) {
@@ -96,10 +95,11 @@ function build(root, lean) {
     return copy;
   };
   for (const p of pairs) {
-    p.far = twin(p.full, GRID);
-    p.mid = lean && !p.full.geometry.morphAttributes.position ? twin(p.full, GRID_MID) : null;
+    p.far = twin(p.full);
+    p.shade = copies.get(p.full.geometry)?.[GRID];
+    p.face = !!p.full.geometry.morphAttributes.position;
   }
-  return { pairs: pairs.filter((p) => p.far), level: 0 };
+  return { pairs: pairs.filter((p) => p.far && p.shade), level: 0 };
 }
 
 /** Call every frame for every mascot: `dist` metres from the camera (anything when she is not drawn), `scale`
@@ -109,17 +109,16 @@ export function farBody(root, dist, scale = 1, lean = 0) {
   let body = bodies.get(root);
   const k = Math.max(1, scale || 1) * (lean || 1);
   if (!body) {
-    if (!coming.has(root)) { coming.add(root); readyFar(root, lean); } // (she is drawn in full until they are there)
+    if (!coming.has(root)) { coming.add(root); readyFar(root); } // (she is drawn in full until they are there)
     return;
   }
   const level = dist > (body.level === 2 ? NEAR : FAR) * k ? 2 : lean && dist > (body.level ? MID_IN : MID) * k ? 1 : 0;
   if (level === body.level) return;
   for (const p of body.pairs) {
     if (body.level === 0) p.shown = p.full.visible;
-    const mid = level === 1 && p.mid;
-    p.far.visible = level === 2 && p.shown;
-    if (p.mid) p.mid.visible = !!mid && p.shown;
-    p.full.visible = level < 2 && !mid && p.shown;
+    const far = level === 2 || (level === 1 && !p.face);
+    p.far.visible = far && p.shown;
+    p.full.visible = !far && p.shown;
   }
   body.level = level;
 }
@@ -128,7 +127,7 @@ export function farBody(root, dist, scale = 1, lean = 0) {
  *  that part just now (its place is up to date), or null. Null while there is no far version. */
 export function coarseParts(root) {
   const body = bodies.get(root);
-  return body ? body.pairs.map((p) => ({ geometry: p.far.geometry, shown: () => (p.full.visible ? p.full : p.mid?.visible ? p.mid : p.far.visible ? p.far : null) })) : null;
+  return body ? body.pairs.map((p) => ({ geometry: p.shade, shown: () => (p.full.visible ? p.full : p.far.visible ? p.far : null) })) : null;
 }
 
 /** For the triangle report: [full, far, middle] triangles of a body that has its far version. */
@@ -137,5 +136,5 @@ export function farBodyCost(root) {
   if (!body) return null;
   const tris = (m) => (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
   return [body.pairs.reduce((s, p) => s + tris(p.full), 0), body.pairs.reduce((s, p) => s + tris(p.far), 0),
-    body.pairs.reduce((s, p) => s + tris(p.mid || p.full), 0)];
+    body.pairs.reduce((s, p) => s + tris(p.face ? p.full : p.far), 0)];
 }

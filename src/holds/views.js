@@ -25,4 +25,4 @@ const VIEWS = {
 
 const NONE = { yaw: 0, back: 0, up: 0, pitch: 0 };
 // (a VRM mascot's are in her entry, people/vrmCast.js `views`)
-export const viewFor = (kind, id) => ({ ...NONE, ...((vrmOf(id) ? vrmOf(id).views[kind] : VIEWS[kind]?.[id]) || {}) });
+export const viewFor = (kind, id) => ({ ...NONE, ...((vrmOf(id)?.views || { [kind]: VIEWS[kind]?.[id] })[kind] || {}) });
