@@ -36,7 +36,7 @@ for who, v in cast.items():
 pick = {w: o[0] for w, o in opts.items()}
 for _ in range(8):
     for w, o in opts.items():
-        pick[w] = max(o, key=lambda r: r[0] - 2.5 * sum(max(0, float(r[2] @ p[2]) - .35) for u, p in pick.items() if u != w))
+        pick[w] = max(o, key=lambda r: r[0] - 2.5 * sum(max(0, float(r[2] @ p[2]) - .35) for u, p in pick.items() if u not in (w, cast[w].get('from')) and cast[u].get('from') != w))
 out = {}
 for w, p in pick.items():
     m = cache[p[1]]; x, sr = sf.read(D / "auditions" / p[1], dtype="float32"); x = x * (10 ** (-3 / 20) / max(abs(x).max(), 1e-4))
