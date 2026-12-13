@@ -1,7 +1,9 @@
 // Persistent state (one JSON blob in localStorage) plus the wallet, inventory and passport.
 import { recast } from '../people/recast.js';
 // The afterglow edition lives in a folder of the same site: it keeps a save of its own and starts from the park's.
-const HERE = /\/afterglow\//.test(location.pathname), PARK = 'nocturne.save.v1', KEY = HERE ? `${PARK}.afterglow` : PARK;
+// Other versions of the park on the same site (tools/edition.py), each with progress of its own, started from a copy
+const HERE = /\/(afterglow|hexwood)\//.exec(location.pathname)?.[1] || '';
+const PARK = 'nocturne.save.v1', KEY = HERE ? `${PARK}.${HERE}` : PARK;
 const START_BALANCE = 120;
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
 
