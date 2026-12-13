@@ -10,10 +10,13 @@ import { createFeel } from '../people/vrmFeel.js';
 import { fitHolds } from '../people/vrmFit.js';
 import { CARE, PHONE, SAFE } from '../core/phone.js';
 import { createCrew } from '../people/crew.js';
+import { RIDE_OF } from '../holds/director.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, webURL, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
 import { createPastimes } from '../people/pastimes.js';
 import { createHunt } from '../people/hunt.js';
+import { createMinds } from '../people/minds.js';
+import { pickCorner, pickRide } from '../people/vrmPlaces.js';
 
 const PHONE_ROAMERS = 4;
 
@@ -21,6 +24,7 @@ let ctx = null;
 let data = null;
 let hearts = null;
 let hunt = null;     // people/hunt.js: one night in seven they all come looking for you
+let minds = null;    // people/minds.js: what each of them is up to
 let pastimes = null; // people/pastimes.js: what they do with the other guests
 const list = [];
 const byId = new Map();
@@ -179,6 +183,7 @@ function think(m, dt) {
   m.courtCooldown -= dt;
   m.talkCooldown -= dt;
   m.moving = 0;
+  if (!m.root.visible && m.actor.shot && (m.actor.shot.left -= dt) <= 0) m.actor.shot = null; // (nobody animates her: it would never end)
 
   // (a crew standing round the guest, or talking to them, has them to itself for as long as that lasts)
   const free = !busy() && (m.state === 'follow' || !crews.some((c) => c.engaged));
@@ -187,7 +192,7 @@ function think(m, dt) {
   const looked = gaze && gaze.id === m.id ? gaze.seconds : 0;
 
   // engagement is by body: stand near her, or look at her for a second or two, and she is talking to you
-  if (free && ctx.talk && Math.abs(p.y - m.pos.y) < 2.5 && (m.state === 'idle' || m.state === 'stroll' || m.state === 'return' || m.state === 'follow')) {
+  if (free && ctx.talk && Math.abs(p.y - m.pos.y) < 2.5 && (m.state === 'idle' || m.state === 'stroll' || m.state === 'errand' || m.state === 'return' || m.state === 'follow')) {
     const close = m.state === 'follow' ? looked > 1.6 && playerSpeed < 0.3 : (dist < 3.3 && lingering > 0.8) || (looked > 1.1 && dist < 6);
     if (m.talkCooldown <= 0 && close && ctx.talk.begin(m.id)) return dist;
     if (m.state !== 'follow' && looked > 1.4 && dist >= 6 && dist < 16 && m.courtCooldown <= 0 && now > quietUntil - 2) {
@@ -199,7 +204,7 @@ function think(m, dt) {
   }
 
   // call out when someone comes near
-  if (free && (m.state === 'idle' || m.state === 'stroll') && dist < 12 && m.barkCooldown <= 0 && now > quietUntil) {
+  if (free && (m.state === 'idle' || m.state === 'stroll' || m.state === 'errand') && dist < 12 && m.barkCooldown <= 0 && now > quietUntil) {
     setState(m, 'idle', rand(5, 8));
     bark(m);
     m.barkCooldown = rand(28, 45);
@@ -214,6 +219,7 @@ function think(m, dt) {
         break;
       }
       if (m.timer <= 0 && !m.actor.shot) {
+        if (!(free && dist < 5 && lingering > 0.5) && minds.takes(m)) break; // off she goes
         const r = Math.random();
         if (r < 0.45) {
           const a = rand(0, Math.PI * 2);
@@ -230,6 +236,9 @@ function think(m, dt) {
     }
     case 'stroll':
       if ((dist < 6 && free) || walk(m, m.target, 0.85, dt) || m.timer <= 0 || m.stuck > 1) setState(m, 'idle', rand(3, 8));
+      break;
+    case 'errand': // what she is out for
+      minds.step(m, dt);
       break;
     case 'approach': {
       // she comes over, but gives up as soon as the guest is plainly going somewhere else
@@ -457,6 +466,12 @@ async function create(id, her = null) {
     lastBark: null, catching: false, holder: null, wasHeld: false, holdYaw: undefined, lag: 0,
     get position() { return this.pos; },
   };
+  // she takes the guest to her own corner and her own ride while they are near, else to somewhere that is
+  let corner = null;
+  const own = (kind, name) => { const at = ctx.world.mark?.(kind, name); return !!at && flatDist(at.pos, m.pos) < 70; };
+  const ways = { takes: ['view', 'nook'], rides: null, land: null, ...her };
+  m.corner = () => { if (own('MASCOT', id)) return null; const c = pickCorner(ctx, m, ways, corner); corner = c?.key || null; return c; };
+  m.dragTo = () => (RIDE_OF[id] ? own('RIDE', RIDE_OF[id]) : own('MASCOT', id)) ? null : pickRide(ctx, m, ways);
   if (her) {
     m.def = her;
     m.styles = her.shape === 'clip' ? null : fitHolds(actor.body, her);
@@ -495,6 +510,7 @@ export default {
     }
     ctx.mascots = api;
     pastimes = api.pastimes = createPastimes(ctx, { walk, burst, busy, lingering: () => lingering, followed: (m) => follower === m });
+    minds = api.minds = createMinds(ctx, { walk, teleport, busy, list, pastimes, followed: (m) => follower === m });
     hunt = api.hunt = createHunt(ctx, { walk, busy, burst, list, riding: () => riding, followed: (m) => follower === m });
     ctx.bus.on('park:ready', () => { if (hunt.asked) setTimeout(() => hunt.start(), 20000); });
     playerPrev.copy(ctx.player.position);
@@ -503,6 +519,7 @@ export default {
     // list when she is ready; if her files are missing the park carries on without her.
     // (people/vrmCast.js, each loaded one after the other)
     const wanderEnv = {
+      minds,
       walk, teleport, burst, busy, forward, blobShadow, glow: GLOW, beside: behindPlayer,
       quiet: () => now > quietUntil,
       hushFor: (seconds) => { quietUntil = Math.max(quietUntil, now + seconds); },
@@ -590,6 +607,7 @@ export default {
 
     for (const crew of crews) crew.update(dt);
     hunt.update(dt);
+    minds.update(dt);
     let nearest = null, nearestDist = 5.5;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];

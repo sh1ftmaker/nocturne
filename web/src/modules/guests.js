@@ -274,14 +274,8 @@ function placeQueues() {
 function placeWatchers() {
   for (const id of MASCOT_IDS) {
     const { pos, yaw } = mascotSpot(id);
-    for (let i = 0; i < 5; i++) {
-      // an arc either side of her, leaving the front open for the player
-      const a = yaw + (i % 2 ? 1 : -1) * rand(0.55, 1.5);
-      const r = rand(4.6, 6.8);
-      const x = pos.x + Math.sin(a) * r;
-      const z = pos.z + Math.cos(a) * r;
-      stander(x, z, { role: 'fan', mascot: id, face: pos, yaw: yawToward(x, z, pos) }, pos.y);
-    }
+    // where each of them starts the night (people/minds.js): two knots of people either side, the front open
+    for (const k of [-1, 1]) { const a = yaw + k * rand(0.7, 1.3), r = rand(4.6, 6.4); knot(pos.x + Math.sin(a) * r, pos.z + Math.cos(a) * r, pos.y, k < 0 ? 3 : 2); }
   }
 }
 

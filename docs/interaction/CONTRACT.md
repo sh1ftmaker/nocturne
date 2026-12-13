@@ -177,6 +177,18 @@ mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id
 `?cast=plush` fetches a crew at once instead of when the guest comes near its land. `?physics=0` turns the bodies off.
 `__nk.together.director.next = seconds` moves her next idea.
 
+## What a mascot is up to
+
+`web/src/people/minds.js`. No mascot has a post any more. Each starts the night in her own land (her `MASCOT` mark, or a roamer's beat) and always has
+a wish, picked by her own weights (`WISHES`): `seek` (looks for the guest, asks people, comes over when she sees them), `trouble`
+(three lots of guests in a row, `TROUBLE` says how), `mingle`, `patrol`, `wander`, `call` (visits another mascot; `RIVALS` compete). After two to four
+of them she moves to another land; the crew stays in its own.
+
+- A wish is a generator, stepped while her state is `'errand'`. Her brain (`mascots.js think`, `wanderer.js`) still decides how she takes the guest; afterwards she carries on.
+- `m.home` is where she last was, not a place in the park. A carry or a drag goes to her own corner or ride within 70 m, else to one near by.
+- Scenes for this in `people/pastimes.js`: `ask` (a guest points the way) and `steal` (carries a guest off a dozen metres).
+- `__nk.mascots.minds.tell()` lists what everybody is doing; `.wish('pirate', 'trouble')` gives one an idea.
+
 ## Mascots and the other guests
 
 `people/pastimes.js`: a mascot who has been idle for a while picks a scene with guests of the crowd near her (dance, chat,
