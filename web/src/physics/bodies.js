@@ -187,25 +187,32 @@ function arms(c, on, dt) {
   c.armsOn = true;
 }
 
+const _edge = new THREE.Vector3();
+/** Walks `at` towards x, z as a walker can. */
+function stride(at, x, z, radius) {
+  const w = ctx.world, dx = x - at.x, dz = z - at.z;
+  if (!w.walk) { at.x = x; at.z = z; return; }
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18));
+  for (let i = 0; i < n; i++) w.walk(at, dx / n, dz / n, radius);
+}
+
 /**
- * Where the pelvis went, as a walker would get there from c.last (walls, ledges, water, steps up and down):
- * moves `safe` there (y on the ground) and has a body that went where a walker cannot pushed back, as by a wall.
+ * Where the pelvis went, as a walker would get there from c.last (walls, ledges, water, steps up and down): moves `safe`
+ * there (y on the ground), and tells the physics about the edge a little ahead of the body, which stops it there (phys.wall).
+ * What is seen here is some steps old, so nothing here may push by it: pushes would pile up and throw the body.
  * False when it is too far off for that.
  */
+const AHEAD = 0.2; // seconds of its way that are looked at
 function keepOut(c, safe, dt, radius = RADIUS) {
   safe.copy(c.last);
-  const w = ctx.world;
-  const dx = c.px - safe.x, dz = c.pz - safe.z;
-  if (w.walk) {
-    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18));
-    for (let i = 0; i < n; i++) w.walk(safe, dx / n, dz / n, radius);
-  } else { safe.x = c.px; safe.z = c.pz; }
-  const ex = safe.x - c.px, ez = safe.z - c.pz, err = Math.hypot(ex, ez);
-  if ((c.wallT -= dt) <= 0 && err > 0.04) {
+  stride(safe, c.px, c.pz, radius);
+  const err = Math.hypot(safe.x - c.px, safe.z - c.pz);
+  if ((c.wallT -= dt) <= 0) {
     c.wallT = 1 / 30;
-    const nx = ex / err, nz = ez / err;
-    const j = Math.max(0, Math.min(2, err * 4) - (c.buf[OFF_VEL] * nx + c.buf[OFF_VEL + 2] * nz));
-    if (j > 0) phys.shove(c.id, nx * j, nz * j);
+    const tx = c.px + c.buf[OFF_VEL] * AHEAD, tz = c.pz + c.buf[OFF_VEL + 2] * AHEAD;
+    stride(_edge.copy(safe), tx, tz, radius);
+    const ex = _edge.x - tx, ez = _edge.z - tz, e = Math.hypot(ex, ez);
+    if (e > 0.03) { phys.wall(c.id, _edge.x, _edge.z, ex / e, ez / e); c.walled = true; } else if (c.walled) { phys.wall(c.id, null); c.walled = false; }
   }
   return err <= 0.9;
 }
