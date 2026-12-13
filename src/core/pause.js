@@ -12,7 +12,6 @@ const el = (tag, cls, text) => {
   if (text !== undefined) n.textContent = text;
   return n;
 };
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function ago(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -53,7 +52,7 @@ export function createPause(ctx) {
     return box;
   };
 
-  /** Tonight: every show, on now or how long until it starts, and where. */
+  /** Tonight: every show, on now or when it starts, and where. */
   function tonight() {
     const box = section('Tonight');
     const list = el('ul', 'nk-pause-list');
@@ -62,7 +61,7 @@ export function createPause(ctx) {
       const rows = ctx.shows?.tonight?.() || [];
       list.replaceChildren(...rows.map((r) => {
         const li = el('li');
-        li.append(el('b', null, r.on ? 'On now' : `in ${mmss(r.in)}`), el('span', null, `${r.name}, ${r.where}`));
+        li.append(el('b', null, r.on ? 'On now' : r.at), el('span', null, `${r.name}, ${r.where}`));
         if (r.on) li.classList.add('on');
         return li;
       }));

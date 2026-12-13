@@ -1,6 +1,6 @@
 // DOM UI toolkit: panels, modals, the wallet, the start-of-play control list and the use cue.
-// During play the only text on screen is the control list at the start and the mascots' own words
-// (talk/caption.js). Notes from shows, rides, stamps and quests go to log(), which the pause sheet shows.
+// During play the only text on screen is the park's time (top left), the control list at the start and the mascots' own
+// words (talk/caption.js). Notes from shows, rides, stamps and quests go to log(), which the pause sheet shows.
 // toast() only prints inside an open sheet (a shop's or a game's receipt); outside one it does nothing.
 import { isTouch, TOUCH_KEYS } from './touch.js';
 import { recast } from '../people/recast.js';
@@ -35,6 +35,7 @@ export function createUI({ root, canvas, bus, audio }) {
   // a small ring at the middle of the view while something usable is in reach; no words
   const cue = el('div', 'nk-cue');
   const hint = el('div', 'nk-hint');
+  const time = el('div', 'nk-time');
   function fillHint() {
     hint.textContent = '';
     for (const [key, what] of keyList()) {
@@ -44,7 +45,7 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }
   fillHint();
-  hud.append(wallet, toasts, cue, hint);
+  hud.append(time, wallet, toasts, cue, hint);
   root.append(hud);
 
   let walletTimer = 0, walletHolds = 0, shownBalance = null;
@@ -81,6 +82,9 @@ export function createUI({ root, canvas, bus, audio }) {
     shownBalance = v;
   }
   bus.on('wallet:change', ({ balance }) => setBalance(balance));
+
+  /** The park's time in the corner. */
+  function setTime(text) { time.textContent = text; }
 
   /** The control list, once per browser session, for a few seconds at the start of play. */
   function showHint(seconds = 9) {
@@ -226,6 +230,7 @@ export function createUI({ root, canvas, bus, audio }) {
     setBalance,
     holdWallet,
     showHint,
+    setTime,
     hud,
     onModalChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

@@ -54,6 +54,8 @@ button { font-family: var(--body); color: inherit; }
 .nk-toast { padding: 9px 16px; font-size: 16px; animation: slidein 0.35s ease; transition: opacity 0.6s, transform 0.6s; }
 .nk-toast.out { opacity: 0; transform: translateX(30px); }
 @keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
+/* the park's time */
+.nk-time { position: absolute; top: 14px; left: 18px; font-family: var(--serif); font-size: 15px; letter-spacing: 0.06em; color: var(--cream); opacity: 0.6; text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9); font-variant-numeric: tabular-nums; }
 /* the use cue: a small ring at the middle of the view while something usable is in reach (no words) */
 .nk-cue { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid rgba(255, 227, 172, 0.9); box-shadow: 0 0 8px rgba(255, 63, 164, 0.7), inset 0 0 4px rgba(255, 63, 164, 0.5); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
 .nk-cue.on { opacity: 1; transform: none; }
