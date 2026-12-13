@@ -182,7 +182,7 @@ function lay(c, h) {
   const R = SLOPE.reach, x = c.px, z = c.pz;
   if (h === p.h && Math.abs(x - p.atX) + Math.abs(z - p.atZ) < 0.05) return;
   p.atX = x; p.atZ = z;
-  const side = (dx, dz) => { const d = ctx.world.ground(x + dx, z + dz, h) - h; return Math.abs(d) < SLOPE.edge ? d : NaN; };
+  const side = (dx, dz) => { const d = ctx.world.floorAt(x + dx, z + dz, h) - h; return Math.abs(d) < SLOPE.edge ? d : NaN; }; // (NaN: no floor there)
   const along = (a, b) => (a === a && b === b ? (a - b) / (2 * R) : a === a ? a / R : b === b ? -b / R : 0);
   let sx = along(side(R, 0), side(-R, 0)), sz = along(side(0, R), side(0, -R));
   const s = Math.hypot(sx, sz);
