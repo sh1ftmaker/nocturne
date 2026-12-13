@@ -1,6 +1,6 @@
 // Character facts (from the park bible) and dialogue.json loading with a small fallback.
 import { webURL } from './util.js';
-import { postOf } from './vrmCast.js';
+import { newcomerOf as postOf } from './vrmCast.js';
 import { recastDialogue } from './recast.js';
 
 // spot = Blender (x, y, yaw) from the contract, used only if the MASCOT mark is missing.

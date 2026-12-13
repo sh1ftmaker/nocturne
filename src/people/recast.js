@@ -9,7 +9,7 @@
 //   dates  { favourite, offer, yes, no, letgo, walk: [3 lines], scenes: { <place>: { arrive, close, keepsake,
 //          beats: [{ line, choices: [[what the guest means, her answer], ...] }] } } }
 // Without talk she has only a hello and a goodbye; without dates she asks nobody out.
-import { postOf } from './vrmCast.js';
+import { newcomerOf as postOf } from './vrmCast.js';
 import { webURL } from './util.js';
 
 // as they are written in the park's texts, longest first

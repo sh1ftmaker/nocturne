@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { CAST, loadDialogue } from '../people/data.js';
 import { webURL } from '../people/util.js';
 import { recastDates, recastMoments } from '../people/recast.js';
-import { postOf } from '../people/vrmCast.js';
+import { newcomerOf as postOf } from '../people/vrmCast.js';
 import { createCaption } from '../talk/caption.js';
 import { createVoices } from '../talk/voices.js';
 import { createGestures } from '../talk/gestures.js';
