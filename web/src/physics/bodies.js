@@ -62,6 +62,8 @@ const LOOP_CLIPS = new Set(['idle', 'walk_f', 'walk_m']);
 // the gestures that have whole-body clips, by what the clips are good for (physics/scripts/export_moves.py GAME_CLIPS)
 const MOVE_FOR = { wave: ['wave'], bow: ['bow'], giggle: ['laugh'], laugh: ['laugh'], cheer: ['cheer'], happy: ['cheer'], dance: ['dance', 'sway'] };
 const TALKING = new Set(['wave', 'bow']); // ... of those, what she does in the middle of a conversation
+const AFTER_GESTURE = 1.2;     // seconds she is still helped with her balance once a gesture is over (sure())
+const KNOCKED = 1.3;           // m/s
 const STANDING = new Set(['idle', 'follow', 'pause', 'notice', 'wait']);
 const MOVES_AFTER = 10;        // seconds after the bodies are there that the clips are fetched
 const CROWD_MOVES = 4;         // guests at it at a time
@@ -404,7 +406,13 @@ function updateMascot(m, dt, p) {
  */
 function sure(m, c, dt) {
   const busy = BUSY.has(m.state);
-  if (c.steady !== busy) { c.steady = busy; phys.steady(c.id, busy); }
+  // clapping, dancing and waving throw her off her feet far more than walking does: help with the balance while she is at
+  // it and for a moment after
+  c.gestT = m.actor.shot || c.move ? AFTER_GESTURE : Math.max(0, (c.gestT || 0) - dt);
+  // (not against the guest running into her: a standing body this fast has been hit)
+  c.hitT = c.wantYaw === null && c.speed > KNOCKED ? 1.5 : Math.max(0, (c.hitT || 0) - dt);
+  const steady = busy || (c.gestT > 0 && !c.down && !(c.hitT > 0));
+  if (c.steady !== steady) { c.steady = steady; phys.steady(c.id, steady); }
   const clips = busy && c.down;
   if (c.rig.target !== (clips ? 0 : 1)) c.rig.fadeTo(clips ? 0 : 1, c.down ? 0.15 : FADE);
   c.riseT = (c.riseT || 0) - dt;
