@@ -7,23 +7,23 @@
   },
   "court": {
    "name": "The Gilded Court",
-   "tagline": "The castle on the hill. Solina and Revna are on the steps."
+   "tagline": "The castle on the hill. Valentine and Ember are on the steps."
   },
   "hexwood": {
    "name": "Hexwood Carnival",
-   "tagline": "A carnival in the woods. Delyth runs the wheel and the ring toss."
+   "tagline": "A carnival in the woods. Velvet runs the wheel and the ring toss."
   },
   "circuit": {
    "name": "Velvet Circuit",
-   "tagline": "Arcades, neon and a coaster. Fenna plays the stage."
+   "tagline": "Arcades, neon and a coaster. Cogs plays the stage."
   },
   "lagoon": {
    "name": "Siren's Lagoon",
-   "tagline": "Boats, a waterfall and a pirate ship. Nima runs all of it."
+   "tagline": "Boats, a waterfall and a pirate ship. Misty runs all of it."
   },
   "revue": {
    "name": "The Velvet Revue",
-   "tagline": "An open-air theatre. Marci stars in the show."
+   "tagline": "An open-air theatre. Seraphina stars in the show."
   }
  },
  "shops": {
@@ -72,7 +72,7 @@
      "name": "Velvet Earplugs",
      "price": 3,
      "icon": "🎧",
-     "desc": "For the fireworks and Fenna's soundcheck."
+     "desc": "For the fireworks and Cogs's soundcheck."
     },
     {
      "id": "promise_coin",
@@ -86,14 +86,14 @@
   "armoury": {
    "name": "Armoury Atelier",
    "zone": "court",
-   "blurb": "Ribbon clips, half-capes and soft gauntlets, all in Solina's style.",
+   "blurb": "Ribbon clips, half-capes and soft gauntlets, all in Valentine's style.",
    "items": [
     {
      "id": "ribbon_clip",
-     "name": "Solina Ribbon Clip",
+     "name": "Valentine Ribbon Clip",
      "price": 8,
      "icon": "🎀",
-     "desc": "A red silk ribbon, tied the way Solina ties hers."
+     "desc": "A red silk ribbon, tied the way Valentine ties hers."
     },
     {
      "id": "half_cape",
@@ -142,7 +142,7 @@
   "filigree_brim": {
    "name": "Filigree & Brim",
    "zone": "hexwood",
-   "blurb": "Hats, pins and umbrellas. Delyth buys her hats here.",
+   "blurb": "Hats, pins and umbrellas. Velvet buys her hats here.",
    "items": [
     {
      "id": "mini_hat",
@@ -196,13 +196,13 @@
    ]
   },
   "riot_wear": {
-   "name": "Rask Wear",
+   "name": "Cogs & Co",
    "zone": "circuit",
-   "blurb": "Jackets, goggles and setlists. It's Fenna's merch stand.",
+   "blurb": "Jackets, goggles and setlists. It's Cogs's merch stand.",
    "items": [
     {
      "id": "riot_jacket",
-     "name": "Studded Rask Jacket",
+     "name": "Studded Cogs Jacket",
      "price": 40,
      "icon": "🧥",
      "desc": "A black studded jacket with a pink lining."
@@ -212,7 +212,7 @@
      "name": "Replica Goggles",
      "price": 18,
      "icon": "🥽",
-     "desc": "A copy of Fenna's goggles. One size."
+     "desc": "A copy of Cogs's goggles. One size."
     },
     {
      "id": "setlist_card",
@@ -275,7 +275,7 @@
      "name": "Coat-Button Studs",
      "price": 11,
      "icon": "🔘",
-     "desc": "Gold anchor buttons, the same as on Nima's coat."
+     "desc": "Gold anchor buttons, the same as on Misty's coat."
     }
    ]
   },
@@ -303,7 +303,7 @@
      "name": "Night Watch Pass",
      "price": 9,
      "icon": "🎟️",
-     "desc": "A souvenir pass with Nima's signature on it."
+     "desc": "A souvenir pass with Misty's signature on it."
     }
    ]
   },
@@ -452,7 +452,7 @@
   "marble_kiosk": {
    "name": "Marble Kiosk",
    "zone": "court",
-   "blurb": "Tarts, cocoa and almonds from a marble counter. Revna eats here.",
+   "blurb": "Tarts, cocoa and almonds from a marble counter. Ember eats here.",
    "items": [
     {
      "id": "pear_tart",
@@ -536,7 +536,7 @@
   "candy_hex": {
    "name": "Candy Hex",
    "zone": "hexwood",
-   "blurb": "Sour, salty and chewy sweets. Delyth's favourite stall.",
+   "blurb": "Sour, salty and chewy sweets. Velvet's favourite stall.",
    "items": [
     {
      "id": "ribbon_apple",
@@ -550,7 +550,7 @@
      "name": "Salted Caramel Hex",
      "price": 5,
      "icon": "🍮",
-     "desc": "Salted caramel. Delyth always orders this."
+     "desc": "Salted caramel. Velvet always orders this."
     },
     {
      "id": "violet_toffee",
@@ -620,7 +620,7 @@
   "love_byte": {
    "name": "Love Byte Cafe",
    "zone": "circuit",
-   "blurb": "Glowing drinks and strawberry shortcake. Fenna's usually outside.",
+   "blurb": "Glowing drinks and strawberry shortcake. Cogs's usually outside.",
    "items": [
     {
      "id": "neon_latte",
@@ -655,7 +655,7 @@
      "name": "Sour Strap Bouquet",
      "price": 4,
      "icon": "💐",
-     "desc": "A bunch of sour straps. Fenna's favourite."
+     "desc": "A bunch of sour straps. Cogs's favourite."
     },
     {
      "id": "popping_peach",
@@ -704,7 +704,7 @@
   "sirens_kiss": {
    "name": "The Siren's Kiss",
    "zone": "lagoon",
-   "blurb": "Sweet things by the waterfall. Nima eats here.",
+   "blurb": "Sweet things by the waterfall. Misty eats here.",
    "items": [
     {
      "id": "citrus_kiss",
@@ -816,14 +816,14 @@
   "powder_sweet": {
    "name": "Powder Sweet",
    "zone": "revue",
-   "blurb": "Pink pastries and sorbet. Marci's favourite stall.",
+   "blurb": "Pink pastries and sorbet. Seraphina's favourite stall.",
    "items": [
     {
      "id": "rose_puff",
      "name": "Rose Cream Puff",
      "price": 6,
      "icon": "🧁",
-     "desc": "A rose cream puff. Marci's favourite."
+     "desc": "A rose cream puff. Seraphina's favourite."
     },
     {
      "id": "pistachio_chocolate",
@@ -910,10 +910,10 @@
    "blurb": "Throw a Glimmer at the target in the water and make a wish."
   },
   "ringtoss": {
-   "name": "Glynn's Ring Toss",
+   "name": "Velvet's Ring Toss",
    "zone": "hexwood",
    "price": 4,
-   "blurb": "Throw three rings at a row of hats. Delyth watches."
+   "blurb": "Throw three rings at a row of hats. Velvet watches."
   },
   "highstriker": {
    "name": "The Swooning Bell",
@@ -931,7 +931,7 @@
    "name": "Downbeat",
    "zone": "circuit",
    "price": 5,
-   "blurb": "Hit the lights in time. Fenna has the high score."
+   "blurb": "Hit the lights in time. Cogs has the high score."
   },
   "cannon": {
    "name": "Broadside of Roses",
@@ -945,7 +945,7 @@
    "name": "Soundcheck for One City",
    "zone": "circuit",
    "duration": 75,
-   "blurb": "Fenna warms up on the Circuit stage. One guest picks the key.",
+   "blurb": "Cogs warms up on the Circuit stage. One guest picks the key.",
    "lines": [
     "show_soundcheck_1",
     "show_soundcheck_2",
@@ -960,7 +960,7 @@
    "name": "Changing of the Charm",
    "zone": "court",
    "duration": 55,
-   "blurb": "Solina gives three volunteers a paper order each on the castle steps.",
+   "blurb": "Valentine gives three volunteers a paper order each on the castle steps.",
    "lines": [
     "show_changing_1",
     "show_changing_2",
@@ -975,7 +975,7 @@
    "name": "Paper Star Reading",
    "zone": "hexwood",
    "duration": 55,
-   "blurb": "Delyth reads three fortunes off paper stars on the manor lawn.",
+   "blurb": "Velvet reads three fortunes off paper stars on the manor lawn.",
    "lines": [
     "show_paperstar_1",
     "show_paperstar_2",
@@ -990,7 +990,7 @@
    "name": "Watch, If You Please",
    "zone": "lagoon",
    "duration": 55,
-   "blurb": "Nima shows off the waterfall and her ship, and bows if you wave.",
+   "blurb": "Misty shows off the waterfall and her ship, and bows if you wave.",
    "lines": [
     "show_watch_1",
     "show_watch_2",
@@ -1005,7 +1005,7 @@
    "name": "One More Bow",
    "zone": "revue",
    "duration": 80,
-   "blurb": "Marci's cabaret. Three songs, and one guest joins her for the last.",
+   "blurb": "Seraphina's cabaret. Three songs, and one guest joins her for the last.",
    "lines": [
     "show_cabaret_1",
     "show_cabaret_2",
@@ -1053,7 +1053,7 @@
   },
   {
    "id": "pa_02",
-   "text": "The Gilded Court is at the top of the hill. Dame Solina is on the steps."
+   "text": "The Gilded Court is at the top of the hill. Dame Valentine is on the steps."
   },
   {
    "id": "pa_03",
@@ -1073,7 +1073,7 @@
   },
   {
    "id": "pa_07",
-   "text": "One More Bow starts soon at the Velvet Revue. Princess Marcella wants the front row full."
+   "text": "One More Bow starts soon at the Velvet Revue. Queen Seraphina wants the front row full."
   },
   {
    "id": "pa_08",
@@ -1085,7 +1085,7 @@
   },
   {
    "id": "pa_10",
-   "text": "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Nima rows."
+   "text": "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Misty rows."
   },
   {
    "id": "pa_11",
@@ -1113,7 +1113,7 @@
   },
   {
    "id": "pa_17",
-   "text": "New quests are up on the board at the castle steps. Revna pays in Glimmers."
+   "text": "New quests are up on the board at the castle steps. Ember pays in Glimmers."
   }
  ],
  "quests": [
@@ -1138,7 +1138,7 @@
   {
    "id": "thrill_heart",
    "title": "Ride the Coaster",
-   "desc": "Ride Heartbreaker Express. Fenna will want the front row.",
+   "desc": "Ride Heartbreaker Express. Cogs will want the front row.",
    "type": "ride",
    "target": "coaster",
    "count": 1,
@@ -1174,7 +1174,7 @@
   {
    "id": "near_miss",
    "title": "Try the Ring Toss",
-   "desc": "Play Glynn's Ring Toss. You don't have to win.",
+   "desc": "Play Velvet's Ring Toss. You don't have to win.",
    "type": "game",
    "target": "ringtoss",
    "count": 1,
@@ -1183,7 +1183,7 @@
   {
    "id": "arcade_night",
    "title": "Play Downbeat",
-   "desc": "Play Downbeat in Velvet Circuit. Fenna will watch.",
+   "desc": "Play Downbeat in Velvet Circuit. Cogs will watch.",
    "type": "game",
    "target": "rhythm",
    "count": 1,
@@ -1191,8 +1191,8 @@
   },
   {
    "id": "sweet_tooth",
-   "title": "Marci's Rose Cream Puff",
-   "desc": "Buy a Rose Cream Puff. It's Marci's favourite.",
+   "title": "Seraphina's Rose Cream Puff",
+   "desc": "Buy a Rose Cream Puff. It's Seraphina's favourite.",
    "type": "item",
    "target": "rose_puff",
    "count": 1,
@@ -1201,7 +1201,7 @@
   {
    "id": "ribbon_bearer",
    "title": "Buy a Ribbon Clip",
-   "desc": "Buy a Solina Ribbon Clip from the Armoury Atelier.",
+   "desc": "Buy a Valentine Ribbon Clip from the Armoury Atelier.",
    "type": "item",
    "target": "ribbon_clip",
    "count": 1,
@@ -1209,8 +1209,8 @@
   },
   {
    "id": "knight_favour",
-   "title": "Get to Know Solina",
-   "desc": "Reach 25 affection with Dame Solina.",
+   "title": "Get to Know Valentine",
+   "desc": "Reach 25 affection with Dame Valentine.",
    "type": "affection",
    "target": "knight",
    "count": 25,
@@ -1218,8 +1218,8 @@
   },
   {
    "id": "riot_favour",
-   "title": "Get to Know Fenna",
-   "desc": "Reach 25 affection with Fenna.",
+   "title": "Get to Know Cogs",
+   "desc": "Reach 25 affection with Cogs.",
    "type": "affection",
    "target": "roxy",
    "count": 25,
@@ -1227,8 +1227,8 @@
   },
   {
    "id": "witch_favour",
-   "title": "Get to Know Delyth",
-   "desc": "Reach 25 affection with Delyth.",
+   "title": "Get to Know Velvet",
+   "desc": "Reach 25 affection with Velvet.",
    "type": "affection",
    "target": "witch",
    "count": 25,
@@ -1236,8 +1236,8 @@
   },
   {
    "id": "pirate_favour",
-   "title": "Get to Know Nima",
-   "desc": "Reach 25 affection with Captain Nima.",
+   "title": "Get to Know Misty",
+   "desc": "Reach 25 affection with Captain Misty.",
    "type": "affection",
    "target": "pirate",
    "count": 25,
@@ -1245,8 +1245,8 @@
   },
   {
    "id": "princess_favour",
-   "title": "Get to Know Marci",
-   "desc": "Reach 25 affection with Princess Marcella.",
+   "title": "Get to Know Seraphina",
+   "desc": "Reach 25 affection with Queen Seraphina.",
    "type": "affection",
    "target": "princess",
    "count": 25,
@@ -1254,8 +1254,8 @@
   },
   {
    "id": "guild_favour",
-   "title": "Get to Know Revna",
-   "desc": "Reach 25 affection with Revna.",
+   "title": "Get to Know Ember",
+   "desc": "Reach 25 affection with Ember.",
    "type": "affection",
    "target": "valkyrie",
    "count": 25,

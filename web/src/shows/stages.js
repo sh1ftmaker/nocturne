@@ -105,7 +105,7 @@ export function createCabaret(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'cabaret',
     place,
-    speaker: 'Princess Marcella',
+    speaker: 'Queen Seraphina',
     mascot: 'princess',
     music: 'cabaret',
     anim: 'dance',
@@ -223,7 +223,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'soundcheck',
     place,
-    speaker: 'Fenna Rask',
+    speaker: 'Cogs',
     mascot: 'roxy',
     music: 'ride',
     anim: 'dance',
@@ -386,7 +386,7 @@ export function createChanging(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'changing',
     place,
-    speaker: 'Dame Solina Varrow',
+    speaker: 'Dame Valentine',
     mascot: 'knight',
     music: 'parade',
     anim: 'pose',
@@ -458,7 +458,7 @@ export function createChanging(ctx, { borrow, sparks }) {
       label: 'Volunteer for a paper order',
       use() {
         if (ctx.inventory.has('paper_order')) return;
-        ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Solina."' });
+        ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Valentine."' });
         ctx.audio.sfx('win');
         ctx.ui.log('Keepsake: Paper Order');
       },
@@ -487,7 +487,7 @@ export function createPaperStar(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'paperstar',
     place,
-    speaker: 'Delyth Glynn',
+    speaker: 'Velvet',
     mascot: 'witch',
     music: 'hexwood',
     anim: 'beckon',
@@ -631,7 +631,7 @@ export function createWatch(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'watch',
     place,
-    speaker: 'Captain Nima Corsen',
+    speaker: 'Captain Misty',
     mascot: 'pirate',
     music: 'lagoon',
     anim: 'pose',

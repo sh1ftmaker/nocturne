@@ -2,7 +2,7 @@
 // stops to look at things, waves, poses, notices you, and has a short word if you stand with her or look
 // at her: her lines are captions by her head and the guest answers with a nod, a shake or their feet.
 // Built by modules/mascots.js (which keeps her in ctx.mascots.list()); her body is people/vrmActor.js,
-// her routes people/roam.js, her words data/vrm/<persona>.json (Orla's greeting: data/wanderer.json), her
+// her routes people/roam.js, her words data/vrm/<persona>.json (Lunalia's greeting: data/wanderer.json), her
 // holds people/vrmFit.js. No keepsakes, evenings or dialogue tree.
 import * as THREE from 'three';
 import { VrmActor } from './vrmActor.js';

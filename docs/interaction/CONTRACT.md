@@ -192,6 +192,12 @@ To try it: `__nk.hold('tug', 'roxy', { other: 'princess' })`.
 Seven-Step needs a floor of about 6 by 6 m within 34 m (looked for once, `games.floors`); your part in it is the hold `sevenstep`.
 A shake ends either. To try them: `?game=hide`, `?game=steps` (in the Circuit), `__nk.mascots.games.start('hide')`.
 
+## Mimi is sly
+
+`people/sly.js`: every 45 to 110 s near the Sisterhood one of them creeps up on you while you look the other way. Look at her and she stands still and
+plays innocent (moment `caught`); keep looking for 6 s and she comes over openly. If she reaches you she does the next thing in her order. Tap or nod:
+an invitation; shake: they all leave you be. To try it: `?sly`, `__nk.mascots.sly.start()`.
+
 ## What a mascot is up to
 
 `web/src/people/minds.js`. No mascot has a post any more. Each starts the night in her own land (her `MASCOT` mark, or a roamer's beat) and always has
@@ -275,7 +281,7 @@ The short way, for somebody who already has an entry (Morwenna, Sunniva, Jezza, 
 | Drawing | Entry | Who | In the park |
 |---|---|---|---|
 | witch | `morwenna` | Morwenna Pyre, 34. Laughs before the end of her own jokes, cannot frighten anyone | roams near Delyth's post in Hexwood |
-| knight | `sunniva` | Dame Sunniva Brandt, 26. Rescues people who are in no danger, keeps count | roams near Solina's steps at the Court |
+| knight | `sunniva` | Dame Marigold, 26. Rescues people who are in no danger, keeps count | roams near Valentine's steps at the Court |
 | demon | `jezza` | Jezza Malvane, 29. Bets on everything, goes quiet when someone is kind | roams |
 | cowgirl | `juno` | Juno Ransom, 31. Few words, all meant. A compliment ruins her | roams |
 | ranger | `wren` | Wren Calloway, 28. Passing through since March. Tall tales, naps | roams |

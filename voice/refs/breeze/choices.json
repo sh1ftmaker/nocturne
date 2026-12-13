@@ -1,0 +1,212 @@
+{
+ "knight": {
+  "name": "Valentine",
+  "from": "knight_07.wav",
+  "text": "Good evening. I polished the armour for you. I mean, for duty. Please stay. I've been practising this all afternoon and I've already got it wrong.",
+  "wer": 0.0,
+  "hz": 232,
+  "swing": 3.7,
+  "pace": 2.99,
+  "nearest": [
+   "princess",
+   0.32
+  ],
+  "asr": "Good evening. I polished the armour for you. I mean, for duty. Please stay. I've been practising this all afternoon and I've already got it wrong."
+ },
+ "roxy": {
+  "name": "Cogs",
+  "from": "roxy_06.wav",
+  "text": "Oi, you! Hold this. No, the other end. Right, I built this whole street, so when I say push the button, you push the button. Good. I like you.",
+  "wer": 0.0,
+  "hz": 225,
+  "swing": 5.6,
+  "pace": 3.47,
+  "nearest": [
+   "ottoline",
+   0.27
+  ],
+  "asr": "Oi, you! Hold this. No, the other end. Right, I built this whole street, so when I say push the button, you push the button. Good, I like you."
+ },
+ "witch": {
+  "name": "Velvet",
+  "from": "witch_09.wav",
+  "text": "Hello, petal. I saw you looking. Take your time, I'm enjoying it. Come a little closer, and I'll tell you exactly what I was thinking.",
+  "wer": 0.0,
+  "hz": 154,
+  "swing": 3.8,
+  "pace": 2.25,
+  "nearest": [
+   "wanderer",
+   0.34
+  ],
+  "asr": "Hello, Petal. I saw you looking. Take your time, I'm enjoying it. Come a little closer, and I'll tell you exactly what I was thinking."
+ },
+ "pirate": {
+  "name": "Misty",
+  "from": "pirate_07.wav",
+  "text": "Psst. Over here. The water's lovely, and so are you. I was only going to borrow you for a minute. I never said which minute.",
+  "wer": 0.0,
+  "hz": 241,
+  "swing": 4.3,
+  "pace": 2.06,
+  "nearest": [
+   "witch",
+   0.33
+  ],
+  "asr": "Psst, over here, the water's lovely and so are you. I was only going to borrow you for a minute. I never said which minute."
+ },
+ "princess": {
+  "name": "Seraphina",
+  "from": "princess_10.wav",
+  "text": "You may approach. Closer. No, closer than that, I'm not shouting. I have decided that you're mine for the evening, and I'm never wrong. Where is my hug?",
+  "wer": 0.0,
+  "hz": 253,
+  "swing": 5.2,
+  "pace": 3.04,
+  "nearest": [
+   "knight",
+   0.32
+  ],
+  "asr": "You may approach. Closer. No, closer than that, I'm not shouting. I have decided that you're mine for the evening, and I'm never wrong. Where is my hug?"
+ },
+ "valkyrie": {
+  "name": "Ember",
+  "from": "valkyrie_10.wav",
+  "text": "Stop. I'm on duty. You look cold. Stand here. Closer. This isn't a hug. This is guarding. Stop smiling.",
+  "wer": 0.0,
+  "hz": 182,
+  "swing": 2.8,
+  "pace": 1.94,
+  "nearest": [
+   "juno",
+   0.28
+  ],
+  "asr": "Stop. I'm on duty. You look cold. Stand here. Closer. This isn't a hug. This is guarding. Stop smiling."
+ },
+ "wanderer": {
+  "name": "Lunalia",
+  "from": "wanderer_02.wav",
+  "text": "Hello, you. There you are. It's all right, I've got all night. Let me kneel down so I can see you properly. Oh. You're lovely.",
+  "wer": 0.0,
+  "hz": 212,
+  "swing": 4.0,
+  "pace": 2.01,
+  "nearest": [
+   "erza",
+   0.39
+  ],
+  "asr": "Hello, you. There you are. It's all right. I've got all night. Let me kneel down so I can see you properly. Oh, you're lovely."
+ },
+ "erza": {
+  "name": "Briar",
+  "from": "erza_09.wav",
+  "text": "I can smell candyfloss on you. Run. Go on, run, I'll give you to the count of three. One. Two. Ha! Caught you. You're terrible at this.",
+  "wer": 0.111,
+  "hz": 231,
+  "swing": 7.6,
+  "pace": 2.86,
+  "nearest": [
+   "wanderer",
+   0.39
+  ],
+  "asr": "I can smell candy floss on you. Run, go on, run. I'll give you to the count of three. One, two, caught you. You're terrible at this."
+ },
+ "plush": {
+  "name": "Mimi",
+  "from": "plush_03.wav",
+  "text": "Hi! Oh, me? I'm not doing anything. I'm just standing very, very close to you. Can I have a hug? Can I have all the hugs? I'm keeping you. Teehee!",
+  "wer": 0.0,
+  "hz": 292,
+  "swing": 5.6,
+  "pace": 2.5,
+  "nearest": [
+   "pirate",
+   0.3
+  ],
+  "asr": "Hi. Oh, me? I'm not doing anything. I'm just standing very, very close to you. Can I have a hug? Can I have all the hugs? I'm keeping you, teehee."
+ },
+ "morwenna": {
+  "name": "Belladonna",
+  "from": "morwenna_07.wav",
+  "text": "Welcome to the haunted woods! Beware! Beware of the, oh, no, I can't, look at your little face. Ha ha! I'm meant to be frightening you. Come here!",
+  "wer": 0.107,
+  "hz": 233,
+  "swing": 5.0,
+  "pace": 1.99,
+  "nearest": [
+   "ottoline",
+   0.27
+  ],
+  "asr": "Welcome to the haunted woods. Beware, beware of the... Oh, no, I can't look at your little face. I meant to be frightening you. Come here."
+ },
+ "sunniva": {
+  "name": "Marigold",
+  "from": "sunniva_11.wav",
+  "text": "Never fear! I'm here! Were you in danger? No? Doesn't matter, I'm rescuing you anyway! Up you come! That's nine today and I'm not even puffed!",
+  "wer": 0.0,
+  "hz": 354,
+  "swing": 5.1,
+  "pace": 2.63,
+  "nearest": [
+   "valkyrie",
+   0.28
+  ],
+  "asr": "Never fear. I'm here. Were you in danger? No? Doesn't matter. I'm rescuing you anyway. Up you come. That's nine today and I'm not even puffed."
+ },
+ "jezza": {
+  "name": "Jinx",
+  "from": "jezza_11.wav",
+  "text": "Five bucks says you can't look at me for ten seconds. Tick, tick, and you blinked. Pay up. Fine, double or nothing, and this time I'm allowed to cheat.",
+  "wer": 0.034,
+  "hz": 203,
+  "swing": 4.9,
+  "pace": 3.73,
+  "nearest": [
+   "erza",
+   0.37
+  ],
+  "asr": "Five bucks says you can't look at me for ten seconds. Tick, tick, and you're blinked. Pay up. Fine. Double or nothing. And this time, I'm allowed to cheat."
+ },
+ "juno": {
+  "name": "Tick-Tock",
+  "from": "juno_02.wav",
+  "text": "You are four minutes late. I have adjusted the evening. We will stand here for thirty seconds. Then I will hold your hand. Please do not rush me.",
+  "wer": 0.036,
+  "hz": 177,
+  "swing": 5.2,
+  "pace": 3.38,
+  "nearest": [
+   "valkyrie",
+   0.28
+  ],
+  "asr": "You are four minutes late. I have adjusted the evening. We will stand here for 30 seconds, then I will hold your hand. Please do not rush me."
+ },
+ "wren": {
+  "name": "Maple",
+  "from": "wren_00.wav",
+  "text": "Well, hey there. Don't get up. I sure won't. I was fixing to leave an hour ago, and then I sat down. You're welcome to lean on me, sugar. I don't move much.",
+  "wer": 0.0,
+  "hz": 202,
+  "swing": 5.7,
+  "pace": 2.21,
+  "nearest": [
+   "witch",
+   0.26
+  ],
+  "asr": "Well, hey there. Don't get up. I sure won't. I was fixing to leave an hour ago, and then I sat down. You're welcome to lean on me, sugar. I don't move much."
+ },
+ "ottoline": {
+  "name": "Tiara",
+  "from": "ottoline_02.wav",
+  "text": "Attention, everybody! I have chosen a new favourite, and it is you! You may kiss the glove. You may clap. You may also carry my cape, it weighs more than I do.",
+  "wer": 0.031,
+  "hz": 279,
+  "swing": 5.3,
+  "pace": 2.85,
+  "nearest": [
+   "roxy",
+   0.27
+  ],
+  "asr": "Attention, everybody. I have chosen a new favorite, and it is you. You may kiss a glove, you may clap, you may also carry my cape. It weighs more than I do."
+ }
+}

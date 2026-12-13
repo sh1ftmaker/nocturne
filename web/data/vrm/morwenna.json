@@ -1,161 +1,53 @@
 {
- "called": [
-  "Morwenna",
-  "Pyre"
- ],
- "about": "She laughs before she reaches the end of her own jokes. Hexwood is meant to be frightening and she keeps spoiling it by being pleased to see people.",
+ "called": ["Belladonna"],
+ "about": "The terror of the haunted woods, in theory. She starts every curse and giggles before the end.",
  "moments": {
-  "noticed_looking": [
-   "There you are! Come here!",
-   "You're smiling at me. I saw it."
-  ],
-  "walked_off": [
-   "Wait, I hadn't got to the funny part!",
-   "Take a toffee apple with you!"
-  ],
-  "come_back": [
-   "You came back! I'm so happy, come here.",
-   "I knew it. I saved you a toffee."
-  ],
-  "ignored": [
-   "You didn't laugh. I'll tell it better.",
-   "Are you cold? You've gone quiet."
-  ],
-  "jealous": [
-   "She's lovely. I'm funnier, though.",
-   "Look at me, I'm doing the voice again."
-  ],
-  "keepsake": [
-   "I made you something. It's a bit wonky.",
-   "This is for you. I couldn't wait any longer."
-  ],
-  "stage": [
-   "Oh, you want to be in the show! Over here, then.",
-   "That's my spot. I'll lift you down."
-  ],
-  "hug_start": [
-   "Come here, I've been saving this one up.",
-   "Big hug. Mind the sleeves."
-  ],
-  "hug_mid": [
-   "You're shaking. No, that's me laughing.",
-   "I'm not letting go until you feel better.",
-   "There's a lot of dress. Are you still in there?"
-  ],
-  "hug_wriggle": [
-   "You can't be finished already.",
-   "Don't, I'm ticklish!"
-  ],
-  "hug_end": [
-   "There. You needed that, and so did I.",
-   "Off you go. No, wait, one more squeeze."
-  ],
-  "let_go": [
-   "Oh! Sorry. I'm letting go.",
-   "Okay, you're loose. Mind my skirt."
-  ],
-  "carry_start": [
-   "You look worn out. I'm taking you somewhere cosy.",
-   "Up! I've carried pumpkins bigger than you."
-  ],
-  "carry_mid": [
-   "I can't see my feet. It's fine, I never can.",
-   "I'm going to show you my favourite bench.",
-   "Are you laughing? Good."
-  ],
-  "carry_wriggle": [
-   "Careful, we'll both end up in the skirt.",
-   "Stop that, you'll make me drop you. I won't really."
-  ],
-  "carry_down": [
-   "Here we are. I come here when my feet hurt.",
-   "Down you go. Sit, I'll tell you a story."
-  ],
-  "drag_start": [
-   "The wheel's empty! Quick, come with me!",
-   "Give me your hand, I want to show you the view."
-  ],
-  "drag_mid": [
-   "I've been up forty times and I still squeal.",
-   "Nearly there. I can't run in this."
-  ],
-  "drag_heels": [
-   "Are you scared of heights? I'll hold you.",
-   "Please? I hate going up by myself."
-  ],
-  "drag_end": [
-   "Get in, get in! You're next to me."
-  ],
-  "place_start": [
-   "No, not there, you'll miss everything."
-  ],
-  "place_end": [
-   "There. Now you can see the whole carnival."
-  ],
-  "pin_start": [
-   "Wait! I've just thought of a joke."
-  ],
-  "pin_mid": [
-   "It's about a ghost. No, I've ruined it.",
-   "I can't tell it, I keep laughing."
-  ],
-  "pin_wriggle": [
-   "Stay, it gets better, I promise."
-  ],
-  "pin_end": [
-   "I'll tell you the ending tomorrow."
-  ],
-  "block_start": [
-   "You can't go yet, you haven't had a hug."
-  ],
-  "block_bounce": [
-   "I'm too wide to get round. I've checked."
-  ],
-  "block_yes": [
-   "Oh good! Come here."
-  ],
-  "block_no": [
-   "No? All right, but I'm walking you to the gate."
-  ],
-  "lead_start": [
-   "Hold my hand. It's dark and I trip."
-  ],
-  "tug_mine": [
-   "I had them first! I was mid joke!"
-  ],
-  "tug_win": [
-   "Ha! Come on, quickly, before she's back."
-  ],
-  "tug_lose": [
-   "Oh, take them. Be nice to them!"
-  ],
-  "selfie": [
-   "Squeeze in under the brim. I'll try not to laugh."
-  ],
-  "dance": [
-   "I tread on people. I'm telling you now."
-  ],
-  "gift": [
-   "For me? You're going to make me cry, look.",
-   "Is it caramel? Oh, you're wonderful."
-  ]
+  "hunted": ["Flee, mortal! Not that fast! I've got a skirt on!"],
+  "noticed_looking": ["Beware my gaze! Oh, hello! You've got a sweet face!", "You looked into the eyes of doom! What colour are they?"],
+  "walked_off": ["Wait! I hadn't finished cursing you!", "Flee, mortal! Take a toffee apple!"],
+  "come_back": ["You have returned! To your doom! To me! Hug!", "Back from the dead! Or the toilets!"],
+  "ignored": ["I said boo. Twice.", "Are you ignoring a witch? That's so brave!"],
+  "jealous": ["I'll turn her into a toad! A nice one!", "She can't even cackle! Listen! Ha ha ha!"],
+  "keepsake": ["A cursed gift! It's not cursed. I made it. It's wonky.", "Take this, mortal! Mind, it's still sticky."],
+  "stage": ["You dare to stand in my circle? Oh, stay, it's lonely in it.", "Out of the pentagram! You'll smudge it!"],
+  "hug_start": ["Come to your doom! My arms are the doom!", "I hug you with dark magic!"],
+  "hug_mid": ["Feel your soul leaving! No? Is it just cosy?", "I'm cackling. Can you feel it wobble?", "There's a lot of skirt. Are you still in there?"],
+  "hug_wriggle": ["None escape the witch! Oh, that tickles!", "Stop it! Ha ha! I'm meant to be evil!"],
+  "hug_end": ["There. You're cursed with happiness. Sorry.", "Go, mortal! No, wait. One more squeeze."],
+  "let_go": ["The spell is broken! Off you pop.", "You're free! Mind the skirt!"],
+  "carry_start": ["To my lair! It's got cushions!", "I'm stealing you for my cauldron! It's soup night!"],
+  "carry_mid": ["I can't see my feet! It's fine! I never can!", "Mwah ha ha! Ooh, mind the branch.", "Be afraid! Are you afraid? Are you comfy?"],
+  "carry_wriggle": ["Stop! We'll both go in the skirt!", "Struggle, mortal! Not that much, I'm sixty percent dress!"],
+  "carry_down": ["My lair! I know. It's a bench. Imagine skulls.", "Here! Sit! I'll tell you a ghost story and ruin it."],
+  "drag_start": ["The wheel of doom awaits! There's no queue!"],
+  "drag_mid": ["Faster! The spirits are waiting! They've got snacks!", "I can't run in this! I'm running in this!"],
+  "drag_heels": ["Are you scared? Of me? Really? Say yes!"],
+  "drag_end": ["Get in! Next to me! Abandon all hope! Budge up!"],
+  "place_start": ["You cannot see the horrors from there! Up!"],
+  "place_end": ["Perfect. Now you can see the horrors. Aren't they pretty?"],
+  "pin_start": ["Halt! I've got a terrible joke."],
+  "pin_mid": ["A ghost walks into a bar. And then. Ha ha! No! Wait!", "It's the way he, the way the ghost, ha ha! Oh, I can't."],
+  "pin_wriggle": ["Stay! The ending's awful!"],
+  "pin_end": ["I'll tell you the rest when I've stopped crying."],
+  "block_start": ["None shall pass! Would you like a hug?"],
+  "block_bounce": ["You cannot get round me! I can't get round me!"],
+  "block_yes": ["Ha ha! You fell for it! Come here!"],
+  "block_no": ["No? Then I curse you! With a nice evening!"],
+  "lead_start": ["Take my hand, mortal! It's dark and I fall over."],
+  "tug_mine": ["Unhand my victim!", "I'll hex you! I'll look up how, and then I'll hex you!"],
+  "tug_win": ["Ha ha! My prize! Quick, before she's back!"],
+  "tug_lose": ["Curses! Actual curses! I'm going to look some up!"],
+  "selfie": ["Look haunted! No, you're smiling! So am I!"],
+  "dance": ["The dance of the dead! I only know the conga!"],
+  "gift": ["A sacrifice! For me! Is it fudge?", "You'll make a wicked woman cry!"]
  },
  "talk": {
   "title": "High Hex",
-  "barks": [
-   "Come in, come in! It's not that scary.",
-   "I've got toffee apples. Come here.",
-   "You look like you need a laugh.",
-   "Come and see the wheel with me!",
-   "Boo! Did I get you?",
-   "Hello, you! I like your face.",
-   "It's chilly. Come and stand with me.",
-   "I'm telling fortunes. They're all nice ones."
-  ],
+  "barks": ["Beware! Beware of, oh, hello!", "Boo! Did it work? Say it worked!", "Enter if you dare! Please dare!", "I smell fear! No. That's toffee.", "You're doomed! Doomed! Nice coat!", "My cackle's in good shape tonight. Listen!", "Who dares disturb me? Anyone? Please?", "I've cursed this whole path! With bunting!"],
   "start": "hello",
   "nodes": {
    "hello": {
-    "line": "Hello! Come here, let me look at you.",
+    "line": "Who dares approach? Oh! It's you! Come in, come in!",
     "anim": "wave",
     "choices": [
      {
@@ -192,7 +84,7 @@
     ]
    },
    "about": {
-    "line": "I'm Morwenna. I run the haunted bit, and I'm terrible at it. Want to know why?",
+    "line": "I am Belladonna! Queen of nightmares! Are you scared?",
     "anim": "giggle",
     "choices": [
      {
@@ -210,7 +102,7 @@
     ]
    },
    "work": {
-    "line": "I'm meant to frighten people. I see them jump and I have to hug them.",
+    "line": "I'm meant to make people scream. They keep saying \"aw\".",
     "anim": "giggle",
     "choices": [
      {
@@ -224,7 +116,7 @@
     ]
    },
    "show_tip": {
-    "line": "I read out the good fortunes tonight and hide the rest. Will you sit at the front?",
+    "line": "I curse the crowd tonight. Will you come and be cursed at the front?",
     "anim": "beckon",
     "choices": [
      {
@@ -238,7 +130,7 @@
     ]
    },
    "yes_show": {
-    "line": "Good! I'll look for you. I'll wave, I'm not supposed to.",
+    "line": "Wonderful! I'll give you the good curse. It's got glitter.",
     "anim": "cheer",
     "choices": [
      {
@@ -248,7 +140,7 @@
     ]
    },
    "likes": {
-    "line": "I like caramel and people who laugh at bad jokes. Do you laugh at bad jokes?",
+    "line": "I like fudge, fog and bad jokes. Do you like bad jokes?",
     "anim": "giggle",
     "choices": [
      {
@@ -262,7 +154,7 @@
     ]
    },
    "joke": {
-    "line": "Good. A ghost walks into the manor. No, I can't. I'm already laughing.",
+    "line": "Why did the ghost, ha ha! Because he, oh no. I'm gone. I'm gone.",
     "anim": "giggle",
     "choices": [
      {
@@ -272,7 +164,7 @@
     ]
    },
    "flirt": {
-    "line": "You have a lovely smile. Can I see it again?",
+    "line": "I should turn you into a frog. Would you still smile at me?",
     "anim": "shy",
     "choices": [
      {
@@ -286,7 +178,7 @@
     ]
    },
    "smile": {
-    "line": "There! Now I've forgotten the rest of what I was going to say.",
+    "line": "Oh, there it is. My evil plan's gone right out of my head.",
     "anim": "shy",
     "choices": [
      {
@@ -300,7 +192,7 @@
     ]
    },
    "closer": {
-    "line": "Come a bit closer. I want to hug you and I can't reach over this skirt.",
+    "line": "Come closer. I want to hug you and the skirt's in the way.",
     "anim": "beckon",
     "choices": [
      {
@@ -310,7 +202,7 @@
     ]
    },
    "favours": {
-    "line": "I'd like to do something nice for you. Can I?",
+    "line": "I grant one dark wish! Do you want one?",
     "anim": "beckon",
     "choices": [
      {
@@ -340,7 +232,7 @@
     ]
    },
    "selfie_done": {
-    "line": "My eyes are shut in that. They always are, I was laughing.",
+    "line": "My eyes are shut. I was cackling. They're always shut.",
     "anim": "pose",
     "choices": [
      {
@@ -350,7 +242,7 @@
     ]
    },
    "dance_done": {
-    "line": "I only stood on you twice! That's my best ever.",
+    "line": "I only trod on you twice! The spirits are amazed!",
     "anim": "cheer",
     "choices": [
      {
@@ -360,7 +252,7 @@
     ]
    },
    "gift_thanks": {
-    "line": "Nobody brings me things! I'm sharing it with you.",
+    "line": "A gift for the witch! I'll share it. Half. Most. I ate it.",
     "anim": "cheer",
     "choices": [
      {
@@ -370,7 +262,7 @@
     ]
    },
    "follow_on": {
-    "line": "I'll walk with you. If I get stuck in a doorway, pull.",
+    "line": "I'll haunt you! In person! Right next to you!",
     "anim": "giggle",
     "choices": [
      {
@@ -380,7 +272,7 @@
     ]
    },
    "return_visit": {
-    "line": "You're back! I told everybody about you. Is that all right?",
+    "line": "You're back! I told all the bats about you. Is that all right?",
     "anim": "cheer",
     "choices": [
      {
@@ -400,7 +292,7 @@
     ]
    },
    "memory": {
-    "line": "I said you were my favourite this week. It's every week, really.",
+    "line": "You screamed last time. At the price of the fudge. Still counts!",
     "anim": "shy",
     "choices": [
      {
@@ -410,7 +302,7 @@
     ]
    },
    "secret": {
-    "line": "I'm scared of my own manor. I go in with my eyes shut. Promise you won't laugh?",
+    "line": "I'm scared of the dark. Don't laugh. Promise?",
     "anim": "shy",
     "choices": [
      {
@@ -424,7 +316,7 @@
     ]
    },
    "secret_kept": {
-    "line": "You're laughing. It's fine, so am I.",
+    "line": "You're laughing. So am I. I sleep with nine candles.",
     "anim": "giggle",
     "choices": [
      {
@@ -434,7 +326,7 @@
     ]
    },
    "evening": {
-    "line": "When we close up I sit behind the hat shop with a hot drink. Will you come?",
+    "line": "When the woods shut, I have cocoa behind the hat shop. Will you come?",
     "anim": "beckon",
     "choices": [
      {
@@ -449,7 +341,7 @@
     ]
    },
    "stroll": {
-    "line": "Good. I talk less once it's quiet. A bit less.",
+    "line": "It's quiet now. I can do quiet. Watch. I can't do quiet.",
     "anim": "shy",
     "choices": [
      {
@@ -459,7 +351,7 @@
     ]
    },
    "vow": {
-    "line": "I'm happier on the nights you're here. Can I tell you that?",
+    "line": "I've tried to curse you all night. It comes out as love. Is that all right?",
     "anim": "shy",
     "choices": [
      {
@@ -473,7 +365,7 @@
     ]
    },
    "vow_yes": {
-    "line": "Then you're mine and I'm yours. Come here, I'm crying, it's the good kind.",
+    "line": "Then you're doomed! To me! Come here, I'm crying, it's the good kind!",
     "anim": "blowkiss",
     "choices": [
      {
@@ -483,7 +375,7 @@
     ]
    },
    "vow_friend": {
-    "line": "Friends is good! Friends get toffee apples too.",
+    "line": "Friends till death! And a bit after! I'll haunt you!",
     "anim": "cheer",
     "choices": [
      {
@@ -493,7 +385,7 @@
     ]
    },
    "graceful_no": {
-    "line": "All right! I'll ask you something easier next time.",
+    "line": "A refusal! How chilling! I'll ask again with more fog.",
     "anim": "curtsy",
     "choices": [
      {
@@ -503,7 +395,7 @@
     ]
    },
    "farewell": {
-    "line": "Off you go and have fun. Come back and tell me about it!",
+    "line": "Flee into the night! Text me when you're home! I haven't got a phone!",
     "anim": "wave",
     "choices": [
      {
@@ -548,19 +440,15 @@
  },
  "dates": {
   "favourite": "wheel",
-  "offer": "I'm finished for tonight. Will you come out with me?",
-  "yes": "Yes? Oh, I'm so glad. I've been practising asking.",
-  "no": "That's all right! I'll ask again, I'm very stubborn.",
-  "letgo": "You let go! I'll trip without you.",
-  "walk": [
-   "Tell me if I'm talking too much.",
-   "I've never been this slow. It's nice.",
-   "Everybody's waving at us. Wave back!"
-  ],
+  "offer": "The witch is off duty. Will you come out with me?",
+  "yes": "Yes? Oh! I had a spell ready in case it was no!",
+  "no": "That's all right! I'll ask again. I'm a recurring nightmare.",
+  "letgo": "You let go! Now I'll walk into something!",
+  "walk": ["Tell me if I'm talking too much. I am. Tell me.", "They're waving! I'm feared! Why are they waving?", "This is the slowest I've ever fled a scene."],
   "scenes": {
    "wheel": {
-    "arrive": "The Violet Wheel! I get the side with the view, and so do you. Squeeze in.",
-    "close": "We're coming down. Can we pretend we didn't notice?",
+    "arrive": "The Violet Wheel of doom! Shove over, my skirt wants the window.",
+    "close": "We're coming down. Pretend we died and haunt it instead?",
     "keepsake": {
      "name": "Two wheel tickets",
      "icon": "🎡",
@@ -568,44 +456,26 @@
     },
     "beats": [
      {
-      "line": "It's a long way down and I don't like it. Will you hold my hand?",
+      "line": "I'm a witch and I'm scared of heights. Will you hold my hand?",
       "choices": [
-       [
-        "Yes",
-        "Thank you. I'm not letting go until we're on the ground."
-       ],
-       [
-        "Both hands",
-        "Both! Now I'm not scared at all."
-       ],
-       [
-        "In a minute",
-        "A minute's fine. I'll hold the hat instead."
-       ]
+       ["Yes", "Thank you. Don't tell the brooms."],
+       ["Yes, very much", "Both! I could fly! I won't!"],
+       ["No", "Then I'll hold my hat. We'll be brave together, me and the hat."]
       ]
      },
      {
-      "line": "I always talk the whole way round. Tonight I don't want to. Is that strange?",
+      "line": "I'm not joking now. I feel quiet. Is that strange?",
       "choices": [
-       [
-        "No",
-        "Good. Come and lean on me, then."
-       ],
-       [
-        "A little",
-        "It is! I don't know what's got into me."
-       ],
-       [
-        "Keep talking",
-        "Oh, thank goodness. So, there was this ghost."
-       ]
+       ["Yes", "It is! I've finally scared myself!"],
+       ["Yes, very much", "It's terrifying! Ha ha! Hold me!"],
+       ["No", "Good. Let me lean on you and be quiet."]
       ]
      }
     ]
    },
    "nook": {
-    "arrive": "This is the Moon Snug. I've hidden biscuits under the bench.",
-    "close": "I suppose we should go. One more biscuit first.",
+    "arrive": "The Moon Snug. There are biscuits hidden in the dark. I hid them.",
+    "close": "Time to go. The biscuits are dead.",
     "keepsake": {
      "name": "Biscuit tin lid",
      "icon": "🍪",
@@ -613,44 +483,26 @@
     },
     "beats": [
      {
-      "line": "There's enough skirt here for two blankets. Are you cold?",
+      "line": "There's enough skirt for two blankets. Are you cold?",
       "choices": [
-       [
-        "Yes",
-        "There. You're tucked in and you can't leave."
-       ],
-       [
-        "A bit",
-        "A bit is enough. Have some skirt."
-       ],
-       [
-        "I'm warm",
-        "You're very warm. I'll tuck myself in, then."
-       ]
+       ["Yes", "Into the skirt! None return!"],
+       ["Yes, very much", "Frozen! In you go, right up to the nose!"],
+       ["No", "You're warm? Then I'm getting under you."]
       ]
      },
      {
-      "line": "I laugh when I'm nervous. I've been laughing all night. Did you notice?",
+      "line": "I laugh when I'm nervous. I've laughed all night. Did you notice?",
       "choices": [
-       [
-        "Yes",
-        "And you stayed! I really like you, you know."
-       ],
-       [
-        "No",
-        "Well, now you know. I like you very much."
-       ],
-       [
-        "Me too",
-        "We're both hopeless. Come here."
-       ]
+       ["Yes", "And you stayed. Oh, I really like you."],
+       ["Yes, very much", "You too? We're hopeless! Come here!"],
+       ["No", "Well. I'm nervous. Because of you. Ha ha! Help!"]
       ]
      }
     ]
    },
    "photo": {
-    "arrive": "Under the Paper Moon. I want one where my eyes are open.",
-    "close": "My eyes are shut. I don't care, you look wonderful.",
+    "arrive": "Under the Paper Moon! I want one photo with my eyes open!",
+    "close": "Shut again! But look at you. You look wonderful.",
     "keepsake": {
      "name": "Blurry moon photo",
      "icon": "🌙",
@@ -658,20 +510,11 @@
     },
     "beats": [
      {
-      "line": "Say something so I don't laugh. Are you ready?",
+      "line": "Quick, I mustn't laugh. Ready?",
       "choices": [
-       [
-        "Yes",
-        "No, that made it worse!"
-       ],
-       [
-        "Toffee",
-        "I'm hungry now. Quick, take it."
-       ],
-       [
-        "Not yet",
-        "Hurry up, I can't hold it in."
-       ]
+       ["Yes", "No! You did a face! Ha ha!"],
+       ["Yes, very much", "Now! Now! Oh, I blinked!"],
+       ["No", "Hurry! It's coming up! It's a big one!"]
       ]
      }
     ]
@@ -679,32 +522,23 @@
   }
  },
  "lines": {
-  "morwenna_bark_1": "Come in, come in! It's not that scary.",
-  "morwenna_bark_2": "I've got toffee apples. Come here.",
-  "morwenna_bark_3": "You look like you need a laugh.",
-  "morwenna_bark_4": "Come and see the wheel with me!",
-  "morwenna_bark_5": "Boo! Did I get you?",
-  "morwenna_bark_6": "Hello, you! I like your face.",
-  "morwenna_bark_7": "It's chilly. Come and stand with me.",
-  "morwenna_bark_8": "I'm telling fortunes. They're all nice ones.",
-  "morwenna_greet_first": "You have a lovely smile. Can I see it again?",
-  "morwenna_greet_again": "You're back! I told everybody about you. Is that all right?",
-  "morwenna_reply_a": "There! Now I've forgotten the rest of what I was going to say.",
-  "morwenna_reply_b": "Come a bit closer. I want to hug you and I can't reach over this skirt.",
-  "morwenna_reply_c": "All right! I'll ask you something easier next time.",
-  "morwenna_bye": "Off you go and have fun. Come back and tell me about it!",
-  "morwenna_walkoff": "Wait, I hadn't got to the funny part!"
+  "morwenna_bark_1": "Beware! Beware of, oh, hello!",
+  "morwenna_bark_2": "Boo! Did it work? Say it worked!",
+  "morwenna_bark_3": "Enter if you dare! Please dare!",
+  "morwenna_bark_4": "You're doomed! Doomed! Nice coat!",
+  "morwenna_bark_5": "I've cursed this whole path! With bunting!",
+  "morwenna_bark_6": "My cackle's in good shape tonight. Listen!",
+  "morwenna_bark_7": "I smell fear! No. That's toffee.",
+  "morwenna_bark_8": "Who dares disturb me? Anyone? Please?",
+  "morwenna_greet_first": "I am Belladonna! Queen of nightmares! Are you scared?",
+  "morwenna_greet_again": "You're back! I told all the bats about you. Shall I curse you again?",
+  "morwenna_reply_a": "Wonderful! Scream if you like! Oh, I'm so happy!",
+  "morwenna_reply_b": "Frozen with fear! Or thinking! Take your time!",
+  "morwenna_reply_c": "A refusal! How chilling! I'll come back with more fog.",
+  "morwenna_bye": "Flee into the night! Wear a scarf!",
+  "morwenna_walkoff": "Wait! I hadn't finished cursing you!"
  },
- "barks": [
-  "morwenna_bark_1",
-  "morwenna_bark_2",
-  "morwenna_bark_3",
-  "morwenna_bark_4",
-  "morwenna_bark_5",
-  "morwenna_bark_6",
-  "morwenna_bark_7",
-  "morwenna_bark_8"
- ],
+ "barks": ["morwenna_bark_1", "morwenna_bark_2", "morwenna_bark_3", "morwenna_bark_4", "morwenna_bark_5", "morwenna_bark_6", "morwenna_bark_7", "morwenna_bark_8"],
  "greeting": {
   "first": "morwenna_greet_first",
   "again": "morwenna_greet_again",
@@ -726,9 +560,7 @@
     "end": true
    }
   ],
-  "farewell": [
-   "morwenna_bye"
-  ],
+  "farewell": ["morwenna_bye"],
   "walkoff": "morwenna_walkoff"
  }
 }

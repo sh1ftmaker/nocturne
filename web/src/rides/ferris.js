@@ -236,7 +236,7 @@ export function createFerris(ctx) {
       rig.visible = true;
       if (session.company) rig.scale.setScalar(1.35);
       curtains.forEach((c) => { c.visible = false; });
-      session.say('Delyth Glynn', 'Up we go. Don\'t rock it.', 4);
+      session.say('Velvet', 'Up we go. Don\'t rock it.', 4);
       session.sfx('bell');
     },
 
@@ -259,14 +259,14 @@ export function createFerris(ctx) {
       }
 
       const once = (key, at, fn) => { if (r.t >= at && !r.said.has(key)) { r.said.add(key); fn(); } };
-      once('mid', 12, () => session.say('Delyth Glynn', 'That\'s the whole park under us. The plaza and all five lands.', 4.5));
+      once('mid', 12, () => session.say('Velvet', 'That\'s the whole park under us. The plaza and all five lands.', 4.5));
       once('top', RISE - 0.8, () => {
         session.sfx('magic');
         session.title('The Top of the Wheel', 'All of Nocturne.', 6);
         ctx.bus.emit('ferris:top', {});
       });
-      once('sun', RISE + 4, () => session.say('Delyth Glynn', 'Last of the sunset. Make a wish, quick.', 5.5));
-      once('down', RISE + HOLD + 3, () => session.say('Delyth Glynn', 'Going down. That was the best bit.', 4.5));
+      once('sun', RISE + 4, () => session.say('Velvet', 'Last of the sunset. Make a wish, quick.', 5.5));
+      once('down', RISE + HOLD + 3, () => session.say('Velvet', 'Going down. That was the best bit.', 4.5));
 
       const atTop = smooth(RISE - 7, RISE, r.t) * (1 - smooth(RISE + HOLD, RISE + HOLD + 7, r.t));
       const eye = pivot.clone().addScaledVector(out, session.company ? -0.45 : 0.3).addScaledVector(UP, floorY + (session.company ? 1.62 : 1.5));
@@ -285,7 +285,7 @@ export function createFerris(ctx) {
         ride.curtain = !ride.curtain;
         curtains.forEach((c) => { c.visible = ride.curtain; });
         session.sfx('whoosh', { volume: 0.4 });
-        session.say('Delyth Glynn', ride.curtain ? 'Curtain shut. Just us, then.' : 'Curtain open. There\'s the park again.', 3);
+        session.say('Velvet', ride.curtain ? 'Curtain shut. Just us, then.' : 'Curtain open. There\'s the park again.', 3);
       },
     },
 

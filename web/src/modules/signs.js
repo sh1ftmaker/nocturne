@@ -423,9 +423,9 @@ function placeholder(id, w, h) {
   g.fillStyle = '#ffe2a8';
   for (let i = 0; i < 36; i++) star(g, rnd() * W, rnd() * H * 0.62, u * (0.006 + rnd() * 0.014));
   const NAMES = {
-    key_art: 'Nocturne', menu_board: 'A Menu with Nerve', poster_knight: 'Dame Solina', poster_roxy: 'Fenna Rask',
-    poster_witch: 'Delyth Glynn', poster_pirate: 'Captain Nima', poster_princess: 'Princess Marcella',
-    poster_valkyrie: 'Revna Harth',
+    key_art: 'Nocturne', menu_board: 'A Menu with Nerve', poster_knight: 'Dame Valentine', poster_roxy: 'Cogs',
+    poster_witch: 'Velvet', poster_pirate: 'Captain Misty', poster_princess: 'Queen Seraphina',
+    poster_valkyrie: 'Ember',
     zone_court: 'The Gilded Court', zone_hexwood: 'Hexwood Carnival', zone_circuit: 'Velvet Circuit',
     zone_lagoon: 'Siren’s Lagoon', zone_revue: 'The Velvet Revue',
   };
@@ -447,12 +447,12 @@ function placeholder(id, w, h) {
 // title cartouche with the current name is composited over that band when the poster loads.
 // [small line, name, top, bottom] with top and bottom as fractions of the poster's height.
 const RETITLE = {
-  poster_knight: ['Dame', 'Solina Varrow', 0.066, 0.252],
-  poster_roxy: ['', 'Fenna Rask', 0.074, 0.232],
-  poster_witch: ['', 'Delyth Glynn', 0.082, 0.218],
-  poster_pirate: ['Captain', 'Nima Corsen', 0.082, 0.222],
-  poster_princess: ['Princess', 'Marcella Rosemere', 0.062, 0.212],
-  poster_valkyrie: ['', 'Revna Harth', 0.1, 0.232],
+  poster_knight: ['Dame', 'Valentine', 0.066, 0.252],
+  poster_roxy: ['', 'Cogs', 0.074, 0.232],
+  poster_witch: ['', 'Velvet', 0.082, 0.218],
+  poster_pirate: ['Captain', 'Misty', 0.082, 0.222],
+  poster_princess: ['Queen', 'Seraphina', 0.062, 0.212],
+  poster_valkyrie: ['', 'Ember', 0.1, 0.232],
 };
 function retitled(img, id) {
   let r = RETITLE[id];
