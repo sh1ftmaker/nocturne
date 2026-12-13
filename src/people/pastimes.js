@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import hugMode from '../holds/modes/hug.js';
 import { EMBRACE, embrace } from '../holds/embrace.js';
+import { personaOf } from './vrmCast.js';
 import { clamp, dampAngle, flatDist, pick, rand, wrapAngle, yawTo } from './util.js';
 
 const RANGE = 120;       // metres from the guest: nobody sees further
@@ -18,23 +19,19 @@ const IDLE = new Set(['idle', 'stroll', 'pause', 'travel']); // (and on an erran
 
 // how often she picks what
 const TASTE = {
-  knight: { hug: 3, swing: 3, stage: 2, photo: 2, dance: 1, chat: 2 },
-  roxy: { dance: 4, stage: 3, tag: 2, conga: 2, swing: 1, boo: 1 },
   witch: { hex: 5, boo: 3, chat: 1, hug: 1, photo: 1 },
   pirate: { tag: 4, swing: 3, conga: 2, boo: 2, hug: 1 },
   princess: { stage: 5, photo: 3, dance: 1, hug: 1 },
-  valkyrie: { conga: 4, swing: 2, photo: 1, chat: 2, stage: 1 },
+  valkyrie: { boo: 2, tag: 3, swing: 2, dance: 2, photo: 1, conga: 1 },
   darkness: { hug: 4, chat: 3, photo: 1, dance: 1 },
-  erza: { boo: 2, tag: 3, swing: 2, dance: 2, photo: 1 },
   plush: { dance: 3, tag: 3, conga: 3, swing: 2, boo: 2, hug: 2 },
-  morwenna: { hex: 4, boo: 4, tag: 2, dance: 1 },
   sunniva: { chat: 3, hug: 3, photo: 2, conga: 1 },
   jezza: { stage: 3, tag: 3, dance: 2, boo: 2 },
   juno: { photo: 3, boo: 3, chat: 2, tag: 2 },
   wren: { chat: 4, dance: 2, hug: 2, conga: 1 },
   ottoline: { stage: 6, conga: 3, photo: 2 },
 };
-const tasteOf = (m) => TASTE[m.id.replace(/_.*/, '')] || { dance: 2, chat: 2, hug: 2, photo: 1, tag: 1 };
+const tasteOf = (m) => TASTE[personaOf(m.id).replace(/_.*/, '')] || { dance: 2, chat: 2, hug: 2, photo: 1, tag: 1 };
 const NEEDS = { stage: 3, conga: 3, hex: 2 }; // guests; the rest are for two
 
 const _v = new THREE.Vector3();

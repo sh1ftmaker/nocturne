@@ -24,7 +24,6 @@ export default {
     valkyrie: { how: 'lean', seconds: 24, lean: 0.42, slow: true, tries: 1, wake: true },
     pirate: { how: 'lean', seconds: 22, lean: 0.36, tries: 2, hat: true },
     princess: { how: 'lap', seconds: 20, lean: 0.12, tries: 99 },
-    roxy: { how: 'flop', seconds: 13, tries: 2 },
   },
 
   async run(h) {

@@ -78,7 +78,7 @@ async function danceTurn(h, seconds, each) {
     yaw: () => turn + Math.PI / 2, pitch: -0.08, dist: 4.2, fov: 48, free: 1.0, rate: 5,
   };
   const { apart = 0.48, claspOut = 0.5, claspY = 1.3 } = h.style; // how close, and where the joined hands are
-  const spinner = m.id === 'pirate' || m.id === 'roxy';
+  const spinner = m.id === 'pirate';
   let twirl = 0;
   const out = new THREE.Vector3();
   h.attach((tr) => {

@@ -106,8 +106,8 @@ export default {
       },
     };
 
-    // staging: __nk.hold('hug', 'knight') or ?hold=hug:knight puts any hold on any mascot
-    ctx.hold = async (kind, id = 'knight', opts = {}) => {
+    // staging: __nk.hold('hug', 'witch') or ?hold=hug:witch puts any hold on any mascot
+    ctx.hold = async (kind, id = 'witch', opts = {}) => {
       const m = ctx.mascots.get(id);
       if (!m) return { ok: false, reason: 'nobody' };
       talk.interrupt();
@@ -122,7 +122,7 @@ export default {
       const [kind, id] = want.split(':');
       // the VRM mascots join a while after the gate opens (modules/mascots.js)
       // (and a crew one after the other: wait for all of them)
-      const here = () => { const m = ctx.mascots.get(id || 'knight'); return m && m.crew?.state !== 'coming'; };
+      const here = () => { const m = ctx.mascots.get(id || 'witch'); return m && m.crew?.state !== 'coming'; };
       const go = (tries) => { if (here() || tries <= 0) ctx.hold(kind, id); else setTimeout(go, 500, tries - 1); };
       ctx.bus.on('park:ready', () => setTimeout(go, 1500, 120));
     }

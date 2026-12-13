@@ -11,20 +11,17 @@
 // __nk.mascots.minds.tell() lists what everybody is doing; .wish(id, 'seek') gives one of them an idea.
 import * as THREE from 'three';
 import { roamOf } from './wanderer.js';
+import { personaOf } from './vrmCast.js';
 import { dampAngle, flatDist, pick, rand, yawTo } from './util.js';
 
 // how often she wants what; `trouble` is what she does to guests when she is out for it (scenes of people/pastimes.js)
 const WISHES = {
-  knight: { patrol: 4, seek: 3, mingle: 2, call: 2, wander: 1 },
-  roxy: { mingle: 5, call: 2, seek: 2, trouble: 1 },
   witch: { trouble: 4, seek: 2, call: 2, mingle: 1, wander: 1 },
   pirate: { trouble: 5, seek: 3, mingle: 1, wander: 1 },
   princess: { mingle: 5, call: 2, seek: 2, patrol: 1 },
-  valkyrie: { patrol: 5, seek: 2, mingle: 2, call: 1 },
+  valkyrie: { trouble: 4, seek: 3, call: 1, patrol: 2 },
   darkness: { seek: 5, wander: 3, mingle: 1, call: 1 },
-  erza: { trouble: 4, seek: 3, call: 1, patrol: 1 },
   plush: { trouble: 3, mingle: 3, seek: 3 },
-  morwenna: { trouble: 6, call: 2, seek: 1, mingle: 1 },
   sunniva: { patrol: 2, seek: 4, mingle: 3, call: 2 },
   jezza: { call: 4, trouble: 3, seek: 3, mingle: 1 },
   juno: { seek: 6, wander: 2, patrol: 1, trouble: 1 },
@@ -32,11 +29,11 @@ const WISHES = {
   ottoline: { patrol: 3, mingle: 4, call: 1, seek: 1 },
 };
 const TROUBLE = {
-  roxy: ['tag', 'steal'], witch: ['hex', 'boo', 'hex'], pirate: ['steal', 'tag', 'steal'], erza: ['steal', 'boo', 'tag'],
-  plush: ['tag', 'boo', 'steal'], morwenna: ['boo', 'hex', 'boo'], jezza: ['tag', 'steal'], juno: ['boo'],
+  witch: ['hex', 'boo', 'hex'], pirate: ['steal', 'tag', 'steal'], valkyrie: ['steal', 'boo', 'tag'],
+  plush: ['tag', 'boo', 'steal'], jezza: ['tag', 'steal'], juno: ['boo'],
 };
 // between these two it is a contest, not a visit
-const RIVALS = ['roxy princess', 'witch morwenna', 'pirate sunniva', 'jezza erza', 'jezza valkyrie', 'jezza knight', 'ottoline princess'];
+const RIVALS = ['plush princess', 'pirate sunniva', 'jezza valkyrie', 'ottoline princess'];
 const LANDS = ['hub', 'court', 'hexwood', 'circuit', 'lagoon', 'revue'];
 const MOVES = [2, 4];      // wishes in one land before she tries another
 const REST = [3, 10];      // seconds between two wishes
@@ -45,7 +42,7 @@ const NEAR = 120;          // metres from you beyond which nobody sees a scene: 
 const FOUND_GAP = 30;      // seconds between two of them walking up to you
 const SEEKERS = 4;         // as many as that look for you at a time
 const READY = new Set(['errand', 'idle', 'stroll', 'pause', 'travel']);
-const who = (m) => m.id.replace(/_.*/, '');
+const who = (m) => personaOf(m.id).replace(/_.*/, '');
 const born = (a, b) => RIVALS.some((r) => { const [x, y] = r.split(' '); return (x === who(a) && y === who(b)) || (y === who(a) && x === who(b)); });
 
 export function createMinds(ctx, { walk, teleport, busy, followed, list, pastimes }) {

@@ -15,8 +15,6 @@ export default {
     // round the guest (elbows outside their shoulders and pinned arms, a mitten each side of the spine);
     // arms: changes to EMBRACE (embrace.js), e.g. y, how high on the guest's back her hands go
     default: { seconds: 10, kneel: 0, bend: 0.3, lift: 0, gap: 0.48, struggle: 0, max: 20, fleece: 0.35 },
-    knight: { seconds: 12, kneel: 1, bend: 0.1, gap: 0.52, struggle: 3, max: 21, count: true, fleece: 0.25, arms: { y: 0.08 } },
-    roxy: { seconds: 26, bend: 0.1, gap: 0.5, struggle: 'forget', lean: 0.06, fleece: 0.3, arms: { y: 0.18 } },
     witch: { seconds: 16, bend: 0.25, gap: 0.44, struggle: 0, fleece: 0.6, colour: '#1c0a2e', arms: { y: 0.12 } },
     pirate: { seconds: 11, bend: 0.25, gap: 0.42, struggle: 3, max: 22, squeeze: true, fleece: 0.5, colour: '#2a0710', arms: { y: 0.12 } },
     princess: { aside: 0.17, seconds: 20, bend: 0.45, lift: 0.3, gap: 0.5, struggle: 5, max: 35, again: 2, fleece: 0.75, colour: '#3a1226', arms: { y: 0.05 } },

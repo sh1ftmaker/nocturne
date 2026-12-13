@@ -11,7 +11,6 @@ export default {
   styles: {
     // side: how far out at her left you are tucked in; arm: changes to SHOULDERS (embrace.js)
     default: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.25, out: 0, side: 0.5 },
-    knight: { colour: '#b3122f', lining: '#3a0a14', seconds: 13, walk: 9, speed: 1.3, out: 2, side: 0.64 }, // two steps back and you are out
     witch: { colour: '#4b2a86', lining: '#160a26', seconds: 14, walk: 8, speed: 1.0, side: 0.52 },
     pirate: { colour: '#8d1530', lining: '#2a0a10', seconds: 15, walk: 12, speed: 1.7, side: 0.6 },
   },

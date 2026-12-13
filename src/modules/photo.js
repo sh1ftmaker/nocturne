@@ -16,8 +16,6 @@ const FILTERS = [
 const SHAPES = [['wide', 'Wide', 3 / 2], ['square', 'Square', 1], ['portrait', 'Portrait', 4 / 5]];
 const POSES = [['wave', 'Wave'], ['blowkiss', 'Blow a kiss'], ['curtsy', 'Curtsy'], ['pose', 'Pose'], ['dance', 'Dance'], ['cheer', 'Cheer'], ['shy', 'Shy'], ['bow', 'Bow']];
 const REPLIES = {
-  knight: ['Is my ribbon straight? Is my everything straight?', 'I\'ll count us in. Three. Oh, you\'re close.'],
-  roxy: ['Mind the sparks. Go!', 'Closer. I want you in it.'],
   witch: ['Look at me, not the lens.', 'Take two. One is for under my pillow.'],
   pirate: ['Hold still, treasure.', 'Get the moon in. I stole it for you.'],
   princess: ['My best side. All of them.', 'You may take one. Or ninety.'],
