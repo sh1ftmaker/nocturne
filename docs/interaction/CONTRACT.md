@@ -217,8 +217,8 @@ The short way, for somebody who already has an entry (Morwenna, Sunniva, Jezza, 
 
 | Drawing | Entry | Who | In the park |
 |---|---|---|---|
-| witch | `morwenna` | Morwenna Pyre, 34. Laughs before the end of her own jokes, cannot frighten anyone | Delyth's post in Hexwood |
-| knight | `sunniva` | Dame Sunniva Brandt, 26. Rescues people who are in no danger, keeps count | Solina's post at the Court |
+| witch | `morwenna` | Morwenna Pyre, 34. Laughs before the end of her own jokes, cannot frighten anyone | roams near Delyth's post in Hexwood |
+| knight | `sunniva` | Dame Sunniva Brandt, 26. Rescues people who are in no danger, keeps count | roams near Solina's steps at the Court |
 | demon | `jezza` | Jezza Malvane, 29. Bets on everything, goes quiet when someone is kind | roams |
 | cowgirl | `juno` | Juno Ransom, 31. Few words, all meant. A compliment ruins her | roams |
 | ranger | `wren` | Wren Calloway, 28. Passing through since March. Tall tales, naps | roams |
@@ -246,7 +246,7 @@ shows. The old name becomes hers in every text as it is read, `dialogue.json`, `
 and none of the old one's conversation is left. She starts with no memory of the guest, and the old one's is kept in the save.
 
 - Her words file then also has `talk` (the conversation, as a tree with the words in it) and `dates`. The shape is at the top of
-  `recast.js`; `morwenna.json` is an example. Without `talk` she says hello and goodbye, without `dates` she asks nobody out.
+  `recast.js`; `morwenna.json` is an example (she had a post once; now she roams and uses `greeting`). Without `talk` she says hello and goodbye, without `dates` she asks nobody out.
 - `?post=witch:erza` puts any VRM mascot on any post for a look; `?post=witch:none` puts the old one back.
 - `same: true` is for one of the six in a new body (Revna, 2026-12): nothing is swapped but the body. `persona` is then the post's id,
   so that she remembers the guest and keeps her recordings, and `holds`, `react` and `ways` say again what `director.js` and the modes'

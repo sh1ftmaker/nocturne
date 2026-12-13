@@ -65,6 +65,7 @@ export function vrm(def) {
 const BEATS = {
   gate: { x: 0, z: 70, r: 24 }, promenade: { x: 0, z: 14, r: 26 },
   court: { x: 0, z: -54, r: 20 }, hexwood: { x: -48, z: -4, r: 22 }, circuit: { x: 50, z: -4, r: 28 },
+  steps: { x: 8, z: -52, r: 13 }, hex: { x: -49, z: -10, r: 14 }, // close to Solina and to Delyth
   lagoon: { x: 40, z: 42, r: 22 }, revue: { x: -40, z: 42, r: 22 },
 };
 
@@ -108,19 +109,20 @@ const ALL = [
 
   // ---- on their way (2026-12): written from the drawings, waiting for their files. `python3 tools/add_vrm.py add <id>
   // <file.vrm>` brings the file in and takes `ready: false` away.
-  // The laughing witch in the big hat: Delyth's place in Hexwood.
+  // The laughing witch in the big hat. She walks near Delyth's spot in Hexwood, which was hers for a day.
   vrm({
-    id: 'morwenna', name: 'Morwenna Pyre', title: 'High Hex', age: 34, color: '#b45cff', post: 'witch',
+    id: 'morwenna', beat: BEATS.hex, name: 'Morwenna Pyre', title: 'Second Hex', age: 34, color: '#b45cff',
     model: 'assets/vrm/morwenna.vrm', crown: 1.601, words: 'data/vrm/morwenna.json',
     favourite: /caramel|toffee|apple|violet/i,
     temper: { bold: 0.8, shy: 0.2, playful: 1 },
     hug: 'stand', grip: 'bridal', hurry: 2.4,
-    holds: [['hug', 0], ['selfie', 0], ['place', 0], ['pin', 0], ['block', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
-    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug', leaving: 'block' },
+    holds: [['hug', 0], ['selfie', 0], ['place', 0], ['pin', 0], ['drag', 1], ['dance', 1], ['carry', 1]],
+    react: { walkedOff: 'hug', ignored: 'pin', jealous: 'hug' },
+    rides: ['ferris', 'carousel', 'swingship'],
   }),
-  // The blonde knight with the red bows: Solina's place at the Court.
+  // The blonde knight with the red bows. She walks near Solina's steps at the Court.
   vrm({
-    id: 'sunniva', name: 'Dame Sunniva Brandt', short: 'Sunniva', title: 'Knight of the Gilded Court', age: 26, color: '#f0c24a', post: 'knight',
+    id: 'sunniva', beat: BEATS.steps, name: 'Dame Sunniva Brandt', short: 'Sunniva', title: 'Knight of the Gilded Court', age: 26, color: '#f0c24a',
     model: 'assets/vrm/sunniva.vrm', crown: 1.595, words: 'data/vrm/sunniva.json',
     favourite: /almond|cocoa|honey|toast/i,
     temper: { bold: 1, shy: 0.35, playful: 0.7 },
@@ -128,6 +130,7 @@ const ALL = [
     views: { hug: { yaw: -2.4, back: 0.4, up: 0.1 } }, // the ponytail hangs on her left
     holds: [['hug', 0], ['carry', 0], ['place', 0], ['pin', 0], ['selfie', 0], ['drag', 1], ['dance', 1]],
     react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
+    rides: ['carousel', 'coaster', 'ferris'],
   }),
   // Revna herself, in a new body. Everything she says, remembers and is called stays where it was (CAST, data/*.json); what
   // she does is what she did (holds/director.js REPERTOIRE and REACT, the modes' styles), at her new size.
@@ -162,14 +165,13 @@ const ALL = [
     model: 'assets/vrm/marcella.vrm', crown: 2.15,
     temper: { bold: 0.75, shy: 0.2, playful: 0.7 },
   }),
-  // (Sunniva has Solina's place and Morwenna has Delyth's)
   vrm({
-    id: 'solina', persona: 'knight', name: 'Dame Solina Varrow', title: 'Knight-Consort', age: 29, color: '#e6b455', post: 'knight', same: true, shape: 'clip', spare: true,
+    id: 'solina', persona: 'knight', name: 'Dame Solina Varrow', title: 'Knight-Consort', age: 29, color: '#e6b455', post: 'knight', same: true, shape: 'clip',
     model: 'assets/vrm/solina.vrm', crown: 2.15,
     temper: { bold: 0.6, shy: 0.5, playful: 0.35 },
   }),
   vrm({
-    id: 'delyth', persona: 'witch', name: 'Delyth Glynn', title: 'High Hex', age: 32, color: '#a35cff', post: 'witch', same: true, shape: 'clip', spare: true,
+    id: 'delyth', persona: 'witch', name: 'Delyth Glynn', title: 'High Hex', age: 32, color: '#a35cff', post: 'witch', same: true, shape: 'clip',
     model: 'assets/vrm/delyth.vrm', crown: 2.15,
     temper: { bold: 0.65, shy: 0.15, playful: 0.6 },
   }),

@@ -637,5 +637,52 @@
     ]
    }
   }
+ },
+ "lines": {
+  "sunniva_bark_1": "Hello! Do you need any help?",
+  "sunniva_bark_2": "I can carry that! I can carry you!",
+  "sunniva_bark_3": "I've got a cape and everything. Come here!",
+  "sunniva_bark_4": "You look nice today! Come and say hi!",
+  "sunniva_bark_5": "Eight rescues tonight! Want to be nine?",
+  "sunniva_greet_first": "I rescue people. Mostly from benches. Do you want to be rescued?",
+  "sunniva_greet_again": "Give me something to do for you! Anything! Yes?",
+  "sunniva_reply_a": "Really? People never say yes! I'm going to pick you up in a minute.",
+  "sunniva_reply_b": "Are you lost? Please be lost.",
+  "sunniva_reply_c": "That's okay! I've got loads more ideas.",
+  "sunniva_bye": "Bye! Shout if you need me, or if you don't!",
+  "sunniva_walkoff": "Wait! I haven't rescued you yet!"
+ },
+ "barks": [
+  "sunniva_bark_1",
+  "sunniva_bark_2",
+  "sunniva_bark_3",
+  "sunniva_bark_4",
+  "sunniva_bark_5"
+ ],
+ "greeting": {
+  "first": "sunniva_greet_first",
+  "again": "sunniva_greet_again",
+  "replies": [
+   {
+    "line": "sunniva_reply_a",
+    "anim": "cheer",
+    "mood": "joy"
+   },
+   {
+    "line": "sunniva_reply_b",
+    "anim": "giggle",
+    "mood": "happy"
+   },
+   {
+    "line": "sunniva_reply_c",
+    "anim": "bow",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "sunniva_bye"
+  ],
+  "walkoff": "sunniva_walkoff"
  }
 }
