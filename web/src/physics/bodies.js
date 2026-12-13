@@ -28,7 +28,8 @@
 // controls wait. The guest's position is where the body has got to, as a walker would get there. Only a hold that has seized the guest, a ride and the photo mode pose the
 // body themselves.
 //
-// Held (hugged, carried, taken by the hand: the hold says which parts she has, holds/engine.js limp): the body goes limp and
+// Led by the hand (core/player.js autopilot) the guest has no body: the clips walk them along, always on their feet.
+// Held (hugged, carried: the hold says which parts she has, holds/engine.js limp): the body goes limp and
 // all but weightless and hangs from her hands (limpPlayer). Let go, it is set on its feet first (putDown).
 //
 // ?physics=0 turns all of it off, ?physics=1 on (the default). Nothing is fetched before the park is entered.
@@ -760,7 +761,7 @@ function putDown(dt) {
 }
 const limpHold = () => { const a = ctx.holds?.active; return a?.limp && !ctx.rides?.active && !ctx.photo?.active ? a : null; };
 
-const taken = () => ctx.player.isLocked() || !!ctx.rides?.active || !!ctx.photo?.active;
+const taken = () => ctx.player.isLocked() || !!ctx.player.autopilot || !!ctx.rides?.active || !!ctx.photo?.active;
 
 const legs = {
   get held() { return !!player?.held; },
@@ -773,6 +774,7 @@ const legs = {
   /** core/player.js: go this way at this speed. Moves the guest's position to where the body has got to. */
   walk(v, dt, { face }) {
     const c = player, p = ctx.player.position;
+    if (ctx.player.autopilot) { legs.low = 0; return false; }
     if (c?.held) { if (limpHold()) return false; if (!putDown(dt)) return true; }
     if (!c || c.never || !phys || !enabled || ctx.pause?.active) return false;
     if (!c.id && !spawn(c, p, ctx.player.heading)) return false;
