@@ -65,7 +65,7 @@ export function vrm(def) {
 const BEATS = {
   gate: { x: 0, z: 70, r: 24 }, promenade: { x: 0, z: 14, r: 26 },
   court: { x: 0, z: -54, r: 20 }, hexwood: { x: -48, z: -4, r: 22 }, circuit: { x: 50, z: -4, r: 28 },
-  steps: { x: 8, z: -52, r: 13 }, hex: { x: -49, z: -10, r: 14 }, // close to Solina and to Delyth
+  steps: { x: 15.6, z: -52, r: 13 }, hex: { x: -55, z: -8.5, r: 13 }, // some 8 m from Solina and from Delyth: she starts in the middle of it
   lagoon: { x: 40, z: 42, r: 22 }, revue: { x: -40, z: 42, r: 22 },
 };
 
