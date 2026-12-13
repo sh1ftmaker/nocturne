@@ -191,6 +191,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
 
   return {
     run,
+    /** A no she was given is forgotten. */
+    forgive(id) { refused.delete(memoryOf(id)); },
     react,
     /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (right after another hold). */
     invite(id) {

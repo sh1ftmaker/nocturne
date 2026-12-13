@@ -180,6 +180,22 @@ and her brain rests; a hold, a talk, a show or the player walking up to her ends
 (`modules/guests.js` atTask) and goes back to their lane or place with `ctx.guests.letGo(g)`. To try one from the console:
 `__nk.mascots.pastimes.begin(__nk.mascots.get('knight'), 'swing')`.
 
+## The Hunt
+
+`web/src/people/hunt.js`. Each night (a clock cycle) has a one in seven chance (`ODDS`), at a random time between 8:30 PM and
+1:50 AM. It waits until the guest is free (no hold, ride, game, sheet or photo). Nobody announces it: three bells, the light
+goes down (`ctx.post.dim`), a horn, the song `hunt`. All mascots get the state `'hunt'` except the guest's companion and anybody in a hold.
+
+- Each knows only what she saw, heard (running) or was told by another within 32 m. Standing still with three guests close by hides you.
+- Caught within 1.35 m: one of her holds, which ends the hunt. Any `hold:start` ends it. Free after 100 s: 150 Glimmers and a lantern.
+- Bus: `hunt:start`, `hunt:end { how: 'caught' | 'free', by }`.
+- To try it: `?hunt` in the address (20 s after the park is ready), or `__nk.mascots.hunt.start()`.
+
+## No timed shows
+
+`SHOW_TIMES` in `web/src/core/clock.js` is empty since 2026-12-12. A show that is put back there returns everywhere by itself: stage, seats,
+audience, pause sheet, journal page and passport. The quest "Three Shows" was taken out of `park.json` and `play/data.js`.
+
 ## Text on screen
 
 During play the only text is the park's time (top left), the control list at the start (once per browser session, about nine

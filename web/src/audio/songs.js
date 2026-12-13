@@ -610,7 +610,34 @@ const ride = {
   },
 };
 
-export const SONGS = { title, hub: promenade, court, hexwood, circuit, lagoon, revue, parade, cabaret, fireworks, ride };
+// The Hunt (people/hunt.js): a heart going, something low turning over, and a music box that has lost its tune.
+const hunt = {
+  bpm: 138, beats: 4, jitter: 0.004, level: 1.0,
+  mix: {
+    drums: { gain: 0.95, send: 0.15 }, bass: { gain: 0.95, send: 0.1 }, pad: { gain: 0.5, pan: -0.25, send: 0.6 },
+    box: { gain: 0.6, pan: 0.35, send: 0.7 }, lead: { gain: 0.5, pan: 0.1, send: 0.4 },
+  },
+  sections: {
+    A: section([
+      ['Am', 'A5:1 r:1 C6:1 B5:1'], ['Am', 'A5:2 r:2'], ['Bb', 'A#5:1 r:1 D6:1 C6:1'], ['Am', 'A5:2 r:2'],
+      ['F', 'C6:1 r:1 A5:1 F5:1'], ['E7', 'G#5:2 r:2'], ['Bdim7', 'D6:1 F6:1 G#5:1 B5:1'], ['E7', 'E6:3 r:1'],
+    ]),
+  },
+  form: ['A'],
+  arrange(b) {
+    const v = b.pass % 4;
+    // lub-dub
+    for (const at of [0, 0.5, 2, 2.5]) b.add('drums', 'kick', at, 0, 0.5, at % 1 ? 0.5 : 0.85);
+    for (let x = 0; x < 8; x++) b.add('bass', 'synthBass', x * 0.5, (x === 3 || x === 6 ? fifthNote : rootNote)(b.chordAt(x * 0.5), 31), 0.4, x % 2 ? 0.45 : 0.7);
+    pad(b, 'pad', v % 2 ? 'choir' : 'strings', 57, 3, 0.5, { attack: 0.3, release: 0.4 });
+    if (v !== 1) tune(b, 'box', 'musicbox', 0.7);
+    if (v >= 1) for (let x = 0; x < 8; x++) b.add('drums', 'shaker', x * 0.5, 0, 0.5, x % 2 ? 0.6 : 0.35);
+    if (v >= 2) tune(b, 'lead', 'violin', 0.55, -12);
+    if (b.i === 7) [43, 43, 47, 50].forEach((m, i) => b.add('drums', 'tom', 2 + i * 0.5, m, 0.5, 0.5 + i * 0.12));
+  },
+};
+
+export const SONGS = { hunt, title, hub: promenade, court, hexwood, circuit, lagoon, revue, parade, cabaret, fireworks, ride };
 
 // ---------------------------------------------------------------- composition
 

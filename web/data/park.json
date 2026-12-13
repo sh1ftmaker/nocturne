@@ -1136,15 +1136,6 @@
    "reward": 30
   },
   {
-   "id": "curtain_call",
-   "title": "Three Shows",
-   "desc": "Watch three different shows.",
-   "type": "stamp",
-   "target": "show",
-   "count": 3,
-   "reward": 25
-  },
-  {
    "id": "thrill_heart",
    "title": "Ride the Coaster",
    "desc": "Ride Heartbreaker Express. Fenna will want the front row.",
