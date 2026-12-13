@@ -73,7 +73,7 @@ const POSE = 108, REC = 2 * POSE + 2;
 const HEADING_OFFSET = Math.PI / 2;
 const BODY = { mascot: 'mascot', guest: 'guest178' }; // the trained body of a kind
 // Which controllers have learnt to walk on slopes and to bump into walls (physics/NOTES.md section 9); the others get level ground.
-const SLOPES = { mascot: false, guest: false };
+const SLOPES = { mascot: false, guest: true };
 
 export async function createPhysics(opts = {}) {
   const base = new URL('../../', import.meta.url);
@@ -82,6 +82,9 @@ export async function createPhysics(opts = {}) {
     guest: new URL('assets/physics/gpc_guest178_mlp_batched.onnx', base).href,
   };
   for (const k in models) models[k] = new URL(models[k], location.href).href;
+  const slopes = { ...(opts.slopes || SLOPES) };
+  const slopeModels = {};
+  if (slopes.guest && !opts.models) slopeModels.guest = new URL('assets/physics/gpc_guest_ground_mlp_batched.onnx', base).href;
   const maxBodies = opts.maxBodies || 32;
   const vendor = new URL(opts.vendor || new URL('vendor/', base).href, location.href).href;
 
@@ -92,7 +95,7 @@ export async function createPhysics(opts = {}) {
       else if (e.data.type === 'error') reject(new Error(e.data.message));
     };
     worker.onerror = e => reject(new Error(e.message || 'physics worker failed to load'));
-    worker.postMessage({ type: 'init', models, maxBodies, characterCollision: opts.characterCollision !== false, vendor });
+    worker.postMessage({ type: 'init', models, slopeModels, maxBodies, characterCollision: opts.characterCollision !== false, vendor });
   });
 
   let nextId = 1, seq = 0;
@@ -109,7 +112,7 @@ export async function createPhysics(opts = {}) {
   const rowOf = new Map();
   out.row = id => { const r = rowOf.get(id); return r === undefined ? -1 : r; };
   // frames that wanted a time before the previous step (early) or after the latest one (late, motion holds)
-  const api = { slopes: opts.slopes || SLOPES, moves: {}, kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
+  const api = { slopes, moves: {}, kinds, stats: null, interp: { frames: 0, early: 0, late: 0, lag: 0 } };
 
   worker.onmessage = e => {
     const m = e.data;

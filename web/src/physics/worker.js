@@ -58,6 +58,15 @@ async function init(m) {
     kinds[kind] = { model, session, inName: session.inputNames[0], outName, live: [], pool: [], obs: new Float32Array(maxBodies * model.obs_dim) };
     info[kind] = kindInfo(model);
   }
+  // a second controller of the same body, for slopes and for running into walls (onSlope); without it the first does everything
+  await Promise.all(Object.entries(m.slopeModels || {}).map(async ([kind, url]) => {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+      const k = kinds[kind], session = await ort.InferenceSession.create(await r.arrayBuffer(), { executionProviders: ['wasm'] });
+      k.slope = { session, inName: session.inputNames[0], outName: session.outputNames.includes('action') ? 'action' : session.outputNames[0], obs: new Float32Array(maxBodies * k.model.obs_dim) };
+    } catch (err) { report(err); }
+  }));
   post({ type: 'ready', kinds: info });
 }
 
@@ -183,6 +192,21 @@ function applyOp(o) {
   }
 }
 
+// The controller trained on slopes walks them without falling, but on the level it only strolls or runs
+// (physics/NOTES.md section 9): it has those who are on a slope or going into a wall, the first one has everybody else.
+function onSlope(c) {
+  const s = Math.hypot(c.ground.sx, c.ground.sy), w = c.wall?.w;
+  c.sloped = s > (c.sloped ? 0.02 : 0.035) || !!(w && w[4] && c.task.tarDir[0] * w[2] + c.task.tarDir[1] * w[3] < -0.5);
+  return c.sloped;
+}
+async function slopeSteps(k, act) {
+  const D = k.model.obs_dim, A = k.model.act_dim, K = k.slope, who = [];
+  for (let i = 0; i < k.live.length; i++) if (onSlope(k.live[i])) { K.obs.set(k.obs.subarray(i * D, (i + 1) * D), who.length * D); who.push(i); }
+  if (!who.length) return;
+  const out = (await K.session.run({ [K.inName]: new ort.Tensor('float32', K.obs.subarray(0, who.length * D), [who.length, D]) }))[K.outName].data;
+  who.forEach((i, n) => act.set(out.subarray(n * A, (n + 1) * A), i * A));
+}
+
 async function controlStep() {
   simTime += CONTROL_DT;
   const t0 = performance.now();
@@ -195,6 +219,7 @@ async function controlStep() {
   const outs = await Promise.all(kl.map(k => k.live.length
     ? k.session.run({ [k.inName]: new ort.Tensor('float32', k.obs.subarray(0, k.live.length * k.model.obs_dim), [k.live.length, k.model.obs_dim]) })
     : null));
+  for (let j = 0; j < kl.length; j++) if (outs[j] && kl[j].slope) await slopeSteps(kl[j], outs[j][kl[j].outName].data);
   for (let j = 0; j < kl.length; j++) if (outs[j]) await playMoves(kl[j], outs[j][kl[j].outName].data);
   const t2 = performance.now();
   for (let j = 0; j < kl.length; j++) {

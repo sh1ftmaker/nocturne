@@ -176,7 +176,7 @@ function setGround(c, h) {
   phys.setGround(c.id, h);
   c.sentGround = h;
 }
-const SLOPE = { reach: 0.4, edge: 0.3, most: 0.3, stairs: 0.5 }; // m to either side; a step that is no slope (m); rise a metre
+const SLOPE = { reach: 0.4, edge: 0.3, most: 0.1, stairs: 0.5 }; // m to either side; a step that is no slope (m); rise a metre (above `most` the rest is a lift)
 function lay(c, h) {
   const p = c.plane || (c.plane = { h: NaN, x: 0, z: 0, sx: 0, sz: 0 });
   const R = SLOPE.reach, x = c.px, z = c.pz;
@@ -903,7 +903,7 @@ async function start() {
   crowdMax = isTouch() ? caps[0] : ctx.post?.quality === 'low' ? CAPS.low[0] : caps[0];
   try {
     const { createPhysics } = await import('./physics.js');
-    phys = await createPhysics({ maxBodies });
+    phys = await createPhysics({ maxBodies, slopes: CARE ? {} : undefined }); // (a phone short of memory: no second controller)
     ctx.physics.ready = true;
     warmFigures();
     // (not on a phone that is short of memory: another 5 MB of weights per kind)
