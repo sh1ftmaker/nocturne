@@ -64,7 +64,7 @@ const MOVE_FOR = { wave: ['wave'], bow: ['bow'], giggle: ['laugh'], laugh: ['lau
 const TALKING = new Set(['wave', 'bow']); // ... of those, what she does in the middle of a conversation
 const AFTER_GESTURE = 1.2;     // seconds she is still helped with her balance once a gesture is over (sure())
 const KNOCKED = 1.3;           // m/s
-const STANDING = new Set(['idle', 'follow', 'pause', 'notice', 'wait']);
+const STANDING = new Set(['play', 'idle', 'follow', 'pause', 'notice', 'wait']);
 const MOVES_AFTER = 10;        // seconds after the bodies are there that the clips are fetched
 const CROWD_MOVES = 4;         // guests at it at a time
 const ELBOW = 1.1;             // metres a guest wants to the next one before dancing
@@ -303,6 +303,7 @@ function mascotFor(m) {
 function mascotEligible(m, c, p) {
   if (c.never || !ctx.started) return !(c.why = 'never');
   if (m.state === 'hold') return !(c.why = 'hold');
+  if (m.play?.hands) return !(c.why = 'arms full'); // a guest of the crowd in them (people/pastimes.js)
   // just out of a hold: not while the guest is being set on their feet, nor from inside them
   if (!c.on && (player?.held || flat(p.x, p.z, m.pos.x, m.pos.z) < 0.8)) return !(c.why = 'beside the guest');
   if (m.crew && !m.crew.physical(m)) return !(c.why = 'crew'); // only so many of a crew at once (people/crew.js)
@@ -540,7 +541,7 @@ function selectCrowd(p) {
   crowdMax = caps[0];
   const near = [];
   for (const g of list) {
-    if (g.kind !== 'walk' && !STAND_ROLES.has(g.role)) continue;
+    if ((g.kind !== 'walk' && !STAND_ROLES.has(g.role)) || g.task?.held) continue;
     const d = flat(g.x + g.ox, g.z + g.oz, p.x, p.z);
     const keep = crowd.has(g) ? CROWD_WARM + 4 : CROWD_WARM;
     if (d < keep && Math.abs(g.y - p.y) < 2) near.push([d, g]);
@@ -609,6 +610,7 @@ function updateGuest(g, c, dt, p) {
   const fig = c.fig;
   const tx = g.x + g.ox, tz = g.z + g.oz;
   const gesture = !LOOP_CLIPS.has(g.clip) && g.clip !== 'shift';
+  if (g.task?.held) c.leaving = true; // at once: the arms are round the instance
   const near = flat(tx, tz, p.x, p.z) < CROWD_RANGE && !c.leaving;
 
   if (fig && (!near || c.out)) {
@@ -655,7 +657,7 @@ function updateGuest(g, c, dt, p) {
     if (c.fig) c.out = true;
     else { reset(c, _q.set(tx, g.y, tz), g.yaw); c.last.copy(_q); c.warm = 0; return; }
   } else {
-    const lane = g.kind === 'walk' && g.pause <= 0 ? g.speed : 0;
+    const lane = g.task ? g.going : g.kind === 'walk' && g.pause <= 0 ? g.speed : 0;
     const fx = Math.sin(g.yaw), fz = Math.cos(g.yaw);
     if (lane > 0.1) {
       const along = dx * fx + dz * fz;

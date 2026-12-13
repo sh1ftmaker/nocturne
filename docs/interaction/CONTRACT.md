@@ -172,6 +172,14 @@ mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id
 `?cast=plush` fetches a crew at once instead of when the guest comes near its land. `?physics=0` turns the bodies off.
 `__nk.together.director.next = seconds` moves her next idea.
 
+## Mascots and the other guests
+
+`people/pastimes.js`: a mascot who has been idle for a while picks a scene with guests of the crowd near her (dance, chat,
+photo, hug, swing, tag, boo, hex, stage, conga), by her own `TASTE`, anywhere within 120 m of the player. Her state is `play`
+and her brain rests; a hold, a talk, a show or the player walking up to her ends it. A guest in a scene has `g.task`
+(`modules/guests.js` atTask) and goes back to their lane or place with `ctx.guests.letGo(g)`. To try one from the console:
+`__nk.mascots.pastimes.begin(__nk.mascots.get('knight'), 'swing')`.
+
 ## Text on screen
 
 During play the only text is the park's time (top left), the control list at the start (once per browser session, about nine

@@ -501,7 +501,61 @@ function buildMeshes() {
 
 // ---------------------------------------------------------------- behaviour
 
+/** A guest in a scene with a mascot (people/pastimes.js): goes to task.x, z, faces task.face or task.yaw, does task.clip. */
+function atTask(g, dt) {
+  const k = g.task;
+  g.going = 0;
+  g.fade = Math.max(0, g.fade - dt);
+  if (g.prev) g.prevT += dt;
+  const x = g.x + g.ox, z = g.z + g.oz;
+  const up = !(g.phys && (g.phys.down || g.phys.hit > 0)); // (knocked over: not till they are back on their feet)
+  if (!k.held && up && k.x !== undefined) {
+    const dx = k.x - x, dz = k.z - z, d = Math.hypot(dx, dz);
+    if (d > (k.on ? 0.15 : 0.4)) {
+      const step = Math.min(k.speed || 1.3, 0.3 + d * 3) * dt;
+      probe.set(x, g.y, z);
+      ctx.world.walk?.(probe, (dx / d) * step, (dz / d) * step, BODY);
+      const moved = Math.hypot(probe.x - x, probe.z - z);
+      g.ox = probe.x - g.x; g.oz = probe.z - g.z; g.y = probe.y;
+      g.yaw = dampAngle(g.yaw, Math.atan2(dx, dz), 8, dt);
+      g.going = dt > 0 ? moved / dt : 0;
+      k.on = true;
+    } else k.on = false;
+  }
+  if (k.home && (!k.on || (k.home += dt) > 12)) { g.task = null; g.hold = 0; return; }
+  if (g.going > 0.3) {
+    play(g, 'walk_f', 1);
+    const clip = clips.walk_f;
+    g.t += (g.going * dt / (clip.stride * types[g.type].hipY * g.scale || 1.35)) * (clip.frames / fps);
+    return;
+  }
+  if (!k.held && !k.on) {
+    const yaw = k.face ? yawToward(x, z, k.face) : k.yaw;
+    if (yaw !== undefined) g.yaw = dampAngle(g.yaw, yaw, 5, dt);
+  }
+  play(g, k.clip || 'idle', 1);
+  g.t += dt;
+}
+
+/** The scene is over: back to where they stood, or to the nearest point of their own lane, on foot. */
+function letGo(g) {
+  if (!g.task) return;
+  const x = g.x + g.ox, z = g.z + g.oz;
+  g.lift = 0;
+  if (g.kind === 'walk') {
+    let best = Infinity, at = 0;
+    g.lane.samples.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.z - z) ** 2 + (p.y - g.y) ** 2 * 4; if (d < best) { best = d; at = i; } });
+    const p = g.lane.samples[at];
+    g.s = Math.min(g.lane.length, at * g.lane.step);
+    g.x = p.x; g.z = p.z; g.ox = x - p.x; g.oz = z - p.z;
+    g.shift = 0;
+  }
+  g.pause = 0;
+  g.task = { x: g.x, z: g.z, speed: 1.2, clip: 'idle', on: true, home: 0.001 };
+}
+
 function simulate(g, dt, player, mascots, talking) {
+  if (g.task) { atTask(g, dt); return; }
   let speed = 0;
   if (g.kind === 'walk') {
     // wait politely instead of walking into someone ahead
@@ -582,6 +636,9 @@ function simulate(g, dt, player, mascots, talking) {
     g.oz = damp(g.oz, 0, 0.9, dt);
     if (Math.abs(g.ox) + Math.abs(g.oz) < 0.01) g.ox = g.oz = 0;
   }
+
+  // a wall across the lane: held back by it while the lane goes on without them, they turn round
+  if (g.kind === 'walk' && (g.turned = (g.turned || 0) - dt) <= 0 && g.ox * g.ox + g.oz * g.oz > 1.8 * 1.8) { g.dir *= -1; g.turned = 4; }
 
   animate(g, dt, speed, mascots);
 }
@@ -729,7 +786,7 @@ function draw() {
 
     const { mesh, anim } = meshes[g.type];
     const type = types[g.type];
-    posV.set(x, g.y + (g.role === 'sit' ? 0 : 0.02), z);
+    posV.set(x, g.y + (g.role === 'sit' ? 0 : 0.02) + (g.lift || 0), z);
     q.setFromAxisAngle(UP, g.yaw);
     scaleV.setScalar(g.scale);
     rootM.compose(posV, q, scaleV);
@@ -784,7 +841,7 @@ export default {
     });
     ctx.bus.on('ride:start', () => { riding = true; });
     ctx.bus.on('ride:end', () => { riding = false; });
-    ctx.guests = { count: guests.length, list: guests };
+    ctx.guests = { count: guests.length, list: guests, letGo };
   },
 
   update(dt) {
