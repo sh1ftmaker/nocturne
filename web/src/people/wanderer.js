@@ -298,7 +298,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   let warmIn = 0;
   let greetedAt = -99; // when she last said hello (in her own seconds)
   ctx.bus?.on?.('guest:verb', ({ verb, id: whom }) => {
-    if (m.state === 'hold') { feel.verb(verb); return; }
+    if (m.state === 'hold' || m.state === 'game') { if (m.state === 'hold' || whom === id) feel.verb(verb); return; } // (people/crewGames.js answers)
     if (m.state === 'held' || ctx.talk?.active) return;
     if (whom !== id) return;
     const d = flatDist(m.pos, ctx.player.position);

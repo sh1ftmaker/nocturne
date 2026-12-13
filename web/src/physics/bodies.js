@@ -304,6 +304,7 @@ function mascotFor(m) {
 function mascotEligible(m, c, p) {
   if (c.never || !ctx.started) return !(c.why = 'never');
   if (m.state === 'hold') return !(c.why = 'hold');
+  if (m.state === 'game') return !(c.why = 'game'); // in step, or behind a bin (people/crewGames.js)
   if (m.play?.hands) return !(c.why = 'arms full'); // a guest of the crowd in them (people/pastimes.js)
   // just out of a hold: not while the guest is being set on their feet, nor from inside them
   if (!c.on && (player?.held || flat(p.x, p.z, m.pos.x, m.pos.z) < 0.8)) return !(c.why = 'beside the guest');

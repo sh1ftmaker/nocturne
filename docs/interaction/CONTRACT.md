@@ -185,6 +185,13 @@ readily). Anybody free within 12 m takes a side, a crew its own; up to nine gues
 `tug:end { won, lost }` on the bus; the loser treats the winner as a rival for the rest of the night.
 To try it: `__nk.hold('tug', 'roxy', { other: 'princess' })`.
 
+## The crew's games
+
+`people/crewGames.js`: Hide and Seek, and Seven-Step. Random events for the seven of the Circuit, first after 45 to 100 s in their land and then every
+210 to 360 s, in turn; one of them has to be within 15 m and nobody may have said no. Their state is `game` and they have no physical body meanwhile.
+Seven-Step needs a floor of about 6 by 6 m within 34 m (looked for once, `games.floors`); your part in it is the hold `sevenstep`.
+A shake ends either. To try them: `?game=hide`, `?game=steps` (in the Circuit), `__nk.mascots.games.start('hide')`.
+
 ## What a mascot is up to
 
 `web/src/people/minds.js`. No mascot has a post any more. Each starts the night in her own land (her `MASCOT` mark, or a roamer's beat) and always has
