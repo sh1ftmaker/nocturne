@@ -20,6 +20,7 @@ import { attribute, job } from '../core/backroom.js';
 import { Swing } from './swing.js';
 import { dressMesh, frame, openVRM, uploadTextures } from './vrmLoad.js';
 import { clamp, damp, wrapAngle } from './util.js';
+import { AA, EE, FV, IH, OH, OU } from '../talk/mouths.js';
 import { isTouch } from '../core/touch.js';
 
 const CLIPS = ['idle', 'walk', 'wave', 'blowkiss', 'curtsy', 'beckon', 'giggle', 'dance', 'pose', 'shy', 'bow', 'cheer', 'sit'];
@@ -102,6 +103,12 @@ const ANIM_MOOD = {
 };
 const MOUTH = /mouth/;
 const VISEMES = ['aa', 'ih', 'ou', 'ee', 'oh'];
+// what a key of a recorded line (talk/mouths.js) is made of. Nobody has teeth on the lip for an F: a sliver of teeth
+const LIPS = { aa: AA, ih: IH, ou: OU, ee: EE, oh: OH };
+const SLIVER = 0.45;
+const SMILE = 0.12;      // what is left of a mood's mouth in one that speaks; none of it on shut lips (M, B, P, a pause)
+const SEAL = 0.2;        // m_close at 1 leaves a gap to whoever looks up at her, and the guest does
+const LIP_LEAD = 0.02;   // seconds: a frame is seen about this long after it is worked out
 const VOWEL = { a: 'aa', e: 'ee', i: 'ih', o: 'oh', u: 'ou', y: 'ih' };
 
 // the names the hold rig asks for (mascotRig.js: the six's skeletons) -> VRM humanoid bones
@@ -168,6 +175,8 @@ export class VrmActor {
     this.blink = { next: 1.5 + Math.random() * 3, t: -1, again: false };
     this.speech = null;      // { t, duration, env, vowels }
     this.mouth = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
+    this.line = null;        // the recording she is saying (talk/voices.js)
+    this.lip = { parts: [], key: 0, on: 0, open: new Float32Array(8) }; // its mouth: see followLine()
     // level of detail
     this.hands = null; // { L: { joints, curl }, R }: see fingers()
     this.level = 2;
@@ -324,6 +333,7 @@ export class VrmActor {
       }
     }
     this.moods = moodsFor(this.has);
+    if (em) this.findLips(em);
     if (vrm.lookAt) {
       vrm.lookAt.autoUpdate = false;
       vrm.lookAt.target = null;
@@ -468,16 +478,93 @@ export class VrmActor {
 
   /** Mouth shapes for a line of text, for as long as it would take to say. hush() ends it early. */
   speak(text, seconds) {
+    if (this.line && this.line.text !== text) this.line = null; // the one before
     const letters = String(text || '').toLowerCase().replace(/[^a-z .,!?;:-]/g, '');
     this.speech = { t: 0, duration: seconds ?? clamp(letters.length * 0.062, 1.2, 12), letters };
   }
 
+  /** An end to speak(). A recording goes on until its sound does. */
   hush() {
     this.speech = null;
   }
 
   get speaking() {
-    return !!this.speech;
+    return !!this.speech || !!this.line?.playing;
+  }
+
+  /** A recording she says (talk/voices.js): her mouth goes by its sound, and waits while it loads. */
+  lips(line) {
+    this.line = line;
+    this.lip.key = 0;
+  }
+
+  /** The morphs of her face that are mouth, to be set over whatever the expressions made of them. */
+  findLips(em) {
+    const { parts } = this.lip;
+    const vowels = new Set();
+    for (const [name, shape] of Object.entries(LIPS)) {
+      for (const b of em.getExpression(name)?.binds || []) {
+        for (const mesh of b.primitives || []) {
+          parts.push({ to: mesh.morphTargetInfluences, i: b.index, shape, k: b.weight });
+          vowels.add(`${mesh.uuid}/${b.index}`);
+        }
+      }
+    }
+    this.vrm.scene.traverse((o) => {
+      for (const [name, i] of Object.entries(o.morphTargetDictionary || {})) {
+        // 'close': the five who rest with an open smile have it, and it belongs to no expression
+        if (name === 'm_close') parts.push({ to: o.morphTargetInfluences, i, shape: 'close', k: 1 });
+        else if (/^m_|mouth|mth/i.test(name) && !vowels.has(`${o.uuid}/${i}`)) parts.push({ to: o.morphTargetInfluences, i, shape: 'mood', k: 1 });
+      }
+    });
+  }
+
+  /** The line she is saying, as far as her mouth goes: its track, or null for the letters (or nothing). */
+  followLine() {
+    const line = this.line;
+    if (!line) return null;
+    if (!line.playing) {
+      // the sound is over, or was stopped; if it never came (no sound allowed yet) the letters go on
+      this.line = null;
+      if (line.started) this.speech = null;
+      return null;
+    }
+    if (line.mouth || !line.started) return line.mouth;
+    // a recording without a track: the letters, but in its time
+    if (this.speech?.line !== line) { this.speak(line.text, line.seconds); this.speech.line = line; }
+    this.speech.t = Math.max(0, line.heard());
+    return null;
+  }
+
+  /** The mouth `at` seconds into a track, over the expressions (after their update). */
+  moveLips(track, at, dt) {
+    const { parts, open } = this.lip;
+    const on = this.lip.on = track ? Math.min(1, this.lip.on + dt * 14) : Math.max(0, this.lip.on - dt * 6);
+    let sealed = 0;
+    if (track) {
+      let k = this.lip.key;
+      if (at < track.at[k]) k = 0;
+      while (k < track.n - 1 && track.at[k + 1] <= at) k++;
+      this.lip.key = k;
+      open.fill(0);
+      if (at >= track.at[0]) {
+        const next = Math.min(k + 1, track.n - 1);
+        let f = next > k ? (at - track.at[k]) / (track.at[next] - track.at[k]) : 0;
+        f = f * f * (3 - 2 * f);
+        open[track.shape[k]] += track.open[k] * (1 - f);
+        open[track.shape[next]] += track.open[next] * f;
+        sealed = (track.open[k] ? 0 : 1 - f) + (track.open[next] ? 0 : f);
+      }
+      open[IH] += open[FV] * SLIVER;
+    }
+    const shut = 1 - Math.min(1, open[AA] + open[IH] + open[OU] + open[EE] + open[OH]);
+    const smile = 1 - on * (1 - SMILE * (1 - sealed));
+    for (let j = 0; j < parts.length; j++) {
+      const p = parts[j];
+      if (p.shape === 'mood') p.to[p.i] *= smile;
+      else if (p.shape === 'close') p.to[p.i] = shut * (1 + SEAL * shut ** 3) * on;
+      else p.to[p.i] = p.to[p.i] * (1 - on) + open[p.shape] * p.k * on;
+    }
   }
 
   resetSprings() {
@@ -543,6 +630,8 @@ export class VrmActor {
         vrm.expressionManager?.resetValues();
         vrm.expressionManager?.update();
         for (const k in this.face) this.face[k] = 0;
+        this.lip.on = 0;
+        for (const p of this.lip.parts) if (p.shape === 'close') p.to[p.i] = 0;
         this.asleep = true;
       }
       vrm.humanoid.update();
@@ -706,7 +795,9 @@ export class VrmActor {
   updateFace(dt) {
     const em = this.vrm.expressionManager;
     if (!em) return;
-    const speaking = !!this.speech;
+    const track = this.followLine();
+    const waits = !track && !!this.line && !this.line.started; // for her recording
+    const speaking = !!this.speech && !track && !waits;
     const moodName = this.beat ? this.beat.mood : (this.shot && ANIM_MOOD[this.shot.name]) || this.mood;
     const mood = this.moods[moodName] || this.moods.neutral;
     const face = this.face;
@@ -743,7 +834,7 @@ export class VrmActor {
     if (this.has.blink) em.setValue('blink', eyesShut > 0.7 ? 0 : lid * lid * (3 - 2 * lid));
 
     // mouth: a talking rhythm opens it, the vowels of the line shape it
-    const s = this.speech;
+    const s = speaking ? this.speech : null;
     let open = 0;
     let vowel = null;
     if (s) {
@@ -762,5 +853,7 @@ export class VrmActor {
       if (this.has[v]) em.setValue(v, this.mouth[v]);
     }
     em.update();
+    const heard = track && this.line.started ? track : null;
+    if (heard || this.lip.on > 0) this.moveLips(heard, heard ? this.line.heard() + LIP_LEAD : 0, dt);
   }
 }
