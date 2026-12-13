@@ -11,12 +11,16 @@ sys.path.insert(0, str(HERE))
 from engine import Engine
 import soundfile as sf
 
-ap = argparse.ArgumentParser(); ap.add_argument("--only", action="append"); ap.add_argument("--seeds", type=int, default=12); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--only", action="append"); ap.add_argument("--seeds", type=int, default=12); ap.add_argument("--first", type=int, default=0); a = ap.parse_args()
 cast = json.loads((HERE / "voices.json").read_text())
 out = HERE.parent / "refs" / "breeze" / "auditions"; out.mkdir(parents=True, exist_ok=True)
 E = Engine()
 for who, v in cast.items():
     if who.startswith("_") or (a.only and who not in a.only): continue
-    for i, x in enumerate(E.speak([v["script"]] * a.seeds, instruction=v["voice"], cfg=4.0, seed=4000)):
-        sf.write(out / f"{who}_{i:02d}.wav", x, E.rate, subtype="PCM_16")
-    print(who, a.seeds, flush=True)
+    # "from": a variation on another character's voice, spoken from her reference and directed by the description
+    src = v.get("from"); said = json.loads((out.parent / "choices.json").read_text())[src]["text"] if src else ""
+    n = 0
+    for cfg in ((4.0, 3.0) if src else (4.0,)):
+        for x in E.speak([v["script"]] * a.seeds, instruction=v["voice"], cfg=cfg, seed=4000 + a.first, **({"ref": out.parent / f"{src}.wav", "ref_text": said} if src else {})):
+            sf.write(out / f"{who}_{a.first + n:02d}.wav", x, E.rate, subtype="PCM_16"); n += 1
+    print(who, n, flush=True)

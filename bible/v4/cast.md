@@ -13,7 +13,7 @@ All are adults. Their words are in `web/data/` (dialogue, dates, moments, wander
 | valkyrie | Ember, 28 | the guard; deadpan, few words, melts inside | low, husky, Scandinavian |
 | darkness | Lunalia, 31 | the greeter; tall, gentle, motherly, worries whether you have eaten | hushed and slow |
 | erza | Briar, 27 | the hunter; feral, quick, you are the rabbit | growly West Country |
-| plush (1 to 7) | Mimi, 25, "the Sisterhood" | sweet, sly, coy and greedy: she wants to hug you and keep you, and shares badly | high, sugary American, giggles |
+| plush (1 to 7) | Mimi, 25, "the Sisterhood" | sweet, sly, coy and greedy: she wants to hug you and keep you, and shares badly | a variation on Velvet: the same silk, higher, quicker and giddy |
 | morwenna | Belladonna, 34 | terror of the woods who cannot get through a curse without laughing | rolling Welsh pantomime |
 | sunniva | Dame Marigold, 26 | rescues people who are in no danger, loudly, and keeps the score | ringing Australian |
 | jezza | Jinx, 29 | bets on everything and cheats; goes quiet when you are kind | brassy New York |

@@ -36,8 +36,8 @@
   "swing": 3.8,
   "pace": 2.25,
   "nearest": [
-   "wanderer",
-   0.34
+   "plush",
+   0.77
   ],
   "asr": "Hello, Petal. I saw you looking. Take your time, I'm enjoying it. Come a little closer, and I'll tell you exactly what I was thinking."
  },
@@ -50,8 +50,8 @@
   "swing": 4.3,
   "pace": 2.06,
   "nearest": [
-   "witch",
-   0.33
+   "plush",
+   0.34
   ],
   "asr": "Psst, over here, the water's lovely and so are you. I was only going to borrow you for a minute. I never said which minute."
  },
@@ -113,17 +113,17 @@
  },
  "plush": {
   "name": "Mimi",
-  "from": "plush_03.wav",
+  "from": "plush_33.wav",
   "text": "Hi! Oh, me? I'm not doing anything. I'm just standing very, very close to you. Can I have a hug? Can I have all the hugs? I'm keeping you. Teehee!",
-  "wer": 0.0,
-  "hz": 292,
-  "swing": 5.6,
-  "pace": 2.5,
+  "wer": 0.067,
+  "hz": 165,
+  "swing": 3.1,
+  "pace": 2.78,
   "nearest": [
-   "pirate",
-   0.3
+   "witch",
+   0.77
   ],
-  "asr": "Hi. Oh, me? I'm not doing anything. I'm just standing very, very close to you. Can I have a hug? Can I have all the hugs? I'm keeping you, teehee."
+  "asr": "I, oh me, I'm not doing anything. I'm just standing very, very close to you. Can I have a hug? Can I have all the hugs? I'm keeping you. T."
  },
  "morwenna": {
   "name": "Belladonna",
