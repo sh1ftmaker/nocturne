@@ -314,16 +314,20 @@ export function createAudio(options = {}) {
     line.gain = gain;
     placeVoice(line, false);
     source.onended = () => endVoice(line, false);
-    source.start();
+    // a moment ahead, so it starts exactly when said
+    const at = ctx.currentTime + 0.01;
+    source.start(at);
     // never leave a caller hanging if the context stalls
     line.timeout = setTimeout(() => endVoice(line, true), (buf.duration + 1.5) * 1000);
     applyDuck();
-    line.onStart?.(buf.duration);
+    // currentTime is what is being mixed; what is heard by now left that way earlier (a lot earlier over Bluetooth)
+    line.onStart?.(buf.duration, () => (ctx ? ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - at : buf.duration));
   }
 
   /**
    * Play one voiced line (a path under assets/audio/voice/). pos: a point or () => point for a positional
-   * line. onStart(seconds) is called when it starts to sound. Resolves when the line ends, is replaced or
+   * line. onStart(seconds, heard) is called when it starts to sound; heard() is how many seconds of it have been
+   * heard by now (below 0: none yet). Resolves when the line ends, is replaced or
    * stopped, or at once if it cannot be played.
    */
   function playVoice(file, { pos, onStart } = {}) {

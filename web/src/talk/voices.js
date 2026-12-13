@@ -4,6 +4,7 @@
 // line is first said (core/audio.js keeps the last few decoded).
 import { webURL } from '../people/util.js';
 import { personaOf } from '../people/vrmCast.js';
+import { mouthOf } from './mouths.js';
 
 export function createVoices(ctx) {
   const byText = new Map(); // text -> [{ id, who, file, seconds }]
@@ -29,14 +30,15 @@ export function createVoices(ctx) {
   }
 
   /**
-   * Speak a recorded line if there is one: { playing, started, seconds, stop() } or null.
-   * playing stays true while the file loads and sounds.
+   * Speak a recorded line if there is one: { playing, started, seconds, text, heard, mouth, stop() } or null.
+   * playing stays true while the file loads and sounds; from started on, heard() is how far into it the ears are.
+   * mouth: what her lips do (talk/mouths.js), once that is there.
    */
   function start(v, pos) {
     if (!v || !ctx.audio?.voice) return null;
-    const line = { playing: true, started: false, seconds: v.seconds, stop: () => ctx.audio.stopVoice() };
+    const line = { playing: true, started: false, seconds: v.seconds, text: v.text, heard: null, mouth: null, stop: () => ctx.audio.stopVoice() };
     let mine = true;
-    ctx.audio.voice(v.file, { pos, onStart: () => { line.started = true; } }).then(() => {
+    ctx.audio.voice(v.file, { pos, onStart: (_, heard) => { line.started = true; line.heard = heard; } }).then(() => {
       line.playing = false;
       mine = false;
     });
@@ -44,11 +46,27 @@ export function createVoices(ctx) {
     return line;
   }
 
+  /** And the mouth of whoever says it goes with it (people/vrmActor.js lips). */
+  function speak(v, pos, speaker) {
+    const line = start(v, pos);
+    if (line && speaker?.actor?.lips) {
+      mouthOf(v).then((track) => { line.mouth = track; });
+      speaker.actor.lips(line);
+    }
+    return line;
+  }
+
+  /** Who is on a show's stage, or near it, when it is her line. */
+  function onStage(v, pos) {
+    const m = pos && ctx.mascots?.get(v.who);
+    return m && Math.hypot(m.pos.x - pos.x, m.pos.z - pos.z) < 12 ? m : null;
+  }
+
   return {
     find,
     /** A mascot's (or Orla's) line by its words; pos: () => her head. */
-    say: (text, { who, pos } = {}) => start(find(text, who), pos),
+    say: (text, { who, pos } = {}) => speak(find(text, who), pos, who && ctx.mascots?.get(who)),
     /** A show or announcer line by its id and current words, from a point (or everywhere, without one). */
-    play: (id, text, pos) => { const v = byId.get(id); return v && v.text === text ? start(v, pos) : null; },
+    play: (id, text, pos) => { const v = byId.get(id); return v && v.text === text ? speak(v, pos, onStage(v, pos)) : null; },
   };
 }
