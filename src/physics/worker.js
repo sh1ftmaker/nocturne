@@ -160,6 +160,7 @@ function applyOp(o) {
       break;
     }
     case 'shove': c.shove(o.x, o.y); break;
+    case 'wall': c.wall = o.w && !c.held ? { w: o.w, left: 30 } : null; break; // (physics steps)
     case 'ground': c.setGround(o.h); break;
     case 'hold': {
       c.hold(o.points, o.firm);
@@ -215,6 +216,7 @@ async function controlStep() {
       if (c.pushes.length) c.applyForces();
       c.carry();
       if (c.steady) c.brace();
+      if (c.wall) c.fend();
     }
     heroBefore(near);
     scene.simulate(DT);

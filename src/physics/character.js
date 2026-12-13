@@ -26,6 +26,10 @@ const HELD = { weight: 0.1, air: 0.9, stiff: 0.03, damp: 0.12 };
 // again, and her weight is taken once her hips come below `low` of their standing height. Her legs do the rest.
 const STEADY = { slack: 0.14, spring: 900, damp: 60, low: 0.9, lift: 160, liftDamp: 18 };
 
+// Edges (fend): a body nearer than `near` metres comes up to them at `slow` times the metres left a second at most, and goes
+// back over them at `ease` times the metres it is too far, never faster than `back`; `grip` of what that asks for per step.
+const WALL = { near: 0.6, slow: 7, ease: 4, back: 0.6, grip: 0.5 };
+
 const ARM_EASE = CONTROL_DT / 0.3; // per control step
 
 export function createWorld(PhysX) {
@@ -208,6 +212,7 @@ export function createCharacter(w, model, characterCollision) {
     held: null,           // the hands that have hold of it (hold())
     steady: false,        // it is kept from falling (brace())
     holding: false,       // it has hold of somebody (worker.js), whom it does not collide with
+    wall: null,           // the edge it may not cross (fend): { w: [x, y, nx, ny], left }
     move: null,           // the clip it is playing with its whole body (worker.js playMoves): { clip, k }
     arms: null,           // arm joint targets from the game instead of the controller's: { to, now, w, want }
   };
@@ -271,7 +276,7 @@ export function createCharacter(w, model, characterCollision) {
     if (!c.inScene) return;
     hold(null);
     c.holding = c.steady = false;
-    c.move = null;
+    c.move = c.wall = null;
     scene.removeArticulation(articulation);
     scene.removeActor(ground.actor);
     c.inScene = false;
@@ -315,7 +320,7 @@ export function createCharacter(w, model, characterCollision) {
     c.task.tarSpeed = 0;
     c.gpc = { hist: null, phase: null };
     c.pushes.length = 0; c.impulses.length = 0;
-    riding = 0; c.arms = c.move = null;
+    riding = 0; c.arms = c.move = c.wall = null;
     c.fallen = false; c.upTime = 0; c.down = false; c.gettingUp = false;
     c.fresh = true;
   }
@@ -478,6 +483,21 @@ export function createCharacter(w, model, characterCollision) {
     for (const link of links) link.addForce(setVec(w.tmp.v, x * link.getMass(), y * link.getMass(), 0), E.F_IMPULSE, true);
   }
 
+  // One substep at the edge it may not cross (a wall, a ledge, the water): the whole body is slowed as it comes up to it, so
+  // that it gets there at no speed, and eased back when it is over. Only ever as much as its speed right now asks for.
+  function fend() {
+    if (--c.wall.left <= 0) { c.wall = null; return; }
+    const [x, y, nx, ny] = c.wall.w;
+    const p = links[0].getGlobalPose().get_p();
+    const gap = (p.get_x() - x) * nx + (p.get_y() - y) * ny; // metres to go; under 0: over it
+    if (gap > WALL.near) return;
+    let v = 0, mass = 0;
+    for (const link of links) { const l = link.getLinearVelocity(), m = link.getMass(); v += (l.get_x() * nx + l.get_y() * ny) * m; mass += m; }
+    v /= mass;
+    const least = gap > 0 ? -gap * WALL.slow : Math.min(WALL.back, -gap * WALL.ease);
+    if (v < least) shove(nx * (least - v) * WALL.grip, ny * (least - v) * WALL.grip);
+  }
+
   // Held by somebody: points = [{ link, p, q (or null), k }] in the physics frame, each a hand that has hold of that
   // link (a driven joint to a body without a shape that goes where the point goes); null lets go, and the
   // controller has the balance again. firm: being put down, the body pulls itself together into standing first.
@@ -527,7 +547,7 @@ export function createCharacter(w, model, characterCollision) {
     if (!c.held) {
       c.slack = true;
       c.held = [];
-      c.arms = c.move = null; c.pushes.length = 0; c.impulses.length = 0;
+      c.arms = c.move = c.wall = null; c.pushes.length = 0; c.impulses.length = 0;
       slack(true);
       setFilter(ground.group);
       const rest = hd.stand_states[0].pose;
@@ -617,6 +637,6 @@ export function createCharacter(w, model, characterCollision) {
 
   return Object.assign(c, {
     linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
-    buildObservation, applyActions, shove, hold, brace, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
+    buildObservation, applyActions, shove, fend, hold, brace, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }
