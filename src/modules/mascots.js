@@ -328,6 +328,7 @@ const api = {
     pastimes?.stop(m);
     m.holder = null;
     m.stage = null;
+    m.quit?.(); // (a roamer: whatever she was saying)
     m.actor.play('idle');
     setState(m, 'hold');
     return true;
