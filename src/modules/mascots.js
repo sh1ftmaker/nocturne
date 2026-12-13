@@ -13,12 +13,14 @@ import { createCrew } from '../people/crew.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, webURL, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
 import { createPastimes } from '../people/pastimes.js';
+import { createHunt } from '../people/hunt.js';
 
 const PHONE_ROAMERS = 4;
 
 let ctx = null;
 let data = null;
 let hearts = null;
+let hunt = null;     // people/hunt.js: one night in seven they all come looking for you
 let pastimes = null; // people/pastimes.js: what they do with the other guests
 const list = [];
 const byId = new Map();
@@ -493,6 +495,8 @@ export default {
     }
     ctx.mascots = api;
     pastimes = api.pastimes = createPastimes(ctx, { walk, burst, busy, lingering: () => lingering, followed: (m) => follower === m });
+    hunt = api.hunt = createHunt(ctx, { walk, busy, burst, list, riding: () => riding, followed: (m) => follower === m });
+    ctx.bus.on('park:ready', () => { if (hunt.asked) setTimeout(() => hunt.start(), 20000); });
     playerPrev.copy(ctx.player.position);
 
     // ---- hook: the roaming VRM mascot (people/wanderer.js). She loads in the background and joins the
@@ -585,11 +589,12 @@ export default {
     lingering = playerSpeed < 0.6 ? lingering + dt : 0;
 
     for (const crew of crews) crew.update(dt);
+    hunt.update(dt);
     let nearest = null, nearestDist = 5.5;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
       // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
-      const dist = m.state === 'hold' || pastimes.update(m, dt) ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
+      const dist = m.state === 'hold' || hunt.runs(m, dt) || pastimes.update(m, dt) ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
       m.feel?.(dt, dist); // her face (a VRM: people/vrmFeel.js)
       // hook: a physical body faces where its pelvis does. Not in a hold: that places the guest by her heading, and every
       // knock to her pelvis would swing them round her

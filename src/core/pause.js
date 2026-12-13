@@ -1,6 +1,6 @@
 // The pause sheet: Esc while nothing else is open (☰ on a touch screen). Everything that is not walking,
 // looking or the one action lives here: Step off (on a ride), Map, Journal, Photo, the finale once earned,
-// Tonight (the show times, live), the passport count and the wallet, Recent (ui.log), Quality, View,
+// Tonight (the show times, live, when there are shows), the passport count and the wallet, Recent (ui.log), Quality, View,
 // the controls, Reset, and the credit for the voices.
 import { keyList } from './ui.js';
 import { isTouch } from './touch.js';
@@ -120,8 +120,9 @@ export function createPause(ctx) {
     }
     body.append(row);
 
-    const show = tonight();
-    body.append(show.box, progress());
+    const show = Object.keys(ctx.clock.shows).length ? tonight() : null;
+    if (show) body.append(show.box);
+    body.append(progress());
     const log = recent();
     if (log) body.append(log);
 
@@ -158,7 +159,7 @@ export function createPause(ctx) {
     // the voices were made with Fish Audio Drama 3, whose licence asks for this line
     body.append(el('p', 'nk-pause-credit', 'Built with Fish Audio'));
 
-    tick = setInterval(show.paint, 1000);
+    if (show) tick = setInterval(show.paint, 1000);
     sheet = ui.modal({
       title: 'Paused',
       body,

@@ -7,6 +7,7 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const items = (list) => list.map(([name, price, icon, desc, id]) => ({ id: id || slug(name), name, price, icon, desc }));
 const place = (name, zone, blurb, list) => ({ name, zone, blurb, items: items(list) });
 
+import { SHOW_TIMES } from '../core/clock.js';
 import { newcomerOf as postOf } from '../people/vrmCast.js';
 
 export const MASCOTS = {
@@ -212,7 +213,6 @@ export const FALLBACK = {
   quests: [
     { id: 'grand_tour', title: 'The Six-Stamp Tour', desc: 'Stamp your passport in all six districts.', type: 'stamp', target: 'zone', count: 6, reward: 40 },
     { id: 'meet_company', title: 'Meet All Six', desc: 'Say hello to all six mascots.', type: 'stamp', target: 'mascot', count: 6, reward: 30 },
-    { id: 'curtain_call', title: 'Three Shows', desc: 'Watch three different shows.', type: 'stamp', target: 'show', count: 3, reward: 25 },
     { id: 'thrill_heart', title: 'Ride the Coaster', desc: 'Ride Heartbreaker Express. Fenna will want the front row.', type: 'ride', target: 'coaster', count: 1, reward: 15 },
     { id: 'slow_turn', title: 'Ride the Wheel', desc: 'Take one ride on the Violet Wheel.', type: 'ride', target: 'ferris', count: 1, reward: 10 },
     { id: 'quiet_water', title: 'Row the Lagoon', desc: 'Take the Stolen Tide boat across the lagoon.', type: 'ride', target: 'boat', count: 1, reward: 10 },
@@ -236,7 +236,7 @@ export const FALLBACK = {
 // the manifest has no such mark (play/common.js spot() asks only then), so it says so once and answers null:
 // the thing is simply left out until a land places it.
 const warned = new Set();
-const ids = (kind, list) => new Proxy(Object.fromEntries(list.split(' ').map((id) => [id, null])), {
+const ids = (kind, list) => new Proxy(Object.fromEntries(list.split(' ').filter(Boolean).map((id) => [id, null])), {
   get(target, id) {
     if (typeof id === 'string' && id in target && !warned.has(`${kind}:${id}`)) {
       warned.add(`${kind}:${id}`);
@@ -254,5 +254,5 @@ export const SPOTS = {
   STAMP: ids('STAMP', 'hub court hexwood circuit lagoon revue'),
   MASCOT: ids('MASCOT', 'knight witch roxy pirate princess valkyrie'),
   RIDE: ids('RIDE', 'carousel ferris manor coaster boat swingship'),
-  SHOW: ids('SHOW', 'soundcheck changing paperstar watch cabaret'),
+  SHOW: ids('SHOW', Object.keys(SHOW_TIMES).join(' ')),
 };
