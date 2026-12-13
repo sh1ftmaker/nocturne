@@ -236,7 +236,7 @@ export function createCarousel(ctx) {
     start(session) {
       const idx = horses.length ? Math.floor((Number(session.choice) || 0) * horses.length / 3) % horses.length : -1;
       ride = { t: 0, horse: horses[idx] || null, rung: false, chime: 3, name: names[session.choice] || 'your chosen horse' };
-      session.say('Dame Valentine', `${ride.name} it is. Hold on to the pole.`, 4);
+      session.say('Ember', `${ride.name} it is. Hold on to the pole.`, 4);
       session.sfx('bell');
     },
 
@@ -273,7 +273,7 @@ export function createCarousel(ctx) {
       if (r.chime <= 0 && r.t < 42) { r.chime = rand(4.5, 7); session.sfx('magic', { volume: 0.35 }); }
       if (r.t > 20 && !r.said) {
         r.said = true;
-        session.say('Dame Valentine', 'Brass ring coming up. Grab it if you can.', 4);
+        session.say('Ember', 'Brass ring coming up. Grab it if you can.', 4);
       }
       session.hud(`Riding ${r.name} now.`, r.t / 48);
       return r.t >= 48;
@@ -283,15 +283,15 @@ export function createCarousel(ctx) {
       label: 'Grab the brass ring',
       use(session) {
         if (!ride) return;
-        if (ride.rung) { session.say('Dame Valentine', 'One ring per ride, I\'m afraid.', 3); return; }
+        if (ride.rung) { session.say('Ember', 'One ring per ride, I\'m afraid.', 3); return; }
         session.sfx('ring_clink');
         if (ride.t > 8 && Math.random() < 0.65) {
           ride.rung = true;
           session.sfx('win');
           ctx.wallet?.earn(3);
-          session.say('Dame Valentine', 'Got it! Three Glimmers for you.', 3.5);
+          session.say('Ember', 'Got it! Three Glimmers for you.', 3.5);
         } else {
-          session.say('Dame Valentine', 'Just missed. Try again.', 3);
+          session.say('Ember', 'Just missed. Try again.', 3);
         }
       },
     },

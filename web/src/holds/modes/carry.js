@@ -28,9 +28,7 @@ export default {
   GRIPS,
   styles: {
     default: { grip: 'bridal', speed: 2.6, lift: 'armsUp' },
-    knight: { grip: 'bridal', speed: 2.5 },
     princess: { grip: 'bridal', speed: 2.2 },
-    roxy: { grip: 'shoulder', speed: 4.4, lift: null },
     pirate: { grip: 'underarm', speed: 4.8, lift: null },
     witch: { grip: 'underarm', speed: 2.3, lift: null },
     valkyrie: { grip: 'armpits', speed: 2.4 },

@@ -1,22 +1,11 @@
 // Character facts (from the park bible) and dialogue.json loading with a small fallback.
 import { webURL } from './util.js';
 import { newcomerOf as postOf } from './vrmCast.js';
+import { SAFE } from '../core/phone.js';
 import { recastDialogue } from './recast.js';
 
 // spot = Blender (x, y, yaw) from the contract, used only if the MASCOT mark is missing.
 export const CAST = {
-  knight: {
-    name: 'Dame Valentine', short: 'Valentine', title: 'Knight of the Court', age: 29, color: '#e6b455',
-    spot: [0, 72, 0], favourite: /cocoa|almond|pear|toast/i, courtAnim: 'curtsy', showAnim: ['changing', 'bow'],
-    farewell: 'Goodnight. I\'ll be on the steps, not waiting. Waiting.',
-    gift: 'For me? I\'ll guard it with my life.',
-  },
-  roxy: {
-    name: 'Cogs', short: 'Cogs', title: 'The Engineer', age: 26, color: '#ff4fb4',
-    spot: [82, 24, -1.3], favourite: /sour|popping|strap|citrus/i, courtAnim: 'blowkiss', showAnim: ['soundcheck', 'dance'],
-    farewell: "Off you go. Come back before I rebuild something.",
-    gift: "Snacks? You've just been promoted.",
-  },
   witch: {
     name: 'Velvet', short: 'Velvet', title: 'High Hex', age: 32, color: '#a35cff',
     spot: [-82, 22, 1.35], favourite: /caramel|violet|toffee|apple/i, courtAnim: 'bow', showAnim: ['paperstar', 'pose'],
@@ -42,6 +31,8 @@ export const CAST = {
     gift: 'For me. I need to face the wall for a moment.',
   },
 };
+
+if (SAFE) delete CAST.valkyrie; // a phone that has crashed twice gets the light old bodies; hers is gone
 
 // whoever has taken over a post tonight (people/vrmCast.js `post`): the spot and the show are the post's, the rest is hers
 for (const id of Object.keys(CAST)) {

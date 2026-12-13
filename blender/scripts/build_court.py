@@ -963,7 +963,7 @@ def middle(cap):
     for sy in (-1, 1):
         nk.collider_circle(qx, ry + sy * 1.35, 0.12, z0=MID - 1, z1=MID + 3)
     # the poster of the knight on the bastion's south face
-    framed("poster_knight", ((BX0 + BX1) / 2, BY0 - 0.06, MID + 2.8), SOUTH, 2.4, 3.4)
+    framed("poster_valkyrie", ((BX0 + BX1) / 2, BY0 - 0.06, MID + 2.8), SOUTH, 2.4, 3.4)
 
 
 # ================================================================ 7. THE UPPER TERRACE

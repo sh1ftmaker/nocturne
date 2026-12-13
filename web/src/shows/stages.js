@@ -223,7 +223,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'soundcheck',
     place,
-    speaker: 'Cogs',
+    speaker: 'Jinx',
     mascot: 'roxy',
     music: 'ride',
     anim: 'dance',
@@ -373,7 +373,7 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
 // ================================================================ changing of the charm
 
 export function createChanging(ctx, { borrow, sparks }) {
-  const place = places(ctx, 'changing', 'knight');
+  const place = places(ctx, 'changing', 'valkyrie');
   if (!place) return null;
   const { frame } = place;
   // the guard drills on the terrace in front of the stage, wherever the land has put it
@@ -386,8 +386,8 @@ export function createChanging(ctx, { borrow, sparks }) {
   return staged(ctx, borrow, {
     id: 'changing',
     place,
-    speaker: 'Dame Valentine',
-    mascot: 'knight',
+    speaker: 'Ember',
+    mascot: 'valkyrie',
     music: 'parade',
     anim: 'pose',
     hear: 45,
@@ -458,7 +458,7 @@ export function createChanging(ctx, { borrow, sparks }) {
       label: 'Volunteer for a paper order',
       use() {
         if (ctx.inventory.has('paper_order')) return;
-        ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment. Valentine."' });
+        ctx.inventory.add({ id: 'paper_order', name: 'Paper Order', icon: '\u{1F4DC}', kind: 'keepsake', desc: '"Hold a door for someone, then pay somebody a compliment."' });
         ctx.audio.sfx('win');
         ctx.ui.log('Keepsake: Paper Order');
       },

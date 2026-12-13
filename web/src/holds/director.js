@@ -7,49 +7,42 @@
 // Holds are the point of the game, so one comes along every minute or two while you are near mascots, but
 // never back to back and never during a ride, a game, a shop, a show you are watching or the photo mode.
 import { CAST, MASCOT_IDS } from '../people/data.js';
-import { VRM_IDS, vrmOf } from '../people/vrmCast.js';
+import { VRM_IDS, personaOf, vrmOf } from '../people/vrmCast.js';
 import { flatDist, pick, rand } from '../people/util.js';
 import { freeToTug } from './modes/tug.js';
 
 // what each of them does on her own initiative, and how close you have to be first (heart.tier; not for the ones in STEPS)
 const REPERTOIRE = {
-  knight: [['pin', 0], ['place', 0], ['hug', 1], ['wrap', 1], ['drag', 1], ['rise', 2], ['dance', 1], ['carry', 2]],
-  roxy: [['armrest', 0], ['block', 0], ['place', 0], ['hug', 1], ['drag', 1], ['smush', 1], ['dance', 1], ['carry', 2]],
   witch: [['pin', 0], ['hat', 0], ['block', 0], ['hug', 1], ['wrap', 1], ['drag', 1], ['dance', 1], ['carry', 2]],
   pirate: [['cling', 0], ['hug', 0], ['wrap', 1], ['drag', 1], ['smush', 1], ['dance', 1], ['carry', 1]],
   princess: [['preen', 0], ['place', 0], ['block', 0], ['hug', 1], ['smush', 1], ['drag', 1], ['dance', 1], ['carry', 2]],
   valkyrie: [['pin', 0], ['inspect', 0], ['place', 0], ['hug', 1], ['smush', 1], ['drag', 1], ['dance', 1], ['carry', 2]],
 };
 // The order she does the big ones in, round and round, whoever starts them (she, a nod of the guest's): a hug, a walk by the
-// hand, a dance, and only then does she carry the guest off. Nobody is carried off by her who has not walked by her
-// hand first, since the last time. What she has no way of doing is left out (Plush does not dance).
+// hand, a dance, and only then does she carry the guest off. The first thing anybody does with the guest in a night is the
+// hug, and nobody is carried off by her who has not walked by her hand first, since the last time. What she has no way of doing is left out (Plush does not dance).
 const STEPS = { hug: ['hug'], hand: ['hands', 'drag'], dance: ['dance'], take: ['carry'] };
 const STEP_OF = { hug: 'hug', grouphug: 'hug', hands: 'hand', drag: 'hand', dance: 'dance', carry: 'take', groupcarry: 'take' };
 const LIFTS = new Set(['carry', 'groupcarry', 'place']); // she picks the guest up and goes
 const ORDER = ['hug', 'hand', 'dance', 'take'];
-const ORDERS = { // by memory (memoryOf); anybody else: ORDER
-  roxy: ['dance', 'hand', 'hug', 'take'],      // the stage first
-  princess: ['hand', 'dance', 'hug', 'take'],  // she is led to the floor, properly
-  witch: ['hand', 'hug', 'dance', 'take'],
-  pirate: ['hand', 'hug', 'take', 'dance'],    // cannot wait to steal somebody
-  valkyrie: ['hand', 'hug', 'take', 'dance'],  // duty first; dancing is for after
-  erza: ['hand', 'take', 'hug', 'dance'],      // her hand, then over her shoulder
+const ORDERS = { // by persona; anybody else: ORDER. Every one of them begins with the hug and goes on to the hand
+  pirate: ['hug', 'hand', 'take', 'dance'],    // cannot wait to steal somebody
+  valkyrie: ['hug', 'hand', 'take', 'dance'],  // then over her shoulder
   sunniva: ['hug', 'hand', 'take', 'dance'],
-  jezza: ['hand', 'dance', 'take', 'hug'],     // everything is a contest; the hug is the prize
-  juno: ['hand', 'hug', 'take', 'dance'],
+  juno: ['hug', 'hand', 'take', 'dance'],
 };
 const ASIDE = 0.3; // how often she does one of her other things in between (pin, hat, selfie ...)
 // what she does about it
 const REACT = {
-  walkedOff: { knight: 'hug', roxy: 'carry', witch: null, pirate: 'carry', princess: 'block', valkyrie: 'pin' },
-  ignored: { knight: 'pin', roxy: 'block', witch: 'pin', pirate: 'hug', princess: 'preen', valkyrie: 'pin' },
-  jealous: { knight: 'wrap', roxy: 'armrest', witch: 'hat', pirate: 'carry', princess: 'preen', valkyrie: 'hug' },
-  stage: { knight: 'place', roxy: 'place', witch: 'place', pirate: 'place', princess: 'place', valkyrie: 'carry' },
-  leaving: { witch: 'block', princess: 'block', roxy: 'block' },
+  walkedOff: { witch: null, pirate: 'carry', princess: 'block', valkyrie: 'pin' },
+  ignored: { witch: 'pin', pirate: 'hug', princess: 'preen', valkyrie: 'pin' },
+  jealous: { witch: 'hat', pirate: 'carry', princess: 'preen', valkyrie: 'hug' },
+  stage: { witch: 'place', pirate: 'place', princess: 'place', valkyrie: 'carry' },
+  leaving: { witch: 'block', princess: 'block' },
 };
 // the ride each of them drags you onto, and the land she will not let you leave unseen
-export const RIDE_OF = { knight: 'carousel', roxy: 'coaster', witch: 'ferris', pirate: 'swingship' };
-const LAND_OF = { knight: 'court', valkyrie: 'court', roxy: 'circuit', witch: 'hexwood', pirate: 'lagoon', princess: 'revue' };
+export const RIDE_OF = { witch: 'ferris', pirate: 'swingship' };
+const LAND_OF = { valkyrie: 'court', witch: 'hexwood', pirate: 'lagoon', princess: 'revue' };
 const MIN_GAP = 22;
 const TUG_GAP = 240;   // seconds between two tugs of war
 const TUG_NEAR = 8;    // metres from the guest at which two of them may both have hold of them
@@ -79,7 +72,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   const jealousAt = new Map();
   const refused = new Map(); // id -> until when: the guest shook their head at her
   let tuggedAt = -60;
-  const turn = new Map(); // id -> { at: where she is in her order, hand: walked by her hand since she last carried the guest off }
+  const turn = new Map(); // id -> { at: where she is in her order, hug: has hugged the guest tonight, hand: walked by her hand since she last carried them off }
   const saidNo = (id) => (refused.get(memoryOf(id)) || 0) > clock;
   const byHerBench = (id) => { const n = ctx.together.nookOf(id); return !!n && flatDist(n.pos, player.position) < 6 && Math.abs(n.pos.y - player.position.y) < 1.5; };
 
@@ -121,10 +114,14 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     return result;
   }
 
-  const orderOf = (id) => ORDERS[memoryOf(id).replace(/_.*/, '')] || ORDER;
-  const turnOf = (id) => { const k = memoryOf(id); if (!turn.has(k)) turn.set(k, { at: 0, hand: false }); return turn.get(k); };
-  /** Not yet: she would pick the guest up, and they have not walked by her hand. */
-  const tooSoon = (kind, id) => LIFTS.has(kind) && !turnOf(id).hand && !!wayTo('hand', id);
+  const orderOf = (id) => ORDERS[personaOf(id)] || ORDER;
+  const turnOf = (id) => { const k = memoryOf(id); if (!turn.has(k)) turn.set(k, { at: 0, hug: false, hand: false }); return turn.get(k); };
+  /** What has to come before `kind`, or null: a hug before anything else, and a walk by the hand before she picks the guest up. */
+  const first = (kind, id) => {
+    const t = turnOf(id);
+    if (!t.hug && STEP_OF[kind] !== 'hug') { const hug = wayTo('hug', id); if (hug) return hug; }
+    return LIFTS.has(kind) && !t.hand ? wayTo('hand', id) : null;
+  };
   /** Her way of doing a step, or null. (Whatever heart.tier says: the order itself is how one gets closer.) */
   const wayTo = (step, id) => STEPS[step].find((kind) => repertoire(id).some(([k]) => k === kind) && can(kind, id)) || null;
   /** The next thing in her order, or null. */
@@ -132,7 +129,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     const order = orderOf(id), { at } = turnOf(id);
     for (let i = 0; i < order.length; i++) {
       const kind = wayTo(order[(at + i) % order.length], id);
-      if (kind && !tooSoon(kind, id)) return kind;
+      if (kind && !first(kind, id)) return kind;
     }
     return null;
   }
@@ -141,7 +138,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     const step = STEP_OF[kind], t = turnOf(id);
     if (!step) return;
     t.at = (orderOf(id).indexOf(step) + 1) % orderOf(id).length;
-    if (step === 'hand') t.hand = true; else if (step === 'take') t.hand = false;
+    if (step === 'hug') t.hug = true; else if (step === 'hand') t.hand = true; else if (step === 'take') t.hand = false;
   });
 
   /** What she makes of it: the next thing in her order. */
@@ -172,7 +169,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   /** A reaction: it happens as soon as it decently can, or not at all. */
   function react(why, id, opts = {}) {
     let kind = opts.kind || reaction(why, id);
-    if (why !== 'stage' && tooSoon(kind, id)) kind = wayTo('hand', id); // (off her stage she puts anybody)
+    if (kind && (why !== 'stage' || !turnOf(id).hug)) kind = first(kind, id) || kind; // (off her stage she puts anybody she has hugged)
     if (kind) kind = withOthers(kind, id);
     if (!kind || !EVERYONE.has(id) || !can(kind, id, opts)) return false;
     if (saidNo(id)) return false;
@@ -187,7 +184,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     const recent = used.get(memoryOf(id)) || [];
     const next = upNext(id);
     // now and then one of her other things, never two of those running and not before she has begun
-    const aside = repertoire(id).filter(([kind, min]) => !STEP_OF[kind] && tier >= min && !recent.includes(kind) && !tooSoon(kind, id) && can(kind, id));
+    const aside = repertoire(id).filter(([kind, min]) => !STEP_OF[kind] && tier >= min && !recent.includes(kind) && !first(kind, id) && can(kind, id));
     if (aside.length && (!next || (recent.length && STEP_OF[recent[recent.length - 1]] && Math.random() < ASIDE))) return pick(aside)[0];
     return next && withOthers(next, id);
   }
@@ -200,7 +197,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   bus.on('photo:start', () => holds.abort());
   bus.on('talk:left', ({ id, mid }) => { if (mid || heart.rel(id).walkedOff > 1) react('walkedOff', id); });
   bus.on('talk:ignored', ({ id, times }) => { if (times >= 2 || heart.rel(id).ignored >= 2) react('ignored', id); });
-  bus.on('talk:back', ({ id }) => { if (id === 'knight' || id === 'princess') react('back', id, { kind: 'hug' }); });
+  bus.on('talk:back', ({ id }) => { if (id === 'princess') react('back', id, { kind: 'hug' }); });
   bus.on('talk:cue', ({ id, kind }) => {
     if (can(kind, id)) queued = { kind, id, opts: {}, why: 'cue', until: clock + 25 };
   });
@@ -250,8 +247,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     react,
     contest,
     mayTug,
-    /** `kind`, or the walk by the hand that has to come before it. */
-    inOrder: (kind, id) => (tooSoon(kind, id) ? wayTo('hand', id) : kind),
+    /** `kind`, or the hug or the walk by the hand that has to come before it. */
+    inOrder: (kind, id) => first(kind, id) || kind,
     /** A nod in answer to her, in the middle of a conversation: what she does with it, or null (right after another hold). */
     invite(id) {
       if (holds.active || blocked() || holds.quiet < 6) return null;
@@ -306,8 +303,8 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
       for (const who of MASCOT_IDS) {
         if (!near(who, 16) || heart.tier(who) < 1) continue;
         const ride = RIDE_OF[who] && ctx.world.mark('RIDE', RIDE_OF[who]);
-        if (ride && flatDist(ride.pos, player.position) < 11 && !(used.get(who) || []).includes('drag') && can('drag', who)) { run('drag', who); return; }
-        if (still > 1.5 && near(who, 9) && byHerBench(who) && can('smush', who) && repertoire(who).some(([k]) => k === 'smush')) { run('smush', who); return; }
+        if (ride && flatDist(ride.pos, player.position) < 11 && !(used.get(who) || []).includes('drag') && can('drag', who)) { run(first('drag', who) || 'drag', who); return; }
+        if (still > 1.5 && near(who, 9) && byHerBench(who) && can('smush', who) && repertoire(who).some(([k]) => k === 'smush')) { run(first('smush', who) || 'smush', who); return; }
       }
       // a VRM mascot's own idea, once the guest has kept her company a while and has not said no to her
       if (!id && !gestures.waiting) {

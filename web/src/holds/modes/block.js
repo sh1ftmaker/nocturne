@@ -9,11 +9,10 @@ export default {
   warmth: 1,
   only: true, // not everybody does this
   styles: {
-    roxy: { yes: 'drag', no: 'carry', patience: 14 },
     witch: { yes: 'hug', no: null, patience: 16 },
     princess: { yes: 'place', no: 'carry', patience: 14 },
   },
-  can: (ctx, id) => ['roxy', 'witch', 'princess'].includes(id),
+  can: (ctx, id) => ['witch', 'princess'].includes(id),
 
   async run(h) {
     const { m, rig, style, ctx } = h;

@@ -7,7 +7,7 @@
   },
   "court": {
    "name": "The Gilded Court",
-   "tagline": "The castle on the hill. Valentine and Ember are on the steps."
+   "tagline": "The castle on the hill. Ember is on the steps."
   },
   "hexwood": {
    "name": "Hexwood Carnival",
@@ -15,7 +15,7 @@
   },
   "circuit": {
    "name": "Velvet Circuit",
-   "tagline": "Arcades, neon and a coaster. Cogs plays the stage."
+   "tagline": "Arcades, neon and a coaster. The Sisterhood runs loose here."
   },
   "lagoon": {
    "name": "Siren's Lagoon",
@@ -72,7 +72,7 @@
      "name": "Velvet Earplugs",
      "price": 3,
      "icon": "🎧",
-     "desc": "For the fireworks and Cogs's soundcheck."
+     "desc": "For the fireworks and the Circuit stage."
     },
     {
      "id": "promise_coin",
@@ -86,14 +86,14 @@
   "armoury": {
    "name": "Armoury Atelier",
    "zone": "court",
-   "blurb": "Ribbon clips, half-capes and soft gauntlets, all in Valentine's style.",
+   "blurb": "Ribbon clips, half-capes and soft gauntlets, all in the Court's style.",
    "items": [
     {
      "id": "ribbon_clip",
-     "name": "Valentine Ribbon Clip",
+     "name": "Court Ribbon Clip",
      "price": 8,
      "icon": "🎀",
-     "desc": "A red silk ribbon, tied the way Valentine ties hers."
+     "desc": "A red silk ribbon, tied the way the Court ties them."
     },
     {
      "id": "half_cape",
@@ -196,13 +196,13 @@
    ]
   },
   "riot_wear": {
-   "name": "Cogs & Co",
+   "name": "Sparks & Co",
    "zone": "circuit",
-   "blurb": "Jackets, goggles and setlists. It's Cogs's merch stand.",
+   "blurb": "Jackets, goggles and setlists. It's the Circuit's merch stand.",
    "items": [
     {
      "id": "riot_jacket",
-     "name": "Studded Cogs Jacket",
+     "name": "Studded Circuit Jacket",
      "price": 40,
      "icon": "🧥",
      "desc": "A black studded jacket with a pink lining."
@@ -212,7 +212,7 @@
      "name": "Replica Goggles",
      "price": 18,
      "icon": "🥽",
-     "desc": "A copy of Cogs's goggles. One size."
+     "desc": "Engineer's goggles. One size."
     },
     {
      "id": "setlist_card",
@@ -620,7 +620,7 @@
   "love_byte": {
    "name": "Love Byte Cafe",
    "zone": "circuit",
-   "blurb": "Glowing drinks and strawberry shortcake. Cogs's usually outside.",
+   "blurb": "Glowing drinks and strawberry shortcake. Mimi is usually outside. All of her.",
    "items": [
     {
      "id": "neon_latte",
@@ -655,7 +655,7 @@
      "name": "Sour Strap Bouquet",
      "price": 4,
      "icon": "💐",
-     "desc": "A bunch of sour straps. Cogs's favourite."
+     "desc": "A bunch of sour straps. Sharper than flowers."
     },
     {
      "id": "popping_peach",
@@ -931,7 +931,7 @@
    "name": "Downbeat",
    "zone": "circuit",
    "price": 5,
-   "blurb": "Hit the lights in time. Cogs has the high score."
+   "blurb": "Hit the lights in time. Jinx says she has the high score."
   },
   "cannon": {
    "name": "Broadside of Roses",
@@ -945,105 +945,50 @@
    "name": "Soundcheck for One City",
    "zone": "circuit",
    "duration": 75,
-   "blurb": "Cogs warms up on the Circuit stage. One guest picks the key.",
-   "lines": [
-    "show_soundcheck_1",
-    "show_soundcheck_2",
-    "show_soundcheck_3",
-    "show_soundcheck_4",
-    "show_soundcheck_5",
-    "show_soundcheck_6",
-    "show_soundcheck_7"
-   ]
+   "blurb": "The band warms up on the Circuit stage. One guest picks the key.",
+   "lines": ["show_soundcheck_1", "show_soundcheck_2", "show_soundcheck_3", "show_soundcheck_4", "show_soundcheck_5", "show_soundcheck_6", "show_soundcheck_7"]
   },
   "changing": {
    "name": "Changing of the Charm",
    "zone": "court",
    "duration": 55,
-   "blurb": "Valentine gives three volunteers a paper order each on the castle steps.",
-   "lines": [
-    "show_changing_1",
-    "show_changing_2",
-    "show_changing_3",
-    "show_changing_4",
-    "show_changing_5",
-    "show_changing_6",
-    "show_changing_7"
-   ]
+   "blurb": "Ember gives three volunteers a paper order each on the castle steps.",
+   "lines": ["show_changing_1", "show_changing_2", "show_changing_3", "show_changing_4", "show_changing_5", "show_changing_6", "show_changing_7"]
   },
   "paperstar": {
    "name": "Paper Star Reading",
    "zone": "hexwood",
    "duration": 55,
    "blurb": "Velvet reads three fortunes off paper stars on the manor lawn.",
-   "lines": [
-    "show_paperstar_1",
-    "show_paperstar_2",
-    "show_paperstar_3",
-    "show_paperstar_4",
-    "show_paperstar_5",
-    "show_paperstar_6",
-    "show_paperstar_7"
-   ]
+   "lines": ["show_paperstar_1", "show_paperstar_2", "show_paperstar_3", "show_paperstar_4", "show_paperstar_5", "show_paperstar_6", "show_paperstar_7"]
   },
   "watch": {
    "name": "Watch, If You Please",
    "zone": "lagoon",
    "duration": 55,
    "blurb": "Misty shows off the waterfall and her ship, and bows if you wave.",
-   "lines": [
-    "show_watch_1",
-    "show_watch_2",
-    "show_watch_3",
-    "show_watch_4",
-    "show_watch_5",
-    "show_watch_6",
-    "show_watch_7"
-   ]
+   "lines": ["show_watch_1", "show_watch_2", "show_watch_3", "show_watch_4", "show_watch_5", "show_watch_6", "show_watch_7"]
   },
   "cabaret": {
    "name": "One More Bow",
    "zone": "revue",
    "duration": 80,
    "blurb": "Seraphina's cabaret. Three songs, and one guest joins her for the last.",
-   "lines": [
-    "show_cabaret_1",
-    "show_cabaret_2",
-    "show_cabaret_3",
-    "show_cabaret_4",
-    "show_cabaret_5",
-    "show_cabaret_6",
-    "show_cabaret_7"
-   ]
+   "lines": ["show_cabaret_1", "show_cabaret_2", "show_cabaret_3", "show_cabaret_4", "show_cabaret_5", "show_cabaret_6", "show_cabaret_7"]
   },
   "parade": {
    "name": "The Lantern Parade",
    "zone": "hub",
    "duration": 105,
-   "blurb": "All six walk the ring road with lanterns. Wave at them.",
-   "lines": [
-    "show_parade_1",
-    "show_parade_2",
-    "show_parade_3",
-    "show_parade_4",
-    "show_parade_5",
-    "show_parade_6",
-    "show_parade_7"
-   ]
+   "blurb": "They all walk the ring road with lanterns. Wave at them.",
+   "lines": ["show_parade_1", "show_parade_2", "show_parade_3", "show_parade_4", "show_parade_5", "show_parade_6", "show_parade_7"]
   },
   "fireworks": {
    "name": "Fireworks in the Key of Gold",
    "zone": "court",
    "duration": 55,
    "blurb": "The finale, fired from behind the castle. Best seen from the steps.",
-   "lines": [
-    "show_fireworks_1",
-    "show_fireworks_2",
-    "show_fireworks_3",
-    "show_fireworks_4",
-    "show_fireworks_5",
-    "show_fireworks_6"
-   ]
+   "lines": ["show_fireworks_1", "show_fireworks_2", "show_fireworks_3", "show_fireworks_4", "show_fireworks_5", "show_fireworks_6"]
   }
  },
  "announcements": [
@@ -1053,7 +998,7 @@
   },
   {
    "id": "pa_02",
-   "text": "The Gilded Court is at the top of the hill. Dame Valentine is on the steps."
+   "text": "The Gilded Court is at the top of the hill. Ember is on the steps."
   },
   {
    "id": "pa_03",
@@ -1128,17 +1073,17 @@
   },
   {
    "id": "meet_company",
-   "title": "Meet All Six",
-   "desc": "Say hello to all six mascots.",
+   "title": "Meet All Four",
+   "desc": "Say hello to Velvet, Misty, Seraphina and Ember.",
    "type": "stamp",
    "target": "mascot",
-   "count": 6,
+   "count": 4,
    "reward": 30
   },
   {
    "id": "thrill_heart",
    "title": "Ride the Coaster",
-   "desc": "Ride Heartbreaker Express. Cogs will want the front row.",
+   "desc": "Ride Heartbreaker Express. Sit at the front.",
    "type": "ride",
    "target": "coaster",
    "count": 1,
@@ -1183,7 +1128,7 @@
   {
    "id": "arcade_night",
    "title": "Play Downbeat",
-   "desc": "Play Downbeat in Velvet Circuit. Cogs will watch.",
+   "desc": "Play Downbeat in Velvet Circuit.",
    "type": "game",
    "target": "rhythm",
    "count": 1,
@@ -1201,29 +1146,11 @@
   {
    "id": "ribbon_bearer",
    "title": "Buy a Ribbon Clip",
-   "desc": "Buy a Valentine Ribbon Clip from the Armoury Atelier.",
+   "desc": "Buy a Court Ribbon Clip from the Armoury Atelier.",
    "type": "item",
    "target": "ribbon_clip",
    "count": 1,
    "reward": 10
-  },
-  {
-   "id": "knight_favour",
-   "title": "Get to Know Valentine",
-   "desc": "Reach 25 affection with Dame Valentine.",
-   "type": "affection",
-   "target": "knight",
-   "count": 25,
-   "reward": 20
-  },
-  {
-   "id": "riot_favour",
-   "title": "Get to Know Cogs",
-   "desc": "Reach 25 affection with Cogs.",
-   "type": "affection",
-   "target": "roxy",
-   "count": 25,
-   "reward": 20
   },
   {
    "id": "witch_favour",

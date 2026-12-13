@@ -23,7 +23,7 @@ DATA = Path(os.environ.get("NOCTURNE_WEB", REPO / "web")) / "data"   # another c
 MODELS = VOICE / "models"
 CONFIG = json.loads((VOICE / "config.json").read_text()) if (VOICE / "config.json").exists() else {}
 
-CAST = ["knight", "roxy", "witch", "pirate", "princess", "valkyrie"]
+CAST = ["witch", "pirate", "princess", "valkyrie"]
 # which mascot speaks each show's lines (web/src/modules/shows.js; parade, fireworks and pa_* are the park PA)
 SHOW_SPEAKER = {"changing": "knight", "soundcheck": "roxy", "paperstar": "witch", "watch": "pirate",
                 "cabaret": "princess", "parade": "announcer", "fireworks": "announcer"}
@@ -135,6 +135,12 @@ def collect_lines():
                         "moments")
     # ---- vrm/<persona>.json: the VRM mascots' own words
     spoken = {"line", "lines", "barks", "arrive", "close", "offer", "yes", "no", "letgo", "walk", "levels"}
+    # ---- let_go.json: a shake of the head made her let go
+    if (DATA / "let_go.json").exists():
+        for c, arr in _load("let_go.json").items():
+            for i, text in enumerate(arr):
+                add(f"moment_{c}_let_go_{i}", c, text, "moment let_go", "moments")
+
     for path in sorted((DATA / "vrm").glob("*.json")):
         c = path.stem
         who = "wanderer" if c == "orla" else c

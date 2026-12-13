@@ -16,7 +16,6 @@ export default {
   prizes: [
     { id: 'prize_glow_mallet', name: 'Pocket Glow Mallet', icon: '🔨', desc: 'A little glowing mallet that squeaks.' },
     { id: 'prize_bell_charm', name: 'Little Bell Charm', icon: '🔔', desc: 'A tiny gold bell that rings when you shake it.' },
-    { id: 'prize_plush_knight', name: 'Mini Valentine Plush', icon: '🧸', desc: 'A small plush Dame Valentine.', color: '#f0c848' },
   ],
   create(api) {
     const { fx, sfx } = api;

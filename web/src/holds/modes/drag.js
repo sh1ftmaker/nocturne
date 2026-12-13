@@ -23,7 +23,6 @@ export default {
   target,
   styles: {
     default: { speed: 3.0 },
-    roxy: { speed: 4.2 },
     pirate: { speed: 3.8 },
     witch: { speed: 2.4 },
     princess: { speed: 2.9 },
