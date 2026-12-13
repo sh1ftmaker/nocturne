@@ -315,7 +315,7 @@ other lands cheap; you keep your own land and its far versions honest.
   than about 130 m away that is not looked at stays its shell (`NB.remote*`, `NB.subject` in `core/lod.js`).
   What is behind the camera is not drawn: land cells, far cells, props and houses are tested as boxes
   against the view every frame.
-* **Movers.** A mascot is 50k to 85k triangles within 14 m and a coarse copy of herself (5k to 9k, made at
+* **Movers.** A mascot is 25k to 85k triangles within 45 m and a lighter copy of herself (2 cm grid, made at
   load by `people/farbody.js`: same skeleton and materials, no morph targets) beyond; the parade is about
   90k. A catalogue house is its full model (100k to 150k) only within D1 of its centre, tested every frame.
 * **Stop doing:** modelling "distant" or "skyline" copies of anything by hand: they are drawn on top of

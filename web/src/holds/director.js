@@ -35,7 +35,7 @@ const CROWD_GAP = 40; // seconds since the last hold (anybody's) after which a c
 // the VRM mascots bring their own (people/vrmCast.js holds, react); everything else about them is the same
 // (also one who has taken over a post: what the old one did there is not hers)
 const repertoire = (id) => vrmOf(id)?.holds || REPERTOIRE[id] || [];
-const reaction = (why, id) => (vrmOf(id) ? vrmOf(id).react : { [why]: REACT[why]?.[id] })[why] || null;
+const reaction = (why, id) => (vrmOf(id)?.react || { [why]: REACT[why]?.[id] })[why] || null;
 // with others of her crew at hand (holds/modes/crew.js) she asks them to join in, most of the time
 const TOGETHER = { hug: 'grouphug', carry: 'groupcarry' };
 const WITH_OTHERS = 0.8;
