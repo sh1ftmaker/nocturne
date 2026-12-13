@@ -6,6 +6,7 @@ import { itemCanvas } from '../play/art.js';
 import { createMap, travel } from '../play/map.js';
 import { GROUPS, FINALE_AT, progress, questDone, checkQuests } from '../play/quests.js';
 import { keyList } from '../core/ui.js';
+import { SHOW_TIMES as SHOW_START } from '../core/clock.js';
 
 let ctx = null;
 let park = null;
@@ -13,7 +14,6 @@ let book = null; // open journal: { modal, tab, show(tab), tick, head, dispose }
 let timer = 0;
 let finaleParty = null;
 
-const SHOW_START = { soundcheck: 60, changing: 150, paperstar: 210, watch: 270, cabaret: 330, parade: 420, fireworks: 540 };
 const SEALS = {
   hub: '⛲', court: '⚔️', hexwood: '🔮', circuit: '⚡', lagoon: '⚓', revue: '🎭',
   carousel: '🎠', ferris: '🎡', manor: '👻', coaster: '🎢', boat: '🛶', swingship: '🏴‍☠️',
@@ -28,8 +28,6 @@ const countWord = () => COUNT_WORDS[companySize()] || String(companySize());
 const stampName = (id) => park.zones[id]?.name || park.rides[id]?.name || park.shows[id]?.name
   || MASCOTS[id]?.name || (id === 'finale' ? 'One More Song' : ctx.together?.evenings.stampName(id) || id);
 const sealOf = (id) => SEALS[id] || ctx.together?.evenings.seal(id) || '✦';
-
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 const sinceStart = (id) => (ctx.clock.t - SHOW_START[id] + 600) % 600;
 const running = (id) => sinceStart(id) < (park.shows[id]?.duration || 55);
@@ -159,7 +157,7 @@ function showsPage() {
     return { id, node, when };
   });
   function update() {
-    for (const r of rows) r.when.textContent = running(r.id) ? 'ON NOW' : `in ${mmss(ctx.clock.next(r.id))}`;
+    for (const r of rows) r.when.textContent = running(r.id) ? 'ON NOW' : ctx.clock.when(r.id);
   }
   list.append(...[...rows].sort((a, b) => ctx.clock.next(a.id) - ctx.clock.next(b.id)).map((r) => r.node));
   update();
@@ -309,7 +307,7 @@ function endParty() {
   finaleParty = null;
 }
 
-// Gather the company at the fountain, with fireworks over the castle behind.
+// Gather the company at the fountain, with a volley of fireworks over the castle behind.
 function startParty() {
   endParty();
   if (ctx.player.isLocked?.() || ctx.holds?.active) return;
@@ -325,7 +323,7 @@ function startParty() {
     if (ok) held.push(id);
   });
   finaleParty = { held, time: 75 };
-  ctx.clock.force('fireworks');
+  ctx.shows?.salute();
   sfx(ctx, 'cheer');
   sfx(ctx, 'applause');
   confetti();
@@ -352,7 +350,7 @@ function tonightLine() {
   const next = ids.filter((id) => id !== on).sort((a, b) => ctx.clock.next(a) - ctx.clock.next(b))[0];
   const parts = [];
   if (on) parts.push(`● Now · ${park.shows[on].name}`);
-  if (next) parts.push(`Next show · ${park.shows[next].name} · ${mmss(ctx.clock.next(next))}`);
+  if (next) parts.push(`Next show · ${park.shows[next].name} · ${ctx.clock.when(next)}`);
   parts.push(`Quests · ${questDone(ctx).length} of ${park.quests.length} done`);
   return parts.join('   ·   ');
 }

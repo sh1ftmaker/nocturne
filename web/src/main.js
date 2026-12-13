@@ -4,7 +4,7 @@ import { createEngine } from './core/engine.js';
 import { createLighting } from './core/lighting.js';
 import { createBus } from './core/bus.js';
 import { createState, createWallet, createInventory, createPassport } from './core/state.js';
-import { createClock } from './core/clock.js';
+import { createClock, timeOf } from './core/clock.js';
 import { createWorld } from './core/world.js';
 import { createUI } from './core/ui.js';
 import { createPlayer } from './core/player.js';
@@ -119,6 +119,7 @@ async function boot() {
   let elapsed = 0;
   let zoneTimer = 0;
   const fpsBox = params.has('fps') ? ctx.ui.panel('fps', 'nk-fps') : null;
+  let clockShown = -1;
   let frames = 0, fpsTime = 0;
   renderer.info.autoReset = false;
 
@@ -138,6 +139,8 @@ async function boot() {
     if (started) {
       // the park clock follows real time, so shows stay on schedule on slow machines
       clock.tick(Math.min(1, Math.max(0, real)));
+      const five = Math.floor(clock.t / 5) * 5; // in steps of five park minutes, so that it does not tick in the corner of the eye
+      if (five !== clockShown) ctx.ui.setTime(timeOf(clockShown = five));
       ctx.player.update(dt);
     } else {
       // slow cinematic drift behind the title screen

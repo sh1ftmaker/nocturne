@@ -2,7 +2,7 @@
 
 A fictional, adults-only night-time theme park you can walk around in a browser. Six giant plush
 mascots with anime-girl heads flirt with and court the guest (you). Rides, games, shops, food
-stalls, shows, a lantern parade, fireworks, a photo mode and hand-in-hand dates.
+stalls, shows, a photo mode and hand-in-hand dates.
 
 Everyone in the park is an adult. The tone is flirtatious and romantic and never explicit.
 
