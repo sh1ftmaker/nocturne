@@ -55,8 +55,8 @@ function passportPage() {
     ];
   };
   return h('div', {},
-    h('p', { class: 'nk-muted' }, 'Every land has a gold lectern with a stamp. Rides, shows and the mascots stamp it too.'),
-    section('Districts', GROUPS.zone), section('Rides', GROUPS.ride), section('Shows', GROUPS.show), section('The Company', GROUPS.mascot),
+    h('p', { class: 'nk-muted' }, 'Every land has a gold lectern with a stamp. Rides and the mascots stamp it too.'),
+    section('Districts', GROUPS.zone), section('Rides', GROUPS.ride), GROUPS.show.length ? section('Shows', GROUPS.show) : null, section('The Company', GROUPS.mascot),
     ...(() => {
       const evenings = ctx.together?.evenings.passport();
       if (!evenings?.ids.length) return [];
@@ -224,7 +224,7 @@ function settingsPage(rerender) {
 
 // ---------------------------------------------------------------- journal window
 
-const TABS = [['map', 'Map'], ['passport', 'Passport'], ['quests', 'Quests'], ['hearts', 'Hearts'], ['backpack', 'Backpack'], ['shows', 'Showtimes'], ['album', 'Album'], ['settings', 'Settings']];
+const TABS = [['map', 'Map'], ['passport', 'Passport'], ['quests', 'Quests'], ['hearts', 'Hearts'], ['backpack', 'Backpack'], ...(GROUPS.show.length ? [['shows', 'Showtimes']] : []), ['album', 'Album'], ['settings', 'Settings']];
 
 function open(tab = 'passport') {
   if (book && !book.modal.closed) { book.show(tab); return; }

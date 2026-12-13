@@ -640,13 +640,14 @@ function adapt() {
 // The eye gets used to the light: exposure follows the light that hangs in the air here and ahead (the baked volume),
 // slowly, and only part of the way, so the lanes stay darker than the squares.
 const look = new THREE.Vector3(); let eye = 0;
+let dim = 0; // of the light, gone (people/hunt.js)
 const EYE = { base: 1.05, pivot: 0.45, power: 0.25, min: 0.64, max: 1.15 };
 function expose(dt) {
   const b = ctxRef?.lights?.baked, x = final.material.uniforms.uLook.value; if (!b?.glow) return;
   const { camera } = ctxRef, p = camera.position; camera.getWorldDirection(look); look.y *= 0.3; let s = 0, w = 0;
   for (const [d, k] of [[0, 1], [5, 1.5], [11, 1.5], [20, 1]]) { const g = b.glowAt(p.x + look.x * d, Math.max(p.y + look.y * d, -9), p.z + look.z * d); if (g >= 0) { s += Math.log(g + 0.03) * k; w += k; } }
   const want = w ? Math.min(EYE.max, Math.max(EYE.min, EYE.base * (EYE.pivot / Math.exp(s / w)) ** EYE.power)) : 1;
-  eye = eye ? eye + (want - eye) * (1 - Math.exp(-dt * 1.6)) : want; x.x = eye;
+  eye = eye ? eye + (want - eye) * (1 - Math.exp(-dt * 1.6)) : want; x.x = eye * (1 - dim);
 }
 
 function setQuality(next) {
@@ -686,6 +687,8 @@ export default {
       get size() { return [width, height]; },
       uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms },
       bakeWet,
+      get dim() { return dim; },
+      set dim(v) { dim = v; },
       EYE, get eye() { return eye; },
       presets: QUALITY,
       set adaptive(v) { adaptive = !!v; },

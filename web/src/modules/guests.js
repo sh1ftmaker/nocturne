@@ -5,9 +5,10 @@ import { loadFigures, figureMaterial } from '../people/figures.js';
 import { createShade } from '../people/shade.js';
 import { crowd as castCrowd } from '../people/cast.js';
 import { CAST, MASCOT_IDS } from '../people/data.js';
+import { SHOW_TIMES } from '../core/clock.js';
 import { damp, dampAngle, pick, rand } from '../people/util.js';
 
-const WALKERS = 115;
+const WALKERS = 150;
 const DRAW_DISTANCE = 125; // metres from the camera (height counts: from far above nobody is drawn)
 const DRAW_OTHER = 50; // ... in a land that is not near (world.vis.zoneVisible): the few a gate can frame
 const BLEND = 0.35; // seconds of cross-fade between clips
@@ -228,16 +229,18 @@ function placeChats() {
       centres.push([lanePoint.x - lanePoint.tz * side, lanePoint.z + lanePoint.tx * side, lanePoint.y]);
     }
   }
-  for (const [cx, cz, cy] of centres) {
-    const size = pick([2, 3, 3, 4]);
-    const turn = rand(0, 6.28);
-    const centre = new THREE.Vector3(cx, cy, cz);
-    for (let i = 0; i < size; i++) {
-      const a = turn + (i / size) * Math.PI * 2 + rand(-0.2, 0.2);
-      const x = cx + Math.sin(a) * 0.68;
-      const z = cz + Math.cos(a) * 0.68;
-      stander(x, z, { role: 'chat', face: centre, yaw: yawToward(x, z, centre) }, cy);
-    }
+  for (const [cx, cz, cy] of centres) knot(cx, cz, cy, pick([2, 3, 3, 4]));
+}
+
+/** A few people standing together, talking. */
+function knot(cx, cz, cy, size) {
+  const turn = rand(0, 6.28);
+  const centre = new THREE.Vector3(cx, cy, cz);
+  for (let i = 0; i < size; i++) {
+    const a = turn + (i / size) * Math.PI * 2 + rand(-0.2, 0.2);
+    const x = cx + Math.sin(a) * 0.68;
+    const z = cz + Math.cos(a) * 0.68;
+    stander(x, z, { role: 'chat', face: centre, yaw: yawToward(x, z, centre) }, cy);
   }
 }
 
@@ -284,7 +287,10 @@ function placeWatchers() {
 
 function placeAudiences() {
   for (const mark of ctx.world.marks?.('SHOW') || []) {
-    if (mark.id === 'fireworks' || mark.id === 'parade') continue;
+    if (!(mark.id in SHOW_TIMES)) { // nothing to watch: people stand about there in threes
+      if (mark.id !== 'fireworks' && mark.id !== 'parade') for (const k of [-1, 1]) knot(mark.pos.x + Math.cos(mark.yaw) * 2.6 * k, mark.pos.z - Math.sin(mark.yaw) * 2.6 * k, mark.pos.y, 3);
+      continue;
+    }
     const stage = ctx.world.mark?.('STAGE', mark.id);
     const face = stage ? stage.pos
       : new THREE.Vector3(mark.pos.x + Math.sin(mark.yaw) * 8, 0, mark.pos.z + Math.cos(mark.yaw) * 8);
@@ -302,7 +308,7 @@ function placeAudiences() {
     }
   }
   // parade watchers line the kerbs of the route, wherever it runs
-  const route = ctx.world.path?.('parade');
+  const route = 'parade' in SHOW_TIMES && ctx.world.path?.('parade');
   if (route) {
     const clear = (route.props?.lateral ?? 3.05) + 2.6;
     const pt = new THREE.Vector3();

@@ -64,6 +64,8 @@ export function createVoices(ctx) {
 
   return {
     find,
+    /** The words of a recording, by its id. */
+    text: (id) => byId.get(id)?.text || null,
     /** A mascot's (or Orla's) line by its words; pos: () => her head. */
     say: (text, { who, pos } = {}) => speak(find(text, who), pos, who && ctx.mascots?.get(who)),
     /** A show or announcer line by its id and current words, from a point (or everywhere, without one). */
