@@ -288,7 +288,8 @@ const inspect = one('inspect', 'valkyrie', 3, async (h) => {
   guest.setPose('dangle', null, 0.4);
   let spin = 0;
   h.attach((tr) => {
-    rig.local(0, 1.5 - rig.drop + Math.sin(h.t * 1.6) * 0.008, 0.78, tr.pos);
+    const [, up, ahead] = m.styles?.place?.fit?.hips || [0, 1.5, 0.78]; // (as far as her arms go)
+    rig.local(0, up - rig.drop + Math.sin(h.t * 1.6) * 0.008, ahead, tr.pos);
     carriedQuat([0, 1, 0], [Math.sin(spin), 0, -Math.cos(spin)], m.yaw, tr.quat);
     tr.byHips = true;
   }, 0.5);

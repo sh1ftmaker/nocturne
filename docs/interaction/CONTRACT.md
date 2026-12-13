@@ -248,6 +248,9 @@ and none of the old one's conversation is left. She starts with no memory of the
 - Her words file then also has `talk` (the conversation, as a tree with the words in it) and `dates`. The shape is at the top of
   `recast.js`; `morwenna.json` is an example. Without `talk` she says hello and goodbye, without `dates` she asks nobody out.
 - `?post=witch:erza` puts any VRM mascot on any post for a look; `?post=witch:none` puts the old one back.
+- `same: true` is for one of the six in a new body (Revna, 2026-12): nothing is swapped but the body. `persona` is then the post's id,
+  so that she remembers the guest and keeps her recordings, and `holds`, `react` and `ways` say again what `director.js` and the modes'
+  `styles` had for her, since those are not read for a VRM. Use `newcomerOf(id)` for names and words, `postOf(id)` for the body.
 - The old one comes back by herself if the file does not load, and on a phone that has crashed twice (`core/phone.js`).
 - Still the old one's: the painting on her poster (the name on it is right), the decoration of her parade float, and the
   recordings of her show. The new ones have no recordings yet, so they are captions only.

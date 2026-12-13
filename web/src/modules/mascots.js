@@ -452,6 +452,7 @@ async function create(id, her = null) {
   if (her) {
     m.def = her;
     m.styles = fitHolds(actor.body, her);
+    for (const [kind, way] of Object.entries(her.ways)) m.styles[kind] = { ...m.styles[kind], ...way };
     m.feel = createFeel(ctx, m, her).update;
     ctx.bus.on('heart:line', (e) => { if (e?.id === id && e.text) actor.speak(e.text, clamp(e.text.length * 0.06, 0.9, 6)); });
   }

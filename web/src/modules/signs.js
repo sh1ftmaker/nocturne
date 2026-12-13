@@ -1,7 +1,7 @@
 // SIGN marks drawn to canvas in eight styles, and framed BILLBOARD art.
 import * as THREE from 'three';
 import { PHONE, SCENERY, smaller } from '../core/phone.js';
-import { postOf } from '../people/vrmCast.js';
+import { newcomerOf as postOf } from '../people/vrmCast.js';
 import { recast } from '../people/recast.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
