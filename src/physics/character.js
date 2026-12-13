@@ -18,6 +18,11 @@ export const groundBit = g => (1 << (2 + g)) >>> 0;
 const GROUND_HALF = 4, GROUND_RECENTRE = 1.5;
 // Ground height changes carry the character with them, LIFT m/s at the most; above GROUND_JUMP (m) at once.
 const GROUND_JUMP = 1.5, LIFT = 5;
+// How fast the ground box may turn to the slope of the park (change of slope a second); it turns about the point under the root.
+const TILT = 0.8;
+// A wall it can touch: half extents of the panel, how far in front of a limb that is already past its face it is put, and how
+// fast it then comes forward (m/s); over: how far past the walkers' edge the hips may get before it is braked after all. Nothing may ever find itself inside it: the solver would throw it out.
+const PANEL = { half: [0.2, 1.2, 1.4], room: 0.1, ease: 0.5, over: 0.2 };
 
 // Held (the guest in a mascot's arms or dragged by the hand): next to no weight, slack joints, air that slows what flaps.
 const HELD = { weight: 0.1, air: 0.9, stiff: 0.03, damp: 0.12 };
@@ -112,7 +117,14 @@ function createGround(w) {
   const actor = physics.createRigidDynamic(setTf(w, [0, 0, -0.5], [0, 0, 0, 1]));
   actor.attachShape(shape);
   actor.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eKINEMATIC, true);
-  return { actor, shape, filter: new PhysX.PxFilterData(0, 0, 0, 0), h: 0, cx: 0, cy: 0, group: -1, inScene: false };
+  // h: its height at cx, cy; sx, sy: how much it rises a metre along x and y
+  return { actor, shape, filter: new PhysX.PxFilterData(0, 0, 0, 0), h: 0, cx: 0, cy: 0, sx: 0, sy: 0, group: -1, inScene: false };
+}
+const heightAt = (g, x, y) => g.h + g.sx * (x - g.cx) + g.sy * (y - g.cy);
+function groundPose(w, g) {
+  if (!g.sx && !g.sy) return setTf(w, [g.cx, g.cy, g.h - 0.5], [0, 0, 0, 1]);
+  const l = Math.hypot(g.sx, g.sy, 1), n = [-g.sx / l, -g.sy / l, 1 / l];
+  return setTf(w, [g.cx - n[0] * 0.5, g.cy - n[1] * 0.5, g.h - n[2] * 0.5], quatFromTwoVec([0, 0, 1], n));
 }
 
 // One character of a model. `model` comes from buildModel(). The articulation is built once and reused through
@@ -208,7 +220,7 @@ export function createCharacter(w, model, characterCollision) {
     impulses: [],         // { link, f }
     fallen: false, upTime: 0, down: false, gettingUp: false,
     fresh: true,          // no previous pose to interpolate from
-    groundTo: 0,          // the height the ground is on its way to
+    groundTo: { h: 0, x: 0, y: 0, sx: 0, sy: 0 }, // the plane the ground is on its way to: height at x, y and slopes
     held: null,           // the hands that have hold of it (hold())
     steady: false,        // it is kept from falling (brace())
     holding: false,       // it has hold of somebody (worker.js), whom it does not collide with
@@ -230,16 +242,18 @@ export function createCharacter(w, model, characterCollision) {
   }
 
   function placeGround(h, x, y, carried = false) {
-    if (!carried) c.groundTo = h;
+    if (!carried) { ground.sx = ground.sy = 0; c.groundTo = { h, x, y, sx: 0, sy: 0 }; } // (the slope comes with the next setGround)
     ground.h = h; ground.cx = x; ground.cy = y;
-    ground.actor.setGlobalPose(setTf(w, [x, y, h - 0.5], [0, 0, 0, 1]), true);
+    ground.actor.setGlobalPose(groundPose(w, ground), true);
   }
-  // The ground and the character on it go up and down together (a lift, not a push from below): nothing about
-  // the balance changes. A jump of more than GROUND_JUMP is made at once, as a teleport.
-  function setGround(h) {
-    if (Math.abs(h - ground.h) <= GROUND_JUMP) { c.groundTo = h; return; }
+  // The ground at x, y lies at h and rises sx, sy a metre. On a slope it is walked as a slope; what is left (steps, kerbs, a level
+  // ground that changes its height) moves ground and character together (a lift, not a push from below): nothing
+  // about the balance changes. A jump of more than GROUND_JUMP is made at once, as a teleport.
+  function setGround(h, x, y, sx = 0, sy = 0) {
     const pose = links[0].getGlobalPose();
     const p = pose.get_p(), q = pose.get_q();
+    if (x === undefined) { x = p.get_x(); y = p.get_y(); }
+    if (Math.abs(h - heightAt(ground, x, y)) <= GROUND_JUMP) { c.groundTo = { h, x, y, sx, sy }; return; }
     teleport(p.get_x(), p.get_y(), h, calcHeading([q.get_x(), q.get_y(), q.get_z(), q.get_w()]));
   }
   // Before a substep: the ground goes up or down with what is left of a ground change (a step, a slope), and the
@@ -247,7 +261,10 @@ export function createCharacter(w, model, characterCollision) {
   // (buildObservation takes it off).
   let riding = 0;
   function carry() {
-    let vz = (c.groundTo - ground.h) / DT;
+    const p = links[0].getGlobalPose().get_p(), to = c.groundTo;
+    const x = p.get_x(), y = p.get_y();
+    const have = heightAt(ground, x, y);
+    let vz = (to.h + to.sx * (x - to.x) + to.sy * (y - to.y) - have) / DT;
     vz = Math.abs(vz) < 1e-3 ? 0 : Math.max(-LIFT, Math.min(LIFT, vz));
     if (c.held) { dangle(); riding = vz; } // (the ground moves by itself: somebody else has hold of this one)
     const dz = vz - riding;
@@ -255,14 +272,16 @@ export function createCharacter(w, model, characterCollision) {
       for (const link of links) link.addForce(setVec(w.tmp.v, 0, 0, dz * link.getMass()), E.F_IMPULSE, true);
       riding = vz;
     }
-    if (!vz) return;
-    ground.h += vz * DT;
-    ground.actor.setKinematicTarget(setTf(w, [ground.cx, ground.cy, ground.h - 0.5], [0, 0, 0, 1]));
+    const tx = to.sx - ground.sx, ty = to.sy - ground.sy, turn = Math.hypot(tx, ty);
+    if (!vz && turn < 1e-4) return;
+    if (turn) { const k = Math.min(1, (TILT * DT) / turn); ground.sx += tx * k; ground.sy += ty * k; }
+    ground.h = have + vz * DT - ground.sx * (x - ground.cx) - ground.sy * (y - ground.cy);
+    ground.actor.setKinematicTarget(groundPose(w, ground));
   }
   function followGround() {
     const p = links[0].getGlobalPose().get_p();
     const x = p.get_x(), y = p.get_y();
-    if (Math.abs(x - ground.cx) > GROUND_RECENTRE || Math.abs(y - ground.cy) > GROUND_RECENTRE) placeGround(ground.h, x, y, true);
+    if (Math.abs(x - ground.cx) > GROUND_RECENTRE || Math.abs(y - ground.cy) > GROUND_RECENTRE) placeGround(heightAt(ground, x, y), x, y, true);
   }
 
   function addToScene(group) {
@@ -277,6 +296,7 @@ export function createCharacter(w, model, characterCollision) {
     hold(null);
     c.holding = c.steady = false;
     c.move = c.wall = null;
+    dropPanel();
     scene.removeArticulation(articulation);
     scene.removeActor(ground.actor);
     c.inScene = false;
@@ -331,7 +351,7 @@ export function createCharacter(w, model, characterCollision) {
     const rp = links[0].getGlobalPose();
     const p = rp.get_p(), q = rp.get_q();
     const rq0 = [q.get_x(), q.get_y(), q.get_z(), q.get_w()];
-    const relZ = p.get_z() - ground.h;
+    const relZ = p.get_z() - heightAt(ground, p.get_x(), p.get_y());
     const dh = heading - calcHeading(rq0);
     const cz = Math.cos(dh), sz = Math.sin(dh);
     const rq = quatMul(axisAngleToQuat([0, 0, 1], dh), rq0);
@@ -368,7 +388,7 @@ export function createCharacter(w, model, characterCollision) {
     const baseDim = hd.base_obs_dim;
     const base = out.subarray(off, off + baseDim);
     let idx = 0;
-    base[idx++] = rootPos[2] - ground.h;
+    base[idx++] = rootPos[2] - heightAt(ground, rootPos[0], rootPos[1]);
     const rt = quatToTanNorm(quatMul(headingInv, rootRot));
     for (let i = 0; i < 6; i++) base[idx++] = rt[i];
     const lv = quatRotateVec(headingInv, rootVel);
@@ -432,7 +452,8 @@ export function createCharacter(w, model, characterCollision) {
     const first = g.phase === null;
     if (first) g.phase = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) {
-      const contact = links[feet[i]].getGlobalPose().get_p().get_z() - ground.h < hd.contact_height;
+      const fp = links[feet[i]].getGlobalPose().get_p();
+      const contact = fp.get_z() - heightAt(ground, fp.get_x(), fp.get_y()) < hd.contact_height;
       if (first) {
         // the times are not known at the start of an episode, so they start at the max time
         g.phase[n + i] = 1.0;
@@ -487,16 +508,45 @@ export function createCharacter(w, model, characterCollision) {
   // that it gets there at no speed, and eased back when it is over. Only ever as much as its speed right now asks for.
   function fend() {
     if (--c.wall.left <= 0) { c.wall = null; return; }
-    const [x, y, nx, ny] = c.wall.w;
+    const [x, y, nx, ny, deep] = c.wall.w;
+    if (deep) touch(x - nx * deep, y - ny * deep, nx, ny); else if (panel?.on) dropPanel();
     const p = links[0].getGlobalPose().get_p();
-    const gap = (p.get_x() - x) * nx + (p.get_y() - y) * ny; // metres to go; under 0: over it
-    if (gap > WALL.near) return;
+    const gap = (p.get_x() - x) * nx + (p.get_y() - y) * ny + (deep ? PANEL.over : 0); // metres to go; under 0: over it
+    if (gap > (deep ? 0 : WALL.near)) return; // (a wall it can touch stops it by itself)
     let v = 0, mass = 0;
     for (const link of links) { const l = link.getLinearVelocity(), m = link.getMass(); v += (l.get_x() * nx + l.get_y() * ny) * m; mass += m; }
     v /= mass;
     const least = gap > 0 ? -gap * WALL.slow : Math.min(WALL.back, -gap * WALL.ease);
     if (v < least) shove(nx * (least - v) * WALL.grip, ny * (least - v) * WALL.grip);
   }
+
+  // The wall in front of it as a thing to bump into and lean on: a panel that only this character meets, its face through x, y.
+  let panel = null;
+  function touch(x, y, nx, ny) {
+    if (!panel) {
+      const [a, b, d] = PANEL.half;
+      const actor = physics.createRigidDynamic(setTf(w, [0, 0, -60], [0, 0, 0, 1]));
+      const shape = physics.createShape(new PhysX.PxBoxGeometry(a, b, d), material, true, new PhysX.PxShapeFlags(E.SHAPE_FLAGS));
+      actor.attachShape(shape);
+      actor.setRigidBodyFlag(PhysX.PxRigidBodyFlagEnum.eKINEMATIC, true);
+      panel = { actor, shape, on: false, x: 0, y: 0, nx: 0, ny: 0, back: 0 };
+    }
+    const far = !panel.on || nx * panel.nx + ny * panel.ny < 0.985 || Math.abs((x - panel.x) * nx + (y - panel.y) * ny) > 0.06;
+    if (far) {
+      let deep = 0;
+      for (const l of links) { const p = l.getGlobalPose().get_p(); deep = Math.max(deep, PANEL.room - (p.get_x() - x) * nx - (p.get_y() - y) * ny); }
+      panel.shape.setSimulationFilterData(ground.filter);
+      panel.back = deep;
+    } else panel.back = Math.max(0, panel.back - PANEL.ease * DT);
+    const p = links[0].getGlobalPose().get_p();
+    const along = -(p.get_x() - x) * ny + (p.get_y() - y) * nx, off = panel.back + PANEL.half[0];
+    const th = Math.atan2(ny, nx);
+    const tf = setTf(w, [x - ny * along - nx * off, y + nx * along - ny * off, ground.h + 1], [0, 0, Math.sin(th / 2), Math.cos(th / 2)]);
+    if (!panel.on) scene.addActor(panel.actor);
+    if (far) panel.actor.setGlobalPose(tf, true); else panel.actor.setKinematicTarget(tf);
+    Object.assign(panel, { on: true, x, y, nx, ny });
+  }
+  function dropPanel() { if (panel?.on) { scene.removeActor(panel.actor); panel.on = false; } }
 
   // Held by somebody: points = [{ link, p, q (or null), k }] in the physics frame, each a hand that has hold of that
   // link (a driven joint to a body without a shape that goes where the point goes); null lets go, and the
@@ -594,7 +644,7 @@ export function createCharacter(w, model, characterCollision) {
       const t = STEADY.spring * Math.min(0.8, lean - STEADY.slack), d = STEADY.damp * Math.min(1, (lean - STEADY.slack) * 8);
       link.addTorque(setVec(w.tmp.v, (uy / n) * t - v.get_x() * d, (-ux / n) * t - v.get_y() * d, 0), E.F_FORCE, true);
     }
-    const sag = STEADY.low * hd.stand_z - (links[0].getGlobalPose().get_p().get_z() - ground.h);
+    const sag = STEADY.low * hd.stand_z - rootHeight();
     if (sag <= 0) return;
     const vz = links[0].getLinearVelocity().get_z() - riding;
     const a = Math.max(0, Math.min(16, sag * STEADY.lift - vz * STEADY.liftDamp));
@@ -628,7 +678,10 @@ export function createCharacter(w, model, characterCollision) {
   }
 
   // Root height above ground and whether the torso is upright.
-  function rootHeight() { return links[0].getGlobalPose().get_p().get_z() - ground.h; }
+  function rootHeight() {
+    const p = links[0].getGlobalPose().get_p();
+    return p.get_z() - heightAt(ground, p.get_x(), p.get_y());
+  }
   function torsoUp() {
     const q = links[1].getGlobalPose().get_q();
     const x = q.get_x(), y = q.get_y();
@@ -636,7 +689,7 @@ export function createCharacter(w, model, characterCollision) {
   }
 
   return Object.assign(c, {
-    linkByName, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
+    linkByName, dropPanel, setGround, followGround, carry, setArms, addToScene, removeFromScene, reset, teleport,
     buildObservation, applyActions, shove, fend, hold, brace, setFilter, applyForces, applyImpulses, endStep, readPoses, rootHeight, torsoUp,
   });
 }
