@@ -172,7 +172,7 @@ const ALL = [
   }),
   vrm({
     id: 'delyth', persona: 'witch', name: 'Delyth Glynn', title: 'High Hex', age: 32, color: '#a35cff', post: 'witch', same: true, shape: 'clip',
-    model: 'assets/vrm/delyth.vrm', crown: 2.15,
+    model: 'assets/vrm/delyth.vrm', crown: 2.15, // (the file's own name is Anastasia)
     temper: { bold: 0.65, shy: 0.15, playful: 0.6 },
   }),
   // Horns and a crown of her own making: bets on everything.
