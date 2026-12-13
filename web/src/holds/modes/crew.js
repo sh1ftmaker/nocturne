@@ -415,13 +415,8 @@ export const hands = {
       const { who, r, mine, yours } = o;
       const sin = Math.sin(line.yaw), cos = Math.cos(line.yaw);
       const swing = line.speed > 0.1 ? Math.sin(h.t * 4.6) * 0.1 : 0;
-      if (player.legs?.held) { // limp between them, by the wrists
-        _c.copy(line.pos).lerp(who.pos, 0.6);
-        _c.y = who.pos.y + 1.12;
-      } else {
-        r.point(`shoulder${mine}`, _c).lerp(guest.point(`shoulder${yours}`, _b), 0.52);
-        _c.y = guest.root.position.y + 1.0 + Math.abs(swing) * 0.4;
-      }
+      r.point(`shoulder${mine}`, _c).lerp(guest.point(`shoulder${yours}`, _b), 0.52);
+      _c.y = guest.root.position.y + 1.0 + Math.abs(swing) * 0.4;
       const lead = (o.out / BESIDE) * 0.2 + swing;
       _c.x += sin * lead; _c.z += cos * lead;
       r[mine].curl = 0.7;
@@ -438,8 +433,7 @@ export const hands = {
       }
     };
     await h.until(() => trio.every((o) => o.held), 4);
-    h.limp = trio.filter((o) => o.held).map((o) => (o.yours === 'L' ? 'left_hand' : 'right_hand'));
-    if (!h.limp.length) { h.result.fled = true; return; }
+    if (!trio.some((o) => o.held)) { h.result.fled = true; return; }
     let said = 0;
     const len = Math.min(path.length, 45);
     await h.until(() => {
@@ -455,7 +449,6 @@ export const hands = {
       return s >= len;
     }, 45);
     line.speed = 0;
-    h.limp = null;
     h.say(h.no ? 'let_go' : 'hands_end');
     h.tick = null;
     player.autopilot = null;

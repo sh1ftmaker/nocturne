@@ -15,15 +15,16 @@ import { clamp, dampAngle, flatDist, pick, rand, wrapAngle, yawTo } from './util
 
 const ODDS = 1 / 7;
 const HOURS = [150, 470];  // seconds of the night it may start at: 8:30 PM to 1:50 AM
-const LASTS = 100;
+const LASTS = 75;
 const TOLL = 5;            // seconds they stand and stare before anybody moves
 const DIM = 0.42;          // of the light gone
-const SIGHT = 25, HEAR = 11, HIDDEN = 4.5; // metres: seen, heard running, noticed among others
-const CONE = 1.15;         // radians either side of where she looks
-const TELL = 32;           // metres she can be heard by the others
-const MEMORY = 12;         // seconds
-const CAUGHT = 1.35;
-const FAST = 2.6, TIRED = 2.0, LOOKING = 1.7; // m/s; the guest's own legs run at about 2.85
+const SIGHT = 18, HEAR = 7, HIDDEN = 3; // metres: seen, heard running, noticed among others
+const CONE = 0.95;         // radians either side of where she looks
+const TELL = 15;           // metres she can be heard by the others
+const MEMORY = 6;          // seconds
+const CAUGHT = 1.15;
+const PACK = 4;            // as many as that run after you at a time; the rest walk
+const FAST = 2.35, TIRED = 1.4, LOOKING = 1.5; // m/s; the guest's own legs run at about 2.85
 const NO_BODY = 2.3;       // times that where the guest has no physical body (a small phone) and runs at 7.8
 const KEEPS = ['groupcarry', 'carry', 'drag', 'hug', 'wrap'];
 const PRIZE = 150;
@@ -145,8 +146,8 @@ export function createHunt(ctx, { walk, busy, riding, followed, list, burst }) {
     const since = h.known ? on.t - h.at : Infinity;
     if (h.sees || since < MEMORY) {
       h.tire = h.sees ? h.tire + dt : Math.max(0, h.tire - dt * 2);
-      if (h.tire > 14) h.tire = 0;
-      const speed = (h.tire > 10 ? TIRED : FAST) * (ctx.player.legs ? 1 : NO_BODY); // she has to get her breath back now and then
+      if (h.tire > 11) h.tire = 0;
+      const speed = (h.rank >= PACK ? LOOKING : h.tire > 7 ? TIRED : FAST) * (ctx.player.legs ? 1 : NO_BODY); // she has to get her breath back now and then
       _p.copy(h.known);
       const d = flatDist(m.pos, _p);
       if (h.sees && d > 3.5) {
@@ -159,7 +160,7 @@ export function createHunt(ctx, { walk, busy, riding, followed, list, burst }) {
     }
     // looking: near where you were last, else wherever she thinks you might be (the park is big, and you are somewhere)
     if (h.pause > 0) { h.pause -= dt; m.yaw += h.turn * dt; return; }
-    if (!h.spot) { const round = h.known && since < 40 ? h.known : _p.set(p.x + rand(-26, 26), p.y, p.z + rand(-26, 26)); h.spot = somewhere(round, h.known ? 16 : 20)?.clone() || null; h.path = null; h.till = 14; if (!h.spot) { h.pause = 1; return; } }
+    if (!h.spot) { const round = h.known && since < 40 ? h.known : _p.set(p.x + rand(-40, 40), p.y, p.z + rand(-40, 40)); h.spot = somewhere(round, h.known ? 16 : 20)?.clone() || null; h.path = null; h.till = 14; if (!h.spot) { h.pause = 1; return; } }
     if (head(m, h, h.spot, LOOKING, dt) || (h.till -= dt) <= 0) { h.spot = null; h.pause = rand(0.8, 2); h.turn = pick([-1, 1]) * rand(0.9, 1.6); }
   }
 
