@@ -37,6 +37,7 @@ html.nk-touch .nk-stick.on.held { opacity: 1; }
 html.nk-touch .nk-wallet { top: calc(12px + var(--st)); right: calc(64px + var(--sr)); }
 /* a sheet fills most of a phone; the wallet goes under it rather than over its close button (shops and games show the purse) */
 html.nk-touch #ui:has(> .nk-backdrop) .nk-wallet { z-index: 40; }
+html.nk-touch .nk-time { top: calc(12px + var(--st)); left: calc(18px + var(--sl)); }
 html.nk-touch .nk-toasts { top: calc(62px + var(--st)); right: calc(12px + var(--sr)); }
 html.nk-touch .nk-hint { bottom: auto; top: calc(60px + var(--st)); }
 html.nk-touch .nk-x { width: 44px; height: 44px; top: 2px; right: 4px; }

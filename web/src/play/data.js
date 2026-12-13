@@ -254,5 +254,5 @@ export const SPOTS = {
   STAMP: ids('STAMP', 'hub court hexwood circuit lagoon revue'),
   MASCOT: ids('MASCOT', 'knight witch roxy pirate princess valkyrie'),
   RIDE: ids('RIDE', 'carousel ferris manor coaster boat swingship'),
-  SHOW: ids('SHOW', 'soundcheck changing paperstar watch cabaret parade fireworks'),
+  SHOW: ids('SHOW', 'soundcheck changing paperstar watch cabaret'),
 };

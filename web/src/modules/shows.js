@@ -1,7 +1,8 @@
-// The programme: seven shows on the 600 s park clock, their passport stamps, the hosts' recorded show lines
+// The programme: the shows of core/clock.js SHOW_TIMES (the rest of PROGRAMME is off) on the 600 s park clock, their passport stamps, the hosts' recorded show lines
 // and the park announcer. Nothing here is shown as text during play: the pause sheet lists the times
 // (ctx.shows.tonight()), and show and announcer lines are heard only (talk/voices.js).
-import { mmss, safe, stamp, markOf } from '../rides/kit.js';
+import { SHOW_TIMES } from '../core/clock.js';
+import { safe, stamp, markOf } from '../rides/kit.js';
 import { Sparks } from '../shows/sparks.js';
 import { createCompany } from '../shows/company.js';
 import { createParade } from '../shows/parade.js';
@@ -19,9 +20,11 @@ const PROGRAMME = {
   parade: { start: 420, duration: 105, name: 'The Lantern Parade', where: 'the ring road' },
   fireworks: { start: 540, duration: 55, name: 'Fireworks in the Key of Gold', where: 'over the castle' },
 };
-const ORDER = Object.keys(PROGRAMME);
+const ORDER = Object.keys(PROGRAMME).filter((id) => id in SHOW_TIMES);
 // the announcer's lines that belong to a show, 45 s before it starts
 const SHOW_PA = { cabaret: 'pa_07', parade: 'pa_09', fireworks: 'pa_12' };
+// and the one that speaks of the fireworks all the same ("open until the fireworks finish")
+const FIREWORKS_PA = 'fireworks' in SHOW_TIMES ? [] : ['pa_01'];
 let bill = ORDER; // the shows that could be staged from the lands' marks (all of them, normally)
 const FACTORIES = {
   soundcheck: createSoundcheck, changing: createChanging, paperstar: createPaperStar, watch: createWatch,
@@ -32,6 +35,7 @@ let sparks = null;
 let lines = {};
 let announcements = []; // [{ id, text }] from park.json
 const shows = new Map();
+let mortars = null; // the finale's, for a volley now and then
 const running = new Map(); // id -> { line, watched, stamped }
 const lastNext = new Map();
 let hudTimer = 0;
@@ -70,7 +74,7 @@ function announce(id) {
 
 function nextAnnouncement() {
   if (!paBag.length) {
-    const reserved = Object.values(SHOW_PA);
+    const reserved = [...Object.values(SHOW_PA), ...FIREWORKS_PA];
     paBag = announcements.map((a) => a.id).filter((id) => !reserved.includes(id));
     for (let i = paBag.length - 1; i > 1; i--) {
       const j = 1 + Math.floor(Math.random() * i); // keeps the welcome first
@@ -164,11 +168,11 @@ function music() {
   safe('music', () => ctx.audio.music(want ? shows.get(want).music : null, { fade: 2.5 }));
 }
 
-/** Every show in the programme, soonest first: { id, name, where, on, in } (in: seconds until it starts). */
+/** Every show in the programme, soonest first: { id, name, where, on, in, at } (in: seconds until it starts, at: '7:00 PM'). */
 function tonight() {
   return bill.map((id) => {
     const info = PROGRAMME[id];
-    return { id, name: info.name, where: info.where, on: running.has(id), in: untilOf(id) };
+    return { id, name: info.name, where: info.where, on: running.has(id), in: untilOf(id), at: ctx.clock.when(id) };
   }).sort((a, b) => (b.on - a.on) || a.in - b.in);
 }
 
@@ -182,7 +186,7 @@ function useSeat(show) {
   }
   ctx.ui.modal({
     title: info.name,
-    body: `<p>${info.where[0].toUpperCase()}${info.where.slice(1)}. Starts in ${mmss(untilOf(show.id))}.</p>`,
+    body: `<p>${info.where[0].toUpperCase()}${info.where.slice(1)}. Starts at ${ctx.clock.when(show.id)}.</p>`,
     actions: [
       {
         label: 'Start the show', primary: true, onClick: () => {
@@ -201,7 +205,7 @@ function addSeat(show) {
   safe('interact', () => ctx.interact.add({
     pos,
     radius: 3.2,
-    label: () => (running.has(show.id) ? show.action?.label || 'Clap' : `Showtime: ${PROGRAMME[show.id].name} (${mmss(untilOf(show.id))})`),
+    label: () => (running.has(show.id) ? show.action?.label || 'Clap' : `Showtime: ${PROGRAMME[show.id].name} (${ctx.clock.when(show.id)})`),
     onUse: () => useSeat(show),
   }));
 }
@@ -249,6 +253,8 @@ export default {
       addSeat(show);
     }
     bill = ORDER.filter((id) => shows.has(id));
+    mortars = shows.get('fireworks') || safe('mortars', () => createFinale(ctx, { sparks }), null);
+    const salute = () => safe('salute', () => mortars?.salute());
     // the ambience beds and one-shots are placed from the same marks (audio/ambience.js)
     safe('ambience', () => placeAmbience(ctx.world));
 
@@ -257,8 +263,8 @@ export default {
     ctx.bus.on('ride:start', (e) => { riding = e?.id || 'ride'; musicShow = null; });
     ctx.bus.on('ride:end', () => { riding = null; });
     ctx.bus.on('park:ready', () => { started = true; });
-    ctx.bus.on('ferris:top', () => safe('salute', () => shows.get('fireworks')?.salute()));
-    ctx.shows = { tonight };
+    ctx.bus.on('ferris:top', salute);
+    ctx.shows = { tonight, salute };
   },
 
   update(dt, t) {

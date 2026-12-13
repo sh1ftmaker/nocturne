@@ -174,7 +174,7 @@ mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id
 
 ## Text on screen
 
-During play the only text is the control list at the start (once per browser session, about nine
+During play the only text is the park's time (top left), the control list at the start (once per browser session, about nine
 seconds: five lines on a desktop, three on a touch screen, `KEYS` in `core/ui.js` and `TOUCH_KEYS` in
 `core/touch.js`) and the mascots' own words (`talk/caption.js`: her lines, barks, hold lines, Revna's
 muster, the wanderer). There are no land titles, toasts, announcer or show lines, ride titles or ride HUD,
@@ -183,7 +183,7 @@ only inside an open sheet (a shop's or a game's receipt).
 
 What is worth keeping goes to `ui.log(text)` and shows on the pause sheet under Recent: stamps, finished
 quests, keepsakes from shows, stepping off a ride early, the finale. The pause sheet also has
-Tonight (every show, "On now" or "in m:ss", and where, from `ctx.shows.tonight()`, updated each second) and
+Tonight (every show, "On now" or its time on the park clock, and where, from `ctx.shows.tonight()`, updated each second) and
 Progress (stamps out of the passport total, Glimmers).
 
 ## Where a physics body plugs in
