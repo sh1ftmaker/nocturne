@@ -111,7 +111,7 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
     barkCooldown: rand(2, 5), courtCooldown: 0, chatter: 30,
     lastBark: null, catching: false, holder: null, wasHeld: false, holdYaw: undefined, lag: 0,
     roam, wanderer: true, def, crew, group, nth: def.nth ?? 0,
-    styles: fitHolds(actor.body, def), // the holds, at her size (holds/engine.js)
+    styles: Object.entries(def.ways).reduce((all, [kind, way]) => ({ ...all, [kind]: { ...all[kind], ...way } }), fitHolds(actor.body, def)), // the holds, at her size (holds/engine.js)
     get position() { return this.pos; },
   };
 

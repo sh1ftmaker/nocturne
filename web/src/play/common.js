@@ -1,7 +1,7 @@
 // Shared helpers for the games, shops, journal and photo modules.
 import { FALLBACK, SPOTS, MASCOTS } from './data.js';
 
-import { postOf } from '../people/vrmCast.js';
+import { newcomerOf as postOf } from '../people/vrmCast.js';
 import { recast } from '../people/recast.js';
 
 export { MASCOTS, SPOTS };

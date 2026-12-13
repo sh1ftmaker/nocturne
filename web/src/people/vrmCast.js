@@ -38,6 +38,8 @@ const DEFAULTS = {
   // count: so many bodies of her, as a crew who share one file and one mind (people/crew.js); land: the one they
   // keep to. Their ids are <id>_1, <id>_2 and so on.
   count: 0, land: null,
+  ways: {},         // { pin: { lines: 3 } }: her own way of doing a hold, over what fits her size (a mode's `styles` are for the clip mascots)
+  same: false,      // with post: she is the one who always had it, in a new body. Name, words, memory and voice stay the post's
   post: null,       // the clip mascot whose place she has taken: knight, roxy, witch, pirate, princess or valkyrie
   ready: true,
   views: {},        // { hug: { yaw, back, up, pitch } }: another side for the hold camera if her hair or hat hides the faces (holds/views.js)
@@ -123,6 +125,22 @@ const ALL = [
     holds: [['hug', 0], ['carry', 0], ['place', 0], ['pin', 0], ['selfie', 0], ['drag', 1], ['dance', 1]],
     react: { walkedOff: 'carry', ignored: 'pin', jealous: 'carry' },
   }),
+  // Revna herself, in a new body. Everything she says, remembers and is called stays where it was (CAST, data/*.json); what
+  // she does is what she did (holds/director.js REPERTOIRE and REACT, the modes' styles), at her new size.
+  vrm({
+    id: 'revna', persona: 'valkyrie', name: 'Revna Harth', title: 'Guildblade of the Lantern Guild', age: 28, color: '#d2452f', post: 'valkyrie', same: true,
+    model: 'assets/vrm/revna.vrm',
+    temper: { bold: 0.6, shy: 0.45, playful: 0.2 },
+    hug: 'stand', grip: 'armpits', hurry: 2.4,
+    holds: [['pin', 0], ['inspect', 0], ['place', 0], ['hug', 1], ['smush', 1], ['drag', 1], ['carry', 2]],
+    react: { walkedOff: 'pin', ignored: 'pin', jealous: 'hug', stage: 'carry' },
+    views: { pin: { yaw: 0.6 } }, // from further in front: her hair hangs over the guest
+    ways: {
+      pin: { lines: 3, bend: 0.1, pats: 2, untilStill: true },
+      smush: { how: 'lean', seconds: 24, lean: 0.42, slow: true, tries: 1, wake: true },
+      hug: { seconds: 13, struggle: -2, pat: true },
+    },
+  }),
   // Horns and a crown of her own making: bets on everything.
   vrm({
     id: 'jezza', beat: BEATS.revue, name: 'Jezza Malvane', title: 'Undefeated, She Says', age: 29, color: '#e0359a',
@@ -177,10 +195,13 @@ if (!SAFE) {
   for (const c of ALL) if (c.post && (c.ready || asked.includes(c.id))) POSTS.set(c.post, c);
   const who = ALL.find((c) => c.id === askWho);
   if (who) POSTS.set(askPost, who); else if (askWho) POSTS.delete(askPost);
-  for (const [post, c] of POSTS) POSTS.set(post, { ...c, id: post, post, own: c.id, count: 0, land: null });
+  for (const [post, c] of POSTS) POSTS.set(post, { ...c, id: post, post, own: c.id, same: c.same && c.post === post, count: 0, land: null });
 }
 /** Who has taken over a post: her entry (its id is the post's), or null. */
 export const postOf = (id) => POSTS.get(id) || null;
+
+/** The same, if she is somebody else than the one who had it: then the names and the words change too. */
+export const newcomerOf = (id) => (POSTS.get(id)?.same ? null : postOf(id));
 
 /** Those who walk the park. */
 export const VRM_CAST = ALL.filter((c) => !c.post && (c.ready || asked.includes(c.id)) && ![...POSTS.values()].some((p) => p.own === c.id));

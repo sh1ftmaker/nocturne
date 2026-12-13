@@ -7,7 +7,7 @@ const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const items = (list) => list.map(([name, price, icon, desc, id]) => ({ id: id || slug(name), name, price, icon, desc }));
 const place = (name, zone, blurb, list) => ({ name, zone, blurb, items: items(list) });
 
-import { postOf } from '../people/vrmCast.js';
+import { newcomerOf as postOf } from '../people/vrmCast.js';
 
 export const MASCOTS = {
   knight: { name: 'Dame Solina Varrow', short: 'Solina', zone: 'court', color: '#e8c35a' },
