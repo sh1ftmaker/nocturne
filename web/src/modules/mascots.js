@@ -12,12 +12,14 @@ import { CARE, PHONE, SAFE } from '../core/phone.js';
 import { createCrew } from '../people/crew.js';
 import { Hearts, clamp, dampAngle, flatDist, pick, rand, webURL, yawTo } from '../people/util.js';
 import { farBody } from '../people/farbody.js';
+import { createPastimes } from '../people/pastimes.js';
 
 const PHONE_ROAMERS = 4;
 
 let ctx = null;
 let data = null;
 let hearts = null;
+let pastimes = null; // people/pastimes.js: what they do with the other guests
 const list = [];
 const byId = new Map();
 const crews = []; // people/crew.js: several bodies of one VRM character
@@ -312,6 +314,7 @@ const api = {
   takeForHold(id) {
     const m = byId.get(id);
     if (!m || m.state === 'hold') return false;
+    pastimes?.stop(m);
     m.holder = null;
     m.stage = null;
     m.actor.play('idle');
@@ -333,6 +336,7 @@ const api = {
   beginTalk(id) {
     const m = byId.get(id);
     if (!m) return null;
+    pastimes?.stop(m);
     const p = ctx.player.position;
     const d = flatDist(p, m.pos);
     m.stage = null;
@@ -366,6 +370,7 @@ const api = {
     const m = byId.get(id);
     if (!m) return false;
     if (follower && follower !== m) api.unfollow();
+    pastimes?.stop(m);
     follower = m;
     m.chatter = 30;
     if (m.state !== 'talk') setState(m, 'follow');
@@ -384,6 +389,7 @@ const api = {
   hold(id, owner, { pos, yaw, anim } = {}) {
     const m = byId.get(id);
     if (!m || m.state === 'talk' || m.state === 'hold' || follower === m) return false;
+    pastimes?.stop(m);
     m.holder = owner;
     setState(m, 'held');
     if (pos) teleport(m, pos, yaw);
@@ -486,6 +492,7 @@ export default {
       byId.set(m.id, m);
     }
     ctx.mascots = api;
+    pastimes = api.pastimes = createPastimes(ctx, { walk, burst, busy, lingering: () => lingering, followed: (m) => follower === m });
     playerPrev.copy(ctx.player.position);
 
     // ---- hook: the roaming VRM mascot (people/wanderer.js). She loads in the background and joins the
@@ -582,7 +589,7 @@ export default {
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
       // hook: the wanderer brings her own brain; a mascot in a hold is moved by the hold
-      const dist = m.state === 'hold' ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
+      const dist = m.state === 'hold' || pastimes.update(m, dt) ? flatDist(p, m.pos) : m.think ? m.think(dt) : think(m, dt);
       m.feel?.(dt, dist); // her face (a VRM: people/vrmFeel.js)
       // hook: a physical body faces where its pelvis does. Not in a hold: that places the guest by her heading, and every
       // knock to her pelvis would swing them round her
@@ -602,6 +609,7 @@ export default {
       if (m.crew && camDist > 16 && (frame + i) % (camDist > 32 ? 3 : 2)) continue;
       let look = null;
       if (m.state === 'hold') look = m.holdLook;
+      else if (m.play && (dist > 14 || riding || m.play.hands || (now + i * 2) % 7 > 2)) look = m.play.look; // (an eye on you)
       else if (dist < 14 && !riding) look = _look.set(p.x, p.y + 1.65, p.z);
       m.actor.update(Math.min(m.lag, 0.12), look);
       m.lag = 0;
