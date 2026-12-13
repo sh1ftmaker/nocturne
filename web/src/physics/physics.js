@@ -15,6 +15,8 @@
 //                                          Speed is clamped to the kind's trained range.
 //   phys.push(id, bodyName, force, seconds)  constant force [x, y, z] (game frame, N) for whole 30 Hz steps
 //   phys.impulse(id, bodyName, impulse)    one impulse [x, y, z] (N s) at the next step
+//   phys.wall(id, x, z, nx, nz)            an edge the body may not cross: through x, z, its free side towards nx, nz. Send it
+//                                          again while it matters (it lapses after a quarter of a second); null ends it
 //   phys.shove(id, x, z)                   so much speed (m/s) for the whole body at once; it does not tip it
 //   phys.setGround(id, height)             the character's ground plane height (game y)
 //   phys.teleport(id, pos, yaw)            keeps pose, height above ground and (turned) velocities
@@ -206,6 +208,7 @@ export async function createPhysics(opts = {}) {
       op({ op: 'push', id, body, f: [f[0], -f[2], f[1]], steps: Math.max(1, Math.round(seconds / CONTROL_DT)) });
     },
     impulse(id, body, j) { op({ op: 'impulse', id, body, f: [j[0], -j[2], j[1]] }); },
+    wall(id, x, z, nx, nz) { if (alive.has(id)) op({ op: 'wall', id, w: x === null ? null : [x, -z, nx, -nz] }); },
     shove(id, x, z) { op({ op: 'shove', id, x, y: -z }); },
     setGround(id, height) { op({ op: 'ground', id, h: height }); },
     teleport(id, pos, yaw) { op({ op: 'teleport', id, ...toP(pos), heading: yaw - HEADING_OFFSET }); },
