@@ -409,6 +409,8 @@ export function createAudio(options = {}) {
     dispose,
     get context() { return ctx; },
     get track() { return wanted(); },
+    /** Where the music has got to: { bpm, at } with `at` in beats, or null while there is none. */
+    beat() { return ctx?.state === 'running' ? player?.beat() || null : null; },
   };
 }
 

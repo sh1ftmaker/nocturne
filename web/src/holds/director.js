@@ -155,7 +155,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   }
 
   /** Two of them both want the guest: is this the moment? */
-  const mayTug = () => !holds.active && !blocked() && holds.quiet > MIN_GAP && clock - tuggedAt > TUG_GAP && !ctx.mascots.hunt?.on; // (in the middle of a question, too)
+  const mayTug = () => !holds.active && !blocked() && holds.quiet > MIN_GAP && clock - tuggedAt > TUG_GAP && !ctx.mascots.hunt?.on && !ctx.mascots.games?.on; // (in the middle of a question, too)
   function contest(a, b) {
     if (!mayTug() || a === b || memoryOf(a) === memoryOf(b) || saidNo(a) || saidNo(b) || !near(a, 14) || !near(b, 14)) return null;
     tuggedAt = clock;
@@ -221,6 +221,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
   // the three things the guest can say (talk/gestures.js); an answer to a question is talk/converse.js's
   bus.on('guest:verb', ({ verb, id }) => {
     if (verb === 'shake' && queued?.why === 'nod') queued = null; // changed their mind
+    if (ctx.mascots.get(id)?.state === 'game') return; // (people/crewGames.js)
     if (!id || !EVERYONE.has(id) || holds.active || blocked() || (talk.active && gestures.waiting)) return;
     if (verb === 'nod') {
       const kind = invitation(id);
@@ -262,7 +263,7 @@ export function createDirector(ctx, { holds, heart, talk, gestures, caption }) {
     set next(seconds) { nextAt = clock + seconds; },
     update(dt) {
       clock += dt;
-      if (dt <= 0 || holds.active || blocked()) return;
+      if (dt <= 0 || holds.active || blocked() || ctx.mascots.games?.on) return;
       still = player.speed < 0.3 ? still + dt : 0;
       const quiet = holds.quiet;
       if (queued) {

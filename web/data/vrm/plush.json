@@ -22,8 +22,16 @@
   "drag_heels": ["It's really close, I promise."],
   "drag_end": ["This one! Get on!"],
   "selfie": ["Squish in for a picture!"],
-  "dance": ["I love this song!"]
- },
+  "dance": ["I love this song!"],
+  "hide_start": ["Hide and seek! Close your eyes!", "Let's play hide and seek! No peeking!"],
+  "hide_found": ["You found me!", "Oh no, you saw my hair!", "How did you find me?", "Okay, let's find the others!"],
+  "hide_hint": ["Nobody's hiding over here!", "You're getting warmer! Oops."],
+  "hide_won": ["You found all seven of us!"],
+  "hide_lost": ["We win! You still get a hug!"],
+  "steps_start": ["Everybody dance with me!"],
+  "steps_join": ["We saved you a spot!", "Come dance in the middle!"],
+  "steps_end": ["You danced with all of us!"]
+},
  "lines": {
   "plush_bark_1": "Hi! Hi, over here!",
   "plush_bark_2": "I need a hug. Are you free?",

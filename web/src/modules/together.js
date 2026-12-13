@@ -27,8 +27,9 @@ import tug from '../holds/modes/tug.js';
 import specials from '../holds/modes/special.js';
 import moments from '../holds/modes/moments.js';
 import crew from '../holds/modes/crew.js';
+import { sevenstep } from '../people/crewGames.js';
 
-const MODES = [carry, hug, smush, pin, place, wrap, drag, block, tug, ...specials, ...moments, ...crew];
+const MODES = [carry, hug, smush, pin, place, wrap, drag, block, tug, ...specials, ...moments, ...crew, sevenstep];
 
 export default {
   id: 'together',
