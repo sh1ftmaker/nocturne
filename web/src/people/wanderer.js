@@ -320,13 +320,12 @@ export async function createWanderer(ctx, env, def, { crew = null, group = 0, st
   });
 
   // a hold takes over from whatever she was saying
-  ctx.bus?.on?.('hold:start', (e) => {
-    if (e?.id !== id) return;
+  m.quit = () => {
     talk = null;
     path = [];
     talkToken++;
     actor.hush();
-  });
+  };
   ctx.bus?.on?.('hold:end', (e) => {
     if (e?.id !== id && !e?.others?.includes(id)) return;
     aloof = 12; // she has had you to herself: a little room before she says hello again

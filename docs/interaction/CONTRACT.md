@@ -116,7 +116,7 @@ stick presses W A S D while a hold has the guest, so wiggling it is struggling a
 | `wrap` | knight, witch, pirate | the walk is over; knight lets you out after two steps back |
 | `drag` | all | you are at her ride (and on it), her show or her board |
 | `block` | roxy, witch, princess | you answer; yes and no each lead to another hold |
-| `tug` | any two | one of them has you over the line; she then hugs you |
+| `tug` | any two, with up to two more behind each | one of them has you over the line; she then hugs you (a crew all together) |
 | `rise` | knight | she has turned once and counted to five |
 | `armrest` | roxy | three remarks and a headlock |
 | `hat` | witch | about ten seconds; step out and it comes down again |
@@ -176,6 +176,14 @@ at once.
 mascot. For a VRM mascot it waits until she has loaded; a crew's bodies are `<id>_1`, `<id>_2` (`?hold=grouphug:plush_1`).
 `?cast=plush` fetches a crew at once instead of when the guest comes near its land. `?physics=0` turns the bodies off.
 `__nk.together.director.next = seconds` moves her next idea.
+
+## Tug of War
+
+`holds/modes/tug.js`. A random event, from 90 s into a visit and at most once in 240 s (`TUG_GAP`, `TUG_ODDS` in `holds/director.js`): two different mascots within
+8 m of the guest, or one who sees somebody else with them and comes over to claim them (`claim` in `people/minds.js`, up to 24 m; rivals four times as
+readily). Anybody free within 12 m takes a side, a crew its own; up to nine guests gather. The guest leans with the movement keys, a shake ends it.
+`tug:end { won, lost }` on the bus; the loser treats the winner as a rival for the rest of the night.
+To try it: `__nk.hold('tug', 'roxy', { other: 'princess' })`.
 
 ## What a mascot is up to
 
