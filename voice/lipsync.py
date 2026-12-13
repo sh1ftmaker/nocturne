@@ -40,6 +40,9 @@ POOR = -1.6                       # mean log probability of the spoken phonemes 
 # ---------------------------------------------------------------- text to phonemes
 
 NAMES = {  # what the CMU dictionary does not have
+    "lunalia": "L UW2 N AA1 L IY0 AH0", "belladonna": "B EH2 L AH0 D AA1 N AH0", "seraphina": "S EH2 R AH0 F IY1 N AH0", "mimi": "M IY1 M IY0", "mimis": "M IY1 M IY0 Z",
+    "mwah": "M W AA1", "teehee": "T IY1 HH IY1", "oopsie": "UW1 P S IY0", "oi": "OY1", "wahey": "W AH0 HH EY1", "grrr": "G ER1", "toot": "T UW1 T",
+    "candyfloss": "K AE1 N D IY0 F L AO2 S", "magnifique": "M AA2 N Y IY0 F IY1 K", "wriggling": "R IH1 G AH0 L IH0 NG", "gerald": "JH EH1 R AH0 L D",
     "solina": "S AH0 L IY1 N AH0", "delyth": "D EH1 L IH0 TH", "nima": "N IY1 M AH0", "fenna": "F EH1 N AH0",
     "revna": "R EH1 V N AH0", "erza": "EH1 R Z AH0", "jezza": "JH EH1 Z AH0", "morwenna": "M AO0 R W EH1 N AH0",
     "ottoline": "AA1 T AH0 L IY2 N", "sunniva": "S UW1 N IH0 V AH0", "orla": "AO1 R L AH0", "marcella": "M AA0 R S EH1 L AH0",

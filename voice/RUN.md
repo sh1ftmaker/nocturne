@@ -1,3 +1,20 @@
+# Voices: Breeze TTS 2 (since 2026-12-13)
+
+The voices in the game are made with Breeze TTS 2 (`breeze/`). Weights **and the audio made with them** are for non-commercial use only, and a public
+demo has to name it (the pause sheet does). What follows further down is the earlier Drama 3 pipeline.
+
+```bash
+bash voice/breeze/setup.sh                                  # source, environment and weights (7.7 GB), once
+cd voice; export NOCTURNE_WEB=/path/to/checkout/web
+breeze/env/bin/python breeze/design.py                      # 12 auditions per voice from voices.json (3 min)
+env/bin/python breeze/choose.py                             # one each: clear, near the wanted pitch and pace, unlike the others
+breeze/env/bin/python breeze/render.py                      # 3 takes of every line that is missing (5 takes a second on a 4090)
+env/bin/python breeze/finish.py                             # score, pick, even out, into web/assets/audio/voice
+env/bin/python lipsync.py --web $NOCTURNE_WEB               # the mouths
+```
+Changed words only: run the last three again; takes are kept by a hash of the words and the voice. Another voice: change `voices.json`, design with `--only`,
+choose (or `--keep plush=3`), and the last three.
+
 # Voice pipeline: run sheet
 
 Staged 2026-12-10 while the GPU was busy; **first run on the GPU 2026-12-11** (RTX 4090, 22.8 GB free). What

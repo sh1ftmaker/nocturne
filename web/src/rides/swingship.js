@@ -133,7 +133,7 @@ export function createSwingShip(ctx) {
       ride = { t: 0, side: 0, seat: Number(session.choice) || 0.12, shout: false };
       phase = 0;
       amp = 0;
-      session.say('Captain Nima Corsen', ride.seat > 0.2 ? 'Front row. Hold on tight.' : 'The middle. Good choice.', 3.5);
+      session.say('Captain Misty', ride.seat > 0.2 ? 'Front row. Hold on tight.' : 'The middle. Good choice.', 3.5);
       session.sfx('bell');
     },
 
@@ -155,7 +155,7 @@ export function createSwingShip(ctx) {
       }
       if (!r.shout && amp > 0.95) {
         r.shout = true;
-        session.say('Captain Nima Corsen', 'Big swing coming. Your stomach will catch up later.', 4);
+        session.say('Captain Misty', 'Big swing coming. Your stomach will catch up later.', 4);
       }
 
       q.setFromAxisAngle(axis, angle);

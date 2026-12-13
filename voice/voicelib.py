@@ -19,7 +19,7 @@ from pathlib import Path
 
 VOICE = Path(__file__).resolve().parent
 REPO = VOICE.parent
-DATA = REPO / "web" / "data"
+DATA = Path(os.environ.get("NOCTURNE_WEB", REPO / "web")) / "data"   # another checkout: NOCTURNE_WEB=/path/to/web
 MODELS = VOICE / "models"
 CONFIG = json.loads((VOICE / "config.json").read_text()) if (VOICE / "config.json").exists() else {}
 

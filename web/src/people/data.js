@@ -6,40 +6,40 @@ import { recastDialogue } from './recast.js';
 // spot = Blender (x, y, yaw) from the contract, used only if the MASCOT mark is missing.
 export const CAST = {
   knight: {
-    name: 'Dame Solina Varrow', short: 'Solina', title: 'Knight-Consort', age: 29, color: '#e6b455',
+    name: 'Dame Valentine', short: 'Valentine', title: 'Knight of the Court', age: 29, color: '#e6b455',
     spot: [0, 72, 0], favourite: /cocoa|almond|pear|toast/i, courtAnim: 'curtsy', showAnim: ['changing', 'bow'],
-    farewell: 'Goodnight. Come back to the steps any time.',
-    gift: 'For me? Thank you. That was very kind.',
+    farewell: 'Goodnight. I\'ll be on the steps, not waiting. Waiting.',
+    gift: 'For me? I\'ll guard it with my life.',
   },
   roxy: {
-    name: 'Fenna Rask', short: 'Fenna', title: 'Headliner', age: 26, color: '#ff4fb4',
+    name: 'Cogs', short: 'Cogs', title: 'The Engineer', age: 26, color: '#ff4fb4',
     spot: [82, 24, -1.3], favourite: /sour|popping|strap|citrus/i, courtAnim: 'blowkiss', showAnim: ['soundcheck', 'dance'],
-    farewell: "See you later. Come to the soundcheck.",
-    gift: "You brought me a snack? Better than flowers.",
+    farewell: "Off you go. Come back before I rebuild something.",
+    gift: "Snacks? You've just been promoted.",
   },
   witch: {
-    name: 'Delyth Glynn', short: 'Delyth', title: 'High Hex', age: 32, color: '#a35cff',
+    name: 'Velvet', short: 'Velvet', title: 'High Hex', age: 32, color: '#a35cff',
     spot: [-82, 22, 1.35], favourite: /caramel|violet|toffee|apple/i, courtAnim: 'bow', showAnim: ['paperstar', 'pose'],
-    farewell: 'Off you go. I\'ll be here.',
-    gift: 'For me? Fine. I\'ll eat it.',
+    farewell: 'Goodnight. You\'ll dream about the hat.',
+    gift: 'Caramel. Somebody\'s been asking about me.',
   },
   pirate: {
-    name: 'Captain Nima Corsen', short: 'Nima', title: 'Mistress of the Lagoon', age: 30, color: '#29c6c9',
+    name: 'Captain Misty', short: 'Misty', title: 'Siren of the Lagoon', age: 30, color: '#29c6c9',
     spot: [60, -52, -0.85], favourite: /chocolate|peach|yuzu|citrus|shortbread/i, courtAnim: 'bow', showAnim: ['watch', 'bow'],
-    farewell: 'Fair winds. Come back for a boat ride.',
-    gift: 'Dessert? We\'re sharing it.',
+    farewell: 'Away with you. I\'ve kept something of yours.',
+    gift: 'For me? I was about to pinch it.',
   },
   princess: {
-    name: 'Princess Marcella Rosemere', short: 'Marcella', title: 'Prima', age: 27, color: '#ff8fc4',
+    name: 'Queen Seraphina', short: 'Seraphina', title: 'The Queen', age: 27, color: '#ff8fc4',
     spot: [-66, -56, 0.85], favourite: /rose|puff|champagne|macaron|pistachio/i, courtAnim: 'curtsy', showAnim: ['cabaret', 'dance'],
-    farewell: 'Bye for now. Come and see the show.',
-    gift: 'For Marci? Thank you, darling.',
+    farewell: 'You may go. Walk backwards. Bowing. Good.',
+    gift: 'For me? Obviously for me. Give, give, give.',
   },
   valkyrie: {
-    name: 'Revna Harth', short: 'Revna', title: 'Guildblade of the Lantern Guild', age: 28, color: '#d2452f',
+    name: 'Ember', short: 'Ember', title: 'The Guard', age: 28, color: '#d2452f',
     spot: [-18.5, 103, 0.6], favourite: /almond|honey|violet/i, courtAnim: 'bow', showAnim: ['changing', 'cheer'],
-    farewell: 'Dismissed. Come back when you\'ve done a quest.',
-    gift: 'A gift. Thank you. I mean it.',
+    farewell: 'Goodnight. I\'ll be here. I\'m always here.',
+    gift: 'For me. I need to face the wall for a moment.',
   },
 };
 

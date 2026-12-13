@@ -15,15 +15,6 @@ const CROWD = 9;
 const READY = new Set(['errand', 'idle', 'stroll', 'return', 'pause', 'travel', 'along', 'notice', 'gather', 'wait', 'play']);
 
 // for those who have no lines of their own for it (tug_mine, tug_win, tug_lose): recordings there are, by their ids
-const SAYS = {
-  erza: { mine: ['carrystart_0', 'hugwriggle_0', 'hugmid_1', 'carrywriggle_1'], win: ['carrydown_1', 'pinmid_0'], lose: ['letgo_0', 'l_erzareplyc'] },
-  orla: { mine: ['pinstart_0', 'dragheels_0', 'dragmid_1', 'carrywriggle_0'], win: ['hugmid_0', 'carrymid_2'], lose: ['letgo_0', 'letgo_1'] },
-  jezza: { mine: ['carrywriggle_0', 'dragmid_0', 'carrymid_2', 'hugstart_1'], win: ['hugend_0', 'pinmid_0', 'carrystart_1'], lose: ['letgo_0', 'letgo_1'] },
-  juno: { mine: ['dragheels_0', 'hugwriggle_0', 'dragmid_0'], win: ['pinmid_0', 'placeend_0'], lose: ['letgo_0', 'letgo_1'] },
-  wren: { mine: ['hugmid_1', 'carrymid_1', 'dragheels_0'], win: ['pinend_0', 'hugend_1'], lose: ['letgo_0', 'letgo_1'] },
-  ottoline: { mine: ['carrystart_1', 'dragheels_0', 'pinwriggle_0', 'hugwriggle_0'], win: ['placeend_0', 'pinmid_0'], lose: ['letgo_0', 'letgo_1'] },
-  plush: { mine: ['dragmid_0', 'hugwriggle_0', 'grouphugmid_1', 'groupcarrymid_2'], win: ['groupcarrymid_3', 'groupcarrydown_1'], lose: ['letgo_0', 'letgo_1'] },
-};
 const nameOf = (m) => { const n = m.id.replace(/_.*/, ''); return n === 'darkness' ? 'orla' : n; };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -42,15 +33,7 @@ export default {
     const o = ctx.mascots.get(h.opts.other) || ctx.mascots.list()
       .filter((x) => x !== m && nameOf(x) !== nameOf(m) && freeToTug(ctx, x)).sort((a, b) => flat(a.pos, m.pos) - flat(b.pos, m.pos))[0];
     if (!o) return;
-    const said = new Map();
-    const speak = (who, what) => {
-      if (ctx.together.lines[who.id]?.[`tug_${what}`]?.length) return h.say(`tug_${what}`, { who });
-      const ids = SAYS[nameOf(who)]?.[what] || [], last = said.get(who);
-      const id = pick(ids.filter((x) => x !== last)) || ids[0];
-      said.set(who, id);
-      const text = id && ctx.voices?.text(`vrm_${nameOf(who)}_${id.startsWith('l_') ? id : `m_${id}`}`);
-      return text ? h.tell(text, { who }) : Promise.resolve();
-    };
+    const speak = (who, what) => (ctx.together.lines[who.id]?.[`tug_${what}`]?.length ? h.say(`tug_${what}`, { who }) : Promise.resolve());
     if (!await h.approach({ reach: 1.05 })) { h.result.fled = true; return; }
     const rig2 = h.also(o);
     if (!rig2) { h.result.fled = true; return; }

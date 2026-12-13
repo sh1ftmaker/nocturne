@@ -22,7 +22,7 @@ export function createVoices(ctx) {
   function find(text, who) {
     // her persona: two bodies of one character share a voice, and the one who has a post is not who had it before
     who = who && personaOf(who);
-    if (who === 'darkness') who = 'wanderer'; // Orla's recordings were made under that name
+    if (who === 'darkness') who = 'wanderer'; // Lunalia's recordings were made under that name
     const list = byText.get(text);
     if (!list) return null;
     // never in someone else's voice
@@ -66,7 +66,7 @@ export function createVoices(ctx) {
     find,
     /** The words of a recording, by its id. */
     text: (id) => byId.get(id)?.text || null,
-    /** A mascot's (or Orla's) line by its words; pos: () => her head. */
+    /** A mascot's (or Lunalia's) line by its words; pos: () => her head. */
     say: (text, { who, pos } = {}) => speak(find(text, who), pos, who && ctx.mascots?.get(who)),
     /** A show or announcer line by its id and current words, from a point (or everywhere, without one). */
     play: (id, text, pos) => { const v = byId.get(id); return v && v.text === text ? speak(v, pos, onStage(v, pos)) : null; },

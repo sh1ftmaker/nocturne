@@ -1,104 +1,53 @@
 {
- "called": [
-  "Juno",
-  "Ransom"
- ],
- "about": "Silver hair, black hat, red tie, everything pressed. She says little and means all of it. A compliment ruins her for a full minute.",
+ "called": ["Tick-Tock"],
+ "about": "She keeps the park on time, to the second. Being liked is not in the schedule, and it makes her run late.",
  "moments": {
-  "hug_start": [
-   "Come here. One hug.",
-   "Stand still a moment. Please."
-  ],
-  "hug_mid": [
-   "I don't do this often.",
-   "You can stay there.",
-   "I'm fine. It's warm tonight."
-  ],
-  "hug_wriggle": [
-   "Easy. I've got you."
-  ],
-  "hug_end": [
-   "Thank you, I needed that.",
-   "Right. My hat's crooked now."
-  ],
-  "let_go": [
-   "Understood. I've let go.",
-   "All right. I'll step back."
-  ],
-  "carry_start": [
-   "You look tired. I'll carry you.",
-   "Hold on to my shoulder."
-  ],
-  "carry_mid": [
-   "You're no weight at all.",
-   "Look ahead, not down.",
-   "Let them stare."
-  ],
-  "carry_wriggle": [
-   "Settle down. We're nearly there."
-  ],
-  "carry_down": [
-   "Here. It's quieter.",
-   "Down you go. Mind the step."
-  ],
-  "drag_start": [
-   "This way. I'll lead."
-  ],
-  "drag_mid": [
-   "Stay close to me.",
-   "I checked the queue. It's short."
-  ],
-  "drag_heels": [
-   "Trust me on this one."
-  ],
-  "drag_end": [
-   "You go in first."
-  ],
-  "place_start": [
-   "You're standing in the draught. Let me."
-  ],
-  "place_end": [
-   "That's better."
-  ],
-  "pin_start": [
-   "Wait. You have something on your collar."
-  ],
-  "pin_mid": [
-   "There. Got it.",
-   "You've got a good face. I wanted to say that."
-  ],
-  "pin_wriggle": [
-   "Hold still. I'm being careful."
-  ],
-  "pin_end": [
-   "That's it. You can go."
-  ],
-  "selfie": [
-   "One picture. I'll try to smile."
-  ],
-  "dance": [
-   "I know one dance. Come here."
-  ]
+  "hunted": ["You have nine seconds. Eight."],
+  "noticed_looking": ["You looked at me for four seconds. The usual is two.", "I have time for you. I made some."],
+  "walked_off": ["You are leaving six minutes early.", "I had planned a goodbye. It was good."],
+  "come_back": ["You are back. I had you down for nine.", "On time. I'm pleased. Moderately. Very."],
+  "ignored": ["I will wait. I am extremely good at it.", "Eleven seconds of silence. Twelve."],
+  "jealous": ["Her appointment with you ended two minutes ago.", "I'm not jealous. I'm just counting. Loudly."],
+  "gift": ["For me. It's not my birthday until March. Thank you."],
+  "hug_start": ["It is time. Come here.", "I have scheduled one hug. Please begin."],
+  "hug_mid": ["Ten seconds. The normal length is three.", "I've stopped counting. That has never happened.", "You're warm. I hadn't allowed for that."],
+  "hug_wriggle": ["Not yet. I'm rounding up.", "Please. We're four seconds short."],
+  "hug_end": ["Finished. One minute over. I'll lose sleep.", "Thank you. I'll need a moment. I have none. I'll take one."],
+  "let_go": ["Released. At once.", "Of course. I ran over. Forgive me."],
+  "carry_start": ["You are slow. I have a solution.", "We are late. Hold on to my neck."],
+  "carry_mid": ["Four hundred steps. I won't hurry.", "Let them stare. I've allowed time for it.", "Your heart is fast. Mine is, too. How untidy."],
+  "carry_wriggle": ["Please don't. You'll make us early.", "Hold still. I'm balancing a hat and you."],
+  "carry_down": ["Here. Precisely on time. I walked round twice.", "Down. Mind the step. I'd mind if you didn't."],
+  "drag_start": ["It leaves in ninety seconds. Your hand, please."],
+  "drag_mid": ["Sixty seconds. Longer steps.", "I don't run. I'm walking urgently."],
+  "drag_heels": ["You're costing us seconds. I'll forgive you. I always do."],
+  "drag_end": ["Four seconds to spare. I'm almost giddy. Sit."],
+  "place_start": ["You're twelve inches out of place."],
+  "place_end": ["Correct. Don't change anything. Ever."],
+  "pin_start": ["Wait. Your collar."],
+  "pin_mid": ["There. Straight. I could have stopped touching it by now.", "You have a good face. I've been meaning to mention it."],
+  "pin_wriggle": ["Hold still. I'm being careful. And slow."],
+  "pin_end": ["Done. Seven seconds' work. It took forty."],
+  "tug_mine": ["They are booked. With me. Until ten.", "Kindly unhand my evening."],
+  "tug_win": ["As scheduled. Come along.", "I won. I may smile. Look away."],
+  "tug_lose": ["You have them for five minutes. I'm counting now."],
+  "selfie": ["One picture. I'll smile at three. One. Two. No."],
+  "dance": ["I know one dance. It's exact. Don't improvise.", "I lead. You follow. On the beat, please."]
  },
  "lines": {
-  "juno_bark_1": "Evening. You look lost.",
-  "juno_bark_2": "You can stand with me.",
-  "juno_bark_3": "Nice coat. I mean it.",
-  "juno_bark_4": "I've walked the whole park twice.",
-  "juno_greet_first": "I'm Juno. I look after people who wander off. Are you wandering off?",
-  "juno_greet_again": "You again. I was hoping so.",
-  "juno_reply_a": "Then I'll walk with you. Nobody bothers you with me here.",
-  "juno_reply_b": "No hurry. I've got all night.",
-  "juno_reply_c": "Good. Then you don't need me. Have a nice evening.",
-  "juno_bye": "Stay where the lamps are.",
-  "juno_walkoff": "Go on, then. I'll keep an eye out."
+  "juno_bark_1": "You're late. For what? For me.",
+  "juno_bark_2": "It's a good time to stand here. I checked.",
+  "juno_bark_3": "I have a gap at nine. It's you shaped.",
+  "juno_bark_4": "Tick. Tock. That's not a threat. It's my name.",
+  "juno_greet_first": "I'm Tick-Tock. I run on time. Do you have a minute for me?",
+  "juno_greet_again": "You again. Forty minutes exactly. Do you have one more?",
+  "juno_reply_a": "Good. I'll make it a long one.",
+  "juno_reply_b": "Take your time. I'll lend you some of mine.",
+  "juno_reply_c": "Understood. I'll give your minute to someone worse.",
+  "juno_bye": "I must go. I'm already late. That's your fault. Thank you.",
+  "juno_walkoff": "That was nineteen seconds. I'd hoped for twenty."
  },
- "barks": [
-  "juno_bark_1",
-  "juno_bark_2",
-  "juno_bark_3",
-  "juno_bark_4"
- ],
+ "barks": ["juno_bark_1", "juno_bark_2", "juno_bark_3", "juno_bark_4"],
  "greeting": {
   "first": "juno_greet_first",
   "again": "juno_greet_again",
@@ -120,9 +69,7 @@
     "end": true
    }
   ],
-  "farewell": [
-   "juno_bye"
-  ],
+  "farewell": ["juno_bye"],
   "walkoff": "juno_walkoff"
  }
 }
