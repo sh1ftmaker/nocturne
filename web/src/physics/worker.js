@@ -193,10 +193,11 @@ function applyOp(o) {
 }
 
 // The controller trained on slopes walks them without falling, but on the level it only strolls or runs
-// (physics/NOTES.md section 9): it has those who are on a slope or going into a wall, the first one has everybody else.
+// (physics/NOTES.md section 9), and so it does on gentle slopes, where the first one keeps its pace and its feet: it has
+// those who are on a steep slope or going into a wall, the first one has everybody else.
 function onSlope(c) {
   const s = Math.hypot(c.ground.sx, c.ground.sy), w = c.wall?.w;
-  c.sloped = s > (c.sloped ? 0.02 : 0.035) || !!(w && w[4] && c.task.tarDir[0] * w[2] + c.task.tarDir[1] * w[3] < -0.5);
+  c.sloped = s > (c.sloped ? 0.055 : 0.07) || !!(w && w[4] && c.task.tarDir[0] * w[2] + c.task.tarDir[1] * w[3] < -0.5);
   return c.sloped;
 }
 async function slopeSteps(k, act) {
