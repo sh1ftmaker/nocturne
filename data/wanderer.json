@@ -1,82 +1,59 @@
 {
- "name": "Orla Calder",
- "short": "Orla",
- "title": "Wandering Vigil",
+ "name": "Lunalia",
+ "short": "Lunalia",
+ "title": "The Greeter",
  "age": 31,
  "color": "#f3d98a",
- "voiceSheet": [
-  "Unhurried and warm, tease saved for the second sentence. Short lines, British-leaning (lane, fringe, queue, glad). She says outright when she likes being seen.",
-  "She notices lamps, tiles, her red ribbon, her gold hem, and whether a look is arriving from about her ribs. She stops for small things and admits it.",
-  "A long look gets one shy breath, then a pleased recovery. Every offer arrives with a graceful way past her, in the same breath.",
-  "Height does the flirting: a kneel, a bow from above, a large glove, a shadow on the tiles. Her hands are gloved fingers, plain and big, never dainty.",
-  "The joke lands on her: no post, poses for empty dark, plate that must turn sideways, a vigil who drops her lamp-order when someone looks up.",
-  "She never claims a land, a shop, a duel, or a court oath. No dates, gifts, rides, keys, or vows past this minute. A no is worn like good plate. No crude words, no costume talk, no naming or describing the guest."
- ],
  "lines": {
-  "darkness_bark_1": "Hello down there. Look up, I'm waving.",
-  "darkness_bark_2": "I don't have a post. I just walk around.",
-  "darkness_bark_3": "I'm coming your way. Walk with me a bit.",
-  "darkness_bark_4": "I was posing for nobody. Now there's you.",
+  "darkness_bark_1": "Hello, little one down there. Look up.",
+  "darkness_bark_2": "Have you eaten? Have you had some water?",
+  "darkness_bark_3": "It's all right. You're not lost. I've got you.",
+  "darkness_bark_4": "The moon's out. And so are you. Lovely.",
   "darkness_bark_5": "I check the lamps. Then I check on you.",
-  "darkness_bark_6": "I'll kneel down to say hello. One second.",
-  "darkness_bark_7": "I'm bowing. It's a long way down from here.",
-  "darkness_bark_8": "You're staring. I've gone shy. Don't stop.",
-  "darkness_bark_9": "I walk every lane. Tonight I'm walking yours.",
-  "darkness_bark_10": "Wave at me. I'll wave back, I promise.",
-  "darkness_greet_first": "I'm Orla. I don't have a land, so I walk all of them. Hello.",
-  "darkness_greet_again": "It's you again. Good. I had nowhere to be anyway.",
-  "darkness_reply_a": "Oh. Thank you. I'll stay down here a minute, then.",
-  "darkness_reply_b": "If I had a post I'd have to stand still. I'd never have met you.",
-  "darkness_reply_c": "That's all right. I'm glad you looked up. Off I go.",
-  "darkness_bye_1": "I should keep walking. You were a good reason to stop.",
-  "darkness_bye_2": "I'm off down the lane. Look up for the red ribbon later.",
-  "darkness_bye_3": "Goodnight. I can't promise where I'll be. I hope it's near you.",
-  "darkness_walkoff": "Off you go, then. I'll keep walking."
+  "darkness_bark_6": "Wait. I'm kneeling down. It takes a moment.",
+  "darkness_bark_7": "You look tired. My shoulder's free.",
+  "darkness_bark_8": "Oh. You looked at me. Oh dear.",
+  "darkness_bark_9": "I'll walk slowly. You've only got short legs.",
+  "darkness_bark_10": "Goodnight, lamp. Goodnight, bench. Hello, you.",
+  "darkness_greet_first": "Hello. I'm Lunalia. I welcome everybody. Would you like to be welcomed?",
+  "darkness_greet_again": "There you are. I kept the moon on. Are you staying?",
+  "darkness_reply_a": "Good. Then I'll stay down here a while.",
+  "darkness_reply_b": "No hurry. I've got the whole night. It's yours.",
+  "darkness_reply_c": "That's all right. I'm glad I saw you. Keep warm.",
+  "darkness_bye_1": "I'll go and check the lamps. I'll be thinking of you.",
+  "darkness_bye_2": "Be good. Or don't. Just be safe.",
+  "darkness_bye_3": "Off you go. I'm only ever one lamp away.",
+  "darkness_walkoff": "Off you go, then. Mind the step. And the next one."
  },
- "barks": [
-  "darkness_bark_1",
-  "darkness_bark_2",
-  "darkness_bark_3",
-  "darkness_bark_4",
-  "darkness_bark_5",
-  "darkness_bark_6",
-  "darkness_bark_7",
-  "darkness_bark_8",
-  "darkness_bark_9",
-  "darkness_bark_10"
- ],
+ "barks": ["darkness_bark_1", "darkness_bark_2", "darkness_bark_3", "darkness_bark_4", "darkness_bark_5", "darkness_bark_6", "darkness_bark_7", "darkness_bark_8", "darkness_bark_9", "darkness_bark_10"],
  "greeting": {
-  "prompt": "Say hello to Orla",
+  "prompt": "Say hello to Lunalia",
   "first": "darkness_greet_first",
   "again": "darkness_greet_again",
   "replies": [
    {
-    "text": "I like you",
+    "text": "Yes",
     "line": "darkness_reply_a",
     "anim": "bow",
     "mood": "wink",
     "end": false
    },
    {
-    "text": "Why no post?",
+    "text": "I am not sure",
     "line": "darkness_reply_b",
     "anim": "curtsy",
     "mood": "happy",
     "end": false
    },
    {
-    "text": "Just passing",
+    "text": "Not now",
     "line": "darkness_reply_c",
     "anim": "wave",
     "mood": "smile",
     "end": true
    }
   ],
-  "farewell": [
-   "darkness_bye_1",
-   "darkness_bye_2",
-   "darkness_bye_3"
-  ],
+  "farewell": ["darkness_bye_1", "darkness_bye_2", "darkness_bye_3"],
   "walkoff": "darkness_walkoff"
  }
 }

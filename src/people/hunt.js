@@ -30,13 +30,6 @@ const KEEPS = ['groupcarry', 'carry', 'drag', 'hug', 'wrap'];
 const PRIZE = 150;
 
 // what she says when she sees you: recordings there are (assets/audio/voice/index.json), by their ids
-const SPOTTED = {
-  knight: ['moment_knight_come_back_1'], roxy: ['moment_roxy_walked_off_2'], witch: ['moment_witch_special_again_1'],
-  pirate: ['pirate_bark_4', 'moment_pirate_come_back_1'], princess: ['moment_princess_walked_off_0'], valkyrie: ['moment_valkyrie_noticed_looking_1'],
-  darkness: ['vrm_orla_m_letgo_0'], erza: ['vrm_erza_m_hugstart_1'], plush: ['vrm_plush_m_hugstart_0'], morwenna: ['vrm_morwenna_m_noticedlooking_0'],
-  sunniva: ['vrm_sunniva_m_carrymid_1', 'vrm_sunniva_t_barks_4'], jezza: ['vrm_jezza_l_jezzabark4', 'vrm_jezza_m_dragmid_0'], juno: ['vrm_juno_m_hugstart_0'],
-  wren: ['vrm_wren_m_dragheels_0'], ottoline: ['vrm_ottoline_l_ottolinebark1'],
-};
 
 const _p = new THREE.Vector3(), _q = new THREE.Vector3();
 
@@ -169,7 +162,7 @@ export function createHunt(ctx, { walk, busy, riding, followed, list, burst }) {
     h.cried = on.t;
     sfx('whoosh', { pos: m.pos, volume: 0.35 });
     if (on.t - on.spoke < 5 || ctx.together.caption.busy) return;
-    const line = ctx.voices?.text?.(pick(SPOTTED[m.id.replace(/_.*/, '')] || []));
+    const line = pick(ctx.together?.lines[m.id]?.hunted || []);
     if (!line) return;
     on.spoke = on.t;
     ctx.together.caption.say(() => m.actor.headPosition(new THREE.Vector3()), line, { who: m.id });

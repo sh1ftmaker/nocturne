@@ -67,7 +67,7 @@ function speakShowLine(show, state, elapsed, duration) {
   safe('line', () => ctx.voices?.play(id, lines[id], show.hear < 200 ? show.center : undefined));
 }
 
-// Revna's guild muster fills the quiet minute at the top of the cycle: her lines only,
+// Ember's guild muster fills the quiet minute at the top of the cycle: her lines only,
 // heard near her quest board. No stage, no stamp.
 const MUSTER = { start: 2, gap: 7.5, lines: 7, hear: 40 };
 let musterSaid = -1;

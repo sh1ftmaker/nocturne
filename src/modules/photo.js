@@ -16,12 +16,12 @@ const FILTERS = [
 const SHAPES = [['wide', 'Wide', 3 / 2], ['square', 'Square', 1], ['portrait', 'Portrait', 4 / 5]];
 const POSES = [['wave', 'Wave'], ['blowkiss', 'Blow a kiss'], ['curtsy', 'Curtsy'], ['pose', 'Pose'], ['dance', 'Dance'], ['cheer', 'Cheer'], ['shy', 'Shy'], ['bow', 'Bow']];
 const REPLIES = {
-  knight: ['Of course. Stand next to me and smile.', 'I\'ll count you in. Three, two, one.'],
-  roxy: ['Get my good side. That\'s all of them.', 'Closer. I want you in it too.'],
-  witch: ['Fine. Get the whole hat in.', 'One photo. Make it a good one.'],
-  pirate: ['Aye. Hold still and smile.', 'Get the ship in the back if you can.'],
-  princess: ['Marci is ready. Take as many as you like.', 'Left side, please. It\'s my best one.'],
-  valkyrie: ['Fine. Hold still.', 'Quickly. I\'m on duty.'],
+  knight: ['Is my ribbon straight? Is my everything straight?', 'I\'ll count us in. Three. Oh, you\'re close.'],
+  roxy: ['Mind the sparks. Go!', 'Closer. I want you in it.'],
+  witch: ['Look at me, not the lens.', 'Take two. One is for under my pillow.'],
+  pirate: ['Hold still, treasure.', 'Get the moon in. I stole it for you.'],
+  princess: ['My best side. All of them.', 'You may take one. Or ninety.'],
+  valkyrie: ['Ready. This is the smile.', 'Quickly. I\'m feeling something.'],
 };
 const CLEAR_KEYS = /^(Key[WASDQERVMJGP]|Space|Arrow\w+|Escape)$/;
 const ALBUM_MAX = 12;

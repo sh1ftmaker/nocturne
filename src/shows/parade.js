@@ -8,12 +8,12 @@ import { Crowd, bake } from './company.js';
 
 const DECK = 1.15;
 const FLOATS = [
-  { id: 'knight', name: 'Dame Solina Varrow', skirt: 0x8d1530, accent: 0xffcf5a, anim: 'wave' },
-  { id: 'roxy', name: 'Fenna Rask', skirt: 0x1b1020, accent: 0xff2e9e, anim: 'dance' },
-  { id: 'witch', name: 'Delyth Glynn', skirt: 0x42215c, accent: 0x9d5cff, anim: 'beckon' },
-  { id: 'pirate', name: 'Captain Nima Corsen', skirt: 0x17727a, accent: 0x22e0ff, anim: 'bow' },
-  { id: 'princess', name: 'Princess Marcella', skirt: 0xd2457f, accent: 0xffb8e0, anim: 'blowkiss' },
-  { id: 'valkyrie', name: 'Revna Harth', skirt: 0x2f4fa8, accent: 0xff6a3d, anim: 'cheer' },
+  { id: 'knight', name: 'Dame Valentine', skirt: 0x8d1530, accent: 0xffcf5a, anim: 'wave' },
+  { id: 'roxy', name: 'Cogs', skirt: 0x1b1020, accent: 0xff2e9e, anim: 'dance' },
+  { id: 'witch', name: 'Velvet', skirt: 0x42215c, accent: 0x9d5cff, anim: 'beckon' },
+  { id: 'pirate', name: 'Captain Misty', skirt: 0x17727a, accent: 0x22e0ff, anim: 'bow' },
+  { id: 'princess', name: 'Queen Seraphina', skirt: 0xd2457f, accent: 0xffb8e0, anim: 'blowkiss' },
+  { id: 'valkyrie', name: 'Ember', skirt: 0x2f4fa8, accent: 0xff6a3d, anim: 'cheer' },
 ];
 const FLOAT_GAP = 15;
 // two abreast every 4.3 m, from ahead of the first float to behind the last

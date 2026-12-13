@@ -156,8 +156,8 @@ export function createPause(ctx) {
       location.reload();
     });
     body.append(reset);
-    // the voices were made with Fish Audio Drama 3, whose licence asks for this line
-    body.append(el('p', 'nk-pause-credit', 'Built with Fish Audio'));
+    // the voices were made up and spoken with Breeze TTS 2 (non-commercial licence, which asks to be named)
+    body.append(el('p', 'nk-pause-credit', 'Voices: Breeze TTS 2 by BreezeBlue, non-commercial'));
 
     if (show) tick = setInterval(show.paint, 1000);
     sheet = ui.modal({

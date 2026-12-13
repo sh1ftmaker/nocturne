@@ -137,7 +137,8 @@ async function beats(h, scene, lines) {
     const answer = await h.guard(h.ctx.together.gestures.answer(h.m, { timeout: 9 }));
     h.ctx.together.caption.clear();
     const c = beat.choices || [];
-    const pick = YES.includes(answer) ? c[0] : answer === 'no' ? c[c.length - 1] : c[Math.min(1, c.length - 1)];
+    // her answers stand as: yes (a tap, or you just kept looking), yes very much (a nod), no
+    const pick = answer === 'love' ? c[Math.min(1, c.length - 1)] : YES.includes(answer) || answer === 'goon' ? c[0] : c[c.length - 1];
     if (YES.includes(answer)) h.ctx.heart.warm(h.m.id, 2);
     if (pick?.line) await h.tell(lines[pick.line]);
   }

@@ -1,4 +1,4 @@
-// Stolen Tide: a slow boat with Captain Nima narrating.
+// Stolen Tide: a slow boat with Captain Misty narrating.
 import * as THREE from 'three';
 import {
   TAU, clamp, lerp, rand, v3, UP, mesh, box, cyl, ball, stdMat, glowSprite, glowPool, glowPoints, goldMat,
@@ -191,7 +191,7 @@ export function createBoat(ctx) {
       const v = clamp(L / 85, 1.5, 4);
       ride = { s: s0, d: 0, t: 0, v, line: 0, next: 1.5, quiet: session.choice === 'quiet', near: new Set(), splash: 0 };
       flies.visible = true;
-      session.say('Captain Nima Corsen', ride.quiet ? 'Quiet it is. Just the oars, then.' : 'Off we go. Sit back.', 3);
+      session.say('Captain Misty', ride.quiet ? 'Quiet it is. Just the oars, then.' : 'Off we go. Sit back.', 3);
       session.sfx('splash');
     },
 
@@ -218,7 +218,7 @@ export function createBoat(ctx) {
       flies.rotation.y = Math.sin(r.t * 0.13) * 0.5 + Math.atan2(fwd.x, fwd.z);
       flies.material.opacity = 0.55 + 0.45 * Math.sin(r.t * 2.2);
 
-      const say = (text, sec = 5.5) => { if (!r.quiet) session.say('Captain Nima Corsen', text, sec); };
+      const say = (text, sec = 5.5) => { if (!r.quiet) session.say('Captain Misty', text, sec); };
       for (const b of beats) {
         if (r.near.has(b.key) || r.d < b.due) continue;
         r.near.add(b.key);
@@ -244,11 +244,11 @@ export function createBoat(ctx) {
     },
 
     action: {
-      label: () => (ride?.quiet ? 'Ask Nima to talk' : 'Ask for quiet'),
+      label: () => (ride?.quiet ? 'Ask Misty to talk' : 'Ask for quiet'),
       use(session) {
         if (!ride) return;
         ride.quiet = !ride.quiet;
-        session.say('Captain Nima Corsen', ride.quiet ? 'Sure. I\'ll stop talking.' : 'Happy to. Where was I?', 3);
+        session.say('Captain Misty', ride.quiet ? 'Sure. I\'ll stop talking.' : 'Happy to. Where was I?', 3);
       },
     },
 

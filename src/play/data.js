@@ -11,12 +11,12 @@ import { SHOW_TIMES } from '../core/clock.js';
 import { newcomerOf as postOf } from '../people/vrmCast.js';
 
 export const MASCOTS = {
-  knight: { name: 'Dame Solina Varrow', short: 'Solina', zone: 'court', color: '#e8c35a' },
-  roxy: { name: 'Fenna Rask', short: 'Fenna', zone: 'circuit', color: '#ff4fb4' },
-  witch: { name: 'Delyth Glynn', short: 'Delyth', zone: 'hexwood', color: '#a566e0' },
-  pirate: { name: 'Captain Nima Corsen', short: 'Nima', zone: 'lagoon', color: '#2fc4c9' },
-  princess: { name: 'Princess Marcella Rosemere', short: 'Marci', zone: 'revue', color: '#f6a5c0' },
-  valkyrie: { name: 'Revna Harth', short: 'Revna', zone: 'court', color: '#d2452f' },
+  knight: { name: 'Dame Valentine', short: 'Valentine', zone: 'court', color: '#e8c35a' },
+  roxy: { name: 'Cogs', short: 'Cogs', zone: 'circuit', color: '#ff4fb4' },
+  witch: { name: 'Velvet', short: 'Velvet', zone: 'hexwood', color: '#a566e0' },
+  pirate: { name: 'Captain Misty', short: 'Misty', zone: 'lagoon', color: '#2fc4c9' },
+  princess: { name: 'Queen Seraphina', short: 'Seraphina', zone: 'revue', color: '#f6a5c0' },
+  valkyrie: { name: 'Ember', short: 'Ember', zone: 'court', color: '#d2452f' },
 };
 
 for (const id of Object.keys(MASCOTS)) { const her = postOf(id); if (her) Object.assign(MASCOTS[id], { name: her.name, short: her.short, color: her.color }); }
@@ -25,11 +25,11 @@ export const FALLBACK = {
   currency: 'Glimmers',
   zones: {
     hub: { name: 'The Promise', tagline: 'The plaza and the fountain. Five arches lead to five lands.' },
-    court: { name: 'The Gilded Court', tagline: 'The castle on the hill. Solina and Revna are on the steps.' },
-    hexwood: { name: 'Hexwood Carnival', tagline: 'A carnival in the woods. Delyth runs the wheel and the ring toss.' },
-    circuit: { name: 'Velvet Circuit', tagline: 'Arcades, neon and a coaster. Fenna plays the stage.' },
-    lagoon: { name: "Siren's Lagoon", tagline: 'Boats, a waterfall and a pirate ship. Nima runs all of it.' },
-    revue: { name: 'The Velvet Revue', tagline: 'An open-air theatre. Marci stars in the show.' },
+    court: { name: 'The Gilded Court', tagline: 'The castle on the hill. Valentine and Ember are on the steps.' },
+    hexwood: { name: 'Hexwood Carnival', tagline: 'A carnival in the woods. Velvet runs the wheel and the ring toss.' },
+    circuit: { name: 'Velvet Circuit', tagline: 'Arcades, neon and a coaster. Cogs plays the stage.' },
+    lagoon: { name: "Siren's Lagoon", tagline: 'Boats, a waterfall and a pirate ship. Misty runs all of it.' },
+    revue: { name: 'The Velvet Revue', tagline: 'An open-air theatre. Seraphina stars in the show.' },
   },
   shops: {
     first_glance: place('First Glance', 'hub', 'Maps, passport covers and camera charms, just inside the gate.', [
@@ -39,11 +39,11 @@ export const FALLBACK = {
     ]),
     exchange: place('The Exchange of Glances', 'hub', 'Ribbons, earplugs and keepsake coins.', [
       ['Spare Wrist Ribbon', 5, '🎀', 'A violet ribbon with a gold clasp.', 'spare_ribbon'],
-      ['Velvet Earplugs', 3, '🎧', "For the fireworks and Fenna's soundcheck."],
+      ['Velvet Earplugs', 3, '🎧', "For the fireworks and Cogs's soundcheck."],
       ['Promise Keepsake Coin', 10, '🪙', 'A violet glass coin with gold leaf.', 'promise_coin'],
     ]),
-    armoury: place('Armoury Atelier', 'court', "Ribbon clips, half-capes and soft gauntlets, all in Solina's style.", [
-      ['Solina Ribbon Clip', 8, '🎀', 'A red silk ribbon, tied the way Solina ties hers.', 'ribbon_clip'],
+    armoury: place('Armoury Atelier', 'court', "Ribbon clips, half-capes and soft gauntlets, all in Valentine's style.", [
+      ['Valentine Ribbon Clip', 8, '🎀', 'A red silk ribbon, tied the way Valentine ties hers.', 'ribbon_clip'],
       ['Red Half-Cape', 28, '🧣', 'A short red cape. It swishes.', 'half_cape'],
       ['Silk Gauntlet', 18, '🧤', 'A soft foam glove covered in silk.', 'foam_gauntlet'],
     ]),
@@ -52,7 +52,7 @@ export const FALLBACK = {
       ['Red Sealing Wax', 7, '🕯️', 'A stick of red wax with a small stamp.', 'sealing_wax'],
       ['Encore Fountain Pen', 22, '🖋️', 'A fountain pen with a gold nib and violet ink.', 'encore_pen'],
     ]),
-    filigree_brim: place('Filigree & Brim', 'hexwood', 'Hats, pins and umbrellas. Delyth buys her hats here.', [
+    filigree_brim: place('Filigree & Brim', 'hexwood', 'Hats, pins and umbrellas. Velvet buys her hats here.', [
       ['Miniature Witch Hat', 16, '🎩', 'A small purple witch hat with gold trim.', 'mini_hat'],
       ['Defendant Pin', 6, '📌', 'A small enamel pin from Hexwood.'],
       ['Hat-Safe Umbrella', 20, '☂️', 'An extra wide umbrella. It fits over a big hat.', 'moon_umbrella'],
@@ -62,9 +62,9 @@ export const FALLBACK = {
       ['Candied Violets', 6, '🪻', 'Sugared violet petals in a paper box.'],
       ['Star-Ribbon Spool', 8, '🌟', 'A metre of paper stars on a spool.', 'star_spool'],
     ]),
-    riot_wear: place('Rask Wear', 'circuit', "Jackets, goggles and setlists. It's Fenna's merch stand.", [
-      ['Studded Rask Jacket', 40, '🧥', 'A black studded jacket with a pink lining.', 'riot_jacket'],
-      ['Replica Goggles', 18, '🥽', "A copy of Fenna's goggles. One size.", 'goggle_replica'],
+    riot_wear: place('Cogs & Co', 'circuit', "Jackets, goggles and setlists. It's Cogs's merch stand.", [
+      ['Studded Cogs Jacket', 40, '🧥', 'A black studded jacket with a pink lining.', 'riot_jacket'],
+      ['Replica Goggles', 18, '🥽', "A copy of Cogs's goggles. One size.", 'goggle_replica'],
       ['Printed Setlist', 5, '📄', "Tonight's song list, printed on card.", 'setlist_card'],
     ]),
     cartridge_heart: place('Cartridge Heart', 'circuit', 'Pins, game tokens and posters.', [
@@ -75,12 +75,12 @@ export const FALLBACK = {
     keel_compass: place('Corsen & Compass', 'lagoon', 'Charts, toy telescopes and gold coat buttons.', [
       ['Lagoon Chart', 8, '🧭', 'A map of the lagoon, the waterfall and the ship.'],
       ['Toy Telescope', 14, '🔭', 'A small brass telescope. It works.'],
-      ['Coat-Button Studs', 11, '🔘', "Gold anchor buttons, the same as on Nima's coat.", 'button_studs'],
+      ['Coat-Button Studs', 11, '🔘', "Gold anchor buttons, the same as on Misty's coat.", 'button_studs'],
     ]),
     pearl_counter: place('Pearl Counter', 'lagoon', 'Resin pearls, glass pebbles and souvenir passes.', [
       ['Resin Pearl Drop', 13, '🦪', 'A resin pearl on a chain.', 'resin_pearl'],
       ['Tide-Glass Pebble', 5, '🫧', 'A smooth turquoise glass pebble.', 'tide_glass'],
-      ['Night Watch Pass', 9, '🎟️', "A souvenir pass with Nima's signature on it.", 'watch_pass'],
+      ['Night Watch Pass', 9, '🎟️', "A souvenir pass with Misty's signature on it.", 'watch_pass'],
     ]),
     wig_crown: place('Wig & Crown', 'revue', 'Crown combs, programme covers and candy tins.', [
       ['Little Crown Comb', 15, '👑', 'A small rhinestone crown on a comb.', 'crown_comb'],
@@ -109,7 +109,7 @@ export const FALLBACK = {
       ['Warm Spice Nuts', 4, '🥜', 'Warm spiced nuts in a paper cone.', 'spice_nuts'],
       ['Sparkling Apple', 5, '🍎', 'Sparkling apple juice in a stemmed glass. No alcohol.'],
     ]),
-    marble_kiosk: place('Marble Kiosk', 'court', 'Tarts, cocoa and almonds from a marble counter. Revna eats here.', [
+    marble_kiosk: place('Marble Kiosk', 'court', 'Tarts, cocoa and almonds from a marble counter. Ember eats here.', [
       ['Gilded Pear Tart', 7, '🥧', 'Sliced pear on butter pastry with gold leaf.', 'pear_tart'],
       ["Knight's Cocoa", 5, '☕', 'Cocoa with a sugar shield on top.', 'knights_cocoa'],
       ['Honeyed Almonds', 4, '🍯', 'Sticky honeyed almonds in a cone. Good for sharing.', 'honey_almonds'],
@@ -124,9 +124,9 @@ export const FALLBACK = {
       ['Gold-Dust Shortbread', 4, '🍪', 'Crumbly shortbread dusted with edible gold.', 'gold_shortbread'],
       ['Bergamot Cup', 4, '🍵', 'A cup of hot bergamot tea.'],
     ]),
-    candy_hex: place('Candy Hex', 'hexwood', "Sour, salty and chewy sweets. Delyth's favourite stall.", [
+    candy_hex: place('Candy Hex', 'hexwood', "Sour, salty and chewy sweets. Velvet's favourite stall.", [
       ['Sour Ribbon Apple', 6, '🍏', 'A sharp apple wrapped in a candy ribbon.', 'ribbon_apple'],
-      ['Salted Caramel Hex', 5, '🍮', 'Salted caramel. Delyth always orders this.', 'caramel_hex'],
+      ['Salted Caramel Hex', 5, '🍮', 'Salted caramel. Velvet always orders this.', 'caramel_hex'],
       ['Violet Toffee', 4, '🍬', 'Chewy violet toffee. Hard to talk through.'],
     ]),
     madams_pour: place("Madam's Pour", 'hexwood', 'Warm spiced drinks and cold brew. No alcohol.', [
@@ -139,13 +139,13 @@ export const FALLBACK = {
       ['Candied Peel', 3, '🍊', 'Sugared strips of orange peel.'],
       ['Cream Soda Float', 6, '🍨', 'Cream soda with a scoop of ice cream.', 'soda_float'],
     ]),
-    love_byte: place('Love Byte Cafe', 'circuit', "Glowing drinks and strawberry shortcake. Fenna's usually outside.", [
+    love_byte: place('Love Byte Cafe', 'circuit', "Glowing drinks and strawberry shortcake. Cogs's usually outside.", [
       ['Neon Latte', 6, '☕', 'A latte in a glowing cup with a foam heart.'],
       ['Heartbeat Shortcake', 7, '🍰', 'A tall stack of strawberries and cream.'],
       ['Electric Citrus', 6, '🍹', 'Very fizzy citrus soda.'],
     ]),
     amp_sugar: place('Amp Sugar', 'circuit', 'Sour straps, popping candy and pretzels.', [
-      ['Sour Strap Bouquet', 4, '💐', "A bunch of sour straps. Fenna's favourite.", 'sour_bouquet'],
+      ['Sour Strap Bouquet', 4, '💐', "A bunch of sour straps. Cogs's favourite.", 'sour_bouquet'],
       ['Popping Peach', 5, '🍑', 'Peach ice with popping candy on top.'],
       ["Pretzel 'The Riff'", 5, '🥨', 'A big salted pretzel twist.', 'riff_pretzel'],
     ]),
@@ -154,7 +154,7 @@ export const FALLBACK = {
       ['Sesame Cucumber', 4, '🥒', 'Cold cucumber with sesame. Good after the chili.'],
       ['Iced Barley', 4, '🧋', 'Toasted barley tea over ice.'],
     ]),
-    sirens_kiss: place("The Siren's Kiss", 'lagoon', 'Sweet things by the waterfall. Nima eats here.', [
+    sirens_kiss: place("The Siren's Kiss", 'lagoon', 'Sweet things by the waterfall. Misty eats here.', [
       ['Citrus Kiss Cup', 6, '🍹', 'A tart citrus drink with a sugar rim.', 'citrus_kiss'],
       ['Salted Chocolate Shell', 7, '🐚', 'A dark chocolate shell with sea salt.', 'chocolate_shell'],
       ['Grilled Peach Skewer', 8, '🍑', 'Grilled peach on a skewer. Big enough for two.', 'peach_skewer'],
@@ -174,8 +174,8 @@ export const FALLBACK = {
       ['Cucumber Ribbon', 5, '🥒', 'Thin ribbons of cold cucumber.'],
       ['Matinee Cider', 8, '🥂', 'Sparkling golden cider. No alcohol.'],
     ]),
-    powder_sweet: place('Powder Sweet', 'revue', "Pink pastries and sorbet. Marci's favourite stall.", [
-      ['Rose Cream Puff', 6, '🧁', "A rose cream puff. Marci's favourite.", 'rose_puff'],
+    powder_sweet: place('Powder Sweet', 'revue', "Pink pastries and sorbet. Seraphina's favourite stall.", [
+      ['Rose Cream Puff', 6, '🧁', "A rose cream puff. Seraphina's favourite.", 'rose_puff'],
       ['Pistachio Chocolate', 4, '🍫', 'Dark chocolate with a pistachio in the middle.'],
       ['Champagne Sorbet', 5, '🍧', 'Fizzy sorbet. No alcohol.'],
     ]),
@@ -195,38 +195,38 @@ export const FALLBACK = {
   },
   games: {
     wish: { name: 'Fountain of Small Oaths', zone: 'hub', price: 1, blurb: 'Throw a Glimmer at the target in the water and make a wish.' },
-    ringtoss: { name: "Glynn's Ring Toss", zone: 'hexwood', price: 4, blurb: 'Throw three rings at a row of hats. Delyth watches.' },
+    ringtoss: { name: "Velvet's Ring Toss", zone: 'hexwood', price: 4, blurb: 'Throw three rings at a row of hats. Velvet watches.' },
     highstriker: { name: 'The Swooning Bell', zone: 'hexwood', price: 4, blurb: 'Swing the mallet and ring the bell. Timing beats strength.' },
     claw: { name: 'Heart Claw', zone: 'circuit', price: 5, blurb: 'A claw machine full of plush hearts.' },
-    rhythm: { name: 'Downbeat', zone: 'circuit', price: 5, blurb: 'Hit the lights in time. Fenna has the high score.' },
+    rhythm: { name: 'Downbeat', zone: 'circuit', price: 5, blurb: 'Hit the lights in time. Cogs has the high score.' },
     cannon: { name: 'Broadside of Roses', zone: 'lagoon', price: 4, blurb: 'Fire soft roses from a cannon at floating targets.' },
   },
   shows: {
-    soundcheck: { name: 'Soundcheck for One City', zone: 'circuit', blurb: 'Fenna warms up on the Circuit stage. One guest picks the key.', duration: 75 },
-    changing: { name: 'Changing of the Charm', zone: 'court', blurb: 'Solina gives three volunteers a paper order each on the castle steps.', duration: 55 },
-    paperstar: { name: 'Paper Star Reading', zone: 'hexwood', blurb: 'Delyth reads three fortunes off paper stars on the manor lawn.', duration: 55 },
-    watch: { name: 'Watch, If You Please', zone: 'lagoon', blurb: 'Nima shows off the waterfall and her ship, and bows if you wave.', duration: 55 },
-    cabaret: { name: 'One More Bow', zone: 'revue', blurb: "Marci's cabaret. Three songs, and one guest joins her for the last.", duration: 80 },
+    soundcheck: { name: 'Soundcheck for One City', zone: 'circuit', blurb: 'Cogs warms up on the Circuit stage. One guest picks the key.', duration: 75 },
+    changing: { name: 'Changing of the Charm', zone: 'court', blurb: 'Valentine gives three volunteers a paper order each on the castle steps.', duration: 55 },
+    paperstar: { name: 'Paper Star Reading', zone: 'hexwood', blurb: 'Velvet reads three fortunes off paper stars on the manor lawn.', duration: 55 },
+    watch: { name: 'Watch, If You Please', zone: 'lagoon', blurb: 'Misty shows off the waterfall and her ship, and bows if you wave.', duration: 55 },
+    cabaret: { name: 'One More Bow', zone: 'revue', blurb: "Seraphina's cabaret. Three songs, and one guest joins her for the last.", duration: 80 },
     parade: { name: 'The Lantern Parade', zone: 'hub', blurb: 'All six walk the ring road with lanterns. Wave at them.', duration: 105 },
     fireworks: { name: 'Fireworks in the Key of Gold', zone: 'court', blurb: 'The finale, fired from behind the castle. Best seen from the steps.', duration: 55 },
   },
   quests: [
     { id: 'grand_tour', title: 'The Six-Stamp Tour', desc: 'Stamp your passport in all six districts.', type: 'stamp', target: 'zone', count: 6, reward: 40 },
     { id: 'meet_company', title: 'Meet All Six', desc: 'Say hello to all six mascots.', type: 'stamp', target: 'mascot', count: 6, reward: 30 },
-    { id: 'thrill_heart', title: 'Ride the Coaster', desc: 'Ride Heartbreaker Express. Fenna will want the front row.', type: 'ride', target: 'coaster', count: 1, reward: 15 },
+    { id: 'thrill_heart', title: 'Ride the Coaster', desc: 'Ride Heartbreaker Express. Cogs will want the front row.', type: 'ride', target: 'coaster', count: 1, reward: 15 },
     { id: 'slow_turn', title: 'Ride the Wheel', desc: 'Take one ride on the Violet Wheel.', type: 'ride', target: 'ferris', count: 1, reward: 10 },
     { id: 'quiet_water', title: 'Row the Lagoon', desc: 'Take the Stolen Tide boat across the lagoon.', type: 'ride', target: 'boat', count: 1, reward: 10 },
     { id: 'make_a_wish', title: 'Make a Wish', desc: 'Throw a Glimmer in the fountain and make a wish.', type: 'game', target: 'wish', count: 1, reward: 5 },
-    { id: 'near_miss', title: 'Try the Ring Toss', desc: "Play Glynn's Ring Toss. You don't have to win.", type: 'game', target: 'ringtoss', count: 1, reward: 10 },
-    { id: 'arcade_night', title: 'Play Downbeat', desc: 'Play Downbeat in Velvet Circuit. Fenna will watch.', type: 'game', target: 'rhythm', count: 1, reward: 10 },
-    { id: 'sweet_tooth', title: "Marci's Rose Cream Puff", desc: "Buy a Rose Cream Puff. It's Marci's favourite.", type: 'item', target: 'rose_puff', count: 1, reward: 8 },
-    { id: 'ribbon_bearer', title: 'Buy a Ribbon Clip', desc: 'Buy a Solina Ribbon Clip from the Armoury Atelier.', type: 'item', target: 'ribbon_clip', count: 1, reward: 10 },
-    { id: 'knight_favour', title: 'Get to Know Solina', desc: 'Reach 25 affection with Dame Solina.', type: 'affection', target: 'knight', count: 25, reward: 20 },
-    { id: 'riot_favour', title: 'Get to Know Fenna', desc: 'Reach 25 affection with Fenna.', type: 'affection', target: 'roxy', count: 25, reward: 20 },
-    { id: 'witch_favour', title: 'Get to Know Delyth', desc: 'Reach 25 affection with Delyth.', type: 'affection', target: 'witch', count: 25, reward: 20 },
-    { id: 'pirate_favour', title: 'Get to Know Nima', desc: 'Reach 25 affection with Captain Nima.', type: 'affection', target: 'pirate', count: 25, reward: 20 },
-    { id: 'princess_favour', title: 'Get to Know Marci', desc: 'Reach 25 affection with Princess Marcella.', type: 'affection', target: 'princess', count: 25, reward: 20 },
-    { id: 'guild_favour', title: 'Get to Know Revna', desc: 'Reach 25 affection with Revna.', type: 'affection', target: 'valkyrie', count: 25, reward: 20 },
+    { id: 'near_miss', title: 'Try the Ring Toss', desc: "Play Velvet's Ring Toss. You don't have to win.", type: 'game', target: 'ringtoss', count: 1, reward: 10 },
+    { id: 'arcade_night', title: 'Play Downbeat', desc: 'Play Downbeat in Velvet Circuit. Cogs will watch.', type: 'game', target: 'rhythm', count: 1, reward: 10 },
+    { id: 'sweet_tooth', title: "Seraphina's Rose Cream Puff", desc: "Buy a Rose Cream Puff. It's Seraphina's favourite.", type: 'item', target: 'rose_puff', count: 1, reward: 8 },
+    { id: 'ribbon_bearer', title: 'Buy a Ribbon Clip', desc: 'Buy a Valentine Ribbon Clip from the Armoury Atelier.', type: 'item', target: 'ribbon_clip', count: 1, reward: 10 },
+    { id: 'knight_favour', title: 'Get to Know Valentine', desc: 'Reach 25 affection with Dame Valentine.', type: 'affection', target: 'knight', count: 25, reward: 20 },
+    { id: 'riot_favour', title: 'Get to Know Cogs', desc: 'Reach 25 affection with Cogs.', type: 'affection', target: 'roxy', count: 25, reward: 20 },
+    { id: 'witch_favour', title: 'Get to Know Velvet', desc: 'Reach 25 affection with Velvet.', type: 'affection', target: 'witch', count: 25, reward: 20 },
+    { id: 'pirate_favour', title: 'Get to Know Misty', desc: 'Reach 25 affection with Captain Misty.', type: 'affection', target: 'pirate', count: 25, reward: 20 },
+    { id: 'princess_favour', title: 'Get to Know Seraphina', desc: 'Reach 25 affection with Queen Seraphina.', type: 'affection', target: 'princess', count: 25, reward: 20 },
+    { id: 'guild_favour', title: 'Get to Know Ember', desc: 'Reach 25 affection with Ember.', type: 'affection', target: 'valkyrie', count: 25, reward: 20 },
     { id: 'devoted', title: "Somebody's Favourite", desc: 'Reach 85 affection with any one mascot.', type: 'affection', target: 'any', count: 85, reward: 60 },
   ],
 };
