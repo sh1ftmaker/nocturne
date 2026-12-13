@@ -162,6 +162,12 @@ export class MusicPlayer {
     deck.schedule(this.kit.ctx.currentTime);
   }
 
+  /** Where the song that plays has got to: { bpm, at } with `at` in beats, or null. */
+  beat() {
+    const deck = this.decks.get(this.current);
+    return deck ? { bpm: deck.song.bpm, at: (this.kit.ctx.currentTime - deck.passStart) / deck.spb } : null;
+  }
+
   tick() {
     const now = this.kit.ctx.currentTime;
     for (const [id, deck] of this.decks) {
