@@ -88,7 +88,7 @@ starts a hold for 75 seconds. A step back from the ring or walking off from it i
 Walking hand in hand with them, pulling back (S twice) is a no as well.
 
 **A nod at a mascot is an invitation** (`holds/director.js` `invitation`): the one talking to the guest, or the one they
-face within 9 m, hugs them, carries them off or takes them by the hand, at random and never the same twice running. It
+face within 9 m, does the next thing in her order (below). It
 needs no warmth and no waiting. Nodding to a question of hers is a yes first; she then does the same, if the last hold was
 over 6 s ago, and carries on talking. An evening out or a thing she has offered to do stays just that.
 
@@ -128,6 +128,11 @@ stick presses W A S D while a hold has the guest, so wiggling it is struggling a
 | `groupcarry` | a crew, two to four of them | they set the guest down in a corner, or a no; two carry the guest overhead, the rest run alongside |
 | `hands` | a crew, one or two of them | 45 m of their lanes walked, or a no; the guest walks in the middle on their own legs and can look round |
 | `evening` | all | the scene from `data/dates.json` has played; grants its keepsake and the `date_<id>_<place>` stamp |
+
+**The order of the big ones** (`ORDER`, `ORDERS` in `holds/director.js`): a hug, a walk by the hand, a dance, then a carry, round and round,
+with an order of her own for most. It moves on whenever one starts, whoever asked. Whatever her order, she does not pick the guest up
+(`carry`, `groupcarry`, `place`) before they have walked by her hand since the last carry; a reaction or a block that would have becomes the
+hand. Exceptions: her own words in a conversation, being put off her stage, and The Hunt. Three times in ten she does one of her other things in between.
 
 The director starts one on her initiative (by `heart.tier`), as a reaction (walked off mid-line, ignored
 twice, looked at somebody else, stood on her stage, waved, offered a hand, reached out, her own words
