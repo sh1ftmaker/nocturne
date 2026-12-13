@@ -451,8 +451,8 @@ async function create(id, her = null) {
   };
   if (her) {
     m.def = her;
-    m.styles = fitHolds(actor.body, her);
-    for (const [kind, way] of Object.entries(her.ways)) m.styles[kind] = { ...m.styles[kind], ...way };
+    m.styles = her.shape === 'clip' ? null : fitHolds(actor.body, her);
+    if (m.styles) for (const [kind, way] of Object.entries(her.ways)) m.styles[kind] = { ...m.styles[kind], ...way };
     m.feel = createFeel(ctx, m, her).update;
     ctx.bus.on('heart:line', (e) => { if (e?.id === id && e.text) actor.speak(e.text, clamp(e.text.length * 0.06, 0.9, 6)); });
   }
@@ -591,7 +591,7 @@ export default {
       const camDist = flatDist(ctx.camera.position, m.pos);
       const visible = camDist < 150 && worthDrawing(m) && (!(riding && follower === m) || !!m.riding);
       m.root.visible = visible;
-      farBody(m.root, camDist, ctx.world.vis.lod?.scale, m.crew ? m.crew.lean : 0); // from 14 m on a coarse copy: a seventh of her triangles
+      farBody(m.root, camDist, ctx.world.vis.lod?.scale, m.crew ? m.crew.lean : 0); // from 45 m on a lighter copy
       if (visible && dist < nearestDist && Math.abs(m.pos.y - p.y) < 3) { nearest = m; nearestDist = dist; }
       if (m.moving) m.actor.setBase('walk', m.moving);
       else if (m.actor.base === 'walk') m.actor.setBase('idle');
