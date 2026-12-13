@@ -54,12 +54,30 @@ async function another(pack) {
   return gltf;
 }
 
+/** combineSkeletons numbers the bones of all her parts in one list and writes the new numbers where the old ones were, often
+ *  bytes. Erza has 421: her eyes (419 and 420) became 163 and 164, two strands of hair, and swung about over her head. */
+function roomForBones(root) {
+  const skinned = meshes(root).filter((o) => o.isSkinnedMesh);
+  if (new Set(skinned.flatMap((o) => o.skeleton.bones)).size < 256) return;
+  const wide = new Map();
+  for (const { geometry: g } of skinned) {
+    const a = g.attributes.skinIndex;
+    if (!wide.has(a)) {
+      const to = new Uint16Array(a.count * 4);
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < 4; k++) to[i * 4 + k] = a.getComponent(i, k);
+      wide.set(a, new THREE.BufferAttribute(to, 4));
+    }
+    g.setAttribute('skinIndex', wide.get(a));
+  }
+}
+
 /** -> { vrm, pack }. shared: more bodies of this file are coming; pack is null without it. */
 export async function openVRM(url, shared = false) {
   if (!shared) {
     const gltf = await loadFile(url);
     const vrm = check(gltf);
     VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    roomForBones(gltf.scene);
     VRMUtils.combineSkeletons(gltf.scene);
     VRMUtils.rotateVRM0(vrm);
     return { vrm, pack: null };
