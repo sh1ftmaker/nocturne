@@ -677,5 +677,58 @@
     ]
    }
   }
+ },
+ "lines": {
+  "morwenna_bark_1": "Come in, come in! It's not that scary.",
+  "morwenna_bark_2": "I've got toffee apples. Come here.",
+  "morwenna_bark_3": "You look like you need a laugh.",
+  "morwenna_bark_4": "Come and see the wheel with me!",
+  "morwenna_bark_5": "Boo! Did I get you?",
+  "morwenna_bark_6": "Hello, you! I like your face.",
+  "morwenna_bark_7": "It's chilly. Come and stand with me.",
+  "morwenna_bark_8": "I'm telling fortunes. They're all nice ones.",
+  "morwenna_greet_first": "You have a lovely smile. Can I see it again?",
+  "morwenna_greet_again": "You're back! I told everybody about you. Is that all right?",
+  "morwenna_reply_a": "There! Now I've forgotten the rest of what I was going to say.",
+  "morwenna_reply_b": "Come a bit closer. I want to hug you and I can't reach over this skirt.",
+  "morwenna_reply_c": "All right! I'll ask you something easier next time.",
+  "morwenna_bye": "Off you go and have fun. Come back and tell me about it!",
+  "morwenna_walkoff": "Wait, I hadn't got to the funny part!"
+ },
+ "barks": [
+  "morwenna_bark_1",
+  "morwenna_bark_2",
+  "morwenna_bark_3",
+  "morwenna_bark_4",
+  "morwenna_bark_5",
+  "morwenna_bark_6",
+  "morwenna_bark_7",
+  "morwenna_bark_8"
+ ],
+ "greeting": {
+  "first": "morwenna_greet_first",
+  "again": "morwenna_greet_again",
+  "replies": [
+   {
+    "line": "morwenna_reply_a",
+    "anim": "giggle",
+    "mood": "joy"
+   },
+   {
+    "line": "morwenna_reply_b",
+    "anim": "beckon",
+    "mood": "happy"
+   },
+   {
+    "line": "morwenna_reply_c",
+    "anim": "curtsy",
+    "mood": "smile",
+    "end": true
+   }
+  ],
+  "farewell": [
+   "morwenna_bye"
+  ],
+  "walkoff": "morwenna_walkoff"
  }
 }
