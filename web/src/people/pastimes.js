@@ -12,10 +12,9 @@ import { EMBRACE, embrace } from '../holds/embrace.js';
 import { clamp, dampAngle, flatDist, pick, rand, wrapAngle, yawTo } from './util.js';
 
 const RANGE = 120;       // metres from the guest: nobody sees further
-const LEASH = 11;        // metres a mascot with a post goes from it for this
 const FIRST = [1, 12], AGAIN = [9, 26]; // seconds between scenes
 const CROWN = 1.78;      // a guest's height
-const IDLE = new Set(['idle', 'stroll', 'pause', 'travel']);
+const IDLE = new Set(['idle', 'stroll', 'pause', 'travel']); // (and on an errand when people/minds.js asks for one)
 
 // how often she picks what
 const TASTE = {
@@ -68,9 +67,8 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
     && !(g.role === 'queue' && g.front);
   /** Up to n guests within r of her, nearest first. */
   function around(m, r, n) {
-    const post = !m.wanderer;
     return (ctx.guests?.list || []).filter((g) => free(g, m)).map((g) => [flatDist(at(g, _v), m.pos), g])
-      .filter(([d, g]) => d < r && (!post || flatDist(at(g, _v), m.home) < LEASH)).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+      .filter(([d, g]) => d < r).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
   }
   const take = (s, g) => { g.task = { clip: 'idle', face: s.m.pos }; s.with.push(g); return g; };
   const send = (g, x, z, speed = 1.5) => Object.assign(g.task, { x, z, speed });
@@ -101,8 +99,9 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
     return Math.hypot(p.x - x, p.z - z) < 0.6 ? p : null;
   }
 
-  /** Her arms round them; with `spin` she picks them up and turns round with them. */
-  function* hold(s, g, seconds, spin = 0) {
+  /** Her arms round them; with `spin` she picks them up and turns round with them, with `to` she goes there with them. */
+  function* hold(s, g, seconds, spin = 0, to = null) {
+    const lifts = spin || to;
     const { m } = s, rig = ctx.holds?.rigOf?.(m);
     if (!rig?.ok) return;
     const style = { ...hugMode.styles.default, ...((!m.styles && hugMode.styles[m.id]) || {}), ...(m.styles?.hug || {}) };
@@ -115,13 +114,14 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
     let gap = from, up = 0;
     try {
       yield* wait(s, 0.45, () => { at(g, _v); });
-      if (!spin) Object.assign(rig.want, { kneel: style.kneel, knees: style.knees || 0, bend: style.bend, lean: style.lean || 0, crouch: style.crouch || 0 });
-      const raise = spin ? 0.42 : style.lift || 0;
+      if (!lifts) Object.assign(rig.want, { kneel: style.kneel, knees: style.knees || 0, bend: style.bend, lean: style.lean || 0, crouch: style.crouch || 0 });
+      const raise = lifts ? 0.42 : style.lift || 0;
       yield* wait(s, seconds, (dt, t) => {
         const leaving = t > seconds - 0.6, k = 1 - Math.exp(-dt * 5);
         gap += ((leaving ? 0.95 : style.gap) - gap) * k;
         up += ((leaving ? 0 : raise) - up) * k;
         if (spin && t > 0.8 && !leaving) m.yaw += spin * dt * Math.min(1, t - 0.8); // round and round
+        if (to && t > 0.9 && !leaving) { m.stuck = 0; walk(m, to, 2, dt, 0.4); }
         const x = m.pos.x + Math.sin(m.yaw) * gap, z = m.pos.z + Math.cos(m.yaw) * gap;
         g.ox = x - g.x; g.oz = z - g.z; g.lift = up;
         g.yaw = m.yaw + Math.PI;
@@ -284,7 +284,7 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
     },
 
     * conga(s) {
-      const { m } = s, trail = [m.pos.clone()], centre = m.wanderer ? m.pos.clone() : m.home.clone();
+      const { m } = s, trail = [m.pos.clone()], centre = m.pos.clone();
       m.actor.play('beckon');
       const back = m.yaw + Math.PI;
       s.with.forEach((g, i) => send(g, m.pos.x + Math.sin(back) * 1.2 * (i + 1), m.pos.z + Math.cos(back) * 1.2 * (i + 1)));
@@ -313,6 +313,39 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
       m.actor.play('cheer');
       yield* wait(s, 2.4);
     },
+  };
+
+  /** Have you seen them? A guest points her on (people/minds.js seek). */
+  scenes.ask = function* ask(s) {
+    const { m, g } = s;
+    if (!(yield* go(s, g, 1.6, 1.6, 6))) return;
+    m.actor.play('wave');
+    yield* wait(s, 1.4, (dt) => face(s, g, dt));
+    const p = ctx.player.position;
+    g.task.face = null;
+    g.task.yaw = Math.atan2(p.x - g.x - g.ox, p.z - g.z - g.oz); // that way
+    act(g, 'wave');
+    yield* wait(s, 1.7, (dt) => face(s, g, dt));
+    g.task.face = m.pos;
+    act(g, 'nod');
+    m.actor.play('curtsy');
+    yield* wait(s, 1.6, (dt) => face(s, g, dt));
+  };
+
+  /** Up with them and away, a dozen metres or so, and down again. */
+  scenes.steal = function* steal(s) {
+    const { m, g } = s;
+    m.actor.play('giggle');
+    yield* wait(s, 0.8, (dt) => face(s, g, dt));
+    if (!(yield* go(s, g, 2.3, 1.05))) return;
+    const first = yawTo(m.pos, at(g, _v));
+    let to = null;
+    for (let i = 0; i < 10 && !to; i++) { const a = first + rand(-1.4, 1.4), r = rand(8, 13); to = reach(m.pos, m.pos.x + Math.sin(a) * r, m.pos.z + Math.cos(a) * r); }
+    sfx('whoosh', m, 0.3);
+    yield* hold(s, g, 7.5, 0, to || m.pos.clone());
+    act(g, pick(['laugh', 'cheer', 'happy']));
+    m.actor.play(pick(['cheer', 'bow', 'blowkiss']));
+    yield* wait(s, 2.4, (dt) => face(s, g, dt));
   };
 
   /** Those who happen to stand there clap along. */
@@ -363,9 +396,12 @@ export function createPastimes(ctx, { walk, burst, busy, lingering, followed }) 
     }
   }
 
+  const able = (m) => (IDLE.has(m.state) || m.state === 'errand') && !m.riding && !followed(m) && !m.phys?.down;
   return {
     stop,
-    begin: (m, kind) => { stop(m); const near = around(m, 14, 6); if (near.length && IDLE.has(m.state)) begin(m, kind, near); return !!m.scene; },
+    begin: (m, kind) => { stop(m); const near = able(m) ? around(m, 14, 6) : []; if (near.length >= (NEEDS[kind] || 1)) begin(m, kind, near); return !!m.scene; },
+    /** Something to her taste with whoever is near. */
+    any: (m) => { stop(m); const c = able(m) ? choose(m) : null; if (c) begin(m, c.kind, c.near); return !!m.scene; },
     kinds: Object.keys(scenes),
     /** Her turn this frame: true while she is at it, and her brain has the frame off. */
     update(m, dt) {
