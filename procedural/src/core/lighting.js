@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { each } from './slices.js';
 import { isTouch } from './touch.js';
 import { bakedLight, bakedUniforms, BAKED_PARS } from '../light/baked.js';
+import { capsuleUniforms, CAPSULE_PARS, CAPSULE_BODY, createCapsuleShadows } from '../light/capsuleShadows.js';
 import { buildGrid } from '../light/lampgrid.js';
 import { pool } from './pool.js';
 
@@ -44,6 +45,7 @@ const FOUR = `uv -= f * texelSize;
 
 const uniforms = {
   ...bakedUniforms,
+  ...capsuleUniforms,
   uNkCells: { value: null },
   uNkList: { value: null },
   uNkAmb: { value: null },
@@ -92,7 +94,7 @@ uniform vec4 uNkFlood;
 uniform vec4 uNkFloodP;
 uniform vec4 uNkDynPos[ ${DYNAMIC} ];
 uniform vec3 uNkDynCol[ ${DYNAMIC} ];
-${BAKED_PARS}// windowed inverse square: physical near the lamp, exactly zero at its radius
+${BAKED_PARS}${CAPSULE_PARS}// windowed inverse square: physical near the lamp, exactly zero at its radius
 float nkFalloff( float d2, float r2 ) {
   float w = d2 / r2;
   w = saturate( 1.0 - w * w );
@@ -193,6 +195,9 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
     float nkRough = material.roughness;
     material.roughness = max( material.roughness, 0.16 );
   #endif
+  #ifndef NK_CHARACTER
+    vec3 nkDomVec = vec3( 0.0 );
+  #endif
   #if ( NK_CUT & 32 ) == 0
   if ( nkC.x >= 0 && nkC.y >= 0 && nkC.x < ${GRID.w} && nkC.y < ${GRID.h} ) {
     vec4 nkCell = texelFetch( uNkCells, nkC, 0 );
@@ -212,6 +217,9 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
         vec4 nkB = texelFetch( uNkList, ivec2( ( e + 1 ) & ${LIST_W - 1}, e >> ${Math.log2(LIST_W)} ), 0 );
         nkL.direction = nkD * inversesqrt( nkD2 );
         nkL.color = nkB.rgb * ( nkFalloff( nkD2, nkR2 ) * nkFloorK * ( nkB.w > 0.5 ? nkLampSeen( nkA, nkB.w, nkP, nkN ) : nkA.y > nkRoof - 0.4 ? nkUnder : 1.0 ) );
+        #ifndef NK_CHARACTER
+          nkDomVec += nkL.direction * ( dot( nkL.color, vec3( 0.2126, 0.7152, 0.0722 ) ) * smoothstep( 0.05, 0.35, nkL.direction.y ) );
+        #endif
         if ( i < ( ( NK_CUT & 1 ) != 0 ? ( nkBaked > 0.0 ? 4 : 1 ) : ${SPECULAR} ) ) { NK_APPLY } else { NK_DIFFUSE }
       }
     }
@@ -252,6 +260,7 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
     }
   }
   #endif
+  ${CAPSULE_BODY}
   #if defined( RE_IndirectDiffuse )
     // light bounced off the lit ground and walls nearby
     vec3 nkBounce = texture2D( uNkAmb, nkG / vec2( ${GRID.w}.0, ${GRID.h}.0 ) ).rgb * uNkParams.x;
@@ -283,6 +292,10 @@ float nkSpecK = 1.0; vec3 nkSpecAdd = vec3( 0.0 );
     vec3 nkNight = ( vec3( 0.008 ) + nkLTop.rgb * 0.2 + max( nkLand.rgb, vec3( 0.0 ) ) * 0.12 ) * texture2D( uNkLand, nkLU + vec2( 2.0 / 3.0, 0.0 ) ).a;
     reflectedLight.indirectDiffuse += nkNight * ( 0.8 + 0.2 * nkUp ) * ( 1.0 - nkOc * ( nkBaked > 0.0 ? 0.14 : 0.2 ) * step( 0.001, nkShade4 ) * ( 1.0 + nkBaked * 0.4 ) ) * uNkParams.z;
     irradiance = nkBaked > 0.0 ? nkBounce + ( irradiance - nkBounce ) * mix( 0.78, 1.0, nkGreen ) * ( 1.0 - nkOc * 0.25 * 0.92 ) : irradiance * ( 1.0 - nkOc * 0.25 * uNkTone.w );
+    #ifndef NK_CHARACTER
+      irradiance *= nkCapAO;
+      reflectedLight.indirectDiffuse *= mix( 1.0, nkCapAO, 0.7 );
+    #endif
     #ifdef NK_ROCK
     {
       // rock (light/emissive.js flags every rock_* material): the air at a cliff's foot, measured from the ground
@@ -527,10 +540,13 @@ export function createLighting({ renderer, scene }) {
   }
 
   const dyn = [];
+  const capsuleShadows = createCapsuleShadows();
   const api = {
     uniforms, moon, hemi, dusk, GRID, stats: null,
     /** baked light (light/baked.js): promises that say whether it came */
     baked,
+    /** 0-texture-unit analytic character capsule shadows (light/capsuleShadows.js) */
+    capsuleShadows,
     /** Add a fixed light. pos in three space; intensity ~1 is a street lantern. Returns a handle. */
     add({ pos, color = '#ffc477', intensity = 1, radius = 14 }) {
       const l = {
@@ -638,6 +654,7 @@ export function createLighting({ renderer, scene }) {
         uniforms.uNkDynPos.value[d.index].set(d.position.x, d.position.y, d.position.z, d.radius);
         uniforms.uNkDynCol.value[d.index].set(d.color.r, d.color.g, d.color.b).multiplyScalar(d.intensity * UNIT);
       }
+      capsuleShadows.update(typeof window !== 'undefined' ? window.__nk : null);
       void camera; void shadowsOn;
     },
   };

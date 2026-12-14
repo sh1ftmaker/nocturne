@@ -37,24 +37,100 @@ export function createUI({ root, canvas, bus, audio }) {
   const hint = el('div', 'nk-hint');
   const topLeft = el('div', 'nk-topleft');
   const time = el('div', 'nk-time');
-  const lightBadge = el('button', 'nk-light-badge');
-  lightBadge.type = 'button';
-  lightBadge.hidden = true;
-  lightBadge.title = 'Switch lighting mode (G)';
-  const lightLabel = el('span', 'nk-light-label');
-  const lightKey = el('kbd', 'nk-light-key', 'G');
-  lightBadge.append(lightLabel, lightKey);
-  let lightClickHandler = null;
-  lightBadge.addEventListener('mousedown', (e) => { e.stopPropagation(); });
-  lightBadge.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
-  lightBadge.addEventListener('click', (e) => {
+  topLeft.append(time);
+
+  // Top-right expandable Graphics mixer menu (collapsed by default)
+  const gfxWrap = el('div', 'nk-gfx');
+  const stopProp = (e) => { e.stopPropagation(); };
+  gfxWrap.addEventListener('pointerdown', stopProp);
+  gfxWrap.addEventListener('mousedown', stopProp);
+  gfxWrap.addEventListener('click', stopProp);
+
+  const gfxToggle = el('button', 'nk-gfx-toggle nk-glass');
+  gfxToggle.type = 'button';
+  gfxToggle.setAttribute('aria-expanded', 'false');
+  gfxToggle.title = 'Graphics settings (G)';
+  const gfxTitle = el('span', 'nk-gfx-title', 'Graphics');
+  const gfxCaret = el('span', 'nk-gfx-caret', '▾');
+  gfxToggle.append(gfxTitle, gfxCaret);
+
+  const gfxPanel = el('div', 'nk-gfx-panel nk-glass');
+  gfxPanel.hidden = true;
+
+  const GFX_CONTROLS = [
+    { key: 'bakedShadows', label: 'Baked Shadows',           options: [[false, 'Off'], [true, 'On']] },
+    { key: 'bakedGi',      label: 'Baked Path-Traced GI',    options: [['off', 'Off'], ['moody', 'Moody'], ['full', 'Full']] },
+    { key: 'gtao',         label: 'GTAO (Ambient Occlusion)', options: [[false, 'Off'], [true, 'On']] },
+    { key: 'charShadows',  label: 'Character Shadows',       options: [[false, 'Off'], [true, 'On']] },
+    { key: 'charSsgi',     label: 'Character SSGI',          options: [[false, 'Off'], [true, 'On']] },
+    { key: 'halos',        label: 'Lantern Halos',           options: [[false, 'Off'], [true, 'On']] },
+  ];
+
+  let gfxApi = null;
+  let gfxUnsub = null;
+  let gfxOpen = false;
+  const gfxButtons = new Map();
+
+  for (const ctrl of GFX_CONTROLS) {
+    const row = el('div', 'nk-gfx-row');
+    row.append(el('span', 'nk-gfx-label', ctrl.label));
+    const seg = el('div', 'nk-gfx-seg');
+    const btns = [];
+    for (const [val, text] of ctrl.options) {
+      const btn = el('button', 'nk-gfx-opt', text);
+      btn.type = 'button';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        btn.blur();
+        audio.sfx('click', { volume: 0.45 });
+        gfxApi?.set(ctrl.key, val);
+      });
+      seg.append(btn);
+      btns.push({ btn, val });
+    }
+    gfxButtons.set(ctrl.key, btns);
+    row.append(seg);
+    gfxPanel.append(row);
+  }
+
+  function paintGraphics() {
+    if (!gfxApi) return;
+    const st = gfxApi.state;
+    for (const [key, btns] of gfxButtons) {
+      const cur = st[key];
+      for (const { btn, val } of btns) {
+        const active = cur === val;
+        btn.classList.toggle('on', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+  }
+
+  function toggleGraphics(force) {
+    const next = typeof force === 'boolean' ? force : !gfxOpen;
+    if (next === gfxOpen) return gfxOpen;
+    gfxOpen = next;
+    gfxPanel.hidden = !gfxOpen;
+    gfxWrap.classList.toggle('open', gfxOpen);
+    gfxToggle.setAttribute('aria-expanded', gfxOpen ? 'true' : 'false');
+    if (gfxOpen) {
+      freeMouse();
+      paintGraphics();
+    }
+    return gfxOpen;
+  }
+
+  gfxToggle.addEventListener('click', (e) => {
     e.stopPropagation();
     e.preventDefault();
-    lightBadge.blur();
+    gfxToggle.blur();
     audio.sfx('click', { volume: 0.45 });
-    lightClickHandler?.();
+    toggleGraphics();
   });
-  topLeft.append(time, lightBadge);
+
+  gfxWrap.append(gfxToggle, gfxPanel);
+
   function fillHint() {
     hint.textContent = '';
     for (const [key, what] of keyList()) {
@@ -64,7 +140,7 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }
   fillHint();
-  hud.append(topLeft, wallet, toasts, cue, hint);
+  hud.append(topLeft, gfxWrap, wallet, toasts, cue, hint);
   root.append(hud);
 
   let walletTimer = 0, walletHolds = 0, shownBalance = null;
@@ -105,13 +181,17 @@ export function createUI({ root, canvas, bus, audio }) {
   /** The park's time in the corner. */
   function setTime(text) { time.textContent = text; }
 
-  /** The active lighting mode badge right next to the clock. */
-  function setLightMode(label) {
-    if (!label) { lightBadge.hidden = true; return; }
-    lightLabel.textContent = label;
-    lightBadge.hidden = false;
+  /** Binds the top-right Graphics mixer menu to ctx.graphics. */
+  function bindGraphics(graphics) {
+    gfxUnsub?.();
+    gfxApi = graphics || null;
+    if (gfxApi?.onChange) {
+      gfxUnsub = gfxApi.onChange(() => paintGraphics());
+    } else {
+      gfxUnsub = null;
+    }
+    paintGraphics();
   }
-  function onLightModeClick(fn) { lightClickHandler = fn; }
 
   /** The control list, once per browser session, for a few seconds at the start of play. */
   function showHint(seconds = 9) {
@@ -258,8 +338,9 @@ export function createUI({ root, canvas, bus, audio }) {
     holdWallet,
     showHint,
     setTime,
-    setLightMode,
-    onLightModeClick,
+    bindGraphics,
+    toggleGraphics,
+    isGraphicsOpen: () => gfxOpen,
     hud,
     onModalChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

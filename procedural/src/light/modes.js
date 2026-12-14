@@ -1,77 +1,128 @@
-// Physical lighting modes (4096-ray Embree 5-bounce path-traced GI + 4-tap baked lamp shadows).
+// Phase 1 WebGL2 Graphics Mixer: independent mix-and-match toggles for
+// baked shadows, baked path-traced GI, GTAO, character capsule shadows, character SSGI, and lantern halos.
 // Strictly zero extra scene material samplers (Apple Silicon MAX_TEXTURE_IMAGE_UNITS = 16 safe).
 
-export const LIGHT_MODES = [
-  { id: 'shadows',  label: 'Baked Shadows',         short: 'Shadows' },
-  { id: 'pt_moody', label: 'Path-Traced (Moody)',   short: 'PT Moody' },
-  { id: 'pt_full',  label: 'Path-Traced (Full GI)', short: 'PT Full' },
-  { id: 'off',      label: 'Dynamic Only',          short: 'Off' },
-];
-
-const PRESETS = {
-  shadows: {
-    baked: { lamps: true, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: 2 },
-  },
-  pt_moody: {
-    baked: { lamps: true, volume: true, bounce: 0.20, spec: 3.2, sky: 1.25, taps: 2 },
-  },
-  pt_full: {
-    baked: { lamps: true, volume: true, bounce: 0.95, spec: 2.2, sky: 1.0, taps: 2 },
-  },
-  off: {
-    baked: { lamps: false, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: null },
-  },
+const GI_PRESETS = {
+  off:   { volume: false, bounce: 0.60, spec: 2.2, sky: 1.00 },
+  moody: { volume: true,  bounce: 0.20, spec: 3.2, sky: 1.25 },
+  full:  { volume: true,  bounce: 0.95, spec: 2.2, sky: 1.00 },
 };
 
-const BY_ID = Object.fromEntries(LIGHT_MODES.map((m) => [m.id, m]));
-const ALIASES = { full: 'pt_full' };
+const BOOL_KEYS = new Set(['bakedShadows', 'gtao', 'charShadows', 'charSsgi', 'halos']);
 
-export function createLightModes(ctx) {
-  if (ctx?.lightModes) {
-    ctx.lightModes.sync?.();
-    return ctx.lightModes;
+export function createGraphicsMixer(ctx) {
+  if (ctx?.graphics) {
+    ctx.graphics.sync?.();
+    return ctx.graphics;
   }
 
-  const listeners = new Set();
-  const qp = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('lightmode') : null;
-  const fallback = ctx?.lights?.baked?.want === false ? 'off' : 'shadows';
-  let activeId = (qp && BY_ID[qp]) ? qp : fallback;
+  const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const bakeOff = params?.get('bake') === '0' || ctx?.lights?.baked?.want === false;
+  const halosOff = params?.get('halos') === '0';
 
-  function apply(id) {
-    const preset = PRESETS[id];
-    if (!preset) return;
+  const state = {
+    bakedShadows: !bakeOff,
+    bakedGi: 'off',
+    gtao: true,
+    charShadows: true,
+    charSsgi: true,
+    halos: !halosOff,
+  };
+
+  // Optional legacy ?lightmode= support for deep links
+  const qp = params?.get('lightmode');
+  if (qp === 'off') { state.bakedShadows = false; state.bakedGi = 'off'; }
+  else if (qp === 'shadows') { state.bakedShadows = true; state.bakedGi = 'off'; }
+  else if (qp === 'pt_moody') { state.bakedShadows = true; state.bakedGi = 'moody'; }
+  else if (qp === 'pt_full' || qp === 'full') { state.bakedShadows = true; state.bakedGi = 'full'; }
+
+  const listeners = new Set();
+
+  function apply() {
+    const gi = GI_PRESETS[state.bakedGi] || GI_PRESETS.off;
+    const lamps = !!state.bakedShadows;
+    const mode = state.bakedGi === 'moody'
+      ? 'pt_moody'
+      : state.bakedGi === 'full'
+        ? 'pt_full'
+        : lamps
+          ? 'shadows'
+          : 'off';
+
     const baked = ctx?.lights?.baked;
     if (baked?.configure) {
-      baked.configure({ mode: id, ...preset.baked });
+      baked.configure({
+        mode,
+        lamps,
+        volume: gi.volume,
+        bounce: gi.bounce,
+        spec: gi.spec,
+        sky: gi.sky,
+        taps: lamps ? 2 : null,
+      });
     } else if (baked?.setMode) {
-      baked.setMode(preset.baked.volume ? 'full' : preset.baked.lamps ? 'shadows' : 'off');
+      baked.setMode(gi.volume ? 'full' : lamps ? 'shadows' : 'off');
     }
-    ctx?.post?.setLook?.(preset.post);
+
+    ctx?.post?.setGraphics?.({
+      gtao: !!state.gtao,
+      charSsgi: !!state.charSsgi,
+    });
+
+    ctx?.capsuleShadows?.setEnabled?.(!!state.charShadows);
+
+    if (ctx?.halos?.setEnabled) {
+      ctx.halos.setEnabled(!!state.halos);
+    } else if (ctx?.halos?.mesh) {
+      ctx.halos.mesh.visible = !!state.halos;
+    } else if (ctx?.scene?.getObjectByName) {
+      const haloMesh = ctx.scene.getObjectByName('lantern_halos');
+      if (haloMesh) haloMesh.visible = !!state.halos;
+    }
+  }
+
+  function notify(key, value) {
+    for (const fn of listeners) {
+      try { fn(state, key, value); } catch (e) { console.warn('[light/modes] onChange failed', e); }
+    }
+  }
+
+  function setOne(key, value) {
+    if (BOOL_KEYS.has(key)) {
+      const next = !!value;
+      if (state[key] === next) return false;
+      state[key] = next;
+      return true;
+    }
+    if (key === 'bakedGi') {
+      const next = GI_PRESETS[value] ? value : null;
+      if (!next || state.bakedGi === next) return false;
+      state.bakedGi = next;
+      return true;
+    }
+    return false;
   }
 
   const api = {
-    list: LIGHT_MODES,
-    get mode() { return activeId; },
-    current() { return BY_ID[activeId]; },
-    sync() { apply(activeId); return BY_ID[activeId]; },
-    set(id) {
-      const resolved = ALIASES[id] || id;
-      if (!BY_ID[resolved]) return BY_ID[activeId];
-      const changed = resolved !== activeId;
-      activeId = resolved;
-      apply(activeId);
-      const obj = BY_ID[activeId];
-      if (changed) {
-        for (const fn of listeners) {
-          try { fn(obj); } catch (e) { console.warn('[light/modes] onChange failed', e); }
+    state,
+    set(key, value) {
+      if (key && typeof key === 'object') {
+        let anyChanged = false;
+        for (const [k, v] of Object.entries(key)) {
+          if (setOne(k, v)) anyChanged = true;
         }
+        apply();
+        if (anyChanged) notify(null, state);
+        return state;
       }
-      return obj;
+      const changed = setOne(key, value);
+      apply();
+      if (changed) notify(key, state[key]);
+      return state;
     },
-    next() {
-      const idx = LIGHT_MODES.findIndex((m) => m.id === activeId);
-      const nextMode = LIGHT_MODES[(idx + 1) % LIGHT_MODES.length];
-      return api.set(nextMode.id);
+    sync() {
+      apply();
+      return state;
     },
     onChange(fn) {
       if (typeof fn !== 'function') return () => {};
@@ -80,7 +131,9 @@ export function createLightModes(ctx) {
     },
   };
 
-  if (ctx) ctx.lightModes = api;
-  apply(activeId);
+  if (ctx) ctx.graphics = api;
+  apply();
   return api;
 }
+
+export const createLightModes = createGraphicsMixer;

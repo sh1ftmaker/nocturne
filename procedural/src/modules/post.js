@@ -62,6 +62,7 @@ ${VOLUME_PARS}
 uniform vec2 uAir;
 ${CAST_PARS}
 uniform sampler2D tAo; uniform float uAo; uniform sampler2D tHaze; uniform float uHaze;
+uniform sampler2D tSsgi; uniform float uCharSsgi;
 uniform float uTime;
 varying vec2 vUv;
 ${WAVES}
@@ -183,8 +184,20 @@ void main() {
     vec3 P = worldAt(vUv, d);
     // the shadows of whoever stands about (people/cast.js); a little of the night's violet stays in them
     col *= 1.0 - nkCast(P) * vec3(1.0, 0.98, 0.9);
-    // corners and contacts: less where a lamp shines straight in
-    if (uAo > 0.0) { float ao = texture2D(tAo, vUv).r; col *= mix(vec3(1.0), mix(vec3(ao), vec3(1.0), 0.45 * smoothstep(0.3, 1.6, max(col.r, max(col.g, col.b)))), uAo); }
+    // corners and contacts (GTAO): weighted down on emissive pixels (lum > 1.2) so neon, bulbs & glowing windows are never darkened
+    if (uAo > 0.0) {
+      float ao = texture2D(tAo, vUv).r;
+      float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float aoFactor = mix(ao, 1.0, smoothstep(0.45, 1.2, lum));
+      col *= mix(1.0, aoFactor, uAo);
+    }
+    // character-only screen-space GI: colored bounce light from nearby neon, lamps & wet reflections onto mascots & guests only
+    if (uCharSsgi > 0.5) {
+      vec4 gi = texture2D(tSsgi, vUv);
+      float mask = smoothstep(0.45, 0.85, gi.a);
+      vec3 tint = mix(vec3(0.55), clamp(col / (max(col.r, max(col.g, col.b)) + 0.25), 0.2, 1.0), 0.5);
+      col += gi.rgb * tint * mask * 0.55;
+    }
     // the wet mask also holds the height of the glossy surface it saw (b, a): paving and water mirror at
     // any level, and nothing above or below them does
     vec2 wq = parkUv(P.xz);
@@ -208,30 +221,197 @@ void main() {
   vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, texture2D(tDepth, vUv).r * 2.0 - 1.0, 1.0);
   gl_FragColor = vec4(lampAir((uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz), 1.0);
 }`;
-// contact shade at half size (a third on Medium), from the depth alone: eight looks round each point, then a 4x4 blur that stops at edges
-const AO = /* glsl */`
-uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale;
+// Ground-Truth Ambient Occlusion (Jimenez 2016) at half resolution (1 sampler: tDepth).
+// Evaluates 4 horizon slice directions (8 hemispheres) with 4x4 Bayer rotation and 4 steps per side over a 1.6m radius.
+const GTAO = /* glsl */`
+uniform highp sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale; uniform float uAspect;
 varying vec2 vUv;
-vec3 at(vec2 uv) { vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, texture2D(tDepth, uv).r * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+vec3 viewPos(vec2 uv) {
+  float d = texture2D(tDepth, uv).r;
+  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  return v.xyz / v.w;
+}
+float bayer4x4(ivec2 p) {
+  int x = p.x & 3, y = p.y & 3;
+  int v = ((x & 1) << 3) | (((x ^ y) & 1) << 2) | (((x >> 1) & 1) << 1) | (((x ^ y) >> 1) & 1);
+  return float(v) / 16.0;
+}
 void main() {
-  vec3 P = at(vUv); if (-P.z > 60.0) { gl_FragColor = vec4(1.0, -P.z / 256.0, 0.0, 1.0); return; }
-  vec3 r = at(vUv + vec2(uTexel.x, 0.0)) - P, l = P - at(vUv - vec2(uTexel.x, 0.0)), u = at(vUv + vec2(0.0, uTexel.y)) - P, d = P - at(vUv - vec2(0.0, uTexel.y));
-  vec3 N = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
-  ivec2 ip = ivec2(gl_FragCoord.xy) & 3; float turn = float((ip.x * 5 + ip.y * 7 + ((ip.x ^ ip.y) << 2)) & 15) / 16.0 * 6.2832;
-  float R = 0.75, px = min(uScale * R / -P.z, 0.14), sum = 0.0;
-  for (int i = 0; i < 8; i++) {
-    float a = turn + float(i) * 2.39996, k = (float(i) + 0.6) / 8.0; vec2 o = vec2(cos(a), sin(a)) * px * k; o.x *= uTexel.x / uTexel.y;
-    vec3 v = at(vUv + o) - P; float vv = dot(v, v), vn = dot(v, N) - 0.012 * -P.z * 0.3 - 0.015;
-    float f = max(1.0 - vv / (R * R), 0.0); sum += f * f * max(vn / (sqrt(vv) + 0.01), 0.0);
+  float d0 = texture2D(tDepth, vUv).r;
+  if (d0 >= 0.99999) { gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
+  vec3 P = viewPos(vUv);
+  float viewZ = -P.z;
+  if (viewZ > 65.0) { gl_FragColor = vec4(1.0, clamp(viewZ / 256.0, 0.0, 1.0), 0.0, 1.0); return; }
+  // 4-neighbor min-depth-delta normal reconstruction (silhouette edge-preserving)
+  vec3 pr = viewPos(vUv + vec2(uTexel.x, 0.0)) - P;
+  vec3 pl = P - viewPos(vUv - vec2(uTexel.x, 0.0));
+  vec3 pu = viewPos(vUv + vec2(0.0, uTexel.y)) - P;
+  vec3 pd = P - viewPos(vUv - vec2(0.0, uTexel.y));
+  vec3 N = normalize(cross(abs(pr.z) < abs(pl.z) ? pr : pl, abs(pu.z) < abs(pd.z) ? pu : pd));
+  vec3 V = normalize(-P);
+  if (dot(N, V) < 0.0) N = -N;
+
+  float bayer = bayer4x4(ivec2(gl_FragCoord.xy));
+  float rotAngle = bayer * 3.14159265;
+  float stepJitter = fract(bayer * 4.0 + 0.125);
+
+  const float R = 1.6;
+  const float invR2 = 1.0 / (R * R);
+  float uvR = clamp(uScale * R / max(viewZ, 0.25), uTexel.y * 3.0, 0.16);
+  float vis = 0.0;
+  float sliceWeight = 0.0;
+
+  for (int s = 0; s < 4; s++) {
+    float phi = rotAngle + float(s) * 0.78539816;
+    vec2 omega = vec2(cos(phi), sin(phi));
+    vec2 dirUv = vec2(omega.x * uAspect, omega.y);
+
+    vec3 sliceDir = vec3(omega.x, omega.y, 0.0);
+    vec3 orthoDir = sliceDir - dot(sliceDir, V) * V;
+    vec3 axis = cross(sliceDir, V);
+    float axisLen = length(axis);
+    if (axisLen < 1e-4) continue;
+    axis /= axisLen;
+    vec3 projN = N - axis * dot(N, axis);
+    float projNLen = length(projN);
+    if (projNLen < 1e-4) continue;
+
+    float cosN = clamp(dot(projN / projNLen, V), -1.0, 1.0);
+    float sgnN = dot(orthoDir, projN) >= 0.0 ? 1.0 : -1.0;
+    float n = sgnN * acos(cosN);
+    float sinN = sin(n);
+
+    float c1 = -1.0, c2 = -1.0;
+    for (int k = 1; k <= 4; k++) {
+      float t = (float(k) - 0.5 + stepJitter * 0.5) * 0.25;
+      float dist = t * t * uvR;
+      vec2 off = dirUv * dist;
+
+      vec2 uv1 = vUv + off;
+      if (uv1.x > 0.001 && uv1.x < 0.999 && uv1.y > 0.001 && uv1.y < 0.999) {
+        vec3 h = viewPos(uv1) - P;
+        float h2 = dot(h, h);
+        float falloff = clamp(1.0 - h2 * invR2, 0.0, 1.0);
+        float cosH = mix(-1.0, dot(h, V) * inversesqrt(h2 + 1e-6), falloff);
+        c1 = max(c1, cosH);
+      }
+
+      vec2 uv2 = vUv - off;
+      if (uv2.x > 0.001 && uv2.x < 0.999 && uv2.y > 0.001 && uv2.y < 0.999) {
+        vec3 h = viewPos(uv2) - P;
+        float h2 = dot(h, h);
+        float falloff = clamp(1.0 - h2 * invR2, 0.0, 1.0);
+        float cosH = mix(-1.0, dot(h, V) * inversesqrt(h2 + 1e-6), falloff);
+        c2 = max(c2, cosH);
+      }
+    }
+
+    float h1 = n + max(-acos(clamp(c2, -1.0, 1.0)) - n, -1.5707963);
+    float h2 = n + min( acos(clamp(c1, -1.0, 1.0)) - n,  1.5707963);
+    float vis1 = 0.25 * (-cos(2.0 * h1 - n) + cosN + 2.0 * h1 * sinN);
+    float vis2 = 0.25 * (-cos(2.0 * h2 - n) + cosN + 2.0 * h2 * sinN);
+    vis += projNLen * (vis1 + vis2);
+    sliceWeight += 1.0;
   }
-  gl_FragColor = vec4(mix(clamp(1.0 - sum * 0.36, 0.0, 1.0), 1.0, smoothstep(35.0, 60.0, -P.z)), -P.z / 256.0, 0.0, 1.0);
+
+  float ao = sliceWeight > 0.0 ? clamp(vis / sliceWeight, 0.25, 1.0) : 1.0;
+  ao = mix(ao, 1.0, smoothstep(45.0, 65.0, viewZ));
+  gl_FragColor = vec4(ao, clamp(viewZ / 256.0, 0.0, 1.0), 0.0, 1.0);
 }`;
+// 5x5 depth-aware bilateral Gaussian blur at half resolution (2 samplers: tMap, tDepth)
 const AOBLUR = /* glsl */`
-uniform sampler2D tMap; uniform vec2 uTexel; varying vec2 vUv;
+uniform sampler2D tMap; uniform highp sampler2D tDepth; uniform vec2 uTexel; uniform vec2 uNearFar;
+varying vec2 vUv;
+float linearZ(float d) {
+  float z = d * 2.0 - 1.0;
+  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
+}
 void main() {
-  vec2 c = texture2D(tMap, vUv).rg; float s = 0.0, w = 0.0;
-  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 q = texture2D(tMap, vUv + (vec2(x, y) + 0.5) * uTexel).rg; float k = max(1e-3, 1.0 - abs(q.g - c.g) / (0.02 * c.g + 2e-4)); s += q.r * k; w += k; }
-  gl_FragColor = vec4(s / w, c.g, 0.0, 1.0);
+  float cd = texture2D(tDepth, vUv).r;
+  if (cd >= 0.99999) { gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
+  float cZ = linearZ(cd);
+  float invRange = 1.0 / max(cZ * 0.025, 0.08);
+  float sum = 0.0, wSum = 0.0;
+  for (int y = -2; y <= 2; y++) {
+    for (int x = -2; x <= 2; x++) {
+      vec2 qUv = vUv + vec2(float(x), float(y)) * uTexel;
+      float qZ = linearZ(texture2D(tDepth, qUv).r);
+      float dz = (qZ - cZ) * invRange;
+      float w = exp(-float(x * x + y * y) * 0.22 - dz * dz * 2.5);
+      sum += texture2D(tMap, qUv).r * w;
+      wSum += w;
+    }
+  }
+  gl_FragColor = vec4(sum / max(wSum, 1e-4), clamp(cZ / 256.0, 0.0, 1.0), 0.0, 1.0);
+}`;
+// Character-Only Screen-Space GI at half resolution (3 samplers: tColor, tDepth, tCharMask).
+// Early-outs immediately on non-character or occluded pixels, then gathers 12 golden-angle spiral taps
+// over a 5.5m radius so nearby neon signs, lamps, windows & wet road reflections bounce onto mascots & guests.
+const CHARSSGI = /* glsl */`
+uniform sampler2D tColor; uniform highp sampler2D tDepth; uniform highp sampler2D tCharMask;
+uniform mat4 uProjInv; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uScale; uniform float uAspect;
+varying vec2 vUv;
+float linearZ(float d) {
+  float z = d * 2.0 - 1.0;
+  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
+}
+vec3 viewPosAt(vec2 uv, float d) {
+  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  return v.xyz / v.w;
+}
+void main() {
+  float cd = texture2D(tCharMask, vUv).r;
+  if (cd >= 0.9999) { gl_FragColor = vec4(0.0); return; }
+  float sd = texture2D(tDepth, vUv).r;
+  if (sd >= 0.9999) { gl_FragColor = vec4(0.0); return; }
+  float charZ = linearZ(cd);
+  float sceneZ = linearZ(sd);
+  float isChar = step(abs(charZ - sceneZ), max(0.12, sceneZ * 0.025));
+  if (isChar < 0.5) { gl_FragColor = vec4(0.0); return; }
+
+  vec3 P = viewPosAt(vUv, sd);
+  vec3 pr = viewPosAt(vUv + vec2(uTexel.x, 0.0), texture2D(tDepth, vUv + vec2(uTexel.x, 0.0)).r) - P;
+  vec3 pl = P - viewPosAt(vUv - vec2(uTexel.x, 0.0), texture2D(tDepth, vUv - vec2(uTexel.x, 0.0)).r);
+  vec3 pu = viewPosAt(vUv + vec2(0.0, uTexel.y), texture2D(tDepth, vUv + vec2(0.0, uTexel.y)).r) - P;
+  vec3 pd = P - viewPosAt(vUv - vec2(0.0, uTexel.y), texture2D(tDepth, vUv - vec2(0.0, uTexel.y)).r);
+  vec3 N = normalize(cross(abs(pr.z) < abs(pl.z) ? pr : pl, abs(pu.z) < abs(pd.z) ? pu : pd));
+  vec3 V = normalize(-P);
+  if (dot(N, V) < 0.0) N = -N;
+
+  ivec2 ip = ivec2(gl_FragCoord.xy) & 3;
+  float rot = float(((ip.x & 1) << 3) | (((ip.x ^ ip.y) & 1) << 2) | (((ip.x >> 1) & 1) << 1) | (((ip.x ^ ip.y) >> 1) & 1)) * 0.39269908;
+
+  const float R = 5.5;
+  float uvR = clamp(uScale * R / max(sceneZ, 0.4), 0.03, 0.35);
+  vec3 bounce = vec3(0.0);
+  float wSum = 0.0;
+
+  for (int i = 0; i < 12; i++) {
+    float t = (float(i) + 0.5) / 12.0;
+    float r = pow(t, 0.75) * uvR;
+    float ang = rot + float(i) * 2.39996323;
+    vec2 qUv = vUv + vec2(cos(ang) * uAspect, sin(ang)) * r;
+    if (qUv.x < 0.002 || qUv.x > 0.998 || qUv.y < 0.002 || qUv.y > 0.998) continue;
+    float qD = texture2D(tDepth, qUv).r;
+    if (qD >= 0.9999) continue;
+    vec3 Q = viewPosAt(qUv, qD);
+    vec3 L = Q - P;
+    float d2 = dot(L, L);
+    float dist = sqrt(d2 + 1e-4);
+    if (dist > R * 1.4 || dist < 0.08) continue;
+    float ndotl = clamp(dot(N, L / dist) * 0.75 + 0.25, 0.0, 1.0);
+    float atten = 1.0 / (1.0 + d2 * 0.28);
+    vec3 rad = min(texture2D(tColor, qUv).rgb, vec3(12.0));
+    if (!(rad.r + rad.g + rad.b < 1e5)) continue;
+    float lum = dot(rad, vec3(0.2126, 0.7152, 0.0722));
+    float lumW = 0.35 + 0.65 * smoothstep(0.05, 0.85, lum);
+    bounce += rad * (ndotl * atten * lumW);
+    wSum += atten;
+  }
+
+  vec3 gi = bounce / max(wSum, 1.0);
+  gi *= 1.0 - smoothstep(40.0, 65.0, sceneZ);
+  gl_FragColor = vec4(min(gi, vec3(3.0)), 1.0);
 }`;
 
 const DOWN = /* glsl */`
@@ -348,12 +528,27 @@ const resolve = pass(RESOLVE, {
   uNkVol: bakedUniforms.uNkVol, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
   ...castUniforms,
   uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 }, tHaze: { value: black }, uHaze: { value: 0 },
+  tSsgi: { value: black }, uCharSsgi: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
 });
-const aoPass = pass(AO, { tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 } });
-const aoBlur = pass(AOBLUR, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() } });
-let aoRT = null, aoRT2 = null, hazeRT = null;
+const gtaoPass = pass(GTAO, {
+  tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() },
+  uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 }, uAspect: { value: 1 },
+});
+const aoBlur = pass(AOBLUR, {
+  tMap: { value: null }, tDepth: { value: null }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) },
+});
+const ssgiPass = pass(CHARSSGI, {
+  tColor: { value: null }, tDepth: { value: null }, tCharMask: { value: null },
+  uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() },
+  uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 }, uAspect: { value: 1 },
+});
+const graphics = { gtao: true, charSsgi: true };
+const CHAR_LAYER = 8; // dedicated layer for character mask (layer 5 = WETGROUND, layer 7 = kit.js)
+const _clearCol = new THREE.Color();
+let aoRT = null, aoRT2 = null, hazeRT = null, charMaskRT = null, ssgiRT = null;
+let charSyncFrame = 0, lastMascotCount = -1, lastSceneChildren = -1;
 const ru = resolve.material.uniforms, hazePass = pass(HAZE, Object.fromEntries(['tDepth', 'uProjInv', 'uCamWorld', 'uCamPos', 'uNkVol', 'uNkVol0', 'uNkVol1', 'uAir'].map((k) => [k, ru[k]])));
 const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
@@ -368,6 +563,90 @@ function target(w, h, extra = {}) {
   });
 }
 
+function disposeRT(rt) {
+  if (!rt) return null;
+  rt.depthTexture?.dispose();
+  rt.dispose();
+  return null;
+}
+
+function syncGraphicsTargets() {
+  const q = QUALITY[level];
+  const w2 = Math.max(2, width >> 1), h2 = Math.max(2, height >> 1);
+  if (graphics.gtao) {
+    if (!aoRT || aoRT.width !== w2 || aoRT.height !== h2) {
+      aoRT = disposeRT(aoRT);
+      aoRT2 = disposeRT(aoRT2);
+      aoRT = target(w2, h2);
+      aoRT2 = target(w2, h2);
+    }
+    ru.uAo.value = q.ao > 0 ? q.ao : 0.85;
+  } else {
+    aoRT = disposeRT(aoRT);
+    aoRT2 = disposeRT(aoRT2);
+    ru.uAo.value = 0;
+    ru.tAo.value = white;
+  }
+
+  if (graphics.charSsgi) {
+    if (!charMaskRT || charMaskRT.width !== w2 || charMaskRT.height !== h2) {
+      charMaskRT = disposeRT(charMaskRT);
+      ssgiRT = disposeRT(ssgiRT);
+      const charDepth = new THREE.DepthTexture(w2, h2);
+      charDepth.minFilter = charDepth.magFilter = THREE.NearestFilter;
+      charMaskRT = new THREE.WebGLRenderTarget(w2, h2, {
+        type: THREE.UnsignedByteType, format: THREE.RGBAFormat,
+        minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+        depthBuffer: true, depthTexture: charDepth,
+      });
+      ssgiRT = target(w2, h2);
+    }
+    ru.uCharSsgi.value = 1;
+  } else {
+    charMaskRT = disposeRT(charMaskRT);
+    ssgiRT = disposeRT(ssgiRT);
+    ru.uCharSsgi.value = 0;
+    ru.tSsgi.value = black;
+  }
+}
+
+function setGraphics({ gtao, charSsgi } = {}) {
+  let changed = false;
+  if (typeof gtao === 'boolean' && graphics.gtao !== gtao) { graphics.gtao = gtao; changed = true; }
+  if (typeof charSsgi === 'boolean' && graphics.charSsgi !== charSsgi) { graphics.charSsgi = charSsgi; changed = true; }
+  if (changed && ctxRef) syncGraphicsTargets();
+  return { ...graphics };
+}
+
+function tagCharTree(root) {
+  if (!root) return;
+  root.traverse((o) => {
+    if (o.isMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (!mats.some((m) => m && m.depthWrite !== false)) return;
+    }
+    o.layers.enable(CHAR_LAYER);
+  });
+}
+
+function syncCharLayers(scene) {
+  const mascotList = ctxRef?.mascots?.list?.() || [];
+  const need = (++charSyncFrame % 45 === 1) || mascotList.length !== lastMascotCount || scene.children.length !== lastSceneChildren;
+  if (!need) return;
+  lastMascotCount = mascotList.length;
+  lastSceneChildren = scene.children.length;
+  // Keep scene lights on CHAR_LAYER so character materials reuse their compiled programs (0 shader recompiles)
+  for (const o of scene.children) {
+    if (o.isLight) o.layers.enable(CHAR_LAYER);
+    else if (o.isInstancedMesh && /^guests_\d+$/.test(o.name)) o.layers.enable(CHAR_LAYER);
+  }
+  const avatar = ctxRef?.player?.avatar || scene.getObjectByName('player_avatar');
+  if (avatar) tagCharTree(avatar);
+  for (const m of mascotList) if (m?.root) tagCharTree(m.root);
+  const guestList = ctxRef?.guests?.list;
+  if (guestList) for (const g of guestList) if (g?.phys?.fig?.root) tagCharTree(g.phys.fig.root);
+}
+
 function build() {
   const { renderer } = ctxRef;
   const q = QUALITY[level];
@@ -376,15 +655,15 @@ function build() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
   height = Math.max(2, Math.round(size.y * scale));
-  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, hazeRT, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
+  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, hazeRT, charMaskRT, ssgiRT, ...downs, ...ups]) disposeRT(t);
+  aoRT = aoRT2 = hazeRT = charMaskRT = ssgiRT = null;
   const depth = new THREE.DepthTexture(width, height);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   sceneRT = target(width, height, { samples: q.samples, depthBuffer: true, depthTexture: depth });
   resolveRT = target(width, height);
-  const aw = Math.round(width / (q.aoSize || 2)), ah = Math.round(height / (q.aoSize || 2));
-  aoRT = q.ao ? target(aw, ah) : null; aoRT2 = q.ao ? target(aw, ah) : null;
   hazeRT = q.haze ? target(width >> 2, height >> 2) : null; ru.uHaze.value = q.haze ? 1 : 0; if (!q.haze) ru.tHaze.value = black;
-  resolve.material.uniforms.uAo.value = q.ao; resolve.material.uniforms.uAir.value.x = q.air;
+  resolve.material.uniforms.uAir.value.x = q.air;
+  syncGraphicsTargets();
   if (bakedUniforms.uNkBake.value.x) bakedUniforms.uNkBake.value.x = q.taps; else bakedUniforms.uNkBake.want = q.taps;
   downs = [];
   ups = [];
@@ -532,12 +811,69 @@ function draw(renderer, scene, camera, lights, surfaces) {
   u.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
   u.uNearFar.value.set(camera.near, camera.far);
   u.uTime.value = surfaces?.uniforms.uTime.value || 0;
-  if (aoRT) {
-    const a = aoPass.material.uniforms; a.tDepth.value = sceneRT.depthTexture; a.uProjInv.value.copy(camera.projectionMatrixInverse); a.uTexel.value.set(1 / width, 1 / height); a.uScale.value = camera.projectionMatrix.elements[5] * 0.5;
-    renderer.setRenderTarget(aoRT); renderer.render(aoPass, quadCam);
-    aoBlur.material.uniforms.tMap.value = aoRT.texture; aoBlur.material.uniforms.uTexel.value.set(1 / aoRT.width, 1 / aoRT.height);
-    renderer.setRenderTarget(aoRT2); renderer.render(aoBlur, quadCam); u.tAo.value = aoRT2.texture;
-  } else u.tAo.value = white;
+  if (graphics.gtao && aoRT && aoRT2) {
+    const a = gtaoPass.material.uniforms;
+    a.tDepth.value = sceneRT.depthTexture;
+    a.uProjInv.value.copy(camera.projectionMatrixInverse);
+    a.uTexel.value.set(1 / width, 1 / height);
+    a.uNearFar.value.set(camera.near, camera.far);
+    a.uScale.value = camera.projectionMatrix.elements[5] * 0.5;
+    a.uAspect.value = height / width;
+    renderer.setRenderTarget(aoRT);
+    renderer.render(gtaoPass, quadCam);
+
+    const b = aoBlur.material.uniforms;
+    b.tMap.value = aoRT.texture;
+    b.tDepth.value = sceneRT.depthTexture;
+    b.uTexel.value.set(1 / aoRT.width, 1 / aoRT.height);
+    b.uNearFar.value.set(camera.near, camera.far);
+    renderer.setRenderTarget(aoRT2);
+    renderer.render(aoBlur, quadCam);
+    u.tAo.value = aoRT2.texture;
+  } else {
+    u.tAo.value = white;
+  }
+
+  if (graphics.charSsgi && charMaskRT && ssgiRT) {
+    syncCharLayers(scene);
+    const savedMask = camera.layers.mask;
+    const savedBg = scene.background;
+    const savedShadowAuto = renderer.shadowMap.autoUpdate;
+    const savedShadowNeeds = renderer.shadowMap.needsUpdate;
+    renderer.getClearColor(_clearCol);
+    const savedAlpha = renderer.getClearAlpha();
+
+    camera.layers.set(CHAR_LAYER);
+    scene.background = null;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = false;
+    renderer.setRenderTarget(charMaskRT);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear(true, true, false);
+    renderer.render(scene, camera);
+
+    camera.layers.mask = savedMask;
+    scene.background = savedBg;
+    renderer.shadowMap.autoUpdate = savedShadowAuto;
+    renderer.shadowMap.needsUpdate = savedShadowNeeds;
+    renderer.setClearColor(_clearCol, savedAlpha);
+
+    const s = ssgiPass.material.uniforms;
+    s.tColor.value = sceneRT.texture;
+    s.tDepth.value = sceneRT.depthTexture;
+    s.tCharMask.value = charMaskRT.depthTexture;
+    s.uProjInv.value.copy(camera.projectionMatrixInverse);
+    s.uTexel.value.set(1 / width, 1 / height);
+    s.uNearFar.value.set(camera.near, camera.far);
+    s.uScale.value = camera.projectionMatrix.elements[5] * 0.5;
+    s.uAspect.value = height / width;
+    u.tSsgi.value = null;
+    renderer.setRenderTarget(ssgiRT);
+    renderer.render(ssgiPass, quadCam);
+    u.tSsgi.value = ssgiRT.texture;
+  } else {
+    u.tSsgi.value = black;
+  }
   if (hazeRT) { u.tHaze.value = null; renderer.setRenderTarget(hazeRT); renderer.render(hazePass, quadCam); u.tHaze.value = hazeRT.texture; }
   renderer.setRenderTarget(resolveRT);
   renderer.render(resolve, quadCam);
@@ -674,6 +1010,8 @@ export default {
     ctx.post = {
       setQuality,
       get quality() { return level; },
+      setGraphics,
+      get graphics() { return { ...graphics }; },
       get gpuMs() { return gpu.ms; },
       get scale() { return scale; },
       /** Makes the shaders of everything in the scene without holding up the page; resolves when the card has them. */

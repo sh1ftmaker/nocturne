@@ -24,8 +24,6 @@ export function createPause(ctx) {
   const { ui, bus, state } = ctx;
   let sheet = null;
   let tick = 0;
-  let paintLight = null;
-  let lightBound = false;
 
   // anything that already answers Esc, or holds the guest, keeps the sheet away
   // (not a hold or a ride: Esc pauses in the middle of one, and it carries on when the sheet closes)
@@ -135,25 +133,19 @@ export function createPause(ctx) {
       body.append(choice('Quality', ['low', 'medium', 'high'].filter((id) => presets[id]).map((id) => [id, presets[id].label || id]),
         () => ctx.post.quality, (id) => ctx.post.setQuality(id)));
     }
-    if (ctx.lightModes?.list?.length) {
-      const lightRow = choice(
-        'Baked Light (G)',
-        ctx.lightModes.list.map((m) => [m.id, m.short || m.label || m.id, m.label && m.label !== m.short ? m.label : '']),
-        () => ctx.lightModes.current()?.id,
-        (id) => ctx.lightModes.set(id),
-      );
-      body.append(lightRow);
-      paintLight = lightRow.paint;
-      if (!lightBound && typeof ctx.lightModes.onChange === 'function') {
-        lightBound = true;
-        ctx.lightModes.onChange(() => paintLight?.());
-      }
-    } else {
-      const baked = ctx.lights?.baked;
-      if (baked?.setMode && (baked.hasVolume || baked.hasLamps)) {
-        body.append(choice('Baked Light (G)', [['shadows', 'Shadows'], ['full', 'Shadows + GI'], ['off', 'Off']],
-          () => baked.mode || 'off', (v) => baked.setMode(v)));
-      }
+    if (ctx.graphics) {
+      const gfxRow = el('div', 'nk-pause-row');
+      gfxRow.append(el('span', null, 'Graphics (G)'));
+      const gfxSet = el('div', 'nk-pause-set');
+      const openGfx = el('button', 'nk-btn', 'Customize');
+      openGfx.addEventListener('click', () => {
+        ctx.audio.sfx('click', { volume: 0.6 });
+        sheet?.close();
+        setTimeout(() => ui.toggleGraphics?.(true), 0);
+      });
+      gfxSet.append(openGfx);
+      gfxRow.append(gfxSet);
+      body.append(gfxRow);
     }
     body.append(choice('View', [['first', 'First person'], ['third', 'Third person']],
       () => ctx.player.view, (v) => { ctx.player.view = v; state.set('view', v); }));
@@ -189,7 +181,7 @@ export function createPause(ctx) {
       body,
       className: 'nk-pause-sheet',
       actions: [{ label: 'Resume', primary: true, onClick: () => { setTimeout(() => ui.captureMouse(), 0); } }],
-      onClose() { clearInterval(tick); paintLight = null; sheet = null; },
+      onClose() { clearInterval(tick); sheet = null; },
     });
   }
 
