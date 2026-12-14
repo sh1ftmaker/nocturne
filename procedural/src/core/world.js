@@ -1,5 +1,6 @@
 // Manifest, zone geometry, marks, paths and 2D collision.
 import * as THREE from 'three';
+import { isTouch } from './touch.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CHARACTER, capTextures, turns } from './phone.js';
 import { lod, setLod, lodZone, NB } from './lod.js';
@@ -138,7 +139,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   // files than the land has now, is ignored: that land is then culled the old way (see `vis` below).
   // ?lod=0 in the address: no levels of detail at all, everything culled by land as before (for comparison).
   const farZones = new Map();
-  const lodOff = /[?&]lod=0\b/.test(globalThis.location?.search || '');
+  const lodOff = !isTouch() || /[?&]lod=0\b/.test(globalThis.location?.search || '');
   const farIndex = lodOff ? null
     : fetch('assets/glb/far/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   await Promise.all(ZONES.map(async (z) => {
@@ -771,7 +772,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
         // "near": the land is close enough for its small and living things (guests, actors, street furniture).
         // That is what zoneVisible() answers, as it always did.
         let near;
-        if (forced === 'all') near = true;
+        if (forced === 'all' || !isTouch()) near = true;
         else if (forced) near = forced.includes(z);
         else near = z === here || (zoneInfo[here]?.sees || []).includes(z) || rectDistance(z, p) < (zoneInfo[z]?.reveal ?? 30) + high;
         zoneShown[z] = near;

@@ -203,15 +203,18 @@ async function boot() {
     title.progress(0.97, 'Waking the cast');
     await Promise.race([ctx.mascots.ready, new Promise((r) => setTimeout(r, 45000))]).catch(() => {});
   }
-  // Quick in-game hotkey (G) to A/B toggle Baked GI on/off live
+  // Quick in-game hotkey (G) to cycle Baked Light: Shadows (default) -> Shadows + GI -> Off
   window.addEventListener('keydown', (e) => {
     if (!started || e.code !== 'KeyG' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const baked = ctx.lights?.baked;
-    if (!baked?.setEnabled) return;
-    const on = baked.setEnabled(!baked.enabled);
-    ctx.ui?.toast?.(`Baked GI: ${on ? 'ON' : 'OFF'}`);
+    if (!baked?.setMode) return;
+    const order = ['shadows', 'full', 'off'];
+    const labels = { shadows: 'Shadows only', full: 'Shadows + GI', off: 'Off' };
+    const next = order[(order.indexOf(baked.mode) + 1) % order.length];
+    baked.setMode(next);
+    ctx.ui?.toast?.(`Baked Light: ${labels[next]}`);
   });
   // The shaders are made while the title's bar still runs: made by the first frame they freeze the page, for seconds where
   // the browser has not kept them from the last visit (after every change to core/lighting.js, for everybody).

@@ -132,9 +132,9 @@ export function createPause(ctx) {
         () => ctx.post.quality, (id) => ctx.post.setQuality(id)));
     }
     const baked = ctx.lights?.baked;
-    if (baked?.setEnabled && (baked.hasVolume || baked.hasLamps)) {
-      body.append(choice('Baked GI (G)', [['on', 'On'], ['off', 'Off']],
-        () => (baked.enabled ? 'on' : 'off'), (v) => baked.setEnabled(v === 'on')));
+    if (baked?.setMode && (baked.hasVolume || baked.hasLamps)) {
+      body.append(choice('Baked Light (G)', [['shadows', 'Shadows'], ['full', 'Shadows + GI'], ['off', 'Off']],
+        () => baked.mode || 'off', (v) => baked.setMode(v)));
     }
     body.append(choice('View', [['first', 'First person'], ['third', 'Third person']],
       () => ctx.player.view, (v) => { ctx.player.view = v; state.set('view', v); }));
