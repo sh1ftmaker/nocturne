@@ -357,6 +357,13 @@ function installHook() {
     if (typeof fs !== 'string' || !fs.includes('#include <lights_fragment_begin>') || fs.includes('uNkCells')) return;
     const cut = material.defines?.NK_CUT ?? CUT; // (measuring: three's own parts go out of the text)
     let lit = fs;
+    if (renderer && renderer.capabilities.maxTextures <= 16) {
+      const ownMaps = (material.map ? 1 : 0) + (material.normalMap ? 1 : 0) + (material.roughnessMap ? 1 : 0)
+        + (material.metalnessMap ? 1 : 0) + (material.aoMap ? 1 : 0) + (material.emissiveMap ? 1 : 0);
+      if ((material.isKitVariant || material.defines?.NK_CHARACTER || ownMaps >= 3) && !lit.includes('NK_NO_WATER_GLOW')) {
+        lit = '#define NK_NO_WATER_GLOW\n' + lit;
+      }
+    }
     if (cut & 8) lit = lit.replace('#include <lights_fragment_maps>', '');
     if (cut & 16) lit = lit.replace('#include <lights_fragment_begin>', '#undef USE_SHADOWMAP\n#include <lights_fragment_begin>');
     if (cut & 64) lit = lit.replace('#include <shadowmap_pars_fragment>', () => THREE.ShaderChunk.shadowmap_pars_fragment.replace(SOFT, FOUR));
