@@ -13,7 +13,9 @@ const ratio = (c, a) => new THREE.Vector3(c.r / Math.max(a.r, 0.004), c.g / Math
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 // Optional shader/sampler telemetry endpoint (coordinator can set default or pass ?telemetry=<url>)
-const TELEMETRY_URL = '';
+const TELEMETRY_URL = (typeof location !== 'undefined' && location.hostname === 'terminal.sels.tech')
+  ? `${location.pathname.replace(/\/procedural\/.*$/, '')}/telemetry`
+  : '';
 const FAMILY_NAME = Object.fromEntries(Object.entries(FAMILY).map(([k, v]) => [v, k]));
 
 function resolveTelemetryUrl() {
@@ -27,9 +29,8 @@ export function reportShaderTelemetry(payload) {
   try {
     fetch(url, {
       method: 'POST',
-      mode: 'cors',
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain' },
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }).catch(() => {});
   } catch { /* ignore */ }
@@ -466,25 +467,30 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     const progs = [];
     let maxFsSamplers = 0;
     let maxActiveSamplers = 0;
+    const hot = [];
     for (const p of renderer?.info?.programs || []) {
       const key = p.cacheKey || '';
-      if (!/nkm/.test(key)) continue;
+      const isNkm = /nkm/.test(key);
+      const actS = getActiveSamplers(gl, p.program);
+      if (actS && actS.count > maxActiveSamplers) maxActiveSamplers = actS.count;
+      if (actS && actS.count >= 15) {
+        hot.push({ name: p.name || '', activeSamplers: actS.count, activeList: actS.list, key: key.slice(0, 60) });
+      }
+      if (!isNkm) continue;
       let fsrc = '';
       try { if (gl && p.fragmentShader) fsrc = gl.getShaderSource(p.fragmentShader) || ''; } catch { /* ignore */ }
       const fsS = extractSamplers(fsrc);
-      const actS = getActiveSamplers(gl, p.program);
       if (fsS.count > maxFsSamplers) maxFsSamplers = fsS.count;
-      if (actS && actS.count > maxActiveSamplers) maxActiveSamplers = actS.count;
       progs.push({
         key: key.slice(0, 80),
         hint: shaderHint(fsrc),
         fsSamplers: fsS.count,
-        fsList: fsS.list,
         activeSamplers: actS?.count ?? null,
         activeList: actS?.list ?? null,
       });
     }
-    const report = { event: 'compile_summary', ...info, ...counts, maxFsSamplers, maxActiveSamplers, programCount: progs.length, programs: progs };
+    hot.sort((a, b) => b.activeSamplers - a.activeSamplers);
+    const report = { event: 'compile_summary', ...info, ...counts, maxFsSamplers, maxActiveSamplers, programCount: progs.length, over14: hot.slice(0, 20) };
     console.info('[materials/diag]', {
       maxTextures: info.maxTextures,
       maxCombined: info.maxCombinedTextureImageUnits,
@@ -493,7 +499,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
       pbrDressed: counts.pbrDressed,
       maxFsSamplers,
       maxActiveSamplers,
-      programs: progs,
+      over14: hot.slice(0, 20),
     });
     if (sendTelemetry) reportShaderTelemetry(report);
     return report;
