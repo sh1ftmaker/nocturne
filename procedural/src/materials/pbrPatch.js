@@ -42,7 +42,7 @@ export const PBR_FRAG_SAMPLE = /* glsl */`
       rough = mix( rough, clamp( pbrRg, 0.12, 0.98 ), uNkmPbrR.x * pbrVis );
       // Damp nocturnal street sheen on upward-facing cobble / flagstone / asphalt / roofs
       if ( uNkmPbrR.y > 0.0 && up > 0.5 ) {
-        float dampN = texture2D( uNkmPuddle, vNkmP.xz / 19.0 + vec2( 0.17, 0.53 ) ).r;
+        float dampN = texture2D( uNkmNoise, vNkmP.xz / 19.0 + vec2( 0.17, 0.53 ) ).r;
         float damp = smoothstep( 0.30, 0.74, dampN * 0.65 + ( 1.0 - pbrRg ) * 0.35 )
           * smoothstep( 0.5, 0.9, up ) * uNkmPbrR.y;
         col *= mix( 1.0, 0.76, damp * 0.6 );

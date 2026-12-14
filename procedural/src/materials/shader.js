@@ -48,8 +48,9 @@ varying vec4 vNkmC;
 varying vec3 vNkmP;
 varying vec3 vNkmN;
 uniform sampler2D uNkmNoise;
-uniform sampler2D uNkmPuddle;
+#ifdef NKM_LAND
 uniform mediump sampler2DArray uNkmLand;
+#endif
 uniform vec4 uNkmRect;   // park rect of the land map: x0, z0, 1 / w, 1 / h
 uniform vec3 uNkmA;      // main colour (linear), or a multiplier of the land map's colour when uNkmQ.x >= 0
 uniform vec3 uNkmB;      // second colour, as a ratio of the main one
@@ -475,7 +476,7 @@ vec3 nkmCol = uNkmA;
 float nkmRough = uNkmQ.z, nkmMetal = uNkmQ.w, nkmHt = 0.0, nkmPool = 0.0, nkmFade = 0.0;
 {
   vec3 A = uNkmA;
-  #ifndef NKM_LOCAL
+  #if !defined(NKM_LOCAL) && defined(NKM_LAND)
   if ( uNkmQ.x >= 0.0 ) A *= texture( uNkmLand, vec3( ( vNkmP.xz - uNkmRect.xy ) * uNkmRect.zw, uNkmQ.x ) ).rgb;
   #endif
   float nkmRole = floor( ( 1.0 - clamp( vNkmC.a, 0.0, 1.0 ) ) * 4.0 + 0.5 );
@@ -562,8 +563,8 @@ float nkmRough = uNkmQ.z, nkmMetal = uNkmQ.w, nkmHt = 0.0, nkmPool = 0.0, nkmFad
     // puddles and damp (the same noise and thresholds modules/post.js mirrors with)
     if ( uNkmP.w > 0.0 ) {
       float nkUp = smoothstep( 0.7, 0.95, N.y );
-      float pa = texture2D( uNkmPuddle, vNkmP.xz / 37.0 ).r;
-      float pb = texture2D( uNkmPuddle, vNkmP.xz / 9.0 + 0.37 ).r;
+      float pa = texture2D( uNkmNoise, vNkmP.xz / 37.0 ).r;
+      float pb = texture2D( uNkmNoise, vNkmP.xz / 9.0 + 0.37 ).g;
       nkmPool = smoothstep( 0.52, 0.64, pa * 0.65 + pb * 0.35 ) * nkUp * uNkmP.w;
       rough = mix( rough, 0.035, nkmPool );
       col *= mix( 1.0, 0.55, nkmPool );

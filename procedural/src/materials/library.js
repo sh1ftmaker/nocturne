@@ -180,12 +180,12 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     m.envMapIntensity = fam.metal > 0.3 ? 1.3 : 0.4;
     // the switches are written into the shader text, not material.defines: a clone (the rides make some) drops
     // its defines but keeps this compile function, and must still get the family
-    const flags = { local, tex: false, texs: false, paint: false, pbr: false, broken: breakShader };
+    const flags = { local, land: layer >= 0, tex: false, texs: false, paint: false, pbr: false, broken: breakShader };
     m.userData.nkm = { spec, uniforms, family: spec.family, flags };
     const wet = uniforms.uNkmP.value.w;
     if (wet > 0 && fam.wetClass) m.userData.nkWet = [fam.wetClass, 0];
-    m.onBeforeCompile = function (shader, renderer) { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.pbr && (!this.isKitVariant || !renderer || renderer.capabilities.maxTextures > 16)) applyPbrToShader(shader, uniforms, id, flags); };
-    m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
+    m.onBeforeCompile = function (shader, renderer) { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.land) shader.fragmentShader = '#define NKM_LAND\n' + shader.fragmentShader; if (flags.pbr && (!this.isKitVariant || !renderer || renderer.capabilities.maxTextures > 16)) applyPbrToShader(shader, uniforms, id, flags); };
+    m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.land ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
     dress(m);
     return m;
   }
