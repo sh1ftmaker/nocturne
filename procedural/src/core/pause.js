@@ -131,6 +131,11 @@ export function createPause(ctx) {
       body.append(choice('Quality', ['low', 'medium', 'high'].filter((id) => presets[id]).map((id) => [id, presets[id].label || id]),
         () => ctx.post.quality, (id) => ctx.post.setQuality(id)));
     }
+    const baked = ctx.lights?.baked;
+    if (baked?.setEnabled && (baked.hasVolume || baked.hasLamps)) {
+      body.append(choice('Baked GI (G)', [['on', 'On'], ['off', 'Off']],
+        () => (baked.enabled ? 'on' : 'off'), (v) => baked.setEnabled(v === 'on')));
+    }
     body.append(choice('View', [['first', 'First person'], ['third', 'Third person']],
       () => ctx.player.view, (v) => { ctx.player.view = v; state.set('view', v); }));
 

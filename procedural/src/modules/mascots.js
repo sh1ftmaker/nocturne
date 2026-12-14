@@ -537,7 +537,7 @@ export default {
       riding: () => riding,
     };
     const ask = new URLSearchParams(location.search);
-    import('../people/wanderer.js').then(async ({ createWanderer }) => {
+    api.ready = import('../people/wanderer.js').then(async ({ createWanderer }) => {
       // first those with a post: the dialogue, the shows and the quests count on somebody being there
       for (const id of MASCOT_IDS) {
         const her = postOf(id);

@@ -292,7 +292,11 @@ export async function createKit(ctx, sets) {
   }
   for (const s of list) s.away = away(s, ctx.player.position);
   const order = [...list].sort((a, b) => a.away - b.away || b.always - a.always);
-  if (order.length) await Promise.all(order.filter((s) => s.zone === order[0].zone).map(load));   // where you stand is there when the gate opens
+  if (order.length) {
+    // Desktop: preload all lands upfront so there is zero pop-in; touch devices keep streaming to protect RAM.
+    const initial = isTouch() ? order.filter((s) => s.zone === order[0].zone) : order;
+    await Promise.all(initial.map(load));
+  }
   let timer = 0;
   // whole houses are models, so a land without them would be windows in the air: until they are here (and again when a phone lets go of them)
   // its far version stands in, and then the land opens up from where one stands

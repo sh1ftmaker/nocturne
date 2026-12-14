@@ -194,6 +194,25 @@ async function boot() {
     }
   }
   engine.resize();
+  // Preload full baked GI + all VRM mascots upfront on desktop (zero streaming pop-in!)
+  if (ctx.lights?.baked?.ready) {
+    title.progress(0.95, 'Baking the night');
+    await Promise.race([ctx.lights.baked.ready, new Promise((r) => setTimeout(r, 20000))]).catch(() => {});
+  }
+  if (!ctx.touch?.on && ctx.mascots?.ready) {
+    title.progress(0.97, 'Waking the cast');
+    await Promise.race([ctx.mascots.ready, new Promise((r) => setTimeout(r, 45000))]).catch(() => {});
+  }
+  // Quick in-game hotkey (G) to A/B toggle Baked GI on/off live
+  window.addEventListener('keydown', (e) => {
+    if (!started || e.code !== 'KeyG' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const baked = ctx.lights?.baked;
+    if (!baked?.setEnabled) return;
+    const on = baked.setEnabled(!baked.enabled);
+    ctx.ui?.toast?.(`Baked GI: ${on ? 'ON' : 'OFF'}`);
+  });
   // The shaders are made while the title's bar still runs: made by the first frame they freeze the page, for seconds where
   // the browser has not kept them from the last visit (after every change to core/lighting.js, for everybody).
   if (!params.has('nowarm')) {
