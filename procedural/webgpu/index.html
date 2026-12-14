@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturne — WebGPU + TSL Golden Checkpoint Showcase</title>
+  <style>
+    :root {
+      --bg: #070918;
+      --panel: rgba(10, 12, 26, 0.84);
+      --border: rgba(154, 148, 240, 0.24);
+      --text: #ecebff;
+      --muted: #9896b8;
+      --gold: #ffd486;
+      --gpu: #5cf2be;
+      --warn: #ffbe6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* Top-left compact badge */
+    #top-left {
+      position: fixed; top: 14px; left: 14px; z-index: 20;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; gap: 5px; max-width: 310px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-row h1 { font-size: 13.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--gold); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .pill.gpu { background: rgba(56, 211, 159, 0.18); color: var(--gpu); border: 1px solid rgba(56, 211, 159, 0.42); }
+    .pill.gl  { background: rgba(255, 178, 86, 0.18); color: var(--warn); border: 1px solid rgba(255, 178, 86, 0.42); }
+    .meta-row {
+      display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted);
+    }
+    .meta-row strong { color: var(--text); font-weight: 600; }
+    .back-link {
+      color: #9ec5ff; text-decoration: none; font-size: 11px; opacity: 0.88;
+    }
+    .back-link:hover { text-decoration: underline; opacity: 1; }
+
+    /* Top-right "WebGPU Graphics ▾" collapsible panel */
+    #gfx-panel {
+      position: fixed; top: 14px; right: 14px; z-index: 20;
+      width: 288px; display: flex; flex-direction: column; align-items: flex-end;
+    }
+    #gfx-toggle-btn {
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 10px;
+      color: var(--gold); font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em;
+      padding: 8px 13px; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    #gfx-toggle-btn:hover { border-color: rgba(255, 212, 134, 0.55); background: rgba(18, 21, 44, 0.92); }
+    #gfx-panel-body {
+      display: none; width: 100%; margin-top: 8px;
+      background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 13px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      font-size: 11.5px;
+    }
+    #gfx-panel-body.open { display: block; }
+    .section-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .toggle-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .toggle-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer; user-select: none;
+    }
+    .toggle-item:hover { background: rgba(255, 255, 255, 0.07); }
+    .toggle-item span { font-size: 11.5px; color: var(--text); }
+    .toggle-item input { accent-color: #ffb85c; width: 14px; height: 14px; cursor: pointer; }
+    .mode-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .mode-row label { font-size: 11px; color: var(--muted); }
+    .mode-row select {
+      flex: 1; padding: 5px 8px; border-radius: 7px; font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.08); color: var(--text);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .mode-row select option { background: #101328; color: var(--text); }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .stat.wide { grid-column: 1 / -1; }
+    .stat label { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat span {
+      font-size: 11px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Bottom-center Land Teleport Bar */
+    #bottom-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 96vw;
+    }
+    #land-wrap {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+    #land-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
+    .land-btn, #btn-walk-lock {
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
+      color: var(--text); border-radius: 999px; padding: 6px 12px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .land-btn:hover, #btn-walk-lock:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .land-btn.active {
+      background: rgba(255, 212, 134, 0.18);
+      border-color: var(--accent, var(--gold));
+      color: #fff;
+    }
+    .land-btn .k {
+      font-size: 10px; opacity: 0.7; padding: 1px 5px; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    #btn-walk-lock {
+      border-color: rgba(92, 242, 190, 0.35); color: var(--gpu);
+      background: rgba(56, 211, 159, 0.12);
+    }
+    #ctrl-hint {
+      font-size: 10.5px; color: var(--muted);
+      background: rgba(7, 9, 24, 0.72); padding: 3px 10px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Loading Overlay */
+    #load-overlay {
+      position: fixed; inset: 0; z-index: 40;
+      background: radial-gradient(circle at 50% 40%, #131738 0%, #070918 75%);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    #load-overlay.hidden { opacity: 0; pointer-events: none; }
+    .load-card {
+      width: min(420px, 90vw); padding: 24px 26px; border-radius: 16px;
+      background: rgba(12, 15, 32, 0.88); border: 1px solid var(--border);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); text-align: center;
+    }
+    .load-card h2 { font-size: 16px; color: var(--gold); margin-bottom: 6px; }
+    .load-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .load-bar {
+      width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.08); margin-bottom: 10px;
+    }
+    #load-bar-fill {
+      width: 4%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffb85c, #5cf2be, #38d6ff);
+      transition: width 0.2s ease;
+    }
+    #load-status { font-size: 11px; color: #c8c6e6; }
+
+    /* WebGPU Fallback Error Modal */
+    #fallback-modal {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(5, 7, 18, 0.88); backdrop-filter: blur(10px);
+    }
+    #fallback-modal.visible { display: flex; }
+    .fallback-card {
+      width: min(460px, 92vw); padding: 24px 26px; border-radius: 16px;
+      background: #10132a; border: 1px solid rgba(255, 190, 107, 0.42);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+    .fallback-card h2 { font-size: 16px; color: var(--warn); margin-bottom: 8px; }
+    .fallback-card p { font-size: 12.5px; line-height: 1.55; color: #cbc9e6; margin-bottom: 16px; }
+    .fallback-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fallback-actions a, .fallback-actions button {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+    }
+    .btn-primary { background: rgba(255, 212, 134, 0.18); color: var(--gold); border-color: rgba(255, 212, 134, 0.5) !important; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+  </style>
+
+  <!-- Three.js r175 WebGPU + TSL via jsDelivr ESM importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.webgpu.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.webgpu.js",
+        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.tsl.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.175.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- Top-left identity & quick stats -->
+  <div id="top-left">
+    <div class="brand-row">
+      <h1>Nocturne WebGPU + TSL</h1>
+      <span id="backend-pill" class="pill gl">Booting…</span>
+    </div>
+    <div class="meta-row">
+      <span><strong id="hud-fps">-- FPS</strong></span>
+      <span>5 Lands · Compute 3D GI</span>
+      <a class="back-link" href="../">← WebGL2</a>
+    </div>
+  </div>
+
+  <!-- Top-right "WebGPU Graphics ▾" live toggle panel -->
+  <div id="gfx-panel">
+    <button id="gfx-toggle-btn" type="button">WebGPU Graphics ▴</button>
+    <div id="gfx-panel-body" class="open">
+      <div class="section-title">Real-Time GPU Passes</div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>Compute 3D GI (24×6×24)</span>
+          <input type="checkbox" id="tog-gi" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Capsule Shadows &amp; Bounce</span>
+          <input type="checkbox" id="tog-caps" checked />
+        </label>
+        <label class="toggle-item">
+          <span>PBR Textures + Wet Sheen</span>
+          <input type="checkbox" id="tog-pbr" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Storage-Buffer Lights (200)</span>
+          <input type="checkbox" id="tog-lights" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Visualize 3D GI Probes</span>
+          <input type="checkbox" id="tog-probes" />
+        </label>
+      </div>
+
+      <div class="mode-row">
+        <label for="cam-mode">Camera</label>
+        <select id="cam-mode">
+          <option value="walk" selected>Walk (WASD + Terrain)</option>
+          <option value="fly">Fly (Free 3D WASD)</option>
+          <option value="orbit">Orbit (Landmark)</option>
+        </select>
+      </div>
+
+      <div class="section-title">Live GPU Telemetry</div>
+      <div class="stats-grid">
+        <div class="stat"><label>Frame Rate</label><span id="stat-fps">--</span></div>
+        <div class="stat"><label>Limits</label><span id="stat-limits">--</span></div>
+        <div class="stat wide"><label>GPU Adapter</label><span id="stat-adapter">Detecting…</span></div>
+        <div class="stat"><label>Storage Buf</label><span id="stat-lights">--</span></div>
+        <div class="stat"><label>GI Volume</label><span id="stat-probes">--</span></div>
+        <div class="stat"><label>Geometry</label><span id="stat-geo">--</span></div>
+        <div class="stat"><label>Materials</label><span id="stat-mats">--</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-center Land Teleport Bar -->
+  <div id="bottom-dock">
+    <div id="land-wrap">
+      <div id="land-bar"></div>
+      <button id="btn-walk-lock" type="button" title="Lock pointer for first-person WASD walking">Walk / Look</button>
+    </div>
+    <div id="ctrl-hint">WASD Walk · Shift Sprint · Space Jump · Drag or Click Lock to Look · 1–5 Teleport</div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="load-overlay">
+    <div class="load-card">
+      <h2>Nocturne — WebGPU + TSL Showcase</h2>
+      <p>Streaming 5 Golden Checkpoint lands, 200 manifest lights &amp; LanternTown PBR maps into GPU storage buffers.</p>
+      <div class="load-bar"><div id="load-bar-fill"></div></div>
+      <div id="load-status">Initializing…</div>
+    </div>
+  </div>
+
+  <!-- WebGPU Fallback Error UI -->
+  <div id="fallback-modal">
+    <div class="fallback-card">
+      <h2 id="fallback-title">WebGPU Unavailable</h2>
+      <p id="fallback-msg">Your browser does not support WebGPU.</p>
+      <div class="fallback-actions">
+        <a class="btn-primary" href="../">Open WebGL2 Showcase</a>
+        <button id="btn-try-webgl2" class="btn-secondary" type="button">Try WebGL2 Backend Here</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

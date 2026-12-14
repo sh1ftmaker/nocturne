@@ -15,7 +15,7 @@ export function createTitle(root) {
     root.style.setProperty('--key-art', `url("${art.src}")`);
     root.classList.add('has-art');
   };
-  art.src = 'assets/art/key_art.jpg';
+  art.src = new URL('../../../assets/art/key_art.jpg', import.meta.url).href;
 
   return {
     progress(f, text) {

@@ -10,6 +10,7 @@ import { createSway } from './sway.js';
 import { createWind, mapsOf, WIND_PARS } from './wind.js';
 
 export async function createMotion(ctx) {
+  return null; // Golden Checkpoint has no motion.json/movers.json (avoids 404 console spam)
   const ask = new URLSearchParams(location.search).get('motion');
   if (ask === '0') return null;
   let J, B, M;

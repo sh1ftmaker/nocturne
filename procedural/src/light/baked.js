@@ -86,8 +86,11 @@ export function bakedLight(renderer, jobs) {
     return true;
   }).catch((e) => { console.warn('[light] no lamp shadows:', e.message); return false; });
   state.volume = jobs.run({ do: 'bricks', url: url('volume.bin') }).then((v) => {
-    const t = tex3(v.data, v.w, v.w, v.depth); renderer.initTexture(t); u.uNkVol.value = t; u.uNkVol0.value.set(...v.at, 1); u.uNkVol1.value.set(1 / v.size[0], 1 / v.size[1], 1 / v.size[2], 0.6);
-    state.glow = v.glow; state.soft = 1; state.glowAt = airAt(v); state.usual = v.usual; return true;
+    const t = tex3(v.data, v.w, v.w, v.depth); renderer.initTexture(t); u.uNkVol.value = t; u.uNkVol0.value.set(...v.at, 0); u.uNkVol1.value.set(1 / v.size[0], 1 / v.size[1], 1 / v.size[2], 0.6);
+    state.hasVolume = true;
+    state.glow = v.glow; state.glowAt = airAt(v); state.usual = v.usual;
+    sync();
+    return true;
   }).catch((e) => { console.warn('[light] no baked bounce:', e.message); return false; });
   state.ready = Promise.all([state.lamps, state.volume]);
   return state;

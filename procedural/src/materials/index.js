@@ -19,7 +19,7 @@ export default {
       // Prioritize 1.5 MB LanternTown PBR textures ahead of GLB/kit models
       lib.pbrReady = lib.loadPbr(new URL('../../assets/pbr/', import.meta.url).href).catch((e) => console.warn('[materials/pbr]', e));
       await lib.pbrReady;
-      lib.dressed = lib.loadTextures('assets/tex/').catch((e) => console.warn('[materials] textures', e));
+      lib.dressed = lib.loadTextures(new URL('../../../assets/tex/', import.meta.url).href).catch((e) => console.warn('[materials] textures', e));
     }
     if (params.get('mat') === 'flat') lib.debug({ flat: true });
     if (params.has('matbake')) lib.debug({ flat: params.get('mat') === 'flat', bake: Number(params.get('matbake')) }); // ?matbake=0: ignore baked AO / curvature / height

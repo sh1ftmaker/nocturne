@@ -58,12 +58,10 @@ export function createUI({ root, canvas, bus, audio }) {
   gfxPanel.hidden = true;
 
   const GFX_CONTROLS = [
-    { key: 'bakedShadows', label: 'Baked Shadows',           options: [[false, 'Off'], [true, 'On']] },
-    { key: 'bakedGi',      label: 'Baked Path-Traced GI',    options: [['off', 'Off'], ['moody', 'Moody'], ['full', 'Full']] },
+    { key: 'bakedShadows', label: 'Baked Shadows',            options: [[false, 'Off'], [true, 'On']] },
+    { key: 'bakedGi',      label: 'Baked Path-Traced GI',     options: [['off', 'Off'], ['moody', 'Moody'], ['full', 'Full']] },
     { key: 'gtao',         label: 'GTAO (Ambient Occlusion)', options: [[false, 'Off'], [true, 'On']] },
-    { key: 'charShadows',  label: 'Character Shadows',       options: [[false, 'Off'], [true, 'On']] },
-    { key: 'charSsgi',     label: 'Character SSGI',          options: [[false, 'Off'], [true, 'On']] },
-    { key: 'halos',        label: 'Lantern Halos',           options: [[false, 'Off'], [true, 'On']] },
+    { key: 'charSsgi',     label: 'Character SSGI',           options: [[false, 'Off'], [true, 'On']] },
   ];
 
   let gfxApi = null;

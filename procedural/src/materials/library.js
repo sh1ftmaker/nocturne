@@ -490,7 +490,14 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
       });
     }
     hot.sort((a, b) => b.activeSamplers - a.activeSamplers);
-    const report = { event: 'compile_summary', ...info, ...counts, maxFsSamplers, maxActiveSamplers, programCount: progs.length, over14: hot.slice(0, 20) };
+    const nk = typeof window !== 'undefined' ? window.__nk : null;
+    const gfxDiag = nk ? {
+      graphics: nk.graphics?.state || null,
+      baked: nk.lights?.baked ? { hasLamps: nk.lights.baked.hasLamps, hasVolume: nk.lights.baked.hasVolume, mode: nk.lights.baked.mode } : null,
+      capsules: nk.capsuleShadows ? { enabled: nk.capsuleShadows.enabled, count: nk.capsuleShadows.count } : null,
+      postGfx: nk.post?.graphics || null,
+    } : null;
+    const report = { event: 'compile_summary', ...info, ...counts, maxFsSamplers, maxActiveSamplers, programCount: progs.length, over14: hot.slice(0, 20), gfxDiag };
     console.info('[materials/diag]', {
       maxTextures: info.maxTextures,
       maxCombined: info.maxCombinedTextureImageUnits,
