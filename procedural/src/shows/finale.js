@@ -21,7 +21,7 @@ export function launchSites(ctx) {
 export function createFinale(ctx, { sparks }) {
   const sites = launchSites(ctx).sort((a, b) => a.x - b.x);
   if (!sites.length) {
-    console.warn('[shows] no FIREWORK or STAGE "fireworks" marks in the hub data: no fireworks tonight');
+    console.debug('[shows] no FIREWORK or STAGE "fireworks" marks in the hub data: no fireworks tonight');
     return null;
   }
   const middle = sites.reduce((sum, s) => sum.add(s), v3()).divideScalar(sites.length);

@@ -143,7 +143,7 @@ export function createCarousel(ctx) {
   const dyn = markOf(ctx, 'DYN', 'carousel');
   const boarding = markOf(ctx, 'RIDE', 'carousel');
   if (!node && !dyn && !boarding) {
-    console.warn('[carousel] no DYN or RIDE "carousel" in the court data: the Oath Carousel is not built');
+    console.debug('[carousel] no DYN or RIDE "carousel" in the court data: the Oath Carousel is not built');
     return null;
   }
   const root = new THREE.Group();

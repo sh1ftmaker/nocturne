@@ -60,7 +60,7 @@ export function createBoat(ctx) {
     path = pathOr(ctx, 'boat', loop, true);
   }
   if (!path) {
-    console.warn('[boat] no PATH "boat" and no WATER by a RIDE or DYN "boat" mark: Stolen Tide stays ashore');
+    console.debug('[boat] no PATH "boat" and no WATER by a RIDE or DYN "boat" mark: Stolen Tide stays ashore');
     return null;
   }
 

@@ -236,7 +236,7 @@ const ids = (kind, list) => new Proxy(Object.fromEntries(list.split(' ').filter(
   get(target, id) {
     if (typeof id === 'string' && id in target && !warned.has(`${kind}:${id}`)) {
       warned.add(`${kind}:${id}`);
-      console.warn(`[park] no ${kind} mark "${id}" in the lands' data: it is left out (no fallback position)`);
+      console.debug(`[park] no ${kind} mark "${id}" in the lands' data: it is left out (no fallback position)`);
     }
     return null;
   },

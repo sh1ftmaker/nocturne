@@ -12,6 +12,100 @@ const lin = (hex) => new THREE.Color(hex.startsWith('#') ? hex : `#${hex}`);
 const ratio = (c, a) => new THREE.Vector3(c.r / Math.max(a.r, 0.004), c.g / Math.max(a.g, 0.004), c.b / Math.max(a.b, 0.004));
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
+// Optional shader/sampler telemetry endpoint (coordinator can set default or pass ?telemetry=<url>)
+const TELEMETRY_URL = 'https://terminal.sels.tech/lp/8799/telemetry';
+const FAMILY_NAME = Object.fromEntries(Object.entries(FAMILY).map(([k, v]) => [v, k]));
+
+function resolveTelemetryUrl() {
+  try { return new URLSearchParams(location.search).get('telemetry') || TELEMETRY_URL; } catch { return TELEMETRY_URL; }
+}
+
+/** Non-blocking, fail-silent telemetry POST (never throws or spams console if offline). */
+export function reportShaderTelemetry(payload) {
+  const url = resolveTelemetryUrl();
+  if (!url) return;
+  try {
+    fetch(url, {
+      method: 'POST',
+      mode: 'cors',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  } catch { /* ignore */ }
+}
+
+function extractSamplers(src) {
+  if (!src) return { count: 0, list: [] };
+  const clean = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const list = [];
+  let count = 0;
+  const re = /uniform\s+(?:(?:lowp|mediump|highp)\s+)?([iu]?sampler\w+)\s+(\w+)(?:\s*\[\s*(\d+)\s*\])?/g;
+  for (const m of clean.matchAll(re)) {
+    const [, type, name, arr] = m;
+    const n = arr ? Math.max(1, Number(arr)) : 1;
+    count += n;
+    list.push(arr ? `${name}[${arr}]:${type}` : `${name}:${type}`);
+  }
+  return { count, list };
+}
+
+function getActiveSamplers(gl, program) {
+  if (!gl || !program) return null;
+  try {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    const samplerTypes = new Set([
+      gl.SAMPLER_2D, gl.SAMPLER_CUBE, gl.SAMPLER_3D, gl.SAMPLER_2D_ARRAY,
+      gl.SAMPLER_2D_SHADOW, gl.SAMPLER_CUBE_SHADOW, gl.SAMPLER_2D_ARRAY_SHADOW,
+      gl.INT_SAMPLER_2D, gl.INT_SAMPLER_3D, gl.INT_SAMPLER_CUBE, gl.INT_SAMPLER_2D_ARRAY,
+      gl.UNSIGNED_INT_SAMPLER_2D, gl.UNSIGNED_INT_SAMPLER_3D, gl.UNSIGNED_INT_SAMPLER_CUBE, gl.UNSIGNED_INT_SAMPLER_2D_ARRAY,
+    ].filter(Boolean));
+    const total = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) || 0;
+    const list = [];
+    let count = 0;
+    for (let i = 0; i < total; i++) {
+      const u = gl.getActiveUniform(program, i);
+      if (u && samplerTypes.has(u.type)) {
+        const n = Math.max(1, u.size || 1);
+        count += n;
+        list.push(u.size > 1 ? `${u.name}(${u.size})` : u.name);
+      }
+    }
+    return { count, list };
+  } catch { return null; }
+}
+
+function gpuInfo(renderer) {
+  const gl = renderer?.getContext?.();
+  let gpu = '';
+  let maxCombinedTextureImageUnits = null;
+  try {
+    if (gl) {
+      maxCombinedTextureImageUnits = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS);
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      gpu = (dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '';
+    }
+  } catch { /* ignore */ }
+  return {
+    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+    maxTextures: renderer?.capabilities?.maxTextures ?? null,
+    maxVertexTextures: renderer?.capabilities?.maxVertexTextures ?? null,
+    maxCombinedTextureImageUnits,
+    renderer: gpu,
+  };
+}
+
+function shaderHint(fsrc) {
+  const fm = /#define\s+NKM_FAMILY\s+(\d+)/.exec(fsrc || '');
+  if (fm) {
+    const id = Number(fm[1]);
+    const tags = ['NKM_LAND', 'NKM_PBR', 'NKM_TEX', 'NKM_PAINT', 'NKM_LOCAL'].filter((d) => new RegExp(`#define\\s+${d}\\b`).test(fsrc));
+    return `family:${FAMILY_NAME[id] ?? id}(${tags.join(',') || 'plain'})`;
+  }
+  if ((fsrc || '').includes('uNkmLt')) return `catalogue(${(fsrc || '').includes('#define NKM_LT_LAND') ? 'NKM_LT_LAND' : 'no-land'})`;
+  return 'other';
+}
+
 function noiseTexture() {
   // four independent tileable cloud channels: one lookup gives every pattern its randomness
   const size = 256, data = new Uint8Array(size * size * 4);
@@ -184,7 +278,11 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     m.userData.nkm = { spec, uniforms, family: spec.family, flags };
     const wet = uniforms.uNkmP.value.w;
     if (wet > 0 && fam.wetClass) m.userData.nkWet = [fam.wetClass, 0];
-    m.onBeforeCompile = function (shader, renderer) { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.land) shader.fragmentShader = '#define NKM_LAND\n' + shader.fragmentShader; if (flags.pbr && (!this.isKitVariant || !renderer || renderer.capabilities.maxTextures > 16)) applyPbrToShader(shader, uniforms, id, flags); };
+    m.onBeforeCompile = function (shader) {
+      inject(shader, { ...shared, ...uniforms }, id, flags);
+      if (flags.land) shader.fragmentShader = '#define NKM_LAND\n' + shader.fragmentShader;
+      if (flags.pbr) applyPbrToShader(shader, uniforms, id, flags);
+    };
     m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.land ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
     dress(m);
     return m;
@@ -195,17 +293,19 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     const { family, uniforms, flags } = m.userData.nkm;
     const fam = table.families[family];
     let changed = false;
-    if (paint && !flags.paint && !flags.local) { flags.paint = true; changed = true; }
     if (pbr.dress(m)) changed = true;
     const t = !flags.pbr && fam.tex && textures[fam.tex];
     const amount = fam.texMode === 'struct' ? 1 : fam.texAmt || 0;
     if (t && amount > 0 && !flags.tex && !flags.local) {
       flags.tex = true;
       flags.texs = fam.texMode === 'struct';
+      flags.paint = false;
       uniforms.uNkmTexA.value = t.tex;
       uniforms.uNkmTex.value.set(1 / t.tile, 1 / t.mean, t.relief, amount);
       changed = true;
     }
+    // Keep fragment samplers strictly <= 14: skip painterly overlay when PBR or structural/albedo texture is active
+    if (paint && !flags.paint && !flags.pbr && !flags.tex && !flags.local) { flags.paint = true; changed = true; }
     if (changed) m.needsUpdate = true;
   }
 
@@ -342,11 +442,97 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
   // whoever swapped materials in (modules/surfaces.js) puts the originals back.
   const failHandlers = new Set();
   let failed = false;
+  let diagSent = false;
+  let errorTelemetrySent = false;
+
+  function pbrCounts() {
+    let pbrDressed = 0, texDressed = 0, landCount = 0;
+    for (const m of materials.values()) {
+      const f = m.userData?.nkm?.flags;
+      if (!f) continue;
+      if (f.pbr) pbrDressed++;
+      if (f.tex) texDressed++;
+      if (f.land) landCount++;
+    }
+    return { totalMaterials: materials.size, pbrDressed, texDressed, landCount };
+  }
+
+  function diag(renderer, { sendTelemetry = false } = {}) {
+    const gl = renderer?.getContext?.();
+    const info = gpuInfo(renderer);
+    const counts = pbrCounts();
+    const progs = [];
+    let maxFsSamplers = 0;
+    let maxActiveSamplers = 0;
+    for (const p of renderer?.info?.programs || []) {
+      const key = p.cacheKey || '';
+      if (!/nkm/.test(key)) continue;
+      let fsrc = '';
+      try { if (gl && p.fragmentShader) fsrc = gl.getShaderSource(p.fragmentShader) || ''; } catch { /* ignore */ }
+      const fsS = extractSamplers(fsrc);
+      const actS = getActiveSamplers(gl, p.program);
+      if (fsS.count > maxFsSamplers) maxFsSamplers = fsS.count;
+      if (actS && actS.count > maxActiveSamplers) maxActiveSamplers = actS.count;
+      progs.push({
+        key: key.slice(0, 80),
+        hint: shaderHint(fsrc),
+        fsSamplers: fsS.count,
+        fsList: fsS.list,
+        activeSamplers: actS?.count ?? null,
+        activeList: actS?.list ?? null,
+      });
+    }
+    const report = { event: 'compile_summary', ...info, ...counts, maxFsSamplers, maxActiveSamplers, programCount: progs.length, programs: progs };
+    console.info('[materials/diag]', {
+      maxTextures: info.maxTextures,
+      maxCombined: info.maxCombinedTextureImageUnits,
+      gpu: info.renderer,
+      materials: counts.totalMaterials,
+      pbrDressed: counts.pbrDressed,
+      maxFsSamplers,
+      maxActiveSamplers,
+      programs: progs,
+    });
+    if (sendTelemetry) reportShaderTelemetry(report);
+    return report;
+  }
+
   function watch(renderer) {
     const prev = renderer.debug.onShaderError;
     renderer.debug.onShaderError = (gl, program, vs, fs) => {
-      let ours = false;
-      try { ours = gl.getShaderSource(fs).includes('NKM_FAMILY') || gl.getShaderSource(vs).includes('aNkm') || gl.getShaderSource(fs).includes('uNkmLt'); } catch { /* lost context */ }
+      let ours = false, isCat = false, fsrc = '', vsrc = '';
+      try {
+        fsrc = gl.getShaderSource(fs) || '';
+        vsrc = gl.getShaderSource(vs) || '';
+        isCat = fsrc.includes('uNkmLt');
+        ours = fsrc.includes('NKM_FAMILY') || vsrc.includes('aNkm');
+      } catch { /* lost context */ }
+      const log = (gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(program) || '').slice(0, 600);
+      if (ours || isCat) {
+        const info = gpuInfo(renderer);
+        const fsSamplers = extractSamplers(fsrc);
+        const activeSamplers = getActiveSamplers(gl, program);
+        const hint = shaderHint(fsrc);
+        console.error('[materials/diag] shader error', {
+          material: hint,
+          maxTextures: info.maxTextures,
+          maxCombined: info.maxCombinedTextureImageUnits,
+          gpu: info.renderer,
+          fsSamplerCount: fsSamplers.count,
+          fsSamplers: fsSamplers.list,
+          activeSamplers,
+          log,
+        });
+        if (!errorTelemetrySent) {
+          errorTelemetrySent = true;
+          reportShaderTelemetry({ event: 'shader_error', ...info, ...pbrCounts(), material: hint, fsSamplers, activeSamplers, log });
+        }
+      }
+      if (isCat && !ours) {
+        lt.disable();
+        console.warn('[materials] catalogue shader failed to compile; catalogue overlay disabled.', log);
+        return undefined;
+      }
       if (!ours) {
         if (prev) return prev(gl, program, vs, fs);
         console.error('THREE.WebGLProgram: shader error', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs));
@@ -356,8 +542,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
       failed = true;
       api.enabled = false;
       lt.disable();
-      console.error('[materials] library shader failed to compile; the original materials are restored.',
-        (gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(program) || '').slice(0, 600));
+      console.error('[materials] library shader failed to compile; the original materials are restored.', log);
       for (const fn of failHandlers) { try { fn(); } catch (e) { console.warn('[materials] restore failed', e); } }
       return undefined;
     };
@@ -366,18 +551,33 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
   const lt = createCatalogue(table, shared);
   /** look at the programs the renderer has linked: three reports a failed one here even when onShaderError never ran */
   function check(renderer) {
+    if (!diagSent && (renderer?.info?.programs || []).some((p) => /nkm/.test(p.cacheKey || ''))) {
+      diagSent = true;
+      try { diag(renderer, { sendTelemetry: true }); } catch { /* ignore */ }
+    }
     if (failed) return false;
-    const bad = (renderer.info.programs || []).find((p) => p.diagnostics && p.diagnostics.runnable === false && /nkm/.test(p.cacheKey || ''));
+    const programs = renderer.info.programs || [];
+    const badCat = programs.find((p) => p.diagnostics && p.diagnostics.runnable === false && /nkmlt/.test(p.cacheKey || ''));
+    if (badCat) {
+      lt.disable();
+      console.warn('[materials] a catalogue program did not link; catalogue overlay disabled.', (badCat.diagnostics.programLog || '').slice(0, 400));
+    }
+    const bad = programs.find((p) => p.diagnostics && p.diagnostics.runnable === false && /nkm-/.test(p.cacheKey || ''));
     if (!bad) return true;
     failed = true;
     api.enabled = false;
     lt.disable();
-    console.error('[materials] a library program did not link; the original materials are restored.', (bad.diagnostics.programLog || '').slice(0, 400));
+    const log = (bad.diagnostics.programLog || '').slice(0, 400);
+    console.error('[materials] a library program did not link; the original materials are restored.', log);
+    if (!errorTelemetrySent) {
+      errorTelemetrySent = true;
+      reportShaderTelemetry({ event: 'program_link_error', ...gpuInfo(renderer), ...pbrCounts(), cacheKey: bad.cacheKey || '', log });
+    }
     for (const fn of failHandlers) { try { fn(); } catch (e) { console.warn('[materials] restore failed', e); } }
     return false;
   }
   const api = {
-    check,
+    check, diag, reportShaderTelemetry,
     catalogue: (m, g, x) => (api.enabled ? lt.catalogue(m, g, x) : false), catalogueStats: lt.stats,
     watch, onFail: (fn) => failHandlers.add(fn),
     enabled: true, table, shared, stats, unknown, materials,

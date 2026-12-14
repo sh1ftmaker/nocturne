@@ -48,12 +48,12 @@ export const PBR_FRAG_SAMPLE = /* glsl */`
         col *= mix( 1.0, 0.76, damp * 0.6 );
         rough = mix( rough, min( rough, 0.18 + 0.14 * pbrRg ), damp );
       }
-      // 3-tap height gradient from albedo luminance (0 extra texture units!)
+      // 3-tap height gradient from luminance-normalized albedo (0 extra texture units!)
       float pbrEps = 1.0 / 512.0;
-      float h0 = dot( pbrS.rgb, vec3( 0.299, 0.587, 0.114 ) );
-      float hx = dot( texture2D( uNkmPbrA, pbrUv + vec2( pbrEps, 0.0 ) ).rgb, vec3( 0.299, 0.587, 0.114 ) );
-      float hy = dot( texture2D( uNkmPbrA, pbrUv + vec2( 0.0, pbrEps ) ).rgb, vec3( 0.299, 0.587, 0.114 ) );
-      nkmPbrGrad = clamp( vec2( hx - h0, hy - h0 ) * 14.0, vec2( -1.5 ), vec2( 1.5 ) );
+      float h0 = dot( pbrA, vec3( 0.299, 0.587, 0.114 ) );
+      float hx = dot( texture2D( uNkmPbrA, pbrUv + vec2( pbrEps, 0.0 ) ).rgb * uNkmPbrP.y, vec3( 0.299, 0.587, 0.114 ) );
+      float hy = dot( texture2D( uNkmPbrA, pbrUv + vec2( 0.0, pbrEps ) ).rgb * uNkmPbrP.y, vec3( 0.299, 0.587, 0.114 ) );
+      nkmPbrGrad = clamp( vec2( hx - h0, hy - h0 ) * 3.0, vec2( -1.5 ), vec2( 1.5 ) );
       nkmPbrTw = Tw;
       nkmPbrBw = Bw;
     }
@@ -133,9 +133,10 @@ export function createPbrLoader({ anisotropy = 8, smaller = (img) => img, maxSiz
     const set = loadedSets.get(fcfg.set);
     if (!set) return false;
 
-    // Replace legacy NKM_TEX with 1-sampler PBR (net +0 texture units -> strictly <= 16 on iOS/mobile)
+    // Replace legacy NKM_TEX / NKM_PAINT with 1-sampler PBR (strictly <= 14 fragment samplers on Apple Silicon / mobile)
     flags.tex = false;
     flags.texs = false;
+    flags.paint = false;
     flags.pbr = true;
 
     uniforms.uNkmPbrA.value = set.ar;
@@ -173,7 +174,7 @@ export function createPbrLoader({ anisotropy = 8, smaller = (img) => img, maxSiz
     }));
     let dressed = 0;
     for (const m of materials.values()) if (dress(m)) dressed++;
-    console.info(`[materials/pbr] loaded ${loadedSets.size} single-sampler sets, dressed ${dressed} materials`);
+    console.info(`[materials/pbr] loaded ${loadedSets.size} single-sampler sets${materials.size ? `, dressed ${dressed}/${materials.size} materials` : ' (ready for material build)'}`);
     return manifest;
   }
 

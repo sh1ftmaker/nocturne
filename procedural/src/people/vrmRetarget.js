@@ -12,7 +12,7 @@
 //
 // The sum takes some 200 ms, so it is done in a worker: fitClips() writes the two skeletons and the clips down as plain
 // data, core/backroom.worker.js makes them up again and runs retargetPlain(), and the tracks come back.
-import * as THREE from 'three'; // (by path: a worker has no import map; it is the same file)
+import * as THREE from '../../../vendor/three.module.js'; // (by path: a worker has no import map; it is the same file)
 import { job } from '../core/backroom.js';
 
 const CENTER_PARTS = {
