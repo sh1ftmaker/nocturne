@@ -101,6 +101,7 @@ function kitVariant(base, motions) {
   const wrap = symbol(base, 'nkCompile'), user = symbol(base, 'nkUserCompile');
   const inner = wrap ? (user ? base[user] : null) : base.onBeforeCompile;
   const v = Object.create(base), at = { value: 0 };
+  v.isKitVariant = true;
   Object.defineProperty(v, 'id', { value: new THREE.Material().id });
   v.uuid = THREE.MathUtils.generateUUID();
   v._listeners = undefined;

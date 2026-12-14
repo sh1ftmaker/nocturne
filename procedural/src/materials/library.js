@@ -184,7 +184,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     m.userData.nkm = { spec, uniforms, family: spec.family, flags };
     const wet = uniforms.uNkmP.value.w;
     if (wet > 0 && fam.wetClass) m.userData.nkWet = [fam.wetClass, 0];
-    m.onBeforeCompile = (shader) => { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.pbr) applyPbrToShader(shader, uniforms, id, flags); };
+    m.onBeforeCompile = function (shader, renderer) { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.pbr && (!this.isKitVariant || !renderer || renderer.capabilities.maxTextures > 16)) applyPbrToShader(shader, uniforms, id, flags); };
     m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
     dress(m);
     return m;
