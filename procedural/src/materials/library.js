@@ -13,7 +13,7 @@ const ratio = (c, a) => new THREE.Vector3(c.r / Math.max(a.r, 0.004), c.g / Math
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 // Optional shader/sampler telemetry endpoint (coordinator can set default or pass ?telemetry=<url>)
-const TELEMETRY_URL = 'https://terminal.sels.tech/lp/8799/telemetry';
+const TELEMETRY_URL = '';
 const FAMILY_NAME = Object.fromEntries(Object.entries(FAMILY).map(([k, v]) => [v, k]));
 
 function resolveTelemetryUrl() {
@@ -278,10 +278,12 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     m.userData.nkm = { spec, uniforms, family: spec.family, flags };
     const wet = uniforms.uNkmP.value.w;
     if (wet > 0 && fam.wetClass) m.userData.nkWet = [fam.wetClass, 0];
-    m.onBeforeCompile = function (shader) {
-      inject(shader, { ...shared, ...uniforms }, id, flags);
-      if (flags.land) shader.fragmentShader = '#define NKM_LAND\n' + shader.fragmentShader;
-      if (flags.pbr) applyPbrToShader(shader, uniforms, id, flags);
+    m.onBeforeCompile = function (shader, renderer) {
+      const compact = Boolean(this.isKitVariant && renderer && renderer.capabilities.maxTextures <= 16);
+      const eff = compact ? { ...flags, land: false, tex: false, texs: false, paint: false, pbr: false } : flags;
+      inject(shader, { ...shared, ...uniforms }, id, eff);
+      if (eff.land) shader.fragmentShader = '#define NKM_LAND\n' + shader.fragmentShader;
+      if (eff.pbr) applyPbrToShader(shader, uniforms, id, eff);
     };
     m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.land ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
     dress(m);

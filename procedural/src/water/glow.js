@@ -21,7 +21,7 @@ uniform sampler2D tWGlow; uniform vec4 uWGlow; uniform vec4 uWPark;
 #endif
 `;
 if (once) extras.body += /* glsl */`
-#if defined( RE_IndirectDiffuse )
+#if defined( RE_IndirectDiffuse ) && !defined( NK_NO_WATER_GLOW )
 if ( uWGlow.x > 0.0 ) {
   mat3 nkWR = transpose( mat3( viewMatrix ) );
   vec3 nkWP = nkWR * ( geometryPosition - viewMatrix[ 3 ].xyz );

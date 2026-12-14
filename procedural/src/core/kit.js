@@ -108,6 +108,9 @@ function kitVariant(base, motions) {
   if (wrap) v[wrap] = null;
   v.onBeforeCompile = function kitCompile(shader, renderer) {
     if (typeof inner === 'function') inner.call(this, shader, renderer);
+    if (renderer && renderer.capabilities.maxTextures <= 16) {
+      shader.fragmentShader = '#define NK_NO_WATER_GLOW\n' + shader.fragmentShader;
+    }
     Object.assign(shader.uniforms, { uKit, uKitMo: { value: motions }, uKitAt: at });
     shader.vertexShader = shader.vertexShader
       .replaceAll('USE_INSTANCING', 'USE_BATCHING').replaceAll('instanceMatrix', 'batchingMatrix')
