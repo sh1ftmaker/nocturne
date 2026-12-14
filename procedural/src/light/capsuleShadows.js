@@ -10,7 +10,7 @@ const MAX_DIST2 = MAX_DIST * MAX_DIST;
 
 export const capsuleUniforms = {
   uNkCaps: { value: Array.from({ length: CAPSULE_MAX }, () => new THREE.Vector4(0, -1000, 0, 0)) },
-  uNkCapOn: { value: 1.0 },
+  uNkCapOn: { value: 0.0 },
 };
 
 export const CAPSULE_PARS = /* glsl */`

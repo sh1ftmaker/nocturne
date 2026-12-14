@@ -24,7 +24,7 @@ export function createGraphicsMixer(ctx) {
     bakedShadows: !bakeOff,
     bakedGi: 'off',
     gtao: true,
-    charShadows: true,
+    charShadows: false,
     charSsgi: true,
     halos: !halosOff,
   };
