@@ -35,11 +35,17 @@ export const PBR_FRAG_SAMPLE = /* glsl */`
         pbrRg = mix( pbrRg, pbrS2.a, pbrMix );
       #endif
       float pbrVis = 1.0 - fade * 0.85;
-      // Modulate Nocturne's per-land colour palette by luminance-normalized LanternTown albedo
+      // Replace procedural brick/stone/plank/tile pattern with clean per-land palette A + LanternTown PBR
+      // so we never render two overlapping sets of cobblestones/bricks at different scales
       vec3 pbrRatio = clamp( pbrA, vec3( 0.25 ), vec3( 2.2 ) );
-      col *= mix( vec3( 1.0 ), pbrRatio, uNkmPbrP.z * pbrVis );
-      // Real LanternTown roughness from alpha channel
-      rough = mix( rough, clamp( pbrRg, 0.12, 0.98 ), uNkmPbrR.x * pbrVis );
+      #if NKM_FAMILY == 1 || NKM_FAMILY == 2 || NKM_FAMILY == 3 || NKM_FAMILY == 5 || NKM_FAMILY == 7 || NKM_FAMILY == 8 || NKM_FAMILY == 9 || NKM_FAMILY == 10 || NKM_FAMILY == 11 || NKM_FAMILY == 12 || NKM_FAMILY == 14
+        col = A * mix( vec3( 1.0 ), pbrRatio, uNkmPbrP.z * pbrVis );
+        rough = mix( uNkmQ.z, clamp( pbrRg, 0.12, 0.98 ), uNkmPbrR.x * pbrVis );
+      #else
+        col *= mix( vec3( 1.0 ), pbrRatio, uNkmPbrP.z * pbrVis );
+        rough = mix( rough, clamp( pbrRg, 0.12, 0.98 ), uNkmPbrR.x * pbrVis );
+      #endif
+      ht = 0.0;
       // Damp nocturnal street sheen on upward-facing cobble / flagstone / asphalt / roofs
       if ( uNkmPbrR.y > 0.0 && up > 0.5 ) {
         float dampN = texture2D( uNkmNoise, vNkmP.xz / 19.0 + vec2( 0.17, 0.53 ) ).r;
