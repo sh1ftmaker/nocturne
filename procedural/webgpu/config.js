@@ -8,7 +8,7 @@ export const LANDS = [
     glb: '../assets/glb/arrival.glb',
     manifest: '../data/manifest/arrival.json',
     accent: '#ffd080',
-    spawn: { pos: [0.0, 1.75, 86.0], lookAt: [0.0, 4.5, 42.0] },
+    spawn: { pos: [0.0, 0.0, 94.0], lookAt: [0.0, 4.5, 42.0] },
     orbit: { pos: [26.0, 22.0, 92.0], target: [-2.0, 4.0, 52.0] },
   },
   {
@@ -18,7 +18,7 @@ export const LANDS = [
     glb: '../assets/glb/market.glb',
     manifest: '../data/manifest/market.json',
     accent: '#ff8a48',
-    spawn: { pos: [-56.0, 3.2, 68.0], lookAt: [-64.0, 5.0, 46.0] },
+    spawn: { pos: [-58.5, 1.68, 54.6], lookAt: [-64.0, 5.0, 46.0] },
     orbit: { pos: [-34.0, 24.0, 82.0], target: [-62.0, 4.0, 52.0] },
   },
   {
@@ -28,7 +28,7 @@ export const LANDS = [
     glb: '../assets/glb/foundry.glb',
     manifest: '../data/manifest/foundry.json',
     accent: '#ffaa44',
-    spawn: { pos: [54.0, 3.5, 68.0], lookAt: [62.0, 6.0, 46.0] },
+    spawn: { pos: [57.6, 1.95, 49.2], lookAt: [64.0, 6.0, 44.0] },
     orbit: { pos: [34.0, 26.0, 82.0], target: [60.0, 6.0, 50.0] },
   },
   {
@@ -38,7 +38,7 @@ export const LANDS = [
     glb: '../assets/glb/cyber.glb',
     manifest: '../data/manifest/cyber.json',
     accent: '#28e4ff',
-    spawn: { pos: [-26.0, 6.8, -28.0], lookAt: [-30.0, 12.0, -54.0] },
+    spawn: { pos: [-27.3, 5.0, -44.5], lookAt: [-30.0, 12.0, -56.0] },
     orbit: { pos: [4.0, 28.0, -14.0], target: [-30.0, 10.0, -48.0] },
   },
   {
@@ -48,7 +48,7 @@ export const LANDS = [
     glb: '../assets/glb/garden.glb',
     manifest: '../data/manifest/garden.json',
     accent: '#46efc8',
-    spawn: { pos: [66.0, 6.8, -28.0], lookAt: [72.0, 7.5, -52.0] },
+    spawn: { pos: [69.3, 5.0, -43.0], lookAt: [72.0, 7.5, -54.0] },
     orbit: { pos: [40.0, 24.0, -18.0], target: [70.0, 6.0, -46.0] },
   },
 ];
@@ -72,7 +72,7 @@ export const CAPSULE_COUNT = 24;  // 1 Player + 6 Hero Mascots + 17 Strolling Gu
 
 // Hero VRM mascot & guest capsule palette (linear-friendly vibrant plush tints)
 export const HERO_MASCOTS = [
-  { name: 'Player',   pos: [0, 1.0, 86],        radius: 0.65, orbitR: 0.0, speed: 0.0,  color: [0.95, 0.88, 0.72] },
+  { name: 'Player',   pos: [0, 1.0, 94],        radius: 0.65, orbitR: 0.0, speed: 0.0,  color: [0.95, 0.88, 0.72] },
   { name: 'Princess', pos: [-70.0, 2.2, 58.0],  radius: 0.85, orbitR: 6.5, speed: 0.34, color: [0.98, 0.34, 0.56] },
   { name: 'Pirate',   pos: [64.0, 2.2, 58.0],   radius: 0.85, orbitR: 7.0, speed: 0.30, color: [0.98, 0.72, 0.24] },
   { name: 'Knight',   pos: [-27.0, 6.0, -60.0], radius: 0.85, orbitR: 6.0, speed: 0.32, color: [0.82, 0.86, 1.00] },

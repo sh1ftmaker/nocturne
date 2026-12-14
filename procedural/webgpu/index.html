@@ -2,108 +2,161 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nocturne — WebGPU + TSL Golden Checkpoint Showcase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOCTURNE · WebGPU + TSL Showcase</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e6b455'/%3E%3Ccircle cx='21' cy='12' r='11' fill='%231a1030'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #070918;
-      --panel: rgba(10, 12, 26, 0.84);
-      --border: rgba(154, 148, 240, 0.24);
-      --text: #ecebff;
-      --muted: #9896b8;
-      --gold: #ffd486;
+      --plum: rgba(34, 17, 52, 0.82);
+      --plum-deep: #150a26;
+      --gold: #e6b455;
+      --gold-soft: rgba(230, 180, 85, 0.45);
+      --cream: #f8ecdc;
+      --magenta: #ff3fa4;
       --gpu: #5cf2be;
       --warn: #ffbe6b;
+      --serif: "Didot", "Cochin", "Baskerville", Georgia, serif;
+      --body: "Cochin", "Baskerville", Georgia, serif;
+      --ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--plum-deep); color: var(--cream);
+      font-family: var(--body);
     }
     #canvas-wrap { position: fixed; inset: 0; }
-    #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    #canvas-wrap canvas:active { cursor: grabbing; }
+    #vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5;
+      background: radial-gradient(ellipse at 50% 46%, transparent 56%, rgba(20, 4, 36, 0.38) 100%);
+    }
 
-    /* Top-left compact badge */
+    .nk-glass {
+      background: linear-gradient(160deg, rgba(58, 28, 84, 0.84), var(--plum) 45%, rgba(24, 10, 40, 0.88));
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      box-shadow: 0 0 0 2px rgba(21, 10, 38, 0.5), 0 0 0 3px rgba(230, 180, 85, 0.16), 0 12px 34px rgba(8, 0, 20, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Minimal Top-Left HUD: WebGPU · GPU Adapter · 60 fps */
     #top-left {
-      position: fixed; top: 14px; left: 14px; z-index: 20;
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      display: flex; flex-direction: column; gap: 5px; max-width: 310px;
+      position: fixed; top: 14px; left: 18px; z-index: 25;
+      pointer-events: none; user-select: none;
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(21, 10, 38, 0.56);
+      border: 1px solid rgba(230, 180, 85, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: var(--ui); font-size: 12px; font-weight: 500;
+      letter-spacing: 0.02em; color: rgba(248, 236, 220, 0.88);
+      text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 16px rgba(8, 0, 20, 0.42);
     }
-    .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-row h1 { font-size: 13.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--gold); }
-    .pill {
-      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    #hud-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+      background: var(--gpu); box-shadow: 0 0 8px var(--gpu);
     }
-    .pill.gpu { background: rgba(56, 211, 159, 0.18); color: var(--gpu); border: 1px solid rgba(56, 211, 159, 0.42); }
-    .pill.gl  { background: rgba(255, 178, 86, 0.18); color: var(--warn); border: 1px solid rgba(255, 178, 86, 0.42); }
-    .meta-row {
-      display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted);
+    #hud-dot.gl {
+      background: var(--warn); box-shadow: 0 0 8px var(--warn);
     }
-    .meta-row strong { color: var(--text); font-weight: 600; }
-    .back-link {
-      color: #9ec5ff; text-decoration: none; font-size: 11px; opacity: 0.88;
+    #hud-summary {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56vw;
     }
-    .back-link:hover { text-decoration: underline; opacity: 1; }
 
-    /* Top-right "WebGPU Graphics ▾" collapsible panel */
-    #gfx-panel {
-      position: fixed; top: 14px; right: 14px; z-index: 20;
-      width: 288px; display: flex; flex-direction: column; align-items: flex-end;
+    /* Top-Right Apples-to-Apples Nocturne "WebGPU Graphics ▾" Panel (collapsed by default) */
+    .nk-gfx {
+      position: fixed; top: 14px; right: 16px; z-index: 30;
+      pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      user-select: none;
     }
-    #gfx-toggle-btn {
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 10px;
-      color: var(--gold); font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em;
-      padding: 8px 13px; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      transition: border-color 0.15s, background 0.15s;
+    .nk-gfx-header {
+      display: flex; align-items: center; gap: 8px;
     }
-    #gfx-toggle-btn:hover { border-color: rgba(255, 212, 134, 0.55); background: rgba(18, 21, 44, 0.92); }
-    #gfx-panel-body {
-      display: none; width: 100%; margin-top: 8px;
-      background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 13px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      font-size: 11.5px;
+    .nk-compare-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 12px; border-radius: 999px;
+      font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+      color: rgba(248, 236, 220, 0.84); text-decoration: none;
+      text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9);
+      transition: border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
     }
-    #gfx-panel-body.open { display: block; }
-    .section-title {
-      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--muted); margin-bottom: 6px;
+    .nk-compare-link:hover {
+      border-color: rgba(230, 180, 85, 0.78); color: var(--cream);
+      box-shadow: 0 0 0 2px rgba(21, 10, 38, 0.5), 0 0 14px rgba(230, 180, 85, 0.22), 0 8px 22px rgba(8, 0, 20, 0.52);
     }
-    .toggle-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .toggle-item {
+    .nk-gfx-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 13px; border-radius: 999px;
+      font-family: var(--serif); font-size: 13.5px; letter-spacing: 0.05em;
+      color: rgba(248, 236, 220, 0.9);
+      text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9);
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
+    }
+    .nk-gfx-toggle:hover, .nk-gfx.open .nk-gfx-toggle {
+      border-color: rgba(230, 180, 85, 0.78); color: var(--cream);
+      box-shadow: 0 0 0 2px rgba(21, 10, 38, 0.5), 0 0 16px rgba(230, 180, 85, 0.24), 0 8px 24px rgba(8, 0, 20, 0.55);
+    }
+    .nk-gfx-toggle:active { transform: translateY(1px); }
+    .nk-gfx-caret {
+      display: inline-block; font-size: 11px; color: var(--gold);
+      transition: transform 0.18s ease;
+    }
+    .nk-gfx.open .nk-gfx-caret { transform: rotate(180deg); }
+
+    .nk-gfx-panel {
+      width: 262px; padding: 12px 13px;
+      display: flex; flex-direction: column; gap: 9px;
+      background: linear-gradient(160deg, rgba(42, 18, 66, 0.9), rgba(22, 9, 36, 0.92) 55%, rgba(15, 6, 26, 0.94));
+      border: 1px solid rgba(230, 180, 85, 0.42);
+      border-radius: 12px;
+      box-shadow: 0 0 0 2px rgba(21, 10, 38, 0.55), 0 14px 36px rgba(6, 0, 16, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nk-gfx-panel[hidden] { display: none; }
+    .nk-gfx-row { display: flex; flex-direction: column; gap: 4px; }
+    .nk-gfx-label {
+      font-family: var(--body); font-size: 12px; letter-spacing: 0.03em;
+      color: rgba(248, 236, 220, 0.84);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 8px; border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
-      cursor: pointer; user-select: none;
     }
-    .toggle-item:hover { background: rgba(255, 255, 255, 0.07); }
-    .toggle-item span { font-size: 11.5px; color: var(--text); }
-    .toggle-item input { accent-color: #ffb85c; width: 14px; height: 14px; cursor: pointer; }
-    .mode-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    .nk-gfx-label small {
+      font-family: var(--ui); font-size: 10px; opacity: 0.6;
     }
-    .mode-row label { font-size: 11px; color: var(--muted); }
-    .mode-row select {
-      flex: 1; padding: 5px 8px; border-radius: 7px; font-size: 11.5px;
-      background: rgba(255, 255, 255, 0.08); color: var(--text);
-      border: 1px solid var(--border); cursor: pointer;
+    .nk-gfx-seg {
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+      padding: 2px; border-radius: 8px;
+      background: rgba(10, 4, 20, 0.58);
+      border: 1px solid rgba(230, 180, 85, 0.2);
     }
-    .mode-row select option { background: #101328; color: var(--text); }
-    .stats-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
-      padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+    .nk-gfx-opt {
+      border: 0; border-radius: 6px; padding: 4px 6px;
+      font-family: var(--ui); font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em;
+      background: transparent; color: rgba(248, 236, 220, 0.68);
+      cursor: pointer; transition: background 0.14s, color 0.14s, box-shadow 0.14s;
     }
-    .stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .stat.wide { grid-column: 1 / -1; }
-    .stat label { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat span {
-      font-size: 11px; font-weight: 600; color: var(--text);
+    .nk-gfx-opt:hover:not(.on) { background: rgba(230, 180, 85, 0.14); color: var(--cream); }
+    .nk-gfx-opt.on {
+      background: linear-gradient(180deg, #e6b455, #a8761f);
+      color: #1f0729; font-weight: 600;
+      box-shadow: 0 1px 6px rgba(230, 180, 85, 0.35);
+    }
+    .nk-gfx-meta {
+      margin-top: 2px; padding-top: 8px;
+      border-top: 1px solid rgba(230, 180, 85, 0.2);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px;
+      font-family: var(--ui); font-size: 10.5px; color: rgba(248, 236, 220, 0.65);
+    }
+    .nk-gfx-meta div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .nk-gfx-meta b {
+      font-size: 11px; font-weight: 600; color: var(--cream);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
@@ -114,86 +167,81 @@
     }
     #land-wrap {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      padding: 5px 8px; border-radius: 999px;
     }
     #land-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
-    .land-btn, #btn-walk-lock {
-      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
-      color: var(--text); border-radius: 999px; padding: 6px 12px;
-      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    .land-btn {
+      border: 1px solid rgba(230, 180, 85, 0.22); background: rgba(15, 6, 26, 0.45);
+      color: rgba(248, 236, 220, 0.88); border-radius: 999px; padding: 5px 12px;
+      font-family: var(--ui); font-size: 11.5px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
       transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }
-    .land-btn:hover, #btn-walk-lock:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .land-btn:hover { background: rgba(230, 180, 85, 0.16); transform: translateY(-1px); color: #fff; }
     .land-btn.active {
-      background: rgba(255, 212, 134, 0.18);
+      background: rgba(230, 180, 85, 0.24);
       border-color: var(--accent, var(--gold));
       color: #fff;
+      box-shadow: 0 0 12px rgba(230, 180, 85, 0.22);
     }
     .land-btn .k {
-      font-size: 10px; opacity: 0.7; padding: 1px 5px; border-radius: 4px;
+      font-size: 10px; opacity: 0.72; padding: 1px 5px; border-radius: 4px;
       background: rgba(255, 255, 255, 0.1);
     }
-    #btn-walk-lock {
-      border-color: rgba(92, 242, 190, 0.35); color: var(--gpu);
-      background: rgba(56, 211, 159, 0.12);
-    }
     #ctrl-hint {
-      font-size: 10.5px; color: var(--muted);
-      background: rgba(7, 9, 24, 0.72); padding: 3px 10px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--ui); font-size: 11px; color: rgba(248, 236, 220, 0.78);
+      background: rgba(21, 10, 38, 0.62); padding: 3px 11px; border-radius: 999px;
+      border: 1px solid rgba(230, 180, 85, 0.18);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
     }
 
     /* Loading Overlay */
     #load-overlay {
       position: fixed; inset: 0; z-index: 40;
-      background: radial-gradient(circle at 50% 40%, #131738 0%, #070918 75%);
+      background: radial-gradient(circle at 50% 42%, #291342 0%, #150a26 75%);
       display: flex; align-items: center; justify-content: center;
       transition: opacity 0.35s ease;
     }
     #load-overlay.hidden { opacity: 0; pointer-events: none; }
     .load-card {
-      width: min(420px, 90vw); padding: 24px 26px; border-radius: 16px;
-      background: rgba(12, 15, 32, 0.88); border: 1px solid var(--border);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); text-align: center;
+      width: min(420px, 90vw); padding: 26px 28px; text-align: center;
     }
-    .load-card h2 { font-size: 16px; color: var(--gold); margin-bottom: 6px; }
-    .load-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .load-card h2 {
+      font-family: var(--serif); font-size: 24px; font-weight: 400; letter-spacing: 0.06em;
+      color: #ffe0a6; margin-bottom: 6px;
+    }
+    .load-card p { font-size: 13px; color: rgba(248, 236, 220, 0.72); margin-bottom: 16px; font-family: var(--ui); }
     .load-bar {
       width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
-      background: rgba(255, 255, 255, 0.08); margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.1); margin-bottom: 10px;
     }
     #load-bar-fill {
       width: 4%; height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #ffb85c, #5cf2be, #38d6ff);
+      background: linear-gradient(90deg, #e6b455, #ff5cb4, #5cf2be);
       transition: width 0.2s ease;
     }
-    #load-status { font-size: 11px; color: #c8c6e6; }
+    #load-status { font-family: var(--ui); font-size: 11.5px; color: rgba(248, 236, 220, 0.85); }
 
     /* WebGPU Fallback Error Modal */
     #fallback-modal {
       position: fixed; inset: 0; z-index: 50; display: none;
       align-items: center; justify-content: center;
-      background: rgba(5, 7, 18, 0.88); backdrop-filter: blur(10px);
+      background: rgba(12, 4, 24, 0.88); backdrop-filter: blur(10px);
     }
     #fallback-modal.visible { display: flex; }
     .fallback-card {
-      width: min(460px, 92vw); padding: 24px 26px; border-radius: 16px;
-      background: #10132a; border: 1px solid rgba(255, 190, 107, 0.42);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      width: min(460px, 92vw); padding: 24px 26px;
     }
-    .fallback-card h2 { font-size: 16px; color: var(--warn); margin-bottom: 8px; }
-    .fallback-card p { font-size: 12.5px; line-height: 1.55; color: #cbc9e6; margin-bottom: 16px; }
+    .fallback-card h2 { font-family: var(--serif); font-size: 20px; color: var(--gold); margin-bottom: 8px; }
+    .fallback-card p { font-family: var(--ui); font-size: 12.5px; line-height: 1.55; color: rgba(248, 236, 220, 0.85); margin-bottom: 16px; }
     .fallback-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .fallback-actions a, .fallback-actions button {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+      padding: 8px 15px; border-radius: 999px; font-family: var(--ui); font-size: 12px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid var(--gold-soft);
     }
-    .btn-primary { background: rgba(255, 212, 134, 0.18); color: var(--gold); border-color: rgba(255, 212, 134, 0.5) !important; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+    .btn-primary { background: linear-gradient(180deg, #e6b455, #a8761f); color: #1f0729; border-color: #ffe3ac !important; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--cream); }
   </style>
 
   <!-- Three.js r175 WebGPU + TSL via jsDelivr ESM importmap -->
@@ -210,92 +258,104 @@
 </head>
 <body>
   <div id="canvas-wrap"></div>
+  <div id="vignette"></div>
 
-  <!-- Top-left identity & quick stats -->
+  <!-- Minimal Top-Left HUD: WebGPU · Adapter · FPS -->
   <div id="top-left">
-    <div class="brand-row">
-      <h1>Nocturne WebGPU + TSL</h1>
-      <span id="backend-pill" class="pill gl">Booting…</span>
-    </div>
-    <div class="meta-row">
-      <span><strong id="hud-fps">-- FPS</strong></span>
-      <span>5 Lands · Compute 3D GI</span>
-      <a class="back-link" href="../">← WebGL2</a>
-    </div>
+    <span id="hud-dot"></span>
+    <span id="hud-summary">WebGPU · Initializing…</span>
   </div>
 
-  <!-- Top-right "WebGPU Graphics ▾" live toggle panel -->
-  <div id="gfx-panel">
-    <button id="gfx-toggle-btn" type="button">WebGPU Graphics ▴</button>
-    <div id="gfx-panel-body" class="open">
-      <div class="section-title">Real-Time GPU Passes</div>
-      <div class="toggle-list">
-        <label class="toggle-item">
-          <span>Compute 3D GI (24×6×24)</span>
-          <input type="checkbox" id="tog-gi" checked />
-        </label>
-        <label class="toggle-item">
-          <span>Capsule Shadows &amp; Bounce</span>
-          <input type="checkbox" id="tog-caps" checked />
-        </label>
-        <label class="toggle-item">
-          <span>PBR Textures + Wet Sheen</span>
-          <input type="checkbox" id="tog-pbr" checked />
-        </label>
-        <label class="toggle-item">
-          <span>Storage-Buffer Lights (200)</span>
-          <input type="checkbox" id="tog-lights" checked />
-        </label>
-        <label class="toggle-item">
-          <span>Visualize 3D GI Probes</span>
-          <input type="checkbox" id="tog-probes" />
-        </label>
+  <!-- Top-Right Apples-to-Apples "WebGPU Graphics ▾" Panel (collapsed by default; G or click to expand) -->
+  <div class="nk-gfx" id="gfx-wrap">
+    <div class="nk-gfx-header">
+      <a class="nk-compare-link nk-glass" href="../" title="Compare with WebGL2 Nocturne">Compare WebGL2 ↗</a>
+      <button class="nk-gfx-toggle nk-glass" id="gfx-toggle-btn" type="button" aria-expanded="false" title="WebGPU Graphics settings (G)">
+        <span>WebGPU Graphics</span>
+        <span class="nk-gfx-caret">▾</span>
+      </button>
+    </div>
+
+    <div class="nk-gfx-panel" id="gfx-panel-body" hidden>
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">Compute 3D GI <small>32×6×32</small></span>
+        <div class="nk-gfx-seg" data-control="gi">
+          <button type="button" class="nk-gfx-opt" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt" data-val="moody">Moody</button>
+          <button type="button" class="nk-gfx-opt on" data-val="full">Full</button>
+        </div>
       </div>
 
-      <div class="mode-row">
-        <label for="cam-mode">Camera</label>
-        <select id="cam-mode">
-          <option value="walk" selected>Walk (WASD + Terrain)</option>
-          <option value="fly">Fly (Free 3D WASD)</option>
-          <option value="orbit">Orbit (Landmark)</option>
-        </select>
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">200 Storage Lights</span>
+        <div class="nk-gfx-seg" data-control="lights">
+          <button type="button" class="nk-gfx-opt" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt on" data-val="on">On</button>
+        </div>
       </div>
 
-      <div class="section-title">Live GPU Telemetry</div>
-      <div class="stats-grid">
-        <div class="stat"><label>Frame Rate</label><span id="stat-fps">--</span></div>
-        <div class="stat"><label>Limits</label><span id="stat-limits">--</span></div>
-        <div class="stat wide"><label>GPU Adapter</label><span id="stat-adapter">Detecting…</span></div>
-        <div class="stat"><label>Storage Buf</label><span id="stat-lights">--</span></div>
-        <div class="stat"><label>GI Volume</label><span id="stat-probes">--</span></div>
-        <div class="stat"><label>Geometry</label><span id="stat-geo">--</span></div>
-        <div class="stat"><label>Materials</label><span id="stat-mats">--</span></div>
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">Dynamic Capsule GI/Shadows</span>
+        <div class="nk-gfx-seg" data-control="capsules">
+          <button type="button" class="nk-gfx-opt" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt on" data-val="on">On</button>
+        </div>
+      </div>
+
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">PBR Wet Materials</span>
+        <div class="nk-gfx-seg" data-control="pbr">
+          <button type="button" class="nk-gfx-opt" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt on" data-val="on">On</button>
+        </div>
+      </div>
+
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">HDR Bloom</span>
+        <div class="nk-gfx-seg" data-control="bloom">
+          <button type="button" class="nk-gfx-opt" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt on" data-val="on">On</button>
+        </div>
+      </div>
+
+      <div class="nk-gfx-row">
+        <span class="nk-gfx-label">Visualize 3D Probes</span>
+        <div class="nk-gfx-seg" data-control="probes">
+          <button type="button" class="nk-gfx-opt on" data-val="off">Off</button>
+          <button type="button" class="nk-gfx-opt" data-val="on">On</button>
+        </div>
+      </div>
+
+      <div class="nk-gfx-meta">
+        <div><span>GI Volume</span><b id="stat-probes">32×6×32</b></div>
+        <div><span>Storage Buf</span><b id="stat-lights">200 / 24</b></div>
+        <div><span>Scene Geo</span><b id="stat-geo">--</b></div>
+        <div><span>TSL Mats</span><b id="stat-mats">--</b></div>
       </div>
     </div>
   </div>
 
   <!-- Bottom-center Land Teleport Bar -->
   <div id="bottom-dock">
-    <div id="land-wrap">
+    <div id="land-wrap" class="nk-glass">
       <div id="land-bar"></div>
-      <button id="btn-walk-lock" type="button" title="Lock pointer for first-person WASD walking">Walk / Look</button>
     </div>
-    <div id="ctrl-hint">WASD Walk · Shift Sprint · Space Jump · Drag or Click Lock to Look · 1–5 Teleport</div>
+    <div id="ctrl-hint">WASD Walk · Shift Run · Space Jump · Drag or Click to Look · Scroll Zoom · G Graphics · 1–5 Lands</div>
   </div>
 
   <!-- Loading Overlay -->
   <div id="load-overlay">
-    <div class="load-card">
-      <h2>Nocturne — WebGPU + TSL Showcase</h2>
-      <p>Streaming 5 Golden Checkpoint lands, 200 manifest lights &amp; LanternTown PBR maps into GPU storage buffers.</p>
+    <div class="load-card nk-glass">
+      <h2>Nocturne</h2>
+      <p>Streaming 5 Golden Checkpoint lands, kit props, 200 lights &amp; 32×6×32 Compute 3D GI…</p>
       <div class="load-bar"><div id="load-bar-fill"></div></div>
-      <div id="load-status">Initializing…</div>
+      <div id="load-status">Initializing WebGPU…</div>
     </div>
   </div>
 
   <!-- WebGPU Fallback Error UI -->
   <div id="fallback-modal">
-    <div class="fallback-card">
+    <div class="fallback-card nk-glass">
       <h2 id="fallback-title">WebGPU Unavailable</h2>
       <p id="fallback-msg">Your browser does not support WebGPU.</p>
       <div class="fallback-actions">

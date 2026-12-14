@@ -2,25 +2,33 @@
 import * as THREE from 'three/webgpu';
 
 /**
- * Fetch a .glb file that may be raw gzip-compressed (magic 0x1f 0x8b),
- * transparently decompress with DecompressionStream('gzip'), and parse via GLTFLoader.
+ * Fetch a binary file that may be raw gzip-compressed (magic 0x1f 0x8b) and
+ * transparently decompress it with DecompressionStream('gzip').
  */
-export async function loadGzippedGLB(url, gltfLoader) {
+export async function fetchDecompressedBuffer(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch ${url} (${res.status})`);
   const rawBuf = await res.arrayBuffer();
   const bytes = new Uint8Array(rawBuf);
 
-  let glbBuf = rawBuf;
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('Browser lacks DecompressionStream("gzip") required for compressed GLBs.');
+      throw new Error('Browser lacks DecompressionStream("gzip") required for compressed assets.');
     }
     const ds = new DecompressionStream('gzip');
     const stream = new Blob([rawBuf]).stream().pipeThrough(ds);
-    glbBuf = await new Response(stream).arrayBuffer();
+    return new Response(stream).arrayBuffer();
   }
 
+  return rawBuf;
+}
+
+/**
+ * Fetch a .glb file that may be raw gzip-compressed (magic 0x1f 0x8b),
+ * transparently decompress with DecompressionStream('gzip'), and parse via GLTFLoader.
+ */
+export async function loadGzippedGLB(url, gltfLoader) {
+  const glbBuf = await fetchDecompressedBuffer(url);
   return gltfLoader.parseAsync(glbBuf, '');
 }
 

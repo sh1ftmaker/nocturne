@@ -1,9 +1,11 @@
 // Nocturne Phase 2: WebGPU + TSL Golden Checkpoint Showcase
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { LANDS, GI_GRID } from './config.js';
+import { LANDS } from './config.js';
 import { loadGzippedGLB, loadAllManifests, loadPbrLibrary } from './assets.js';
 import { createComputeGISystem } from './computeGI.js';
+import { setupEnvironment } from './environment.js';
+import { loadAllKits, upgradeEmissiveGLB } from './kitLoader.js';
 import { createCameraController } from './controls.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,19 +27,29 @@ function showFallbackModal(title, message, allowWebGL2Fallback = true) {
   modal.classList.add('visible');
 }
 
+function formatAdapterName(raw) {
+  if (!raw) return 'GPU';
+  let s = String(raw).trim();
+  // Clean up verbose browser ANGLE/Metal strings for the compact top-left HUD
+  const m = s.match(/ANGLE \([^,]+,\s*([^,)]+)/i);
+  if (m && m[1]) s = m[1].trim();
+  s = s.replace(/\s*\(0x[0-9a-f]+\)/ig, '').replace(/\s+/g, ' ').trim();
+  return s.length > 28 ? `${s.slice(0, 27)}…` : s;
+}
+
 async function queryGpuAdapterLabel() {
-  if (!navigator.gpu) return 'No WebGPU API';
+  if (!navigator.gpu) return 'No WebGPU';
   try {
     const adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) return 'No WebGPU Adapter';
+    if (!adapter) return 'GPU';
     const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
     if (info) {
-      const parts = [info.description, info.vendor, info.architecture].filter(Boolean);
-      if (parts.length) return parts[0];
+      const candidate = info.description || info.device || [info.vendor, info.architecture].filter(Boolean).join(' ');
+      if (candidate) return formatAdapterName(candidate);
     }
-    return 'WebGPU GPU Adapter';
+    return 'WebGPU GPU';
   } catch {
-    return 'WebGPU Adapter';
+    return 'WebGPU GPU';
   }
 }
 
@@ -55,15 +67,13 @@ async function boot({ forceFallback = false } = {}) {
 
   $('fallback-modal')?.classList.remove('visible');
   $('load-overlay')?.classList.remove('hidden');
-  setLoadProgress(0.05, 'Initializing Three.js WebGPURenderer...');
+  setLoadProgress(0.05, 'Initializing Three.js WebGPURenderer…');
 
   const adapterLabel = await queryGpuAdapterLabel();
 
   const renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
   $('canvas-wrap').innerHTML = '';
   $('canvas-wrap').appendChild(renderer.domElement);
 
@@ -81,51 +91,35 @@ async function boot({ forceFallback = false } = {}) {
   }
 
   const isWebGPU = Boolean(renderer.backend?.isWebGPUBackend);
-  const pill = $('backend-pill');
-  pill.textContent = isWebGPU ? 'WebGPU Native' : 'WebGL2 Fallback';
-  pill.className = `pill ${isWebGPU ? 'gpu' : 'gl'}`;
+  const backendLabel = isWebGPU ? 'WebGPU' : 'WebGL2';
+  const hudAdapter = isWebGPU ? adapterLabel : 'Compatibility';
+  const hudDot = $('hud-dot');
+  if (hudDot) hudDot.className = isWebGPU ? '' : 'gl';
+  const hudSummary = $('hud-summary');
+  if (hudSummary) hudSummary.textContent = `${backendLabel} · ${hudAdapter} · -- fps`;
 
-  $('stat-adapter').textContent = isWebGPU ? adapterLabel : 'WebGL2 Compatibility';
-  if (isWebGPU && renderer.backend?.device?.limits) {
-    const lim = renderer.backend.device.limits;
-    $('stat-limits').textContent = `${lim.maxSampledTexturesPerShaderStage} tex / ${lim.maxStorageBuffersPerShaderStage} SSBO`;
-  } else {
-    $('stat-limits').textContent = '16 tex (WebGL2)';
-  }
-
-  // Scene & nocturnal atmosphere
+  // ------------------------------------------------------------------
+  // Scene, Camera & Nocturne Twilight Environment (Sky, Moon, Lighting, PMREM, HDR Bloom)
+  // ------------------------------------------------------------------
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070918);
-  scene.fog = new THREE.FogExp2(0x090c1e, 0.0046);
-
   const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.15, 520);
 
-  // Subtle moonlight + twilight hemisphere base (Compute GI + 200 lanterns supply the nocturnal drama)
-  const hemi = new THREE.HemisphereLight(0x8a8ef0, 0x261a38, 0.34);
-  const moon = new THREE.DirectionalLight(0xb8c0ff, 0.58);
-  moon.position.set(45, 72, -85);
-  scene.add(hemi, moon);
-
-  // Nocturnal starfield dome
-  const starCount = 1200;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(0.15 + Math.random() * 0.85);
-    const r = 240 + Math.random() * 40;
-    starPos[i * 3 + 0] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi);
-    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xd8e0ff, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.72 });
-  scene.add(new THREE.Points(starGeo, starMat));
+  setLoadProgress(0.10, 'Building twilight sky dome, moon & HDR bloom pipeline…');
+  const env = await setupEnvironment({
+    renderer,
+    scene,
+    camera,
+    enableBloom: true,
+    bloomThreshold: 0.85,
+    bloomStrength: 0.48,
+    bloomRadius: 0.55,
+    exposure: 1.32,
+  });
 
   // ------------------------------------------------------------------
-  // Load Manifests (200 LIGHT marks + GROUND heightfields) & PBR Library
+  // Load Manifests (200 LIGHT marks + GROUND heightfields) & LanternTown PBR Library
   // ------------------------------------------------------------------
-  setLoadProgress(0.14, 'Loading 5 land manifests (200 lights) & LanternTown PBR maps...');
+  setLoadProgress(0.16, 'Loading 5 land manifests (200 lights) & LanternTown PBR maps…');
   const [manifestData, pbrLibrary] = await Promise.all([
     loadAllManifests(LANDS),
     loadPbrLibrary('../assets/pbr/'),
@@ -133,97 +127,128 @@ async function boot({ forceFallback = false } = {}) {
 
   const { lights: manifestLights, sampleGroundHeight } = manifestData;
 
-  // Build WebGPU Compute GI system + visualizers
+  // Build WebGPU Compute GI system (32x6x32 probes + 200 storage lights + 24 capsules)
   const gi = createComputeGISystem({ manifestLights, sampleGroundHeight });
   const { lanternMesh, capMesh, probeMesh } = gi.createVisualizers();
   scene.add(lanternMesh, capMesh, probeMesh);
 
-  $('stat-lights').textContent = `${gi.stats.lightCount} lights / ${gi.stats.capsuleCount} caps`;
-  $('stat-probes').textContent = `${GI_GRID.GX}×${GI_GRID.GY}×${GI_GRID.GZ} (${gi.stats.probeCount.toLocaleString()})`;
+  const statLights = $('stat-lights');
+  const statProbes = $('stat-probes');
+  if (statLights) statLights.textContent = `${gi.stats.lightCount} / ${gi.stats.capsuleCount}`;
+  if (statProbes) statProbes.textContent = `${gi.stats.gx}×${gi.stats.gy}×${gi.stats.gz} (${gi.stats.probeCount.toLocaleString()})`;
 
   // ------------------------------------------------------------------
-  // Stream & Decompress ALL 5 Golden Checkpoint GLBs in Parallel
+  // Stream & Decompress ALL 5 Lands' GLBs + ALL 5 Lands' Kit Props in Parallel
   // ------------------------------------------------------------------
   const gltfLoader = new GLTFLoader();
-  let loadedLands = 0;
+  let loadedSteps = 0;
+  const totalSteps = LANDS.length + 1; // 5 GLBs + 1 combined kit batch
   let totalMeshes = 0;
   let totalTris = 0;
   let totalUpgradedMats = 0;
   const upgradedMatCache = new Map();
 
-  setLoadProgress(0.25, 'Streaming & decompressing 5 Golden Checkpoint lands (0/5)...');
+  const upgradeMaterialCached = (m) => {
+    if (!m) return m;
+    if (!upgradedMatCache.has(m)) {
+      upgradedMatCache.set(m, gi.upgradeToNocturneMaterial(m, pbrLibrary));
+      totalUpgradedMats++;
+    }
+    return upgradedMatCache.get(m);
+  };
 
-  await Promise.all(
-    LANDS.map(async (land) => {
-      try {
-        const gltf = await loadGzippedGLB(land.glb, gltfLoader);
-        const root = gltf.scene;
-        root.name = `land_${land.id}`;
+  setLoadProgress(0.24, 'Streaming 5 Golden Checkpoint lands & kit props…');
 
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          totalMeshes++;
-          const idx = obj.geometry.index;
-          totalTris += idx ? idx.count / 3 : (obj.geometry.attributes.position?.count || 0) / 3;
+  const glbPromises = LANDS.map(async (land) => {
+    try {
+      const gltf = await loadGzippedGLB(land.glb, gltfLoader);
+      const root = gltf.scene;
+      root.name = `land_${land.id}`;
 
-          if (Array.isArray(obj.material)) {
-            obj.material = obj.material.map((m) => {
-              if (!upgradedMatCache.has(m)) {
-                upgradedMatCache.set(m, gi.upgradeToNocturneMaterial(m, pbrLibrary));
-                totalUpgradedMats++;
-              }
-              return upgradedMatCache.get(m);
-            });
-          } else if (obj.material) {
-            if (!upgradedMatCache.has(obj.material)) {
-              upgradedMatCache.set(obj.material, gi.upgradeToNocturneMaterial(obj.material, pbrLibrary));
-              totalUpgradedMats++;
-            }
-            obj.material = upgradedMatCache.get(obj.material);
-          }
-        });
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        totalMeshes++;
+        const idx = obj.geometry.index;
+        totalTris += idx ? idx.count / 3 : (obj.geometry.attributes.position?.count || 0) / 3;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
 
-        scene.add(root);
-      } catch (err) {
-        console.error(`Failed to load land ${land.id}:`, err);
-      } finally {
-        loadedLands++;
-        const pct = 0.25 + (loadedLands / LANDS.length) * 0.72;
-        setLoadProgress(pct, `Loaded ${land.label} (${loadedLands}/${LANDS.length}) — upgrading TSL NodeMaterials...`);
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map(upgradeMaterialCached);
+        } else if (obj.material) {
+          obj.material = upgradeMaterialCached(obj.material);
+        }
+      });
+
+      // Boost HDR emissive radiance on static GLB neon/windows/lamps/flames for crisp TSL Bloom
+      upgradeEmissiveGLB(root);
+      scene.add(root);
+    } catch (err) {
+      console.error(`Failed to load land ${land.id}:`, err);
+    } finally {
+      loadedSteps++;
+      const pct = 0.24 + (loadedSteps / totalSteps) * 0.72;
+      setLoadProgress(pct, `Loaded ${land.label} (${Math.min(loadedSteps, LANDS.length)}/${LANDS.length}) — upgrading TSL GI…`);
+    }
+  });
+
+  const kitPromise = loadAllKits({
+    scene,
+    lands: LANDS,
+    basePath: '../assets/kit/',
+    upgradeMaterial: upgradeMaterialCached,
+  })
+    .then((kitRes) => {
+      if (kitRes?.stats) {
+        totalMeshes += kitRes.stats.meshes;
+        totalTris += kitRes.stats.tris;
       }
-    }),
-  );
+      return kitRes;
+    })
+    .catch((err) => {
+      console.warn('Kit prop loading failed:', err);
+      return null;
+    })
+    .finally(() => {
+      loadedSteps++;
+      const pct = 0.24 + (loadedSteps / totalSteps) * 0.72;
+      setLoadProgress(pct, 'Instancing 5 lands of kit props, streetlamps & neon…');
+    });
 
-  $('stat-geo').textContent = `${totalMeshes} meshes / ${(totalTris / 1000).toFixed(0)}k tris`;
-  $('stat-mats').textContent = `${totalUpgradedMats} TSL mats (0 stripped)`;
+  await Promise.all([...glbPromises, kitPromise]);
+
+  const statGeo = $('stat-geo');
+  const statMats = $('stat-mats');
+  if (statGeo) statGeo.textContent = `${totalMeshes} / ${(totalTris / 1000).toFixed(0)}k tris`;
+  if (statMats) statMats.textContent = `${totalUpgradedMats} TSL`;
 
   // ------------------------------------------------------------------
-  // Camera Controller + Teleport Bar + Top-Right "WebGPU Graphics ▾" Panel
+  // Nocturne Third-Person Player & Controls + Teleport Bar
   // ------------------------------------------------------------------
   let activeLandId = LANDS[0].id;
 
-  const camCtrl = createCameraController({
-    camera,
-    domElement: renderer.domElement,
-    sampleGroundHeight,
-    onModeChange: (m) => {
-      const sel = $('cam-mode');
-      if (sel) sel.value = m;
-      updateHintText(m);
-    },
-  });
-
-  function updateHintText(mode) {
+  const updateHintText = (mode, view) => {
     const el = $('ctrl-hint');
     if (!el) return;
-    if (mode === 'walk') {
-      el.textContent = 'WASD Walk · Shift Sprint · Space Jump · Drag or Click Lock to Look · 1–5 Teleport';
-    } else if (mode === 'fly') {
-      el.textContent = 'WASD Fly · Q/E Down/Up · Shift Boost · Drag or Click Lock to Look · 1–5 Teleport';
+    if (mode === 'fly') {
+      el.textContent = 'WASD Fly · Q/E Down/Up · Shift Boost · Drag or Click to Look · F Walk · G Graphics · 1–5 Lands';
+    } else if (mode === 'orbit') {
+      el.textContent = 'Left-Drag Orbit · Right-Drag Pan · Scroll Zoom · O Walk · G Graphics · 1–5 Lands';
     } else {
-      el.textContent = 'Left-Drag Orbit · Right-Drag Pan · Scroll Zoom · 1–5 Teleport';
+      const viewLabel = view === 'first' ? '1st' : '3rd';
+      el.textContent = `WASD Walk · Shift Run · Space Jump · Drag/Click Look · V View (${viewLabel}) · F Fly · G Graphics · 1–5 Lands`;
     }
-  }
+  };
+
+  const camCtrl = createCameraController({
+    camera,
+    scene,
+    domElement: renderer.domElement,
+    sampleGroundHeight,
+    lands: LANDS,
+    onModeChange: (m) => updateHintText(m, camCtrl.getView()),
+    onViewChange: (v) => updateHintText(camCtrl.getMode(), v),
+  });
 
   function selectLand(landId) {
     const land = LANDS.find((l) => l.id === landId) || LANDS[0];
@@ -232,6 +257,16 @@ async function boot({ forceFallback = false } = {}) {
     document.querySelectorAll('.land-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.land === activeLandId);
     });
+  }
+
+  // Prevent UI clicks from triggering canvas pointer lock
+  const stopProp = (e) => e.stopPropagation();
+  for (const id of ['gfx-wrap', 'bottom-dock']) {
+    const el = $(id);
+    if (!el) continue;
+    el.addEventListener('pointerdown', stopProp);
+    el.addEventListener('mousedown', stopProp);
+    el.addEventListener('click', stopProp);
   }
 
   // Build Land Teleport buttons
@@ -247,50 +282,99 @@ async function boot({ forceFallback = false } = {}) {
     bar.appendChild(btn);
   }
 
-  // Pointer Lock button
-  $('btn-walk-lock').addEventListener('click', () => camCtrl.requestPointerLock());
+  // ------------------------------------------------------------------
+  // Apples-to-Apples Top-Right "WebGPU Graphics ▾" Panel (collapsed by default)
+  // ------------------------------------------------------------------
+  const gfxWrap = $('gfx-wrap');
+  const gfxBtn = $('gfx-toggle-btn');
+  const gfxBody = $('gfx-panel-body');
+  let gfxOpen = false;
 
-  // Keyboard shortcuts 1–5 for instant land teleports + O to toggle Orbit/Walk
+  function setGfxOpen(next) {
+    gfxOpen = typeof next === 'boolean' ? next : !gfxOpen;
+    if (gfxBody) gfxBody.hidden = !gfxOpen;
+    if (gfxWrap) gfxWrap.classList.toggle('open', gfxOpen);
+    if (gfxBtn) gfxBtn.setAttribute('aria-expanded', gfxOpen ? 'true' : 'false');
+    if (gfxOpen && document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+  }
+
+  gfxBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    gfxBtn.blur();
+    setGfxOpen();
+  });
+
+  // Graphics state & segmented button wiring
+  const gfxState = {
+    gi: 'full',
+    lights: 'on',
+    capsules: 'on',
+    pbr: 'on',
+    bloom: env.hasBloom ? 'on' : 'off',
+    probes: 'off',
+  };
+
+  function applyGfxControl(key, val) {
+    gfxState[key] = val;
+    if (key === 'gi') {
+      gi.uniforms.uGiGain.value = val === 'full' ? 1.15 : val === 'moody' ? 0.55 : 0.0;
+    } else if (key === 'lights') {
+      const on = val === 'on';
+      gi.uniforms.uLampGain.value = on ? 1.0 : 0.0;
+      lanternMesh.visible = on;
+    } else if (key === 'capsules') {
+      const on = val === 'on';
+      gi.uniforms.uCapGain.value = on ? 1.0 : 0.0;
+      capMesh.visible = on;
+    } else if (key === 'pbr') {
+      gi.uniforms.uPbrGain.value = val === 'on' ? 1.0 : 0.0;
+    } else if (key === 'bloom') {
+      env.setBloomEnabled(val === 'on');
+    } else if (key === 'probes') {
+      probeMesh.visible = val === 'on';
+    }
+
+    const seg = document.querySelector(`.nk-gfx-seg[data-control="${key}"]`);
+    if (seg) {
+      seg.querySelectorAll('.nk-gfx-opt').forEach((btn) => {
+        const active = btn.dataset.val === val;
+        btn.classList.toggle('on', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+  }
+
+  document.querySelectorAll('.nk-gfx-seg').forEach((seg) => {
+    const key = seg.dataset.control;
+    seg.querySelectorAll('.nk-gfx-opt').forEach((btn) => {
+      btn.addEventListener('click', () => applyGfxControl(key, btn.dataset.val));
+    });
+  });
+
+  // Sync initial UI state (e.g. if BloomNode was unavailable on a fallback backend)
+  for (const [k, v] of Object.entries(gfxState)) {
+    applyGfxControl(k, v);
+  }
+
+  // Keyboard shortcuts: 1-5 Lands, G Graphics panel, F Fly, O Orbit
   window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.metaKey || e.ctrlKey) return;
     const idx = Number(e.key) - 1;
     if (idx >= 0 && idx < LANDS.length) {
       selectLand(LANDS[idx].id);
+    } else if (e.code === 'KeyG') {
+      setGfxOpen();
     } else if (e.code === 'KeyO') {
       camCtrl.setMode(camCtrl.getMode() === 'orbit' ? 'walk' : 'orbit');
     } else if (e.code === 'KeyF') {
       camCtrl.setMode(camCtrl.getMode() === 'fly' ? 'walk' : 'fly');
+    } else if (e.code === 'Escape' && gfxOpen) {
+      setGfxOpen(false);
     }
-  });
-
-  // Top-right "WebGPU Graphics ▾" collapsible panel
-  const gfxBtn = $('gfx-toggle-btn');
-  const gfxBody = $('gfx-panel-body');
-  gfxBtn.addEventListener('click', () => {
-    const open = gfxBody.classList.toggle('open');
-    gfxBtn.textContent = open ? 'WebGPU Graphics ▴' : 'WebGPU Graphics ▾';
-  });
-
-  // Live graphics toggles
-  $('tog-gi').addEventListener('change', (e) => {
-    gi.uniforms.uGiGain.value = e.target.checked ? 1.0 : 0.0;
-  });
-  $('tog-caps').addEventListener('change', (e) => {
-    gi.uniforms.uCapGain.value = e.target.checked ? 1.0 : 0.0;
-    capMesh.visible = e.target.checked;
-  });
-  $('tog-pbr').addEventListener('change', (e) => {
-    gi.uniforms.uPbrGain.value = e.target.checked ? 1.0 : 0.0;
-  });
-  $('tog-lights').addEventListener('change', (e) => {
-    gi.uniforms.uLampGain.value = e.target.checked ? 1.0 : 0.0;
-    lanternMesh.visible = e.target.checked;
-  });
-  $('tog-probes').addEventListener('change', (e) => {
-    probeMesh.visible = e.target.checked;
-  });
-  $('cam-mode').addEventListener('change', (e) => {
-    camCtrl.setMode(e.target.value);
   });
 
   window.addEventListener('resize', () => {
@@ -299,17 +383,16 @@ async function boot({ forceFallback = false } = {}) {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Spawn at Arrival looking down the lantern promenade
+  // Spawn at Arrival in third-person looking down the lantern promenade
   selectLand('arrival');
-  updateHintText('walk');
+  updateHintText(camCtrl.getMode(), camCtrl.getView());
   setLoadProgress(1.0, 'Ready!');
   setTimeout(() => $('load-overlay')?.classList.add('hidden'), 220);
 
   // ------------------------------------------------------------------
-  // Frame Loop: Update Controls -> WebGPU Compute GI -> Render
+  // Frame Loop: Update Controls & Sky -> WebGPU Compute GI -> Render (with HDR Bloom)
   // ------------------------------------------------------------------
-  const fpsEl = $('stat-fps');
-  const hudFpsEl = $('hud-fps');
+  const playerPosTmp = new THREE.Vector3();
   let frames = 0;
   let lastStat = performance.now();
   let lastFrame = performance.now();
@@ -319,15 +402,18 @@ async function boot({ forceFallback = false } = {}) {
     const now = performance.now();
     const dt = (now - lastFrame) * 0.001;
     lastFrame = now;
+    const timeSec = (now - t0) * 0.001;
 
-    gi.uniforms.uTime.value = (now - t0) * 0.001;
+    gi.uniforms.uTime.value = timeSec;
     camCtrl.update(dt);
+    env.update(timeSec, camera);
 
-    // Sync player capsule proxy (index 0) slightly below walkable camera eye
+    // Sync player capsule proxy (index 0) to the actual third-person player avatar torso
+    camCtrl.getPlayerPos(playerPosTmp);
     gi.uniforms.uPlayerPos.value.set(
-      camera.position.x,
-      Math.max(0.5, camera.position.y - 0.85),
-      camera.position.z,
+      playerPosTmp.x,
+      playerPosTmp.y + 0.9,
+      playerPosTmp.z,
     );
 
     if (isWebGPU) {
@@ -336,15 +422,14 @@ async function boot({ forceFallback = false } = {}) {
       renderer.compute(gi.computes.computeGIProbes);
     }
 
-    renderer.render(scene, camera);
+    env.render();
 
     frames++;
     if (now - lastStat >= 450) {
       const fps = (frames * 1000) / (now - lastStat);
-      const ms = 1000 / Math.max(fps, 1);
-      const txt = `${fps.toFixed(0)} FPS (${ms.toFixed(1)} ms)`;
-      if (fpsEl) fpsEl.textContent = txt;
-      if (hudFpsEl) hudFpsEl.textContent = `${fps.toFixed(0)} FPS`;
+      if (hudSummary) {
+        hudSummary.textContent = `${backendLabel} · ${hudAdapter} · ${Math.round(fps)} fps`;
+      }
       frames = 0;
       lastStat = now;
     }
