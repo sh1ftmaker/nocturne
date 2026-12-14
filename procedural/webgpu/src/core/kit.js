@@ -46,14 +46,42 @@ function materialOf(ctx, zone, m, none) {
   return { mat, leaf: false };
 }
 
-function buildPartGeometry(posRaw, nrmRaw, idxRaw, v, c, start, count) {
-  const pos = new Float32Array(c * 3);
-  const nrm = new Float32Array(c * 3);
+function buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count) {
+  // Filter to LOD-0 triangles (aKit.x === 0): merged cell geos (q.n === 0) also pack
+  // LOD-1 (aKit.x = 18..19) and LOD-2 (aKit.x = 47..49) simplified triangles that
+  // WebGL2 discards at close range via the FADE shader.
+  const kept = [];
+  for (let k = 0; k < count; k += 3) {
+    const i0 = idxRaw[start + k];
+    const i1 = idxRaw[start + k + 1];
+    const i2 = idxRaw[start + k + 2];
+    if (kitRaw[i0 * 4] !== 0 || kitRaw[i1 * 4] !== 0 || kitRaw[i2 * 4] !== 0) continue;
+    kept.push(i0 - v, i1 - v, i2 - v);
+  }
+  if (!kept.length) return null;
+
+  // Compact to only referenced LOD-0 vertices so bounding boxes and GPU buffers stay tight.
+  const remap = new Int32Array(c).fill(-1);
+  let used = 0;
+  for (let k = 0; k < kept.length; k++) {
+    const old = kept[k];
+    let nw = remap[old];
+    if (nw === -1) {
+      nw = used++;
+      remap[old] = nw;
+    }
+    kept[k] = nw;
+  }
+
+  const pos = new Float32Array(used * 3);
+  const nrm = new Float32Array(used * 3);
   const invPos = 1 / 32767;
   const invNrm = 1 / 127;
-  for (let k = 0; k < c; k++) {
-    const src = (v + k) * 4;
-    const dst = k * 3;
+  for (let old = 0; old < c; old++) {
+    const nw = remap[old];
+    if (nw === -1) continue;
+    const src = (v + old) * 4;
+    const dst = nw * 3;
     pos[dst] = posRaw[src] * invPos;
     pos[dst + 1] = posRaw[src + 1] * invPos;
     pos[dst + 2] = posRaw[src + 2] * invPos;
@@ -61,8 +89,7 @@ function buildPartGeometry(posRaw, nrmRaw, idxRaw, v, c, start, count) {
     nrm[dst + 1] = nrmRaw[src + 1] * invNrm;
     nrm[dst + 2] = nrmRaw[src + 2] * invNrm;
   }
-  const idx = c <= 65535 ? new Uint16Array(count) : new Uint32Array(count);
-  for (let k = 0; k < count; k++) idx[k] = idxRaw[start + k] - v;
+  const idx = used <= 65535 ? new Uint16Array(kept) : new Uint32Array(kept);
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -83,6 +110,7 @@ async function loadSet(ctx, set) {
   const n = J.verts;
   const posRaw = new Int16Array(B, J.at.pos, n * 4);
   const nrmRaw = new Int8Array(B, J.at.nrm, n * 4);
+  const kitRaw = new Uint8Array(B, J.at.kit, n * 4);
   const idxRaw = new Uint32Array(B, J.at.idx, J.index);
 
   const none = new THREE.BufferGeometry();
@@ -115,7 +143,8 @@ async function loadSet(ctx, set) {
       const [m, v, c, start, count] = q.p[pi];
       if (c <= 0 || count <= 0 || !looks[m]) continue;
 
-      const partGeo = buildPartGeometry(posRaw, nrmRaw, idxRaw, v, c, start, count);
+      const partGeo = buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count);
+      if (!partGeo) continue;
       const mesh = new THREE.InstancedMesh(partGeo, looks[m].mat, instList.length);
       mesh.name = `prop_kit_${zone}_${J.materials[m]?.name || m}`;
       mesh.layers.set(LAYER);
@@ -140,7 +169,7 @@ async function loadSet(ctx, set) {
       mesh.computeBoundingBox();
       mesh.computeBoundingSphere();
 
-      totalTris += (count / 3) * instList.length;
+      totalTris += (partGeo.index.count / 3) * instList.length;
       root.add(mesh);
       meshes.push(mesh);
     }

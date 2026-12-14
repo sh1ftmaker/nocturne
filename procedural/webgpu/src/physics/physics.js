@@ -76,7 +76,7 @@ const BODY = { mascot: 'mascot', guest: 'guest178' }; // the trained body of a k
 const SLOPES = { mascot: false, guest: true };
 
 export async function createPhysics(opts = {}) {
-  const base = new URL('../../../', import.meta.url);
+  const base = new URL('../../../../', import.meta.url);
   const models = opts.models || {
     mascot: new URL('assets/physics/gpc_mascot_mlp_batched.onnx', base).href,
     guest: new URL('assets/physics/gpc_guest178_mlp_batched.onnx', base).href,

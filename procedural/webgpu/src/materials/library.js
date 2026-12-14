@@ -3,9 +3,9 @@
 // Uses world-space triplanar/planar TSL LanternTown PBR + storage-buffer park lighting (0 WebGL onBeforeCompile hooks).
 import * as THREE from 'three';
 import {
-  uniform, float, vec2, vec3, texture,
+  uniform, float, vec2, vec3, texture, bumpMap,
   positionWorld, positionLocal, normalWorld, normalLocal,
-  mix, clamp, smoothstep, abs, max, min, select,
+  mix, clamp, smoothstep, abs, max, min, dot, select,
 } from 'three/tsl';
 import { applyNocturneLightNode } from '../core/lighting.js';
 import { createPbrLoader, makePbrUniforms } from './pbrPatch.js';
@@ -84,6 +84,7 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
   };
 
   const uDbgFlat = uniform(0.0);
+  const uDbgRelief = uniform(1.0);
   const uDbgMacro = uniform(1.0);
 
   const materials = new Map(); // key -> MeshStandardNodeMaterial
@@ -206,7 +207,7 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
       roughness: rough,
       metalness: fam.metal,
     });
-    m.envMapIntensity = fam.metal > 0.3 ? 1.3 : 0.45;
+    m.envMapIntensity = fam.metal > 0.3 ? 1.25 : 0.38;
 
     // TSL world-space (or local-space for moving rides) triplanar/planar UV projection
     const posNode = local ? positionLocal : positionWorld;
@@ -248,21 +249,27 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
 
     const dampAlbedo = texturedAlbedo.mul(mix(float(1.0), float(0.76), damp.mul(float(0.6))));
     const albedoNode = mix(dampAlbedo, vec3(uBaseCol), uDbgFlat);
+    // Crisp wet cobblestone & flagstone sheen matching WebGL2 pbrPatch.js (0.18 + 0.14 * roughness)
     const roughNode = mix(
       baseRoughNode,
-      min(baseRoughNode, float(0.18).add(float(0.30).mul(pbrTexNode.a))),
+      min(baseRoughNode, float(0.18).add(float(0.14).mul(pbrTexNode.a))),
       damp,
     );
+
+    // Zero-extra-sampler TSL micro-relief bump from luminance-normalized PBR albedo (0 when normal_strength == 0)
+    const pbrLum = dot(pbrTexNode.rgb, vec3(0.299, 0.587, 0.114)).mul(uPbrP.y);
+    const bumpGain = uPbrP.w.mul(float(0.075)).mul(uDbgRelief).mul(float(1.0).sub(damp.mul(float(0.45))));
+    m.normalNode = bumpMap(pbrLum, bumpGain);
 
     m.colorNode = albedoNode;
     m.roughnessNode = roughNode;
 
-    // Gentle nocturnal self-lit floor so dark roofs/foliage never crush to pure #000
+    // Subtle nocturnal self-lit floor so dark roofs/foliage never crush to pure #000 without washing out shadows
     if (fam.self > 0.001) {
-      m.emissiveNode = albedoNode.mul(float(fam.self * 0.45));
+      m.emissiveNode = albedoNode.mul(float(fam.self * 0.30));
     }
 
-    // Attach Nocturne's 256-lamp WebGPU storage-buffer lighting + baked GI node
+    // Attach Nocturne's spatial-grid WebGPU lighting + real baked shadows/GI node
     applyNocturneLightNode(m, { albedoNode, roughnessNode: roughNode });
 
     const flags = { local, land: layer >= 0, tex: false, texs: false, paint: false, pbr: false, broken: false };
@@ -479,6 +486,7 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
       shared.uNkmDbg.value.set(flat ? 1 : 0, relief, macro, shared.uNkmDbg.value.w);
       shared.uNkmBake.value = bake;
       uDbgFlat.value = flat ? 1.0 : 0.0;
+      uDbgRelief.value = relief;
       uDbgMacro.value = macro;
     },
   };

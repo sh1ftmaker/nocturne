@@ -1,7 +1,10 @@
 // Procedural canvas textures applied by material NAME and wet cobbles. Water and waterfalls: web/src/water.
 // Other modules may call ctx.surfaces.apply(object3d) or ctx.surfaces.material(name).
 import * as THREE from 'three';
-import { float, color, texture, positionWorld, normalWorld, mix, smoothstep } from 'three/tsl';
+import {
+  float, vec2, vec3, color, texture, positionWorld, normalWorld,
+  mix, smoothstep, abs, min, max, floor, fract, sin, dot, exp, select,
+} from 'three/tsl';
 import { applyNocturneLightNode } from '../core/lighting.js';
 import { upgradeWater, upgradeWaterfall } from '../water/legacy.js';
 
@@ -342,9 +345,9 @@ const materials = new Map();
 let textures = {};
 
 const EMIT_SCALE = {
-  bulb: 0.55, neon_pink: 0.55, neon_cyan: 0.5, neon_violet: 0.7, neon_gold: 0.5,
-  window_warm: 0.6, window_violet: 0.7, glass: 1, water: 0.6, waterfall: 0.65,
-  blossom_pink: 1.3, wisteria: 1.8,
+  bulb: 0.42, neon_pink: 0.45, neon_cyan: 0.42, neon_violet: 0.55, neon_gold: 0.42,
+  window_warm: 0.34, window_violet: 0.40, glass: 0.75, water: 0.55, waterfall: 0.60,
+  blossom_pink: 1.0, wisteria: 1.3,
 };
 
 function textureFor(name) {
@@ -477,25 +480,99 @@ function haze(name) {
 }
 
 const convertedCache = new WeakMap();
+const WINDOW_AMBER = new THREE.Color('#ffb347');
+
+// World-space TSL leaded-pane & warm interior room shader for GLB shop windows without an emissiveMap.
+// Replaces flat blown-out yellow rectangles with crisp dark glazing bars, warm amber lamp pools,
+// curtains, and per-bay lit/unlit variation (matching WebGL2 light/emissive.js WINDOW_FRAG).
+function makeWindowEmissiveNode(emCol, strength) {
+  const absN = abs(normalWorld);
+  const faceUv = select(
+    absN.x.greaterThan(absN.z),
+    vec2(positionWorld.z, positionWorld.y),
+    vec2(positionWorld.x, positionWorld.y),
+  );
+  const bayPos = faceUv.div(vec2(2.2, 3.0));
+  const bayId = floor(bayPos);
+  const bayF = fract(bayPos);
+
+  const h1 = fract(sin(dot(bayId, vec2(127.1, 311.7))).mul(float(43758.5453)));
+  const h2 = fract(sin(dot(bayId, vec2(269.5, 183.3))).mul(float(43758.5453)));
+  const isOn = smoothstep(float(0.14), float(0.18), h1);
+
+  // Leaded glazing bars / mullions (~0.55 m x 0.75 m panes)
+  const paneF = fract(faceUv.div(vec2(0.55, 0.75)));
+  const paneEdge = min(paneF, float(1.0).sub(paneF));
+  const lead = smoothstep(float(0.03), float(0.095), min(paneEdge.x, paneEdge.y));
+
+  // Warm interior lamp blob + vertical room depth gradient + occasional curtains
+  const lampPos = vec2(float(0.30).add(float(0.40).mul(h2)), float(0.44));
+  const ld = bayF.sub(lampPos);
+  const blob = exp(dot(ld, ld).negate().mul(float(4.5)));
+  const room = float(0.46).add(float(0.68).mul(blob)).mul(float(0.75).add(float(0.40).mul(bayF.y)));
+  const sideDist = min(bayF.x, float(1.0).sub(bayF.x));
+  const curtain = mix(
+    float(1.0),
+    float(0.48),
+    smoothstep(float(0.50), float(0.55), h2).mul(smoothstep(float(0.28), float(0.16), sideDist)),
+  );
+
+  const tint = color(emCol).mul(mix(vec3(1.0, 1.0, 1.0), vec3(1.12, 0.82, 0.54), h2.mul(float(0.75))));
+  const gain = min(float(strength).mul(room).mul(curtain), float(0.92));
+  const lit = tint.mul(gain).mul(float(0.16).add(float(0.84).mul(lead)));
+  const dim = tint.mul(float(0.035)).mul(lead);
+  return mix(dim, lit, isOn);
+}
+
+function calibrateWindowColor(em) {
+  const c = em ? em.clone() : WINDOW_AMBER.clone();
+  const m = Math.max(c.r, c.g, c.b, 1e-3);
+  if (m > 0.01) {
+    const nr = c.r / m, ng = c.g / m, nb = c.b / m;
+    // Pull washed-out white/yellow shop windows into rich nocturnal amber; keep coloured windows (violet/cyan/green)
+    if (Math.min(nr, ng, nb) > 0.65) c.copy(WINDOW_AMBER);
+    else if (nr >= ng && ng >= nb) c.setRGB(nr, ng, nb).lerp(WINDOW_AMBER, 0.65);
+  }
+  return c;
+}
 
 function ensureNodeMaterial(old, zone) {
   if (!old || !old.isMeshStandardMaterial) return old;
   if (convertedCache.has(old)) return convertedCache.get(old);
 
-  const emInt = Math.min(old.emissiveIntensity ?? 1, 3);
+  const lower = String(old.name || '').toLowerCase();
+  const isWindow = /window|lit_pane/.test(lower) && !/window_dark|glass/.test(lower);
+  const hasEm = Boolean(old.emissive && (old.emissive.r > 0.01 || old.emissive.g > 0.01 || old.emissive.b > 0.01) && (old.emissiveIntensity ?? 1) > 0.01);
+
+  const emInt = isWindow
+    ? Math.min(old.emissiveIntensity ?? 1, old.emissiveMap ? 1.05 : 0.92)
+    : Math.min(old.emissiveIntensity ?? 1, 2.2);
   const vCol = (lib && zone && old.vertexColors) ? false : Boolean(old.vertexColors);
 
   if (old.isNodeMaterial) {
-    if (old.emissiveIntensity > 3) old.emissiveIntensity = 3;
+    if (old.emissiveIntensity > emInt) old.emissiveIntensity = emInt;
+    if (isWindow && hasEm) {
+      old.emissive.copy(calibrateWindowColor(old.emissive));
+      if (!old.emissiveMap && !old.emissiveNode) {
+        old.color?.multiplyScalar(0.25);
+        old.emissiveNode = makeWindowEmissiveNode(old.emissive, emInt);
+      }
+    }
     if (lib && zone && old.vertexColors) { old.vertexColors = false; old.needsUpdate = true; }
     if (!old.transparent && old.blending === THREE.NormalBlending) applyNocturneLightNode(old);
     convertedCache.set(old, old);
     return old;
   }
 
+  const baseCol = old.color ? old.color.clone() : new THREE.Color(0xffffff);
+  if (isWindow && hasEm) baseCol.multiplyScalar(0.25);
+  const emCol = (isWindow && hasEm)
+    ? calibrateWindowColor(old.emissive)
+    : (old.emissive ? old.emissive.clone() : new THREE.Color(0x000000));
+
   const nm = new THREE.MeshStandardNodeMaterial({
     name: old.name,
-    color: old.color ? old.color.clone() : new THREE.Color(0xffffff),
+    color: baseCol,
     map: old.map || null,
     normalMap: old.normalMap || null,
     normalScale: old.normalScale ? old.normalScale.clone() : new THREE.Vector2(1, 1),
@@ -505,7 +582,7 @@ function ensureNodeMaterial(old, zone) {
     metalnessMap: old.metalnessMap || null,
     aoMap: old.aoMap || null,
     aoMapIntensity: old.aoMapIntensity ?? 1.0,
-    emissive: old.emissive ? old.emissive.clone() : new THREE.Color(0x000000),
+    emissive: emCol,
     emissiveMap: old.emissiveMap || null,
     emissiveIntensity: emInt,
     transparent: Boolean(old.transparent),
@@ -514,10 +591,13 @@ function ensureNodeMaterial(old, zone) {
     side: old.side ?? THREE.FrontSide,
     depthWrite: old.depthWrite ?? true,
     blending: old.blending ?? THREE.NormalBlending,
-    envMapIntensity: old.envMapIntensity ?? 0.65,
+    envMapIntensity: old.envMapIntensity ?? 0.45,
     vertexColors: vCol,
   });
   if (old.userData) nm.userData = { ...old.userData };
+  if (isWindow && hasEm && !old.emissiveMap) {
+    nm.emissiveNode = makeWindowEmissiveNode(emCol, emInt);
+  }
   if (!nm.transparent && nm.blending === THREE.NormalBlending) {
     applyNocturneLightNode(nm);
   }

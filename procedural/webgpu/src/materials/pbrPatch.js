@@ -46,7 +46,7 @@ export function createPbrLoader({ anisotropy = 8, smaller = (img) => img, maxSiz
     const albStr = fcfg.albedo_strength ?? 0.8;
     const normStr = fcfg.normal_strength ?? 1.0;
     const roughStr = fcfg.roughness_strength ?? 0.75;
-    const wetSheen = fcfg.wet_sheen ?? 0;
+    const wetSheen = fcfg.wet_sheen ?? (tsl?.uPbrR?.value?.y || 0);
 
     uniforms.uNkmPbrA.value = set.ar;
     uniforms.uNkmPbrP.value.set(invTile, invMean, albStr, normStr);

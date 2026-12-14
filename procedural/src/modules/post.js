@@ -292,7 +292,8 @@ void main() {
         vec3 h = viewPos(uv1) - P;
         float h2 = dot(h, h);
         float falloff = clamp(1.0 - h2 * invR2, 0.0, 1.0);
-        float cosH = mix(-1.0, dot(h, V) * inversesqrt(h2 + 1e-6), falloff);
+        // Small grazing-angle slope bias prevents 24-bit depth quantization from creating horizontal self-occlusion bands on distant roads
+        float cosH = mix(-1.0, (dot(h, V) - 0.025 * viewZ * 0.04) * inversesqrt(h2 + 1e-6), falloff);
         c1 = max(c1, cosH);
       }
 
@@ -301,7 +302,7 @@ void main() {
         vec3 h = viewPos(uv2) - P;
         float h2 = dot(h, h);
         float falloff = clamp(1.0 - h2 * invR2, 0.0, 1.0);
-        float cosH = mix(-1.0, dot(h, V) * inversesqrt(h2 + 1e-6), falloff);
+        float cosH = mix(-1.0, (dot(h, V) - 0.025 * viewZ * 0.04) * inversesqrt(h2 + 1e-6), falloff);
         c2 = max(c2, cosH);
       }
     }

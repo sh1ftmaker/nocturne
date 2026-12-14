@@ -1,6 +1,5 @@
-// Phase 1 WebGL2 Graphics Mixer: independent mix-and-match toggles for
-// baked shadows, baked path-traced GI, GTAO, character capsule shadows, character SSGI, and lantern halos.
-// Strictly zero extra scene material samplers (Apple Silicon MAX_TEXTURE_IMAGE_UNITS = 16 safe).
+// WebGPU + TSL Graphics Mixer: independent mix-and-match toggles for
+// baked shadows, baked path-traced GI, depth-only TSL GTAO, character capsule shadows, character SSGI, and lantern halos.
 
 const GI_PRESETS = {
   off:   { volume: false, bounce: 0.60, spec: 2.2, sky: 1.00 },
@@ -18,14 +17,15 @@ export function createGraphicsMixer(ctx) {
 
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
   const bakeOff = params?.get('bake') === '0' || ctx?.lights?.baked?.want === false;
+  const gtaoOff = params?.get('gtao') === '0' || params?.has('nogtao');
   const halosOff = params?.get('halos') === '0';
 
   const state = {
     bakedShadows: !bakeOff,
     bakedGi: 'off',
-    gtao: true,
+    gtao: !gtaoOff,
     charShadows: false,
-    charSsgi: true,
+    charSsgi: false,
     halos: !halosOff,
   };
 
