@@ -20,7 +20,7 @@ import { createMinds } from '../people/minds.js';
 import { createSly } from '../people/sly.js';
 import { pickCorner, pickRide } from '../people/vrmPlaces.js';
 
-const PHONE_ROAMERS = 4;
+const PHONE_ROAMERS = 99;
 
 let ctx = null;
 let data = null;
@@ -566,7 +566,7 @@ export default {
     });
 
     // a crew waits until the guest is near its land (?hold=kind:<one of them> or ?cast=<id> fetches it at once)
-    for (const def of VRM_CAST.filter((d) => d.count && !CARE)) {
+    for (const def of VRM_CAST.filter((d) => d.count)) {
       const crew = createCrew(ctx, wanderEnv, def, (m) => { list.push(m); byId.set(m.id, m); });
       crews.push(crew);
       if (ask.get('cast') === def.id || (ask.get('hold') || '').includes(`:${def.id}_`)) ctx.bus.on('park:ready', () => crew.load());

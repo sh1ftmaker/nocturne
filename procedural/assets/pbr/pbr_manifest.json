@@ -162,26 +162,29 @@
     "cobble": {
       "set": "sett_basalt",
       "tile_m": 1.4,
-      "albedo_strength": 0.68,
-      "normal_strength": 0.95,
-      "roughness_strength": 0.7,
-      "wet_sheen": 0.8
+      "albedo_strength": 0.95,
+      "normal_strength": 1.35,
+      "roughness_strength": 0.85,
+      "wet_sheen": 0.42,
+      "tile": 1.6
     },
     "flagstone": {
       "set": "flagstone_york",
       "tile_m": 2.4,
-      "albedo_strength": 0.55,
-      "normal_strength": 0.85,
-      "roughness_strength": 0.6,
-      "wet_sheen": 0.65
+      "albedo_strength": 0.9,
+      "normal_strength": 1.2,
+      "roughness_strength": 0.8,
+      "wet_sheen": 0.35,
+      "tile": 2.0
     },
     "asphalt": {
-      "set": "stone_rough",
+      "set": "sett_basalt",
       "tile_m": 2.2,
-      "albedo_strength": 0.45,
-      "normal_strength": 0.7,
-      "roughness_strength": 0.65,
-      "wet_sheen": 0.95
+      "albedo_strength": 0.85,
+      "normal_strength": 1.2,
+      "roughness_strength": 0.8,
+      "wet_sheen": 0.45,
+      "tile": 1.8
     },
     "ashlar": {
       "set": "ashlar_limestone",

@@ -183,9 +183,11 @@ function place(holder, name, entry, parts, marks, lodParts) {
       vis.register({ ...instances(list, parts, 0, 'lt'), limit, zone, sky: true });
       continue;
     }
-    const far = vis.farZones.has(zone);
+    const isLtOverlay = Boolean(list[0].props.lt);
+    const far = !isLtOverlay && vis.farZones.has(zone);
+    const midLimit = isLtOverlay ? Math.max(limit, 350) : limit;
     if (!lodParts) {
-      vis.register({ ...instances(list, parts, far ? OUT2 : 0, 'lt', far ? zone : undefined), tier: 'full', hasMid: false, limit, zone });
+      vis.register({ ...instances(list, parts, far ? OUT2 : 0, 'lt', far ? zone : undefined), tier: 'full', hasMid: false, limit: midLimit, zone, sky: isLtOverlay });
       continue;
     }
     // both give way at the land's own far boundary, which is nearer than D1 when the camera is in another land
@@ -194,7 +196,7 @@ function place(holder, name, entry, parts, marks, lodParts) {
     // the reduced model neither casts the moon's shadow nor masks the wet ground: the full one does both
     for (const m of mid.meshes) { m.userData.nkCast = false; m.castShadow = false; }
     mid.box.union(full.box);
-    vis.register({ ...mid, tier: 'mid', limit, zone });
+    vis.register({ ...mid, tier: 'mid', limit: midLimit, zone, sky: isLtOverlay });
   }
 }
 

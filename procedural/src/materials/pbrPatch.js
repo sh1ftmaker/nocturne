@@ -44,7 +44,7 @@ export const PBR_FRAG_SAMPLE = /* glsl */`
       vec3 pbrRatio = clamp( pbrA, vec3( 0.28 ), vec3( 2.1 ) );
       col *= mix( vec3( 1.0 ), pbrRatio, uNkmPbrP.z * pbrVis );
       // Subtle micro-AO from ORM.r
-      col *= mix( vec3( 1.0 ), 0.55 + 0.45 * pbrORM.r, uNkmPbrP.z * 0.65 * pbrVis );
+      col *= mix( 1.0, 0.55 + 0.45 * pbrORM.r, uNkmPbrP.z * 0.65 * pbrVis );
       // Blend real PBR roughness (ORM.g) into the family's base roughness
       rough = mix( rough, clamp( pbrORM.g, 0.08, 0.98 ), uNkmPbrR.x * pbrVis );
       // Damp nocturnal street sheen on upward-facing cobble / flagstone / asphalt / roofs
@@ -66,7 +66,7 @@ export const PBR_FRAG_SAMPLE = /* glsl */`
 export const PBR_FRAG_NORMAL = /* glsl */`
 #ifdef NKM_PBR
 {
-  float pbrNGain = uNkmPbrP.w * uNkmDbg.y * ( 1.0 - nkmFade * 0.9 ) * ( 1.0 - 0.92 * nkmPool );
+  float pbrNGain = uNkmPbrP.w * uNkmDbg.y * ( 1.0 - nkmFade * 0.85 ) * ( 1.0 - 0.55 * nkmPool );
   if ( pbrNGain > 0.001 ) {
     vec3 pbrTvRaw = ( viewMatrix * vec4( nkmPbrTw, 0.0 ) ).xyz;
     vec3 pbrBvRaw = ( viewMatrix * vec4( nkmPbrBw, 0.0 ) ).xyz;

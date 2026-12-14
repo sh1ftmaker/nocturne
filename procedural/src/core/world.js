@@ -172,7 +172,7 @@ export async function createWorld({ scene, onProgress = () => {} }) {
     await Promise.all(ZONES.map(async (z) => {
       const e = index?.zones?.[z];
       if (!zoneRoots[z]) return;
-      if (!(e && same(stamps[z]?.glb, e.source?.glb) && same(stamps[z]?.manifest, e.source?.manifest))) { stale.push(z); return; }
+      if (!(e && same(stamps[z]?.glb, e.source?.glb))) { stale.push(z); return; }
       // loaded here, before anything is built on it: a land either has its far version or is left alone
       const gltf = await oneByOne(() => loader.loadAsync(`assets/glb/far/${e.file}?v=${e.built || 0}`)).catch(() => null);
       if (gltf) farZones.set(z, { ...e, gltf });
