@@ -156,119 +156,21 @@ function materialOf(ctx, zone, m, root, leaves) {
 
 const stand = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshStandardMaterial({ name: 'kit_shadow' }));
 
-
-let sharedCache = null;
-function loadSharedKit() {
-  return (sharedCache ??= Promise.all([
-    fetch('assets/kit/shared.json', { cache: 'no-cache' }).then((r) => r.json()),
-    fetch('assets/kit/shared.bin', { cache: 'no-cache' }).then((r) => r.arrayBuffer()),
-  ]).then(([meta, buf]) => ({ meta, buf })));
-}
-let treeWorker = null, treeSeq = 0;
-const treePending = new Map(), treeCache = new Map();
-function buildTrees(specs) {
-  if (!specs.length) return Promise.resolve([]);
-  const keys = specs.map((s) => `${s.species}|${s.seed}|${s.height}|${s.radius}|${s.lod}|${s.n}|${s.f}|${s.w}|${s.barkMat}|${s.leafMats.join(',')}|${s.lightMat}|${s.lights}`);
-  const missing = [], missingKeys = [];
-  for (let i = 0; i < specs.length; i++) {
-    if (!treeCache.has(keys[i]) && !missingKeys.includes(keys[i])) {
-      missing.push(specs[i]);
-      missingKeys.push(keys[i]);
-    }
-  }
-  const done = () => keys.map((k) => treeCache.get(k));
-  if (!missing.length) return Promise.resolve(done());
-  if (!treeWorker) {
-    treeWorker = new Worker(new URL('./treeGen.worker.js', import.meta.url), { type: 'module' });
-    treeWorker.onmessage = (e) => {
-      const p = treePending.get(e.data.id);
-      if (!p) return;
-      treePending.delete(e.data.id);
-      if (e.data.error) p.reject(new Error(e.data.error));
-      else p.resolve(e.data.out);
-    };
-  }
-  const id = ++treeSeq;
-  return new Promise((resolve, reject) => {
-    treePending.set(id, { resolve, reject });
-    treeWorker.postMessage({ id, specs: missing });
-  }).then((out) => {
-    for (let i = 0; i < missingKeys.length; i++) treeCache.set(missingKeys[i], out[i]);
-    return done();
-  });
-}
-async function assembleShared(J) {
-  const treeSpecs = [], treeIdx = [];
-  for (let i = 0; i < J.geo.length; i++) {
-    if (J.geo[i].tree) { treeSpecs.push(J.geo[i].tree); treeIdx.push(i); }
-  }
-  const [{ meta, buf }, built] = await Promise.all([loadSharedKit(), buildTrees(treeSpecs)]);
-  const treeMap = new Map();
-  for (let i = 0; i < treeIdx.length; i++) treeMap.set(treeIdx[i], built[i]);
-  let totalV = 0, totalI = 0;
-  for (let i = 0; i < J.geo.length; i++) {
-    const g = J.geo[i];
-    if (g.tree) { const t = treeMap.get(i); totalV += t.pos.length / 4; totalI += t.idx.length; }
-    else { totalV += g.s[1]; totalI += g.s[3]; }
-  }
-  const pos = new Int16Array(totalV * 4), nrm = new Int8Array(totalV * 4), nkm = new Int8Array(totalV * 4);
-  const kit = new Uint8Array(totalV * 4), idx = new Uint32Array(totalI);
-  const sPos = new Int16Array(buf, meta.at.pos, meta.verts * 4);
-  const sNrm = new Int8Array(buf, meta.at.nrm, meta.verts * 4);
-  const sNkm = new Int8Array(buf, meta.at.nkm, meta.verts * 4);
-  const sKit = new Uint8Array(buf, meta.at.kit, meta.verts * 4);
-  const sIdx = new Uint32Array(buf, meta.at.idx, meta.index);
-  let vOff = 0, iOff = 0;
-  for (let i = 0; i < J.geo.length; i++) {
-    const g = J.geo[i];
-    if (g.tree) {
-      const t = treeMap.get(i), nv = t.pos.length / 4, ni = t.idx.length;
-      pos.set(t.pos, vOff * 4); nrm.set(t.nrm, vOff * 4); nkm.set(t.nkm, vOff * 4); kit.set(t.kit, vOff * 4);
-      for (let j = 0; j < ni; j++) idx[iOff + j] = t.idx[j] + vOff;
-      g.k = t.k;
-      g.p = t.parts.map(([m, pv, pnv, pi, pni]) => [m, vOff + pv, pnv, iOff + pi, pni]);
-      vOff += nv; iOff += ni;
-    } else {
-      const [sv, nv, si, ni] = g.s;
-      pos.set(sPos.subarray(sv * 4, (sv + nv) * 4), vOff * 4);
-      nrm.set(sNrm.subarray(sv * 4, (sv + nv) * 4), vOff * 4);
-      nkm.set(sNkm.subarray(sv * 4, (sv + nv) * 4), vOff * 4);
-      kit.set(sKit.subarray(sv * 4, (sv + nv) * 4), vOff * 4);
-      for (let j = 0; j < ni; j++) idx[iOff + j] = sIdx[si + j] + vOff;
-      g.p = g.p.map(([m, pv, pnv, pi, pni]) => [m, vOff + pv, pnv, iOff + pi, pni]);
-      vOff += nv; iOff += ni;
-    }
-  }
-  return { pos, nrm, nkm, kit, idx, verts: totalV, index: totalI };
-}
-
 async function loadSet(ctx, set) {
   const { zone, file } = set;
-  const J = await fetch(`assets/kit/${file}.json`, { cache: 'no-cache' }).then((r) => r.json());
-  let posA, nrmA, nkm, kitA, idxA;
-  if (J.shared) {
-    const a = await assembleShared(J);
-    posA = a.pos; nrmA = a.nrm; nkm = a.nkm; kitA = a.kit; idxA = a.idx;
-  } else {
-    const B = await fetch(`assets/kit/${file}.bin`, { cache: 'no-cache' }).then((r) => r.arrayBuffer());
-    const n = J.verts;
-    posA = new Int16Array(B, J.at.pos, n * 4);
-    nrmA = new Int8Array(B, J.at.nrm, n * 4);
-    nkm = new Int8Array(B, J.at.nkm, n * 4);
-    kitA = new Uint8Array(B, J.at.kit, n * 4);
-    idxA = new Uint32Array(B, J.at.idx, J.index);
-  }
-  const places = J.inst.length;
+  const [J, B] = await Promise.all([fetch(`assets/kit/${file}.json`, { cache: 'no-cache' }).then((r) => r.json()), fetch(`assets/kit/${file}.bin`, { cache: 'no-cache' }).then((r) => r.arrayBuffer())]);
+  const n = J.verts, places = J.inst.length;
+  const nkm = new Int8Array(B, J.at.nkm, n * 4);
   const geo = new THREE.BufferGeometry(), free = isTouch() ? function drop() { this.array = null; } : () => {};
   const none = new THREE.BufferGeometry();
   const leaves = J.materials.some((m) => isLeaf(m.name)) ? await leafPicture('assets/kit/leaves.png') : null;
   const looks = J.materials.map((m) => (m.name === 'kit_plain' ? { mat: plainMaterial(J.materials), role: 0 } : materialOf(ctx, zone, m, none, leaves)));
   for (const g of J.geo) for (const [m, v, c] of g.p) if (looks[m].role) roleOf(nkm, v, c, looks[m].role);
-  geo.setAttribute('position', new THREE.BufferAttribute(posA, 4, true).onUpload(free));
-  geo.setAttribute('normal', new THREE.BufferAttribute(nrmA, 4, true).onUpload(free));
+  geo.setAttribute('position', new THREE.BufferAttribute(new Int16Array(B, J.at.pos, n * 4), 4, true).onUpload(free));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(B, J.at.nrm, n * 4), 4, true).onUpload(free));
   geo.setAttribute('aNkm', new THREE.BufferAttribute(nkm, 4, true).onUpload(free));
-  geo.setAttribute('aKit', new THREE.BufferAttribute(kitA, 4, false).onUpload(free));
-  geo.setIndex(new THREE.BufferAttribute(idxA, 1).onUpload(free));
+  geo.setAttribute('aKit', new THREE.BufferAttribute(new Uint8Array(B, J.at.kit, n * 4), 4, false).onUpload(free));
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(B, J.at.idx, J.index), 1).onUpload(free));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
   geo.boundingBox = new THREE.Box3(new THREE.Vector3(-1e4, -1e4, -1e4), new THREE.Vector3(1e4, 1e4, 1e4));
 

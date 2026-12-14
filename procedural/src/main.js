@@ -55,7 +55,7 @@ async function boot() {
   title.progress(0.03, 'Lighting the lanterns');
   ctx.world = await createWorld({ scene, onProgress: (f, label) => title.progress(0.03 + f * 0.55, label) });
   ctx.manifest = ctx.world.manifest;
-  ctx.nav = await createNav(ctx, ["promise", "revue", "market", "cyber", "circuit", "hexwood", "frost", "garden", "lagoon", "court", "arrival"]);
+  ctx.nav = await createNav(ctx, ["arrival", "market", "foundry", "cyber", "garden"]);
 
   ctx.player = createPlayer({
     camera, canvas, scene, world: ctx.world, ui: ctx.ui, audio: ctx.audio, state, isActive: () => started,
@@ -98,7 +98,7 @@ async function boot() {
   if (ctx.motion) running.push({ name: 'motion', mod: ctx.motion, errors: 0 });
   ctx.life = createLife(ctx);
   running.push({ name: 'life', mod: ctx.life, errors: 0 });
-  ctx.kit = await createKit(ctx, [["promise", "", [-190, -76, -54, 40]], ["revue", "", [-184, -78, -152, -28]], ["revue", "_sky", [-184, -78, -152, -28]], ["market", "", [-124, -20, -168, -22]], ["market", "_sky", [-124, -20, -168, -22]], ["cyber", "", [-46, 136, -174, -32]], ["cyber", "_sky", [-46, 136, -174, -32]], ["circuit", "", [72, 194, -132, 26]], ["circuit", "_sky", [72, 194, -132, 26]], ["hexwood", "", [62, 194, 0, 134]], ["hexwood", "_sky", [62, 194, 0, 134]], ["frost", "", [0, 132, 48, 176]], ["frost", "_sky", [0, 132, 48, 176]], ["garden", "", [-84, 18, 58, 168]], ["garden", "_sky", [-84, 18, 58, 168]], ["lagoon", "", [-188, -56, 10, 150]], ["lagoon", "_sky", [-188, -56, 10, 150]], ["court", "", [-66, 80, -46, 56]], ["court", "_sky", [-66, 80, -46, 56]], ["arrival", "", [-90, 84, -72, 68]]]);
+  ctx.kit = await createKit(ctx, [["arrival", "", [-32, 32, 0, 100]], ["market", "", [-100, -32, 0, 100]], ["foundry", "", [32, 100, 0, 100]], ["cyber", "", [-100, 38, -104, 0]], ["garden", "", [38, 100, -104, 0]]]);
   running.push({ name: 'kit', mod: ctx.kit, errors: 0 });
 
   // ---------------------------------------------------------- zones

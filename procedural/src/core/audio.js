@@ -20,8 +20,8 @@ import { SFX, SFX_MIX } from '../audio/sfx.js';
 import { Ambience } from '../audio/ambience.js';
 import { makeImpulse, spatialise, toXYZ } from '../audio/util.js';
 
-const TUNES = {"promise": "hub", "revue": "revue", "market": "revue", "cyber": "circuit", "circuit": "circuit", "hexwood": "hexwood", "frost": "lagoon", "garden": "hexwood", "lagoon": "lagoon", "court": "court", "arrival": "hub"};
-const ZONES = ["promise", "revue", "market", "cyber", "circuit", "hexwood", "frost", "garden", "lagoon", "court", "arrival"];
+const TUNES = {"arrival": "hub", "market": "revue", "foundry": "lagoon", "cyber": "circuit", "garden": "hexwood"};
+const ZONES = ["arrival", "market", "foundry", "cyber", "garden"];
 const VOICE_DIR = new URL('../../../assets/audio/voice/', import.meta.url);
 // the voice files are mastered to -16 LUFS; 0.45 puts them where the earlier -23 LUFS set sat at 1.0
 const BASE = { master: 0.95, music: 0.72, sfx: 0.85, voice: 0.45, ambience: 0.45 };

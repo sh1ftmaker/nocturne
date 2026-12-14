@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CHARACTER, capTextures, turns } from './phone.js';
 import { lod, setLod, lodZone, NB } from './lod.js';
 
-export const ZONES = ["promise", "revue", "market", "cyber", "circuit", "hexwood", "frost", "garden", "lagoon", "court", "arrival"];
+export const ZONES = ["arrival", "market", "foundry", "cyber", "garden"];
 
 // three space: x east, z = -north. Footprints, portals and the culling table come from data/layout.json,
 // which blender/scripts/park.py writes (docs/remodel_plan.md).

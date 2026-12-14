@@ -36,7 +36,7 @@ float nkLampSeen( vec4 lamp, float code, vec3 P, vec3 N ) {
 `;
 export function bakedLight(renderer, jobs) {
   const want = true && new URLSearchParams(location.search).get('bake') !== '0' && typeof DecompressionStream === 'function';
-  const url = (f) => new URL(`../../data/light/${f}?v=ca66f6991c`, import.meta.url).href, u = bakedUniforms;
+  const url = (f) => new URL(`../../data/light/${f}?v=5dc1169865`, import.meta.url).href, u = bakedUniforms;
   const tex3 = (d, w, h, z) => { const t = new THREE.Data3DTexture(d, w, h, z); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
   const state = { lamps: null, volume: null, want, glow: null, soft: 0, glowAt: () => -1 };
   if (!want) return state;

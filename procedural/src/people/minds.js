@@ -34,7 +34,7 @@ const TROUBLE = {
 };
 // between these two it is a contest, not a visit
 const RIVALS = ['plush princess', 'pirate sunniva', 'jezza valkyrie', 'ottoline princess'];
-const LANDS = ["promise", "revue", "market", "cyber", "circuit", "hexwood", "frost", "garden", "lagoon", "court", "arrival"];
+const LANDS = ["arrival", "market", "foundry", "cyber", "garden"];
 const MOVES = [2, 4];      // wishes in one land before she tries another
 const REST = [3, 10];      // seconds between two wishes
 const SEES = 15;           // metres she can make you out at

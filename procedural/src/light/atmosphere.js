@@ -33,8 +33,8 @@ export const LANDS = {
   lagoon: { ground: [1.12, 0.98, 0.78], ambient: [-0.01, 0.13, 0.13], below: 0.75, fog: [0.6, 1.4, 1.15], fogDensity: 1.2, lift: [-0.004, 0.012, 0.014], gain: [0.985, 1.01, 1.02], sat: 1.05, window: ['#ffb866', 0.85], bloom: 1.05, top: [0.02, 0.1, 0.11], haze: [0.002, 0.008, 0.009], floor: 0, farDim: 0.8, farTint: '#d0e8ff', night: 0.6, flood: 0.85 },
   revue: { ground: [1.12, 0.88, 0.9], ambient: [0.2, 0.09, 0.04], below: 0, fog: [1.35, 0.85, 0.8], fogDensity: 0.85, lift: [0.016, 0.002, 0.002], gain: [1.04, 0.995, 0.96], sat: 1.03, window: ['#ffd9a0', 0.92], bloom: 1.1, top: [0.08, 0.045, 0.05], haze: [0, 0, 0], floor: 0.3, farDim: 1, farTint: '#ffffff', flood: 1 },
 };
-LANDS['promise'] ||= { ...LANDS.hub }; LANDS['revue'] ||= { ...LANDS.revue }; LANDS['market'] ||= { ...LANDS.revue }; LANDS['cyber'] ||= { ...LANDS.circuit }; LANDS['circuit'] ||= { ...LANDS.circuit }; LANDS['hexwood'] ||= { ...LANDS.hexwood }; LANDS['frost'] ||= { ...LANDS.lagoon }; LANDS['garden'] ||= { ...LANDS.hexwood }; LANDS['lagoon'] ||= { ...LANDS.lagoon }; LANDS['court'] ||= { ...LANDS.court }; LANDS['arrival'] ||= { ...LANDS.hub };
-const ORDER = ["promise", "revue", "market", "cyber", "circuit", "hexwood", "frost", "garden", "lagoon", "court", "arrival"];
+LANDS['arrival'] ||= { ...LANDS.hub }; LANDS['market'] ||= { ...LANDS.revue }; LANDS['foundry'] ||= { ...LANDS.lagoon }; LANDS['cyber'] ||= { ...LANDS.circuit }; LANDS['garden'] ||= { ...LANDS.hexwood };
+const ORDER = ["arrival", "market", "foundry", "cyber", "garden"];
 const NEUTRAL = { lift: [0, 0, 0], gain: [1, 1, 1], sat: 1, bloom: 1 };
 const tintC = new THREE.Color();
 

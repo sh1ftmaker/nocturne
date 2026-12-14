@@ -2,55 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <base href="../">
-  <script>
-    // procedural park (eleven_v5_seed1) hybrid overlay: shared deduplicated kit + browser-generated trees + gzipped assets
-    (() => {
-      const own = new Set(["assets/glb/arrival.glb", "assets/glb/circuit.glb", "assets/glb/court.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/circuit.glb", "assets/glb/far/court.glb", "assets/glb/far/cyber.glb", "assets/glb/far/frost.glb", "assets/glb/far/garden.glb", "assets/glb/far/hexwood.glb", "assets/glb/far/index.json", "assets/glb/far/lagoon.glb", "assets/glb/far/market.glb", "assets/glb/far/promise.glb", "assets/glb/far/revue.glb", "assets/glb/frost.glb", "assets/glb/garden.glb", "assets/glb/hexwood.glb", "assets/glb/lagoon.glb", "assets/glb/market.glb", "assets/glb/promise.glb", "assets/glb/revue.glb", "assets/kit/arrival.json", "assets/kit/circuit.json", "assets/kit/circuit_sky.bin", "assets/kit/circuit_sky.json", "assets/kit/court.json", "assets/kit/court_sky.bin", "assets/kit/court_sky.json", "assets/kit/cyber.json", "assets/kit/cyber_sky.bin", "assets/kit/cyber_sky.json", "assets/kit/frost.json", "assets/kit/frost_sky.bin", "assets/kit/frost_sky.json", "assets/kit/garden.json", "assets/kit/garden_sky.bin", "assets/kit/garden_sky.json", "assets/kit/hexwood.json", "assets/kit/hexwood_sky.bin", "assets/kit/hexwood_sky.json", "assets/kit/lagoon.json", "assets/kit/lagoon_sky.bin", "assets/kit/lagoon_sky.json", "assets/kit/leaves.png", "assets/kit/market.json", "assets/kit/market_sky.bin", "assets/kit/market_sky.json", "assets/kit/promise.json", "assets/kit/revue.json", "assets/kit/revue_sky.bin", "assets/kit/revue_sky.json", "assets/kit/shared.bin", "assets/kit/shared.json", "assets/pbr/ashlar_limestone_ar.webp", "assets/pbr/brick_red_ar.webp", "assets/pbr/copper_patina_ar.webp", "assets/pbr/flagstone_york_ar.webp", "assets/pbr/iron_wrought_ar.webp", "assets/pbr/pbr_manifest.json", "assets/pbr/plaster_lime_ar.webp", "assets/pbr/plaster_rough_ar.webp", "assets/pbr/roof_slate_ar.webp", "assets/pbr/roof_tile_clay_ar.webp", "assets/pbr/rubble_fieldstone_ar.webp", "assets/pbr/sett_basalt_ar.webp", "assets/pbr/stone_rough_ar.webp", "assets/pbr/wood_oak_ar.webp", "assets/pbr/wood_planks_ar.webp", "data/layout.json", "data/light/lamps.bin", "data/light/light.json", "data/light/volume.bin", "data/manifest/arrival.json", "data/manifest/circuit.json", "data/manifest/court.json", "data/manifest/cyber.json", "data/manifest/frost.json", "data/manifest/garden.json", "data/manifest/hexwood.json", "data/manifest/lagoon.json", "data/manifest/market.json", "data/manifest/promise.json", "data/manifest/revue.json", "data/motion.bin", "data/motion.json", "data/movers.bin", "data/movers.json", "data/nav/arrival.json", "data/nav/circuit.json", "data/nav/court.json", "data/nav/cyber.json", "data/nav/frost.json", "data/nav/garden.json", "data/nav/hexwood.json", "data/nav/lagoon.json", "data/nav/market.json", "data/nav/promise.json", "data/nav/revue.json", "data/park.json"]);
-      const gz = new Set(["assets/glb/arrival.glb", "assets/glb/circuit.glb", "assets/glb/court.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/circuit.glb", "assets/glb/far/court.glb", "assets/glb/far/cyber.glb", "assets/glb/far/frost.glb", "assets/glb/far/garden.glb", "assets/glb/far/hexwood.glb", "assets/glb/far/lagoon.glb", "assets/glb/far/market.glb", "assets/glb/far/promise.glb", "assets/glb/far/revue.glb", "assets/glb/frost.glb", "assets/glb/garden.glb", "assets/glb/hexwood.glb", "assets/glb/lagoon.glb", "assets/glb/market.glb", "assets/glb/promise.glb", "assets/glb/revue.glb", "assets/kit/circuit_sky.bin", "assets/kit/court_sky.bin", "assets/kit/cyber_sky.bin", "assets/kit/frost_sky.bin", "assets/kit/garden_sky.bin", "assets/kit/hexwood_sky.bin", "assets/kit/lagoon_sky.bin", "assets/kit/market_sky.bin", "assets/kit/revue_sky.bin", "assets/kit/shared.bin", "data/motion.bin", "data/movers.bin"]);
-      const root = new URL('./', document.baseURI), get = window.fetch;
-      window.fetch = (r, o) => {
-        const u = new URL(r.url || r, document.baseURI);
-        let f = u.href.startsWith(root.href) ? u.pathname.slice(root.pathname.length) : '';
-        let key = f;
-        if (f.startsWith('procedural/')) {
-          const sub = f.slice('procedural/'.length);
-          if (!own.has(sub) && !sub.startsWith('src/')) {
-            u.pathname = root.pathname + sub;
-            r = r instanceof Request ? new Request(u, r) : u.href;
-          }
-          key = sub;
-        } else if (own.has(f)) {
-          u.pathname = root.pathname + 'procedural/' + f;
-          r = r instanceof Request ? new Request(u, r) : u.href;
-        }
-        const p = get.call(window, r, o);
-        if (!gz.has(key)) return p;
-        return p.then((res) => {
-          if (!res.ok || !res.body) return res;
-          const h = new Headers(res.headers);
-          h.delete('content-length');
-          h.delete('content-encoding');
-          return new Response(res.body.pipeThrough(new DecompressionStream('gzip')), {
-            status: res.status,
-            statusText: res.statusText,
-            headers: h,
-          });
-        });
-      };
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>PROCEDURAL · NOCTURNE · The City of Enchantment</title>
+  <title>NOCTURNE · Golden Checkpoint (Procedural)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e6b455'/%3E%3Ccircle cx='21' cy='12' r='11' fill='%231a1030'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="touch.css">
+    <script>
+  (() => {
+    const OVER = new Set(["assets/glb/arrival.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/cyber.glb", "assets/glb/far/foundry.glb", "assets/glb/far/garden.glb", "assets/glb/far/index.json", "assets/glb/far/market.glb", "assets/glb/foundry.glb", "assets/glb/garden.glb", "assets/glb/market.glb", "assets/kit/arrival.bin", "assets/kit/arrival.json", "assets/kit/cyber.bin", "assets/kit/cyber.json", "assets/kit/foundry.bin", "assets/kit/foundry.json", "assets/kit/garden.bin", "assets/kit/garden.json", "assets/kit/market.bin", "assets/kit/market.json", "assets/pbr/ashlar_limestone_ar.webp", "assets/pbr/brick_red_ar.webp", "assets/pbr/copper_patina_ar.webp", "assets/pbr/flagstone_york_ar.webp", "assets/pbr/iron_wrought_ar.webp", "assets/pbr/pbr_manifest.json", "assets/pbr/plaster_lime_ar.webp", "assets/pbr/plaster_rough_ar.webp", "assets/pbr/roof_slate_ar.webp", "assets/pbr/roof_tile_clay_ar.webp", "assets/pbr/rubble_fieldstone_ar.webp", "assets/pbr/sett_basalt_ar.webp", "assets/pbr/stone_rough_ar.webp", "assets/pbr/wood_oak_ar.webp", "assets/pbr/wood_planks_ar.webp", "data/layout.json", "data/light/lamps.bin", "data/light/light.json", "data/light/volume.bin", "data/manifest/arrival.json", "data/manifest/cyber.json", "data/manifest/foundry.json", "data/manifest/garden.json", "data/manifest/market.json", "data/nav/arrival.json", "data/nav/cyber.json", "data/nav/foundry.json", "data/nav/garden.json", "data/nav/market.json", "data/park.json", "src/audio/ambience.js", "src/audio/instruments.js", "src/audio/music.js", "src/audio/sfx.js", "src/audio/songs.js", "src/audio/theory.js", "src/audio/util.js", "src/core/air.js", "src/core/audio.js", "src/core/audiostub.js", "src/core/backroom.js", "src/core/backroom.worker.js", "src/core/bench.js", "src/core/bus.js", "src/core/clock.js", "src/core/country.js", "src/core/drops.js", "src/core/engine.js", "src/core/floats.js", "src/core/interact.js", "src/core/kit.js", "src/core/leaves.js", "src/core/life.js", "src/core/lighting.js", "src/core/lod.js", "src/core/matrices.js", "src/core/motion.js", "src/core/movers.js", "src/core/nav.js", "src/core/pause.js", "src/core/phone.js", "src/core/pictures.js", "src/core/player.js", "src/core/pool.js", "src/core/slices.js", "src/core/state.js", "src/core/sway.js", "src/core/title.js", "src/core/touch.js", "src/core/treeGen.js", "src/core/treeGen.worker.js", "src/core/ui.js", "src/core/wind.js", "src/core/world.js", "src/gen/building.js", "src/gen/geo.js", "src/gen/houses.js", "src/gen/material.js", "src/gen/place.js", "src/gen/worker.js", "src/holds/director.js", "src/holds/embrace.js", "src/holds/engine.js", "src/holds/modes/block.js", "src/holds/modes/carry.js", "src/holds/modes/crew.js", "src/holds/modes/drag.js", "src/holds/modes/hug.js", "src/holds/modes/moments.js", "src/holds/modes/pin.js", "src/holds/modes/place.js", "src/holds/modes/smush.js", "src/holds/modes/special.js", "src/holds/modes/tug.js", "src/holds/modes/wrap.js", "src/holds/props.js", "src/holds/route.js", "src/holds/spots.js", "src/holds/views.js", "src/light/atmosphere.js", "src/light/bake.worker.js", "src/light/baked.js", "src/light/bricks.js", "src/light/emissive.js", "src/light/glow.js", "src/light/index.js", "src/light/lampgrid.js", "src/light/neon.js", "src/light/skyvis.js", "src/light/volumes.js", "src/main.js", "src/materials/catalogue.js", "src/materials/index.js", "src/materials/library.js", "src/materials/pbrPatch.js", "src/materials/shader.js", "src/materials/table.json", "src/modules/buildings.js", "src/modules/far.js", "src/modules/games.js", "src/modules/guests.js", "src/modules/halos.js", "src/modules/journal.js", "src/modules/lights.js", "src/modules/mascots.js", "src/modules/particles.js", "src/modules/photo.js", "src/modules/post.js", "src/modules/props.js", "src/modules/rides.js", "src/modules/shops.js", "src/modules/shows.js", "src/modules/signs.js", "src/modules/sky.js", "src/modules/surfaces.js", "src/modules/together.js", "src/modules/water.js", "src/people/actor.js", "src/people/cast.js", "src/people/cloth.js", "src/people/coarse.js", "src/people/crew.js", "src/people/crewGames.js", "src/people/data.js", "src/people/farbody.js", "src/people/figures.js", "src/people/guestBody.js", "src/people/hunt.js", "src/people/ik.js", "src/people/mascotRig.js", "src/people/minds.js", "src/people/pastimes.js", "src/people/recast.js", "src/people/roam.js", "src/people/shade.js", "src/people/sly.js", "src/people/springs.js", "src/people/standin.js", "src/people/swing.js", "src/people/swing.worker.js", "src/people/util.js", "src/people/vrmActor.js", "src/people/vrmCast.js", "src/people/vrmFeel.js", "src/people/vrmFit.js", "src/people/vrmLoad.js", "src/people/vrmMeasure.js", "src/people/vrmPlaces.js", "src/people/vrmRetarget.js", "src/people/wanderer.js", "src/physics/bodies.js", "src/physics/character.js", "src/physics/model.js", "src/physics/moves.js", "src/physics/physics.js", "src/physics/retarget.js", "src/physics/worker.js", "src/play/arcade.js", "src/play/art.js", "src/play/common.js", "src/play/data.js", "src/play/games/cannon.js", "src/play/games/claw.js", "src/play/games/highstriker.js", "src/play/games/rhythm.js", "src/play/games/ringtoss.js", "src/play/games/wish.js", "src/play/map.js", "src/play/play.css", "src/play/quests.js", "src/play/wear.js", "src/rides/boat.js", "src/rides/carousel.js", "src/rides/coaster.js", "src/rides/ferris.js", "src/rides/kit.js", "src/rides/manor.js", "src/rides/swingship.js", "src/shows/company.js", "src/shows/finale.js", "src/shows/parade.js", "src/shows/sparks.js", "src/shows/stages.js", "src/talk/caption.js", "src/talk/converse.js", "src/talk/gestures.js", "src/talk/heart.js", "src/talk/mouths.js", "src/talk/voices.js", "src/water/fountain.js", "src/water/glow.js", "src/water/index.js", "src/water/legacy.js", "src/water/life.js", "src/water/ripples.js", "src/water/shared.js", "src/water/sheet.js", "src/water/waterfall.js", "styles.css", "touch.css"]);
+    const GZ = new Set(["assets/glb/arrival.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/cyber.glb", "assets/glb/far/foundry.glb", "assets/glb/far/garden.glb", "assets/glb/far/market.glb", "assets/glb/foundry.glb", "assets/glb/garden.glb", "assets/glb/market.glb", "assets/kit/arrival.bin", "assets/kit/cyber.bin", "assets/kit/foundry.bin", "assets/kit/garden.bin", "assets/kit/market.bin"]);
+    const origFetch = window.fetch.bind(window);
+    window.fetch = async function(input, init) {
+      let url = typeof input === 'string' ? input : (input instanceof URL ? input.href : input?.url);
+      if (typeof url === 'string' && !/^(?:https?:|data:|blob:|\/)/.test(url)) {
+        const clean = url.replace(/^\.\//, '').split('?')[0].split('#')[0];
+        if (GZ.has(clean)) {
+          const r = await origFetch(input, init);
+          if (!r.ok || typeof DecompressionStream === 'undefined') return r;
+          const ds = new DecompressionStream('gzip');
+          const h = new Headers(r.headers);
+          h.delete('content-length');
+          h.delete('content-encoding');
+          return new Response(r.body.pipeThrough(ds), { status: r.status, statusText: r.statusText, headers: h });
+        }
+        if (!OVER.has(clean) && (clean.startsWith('assets/') || clean.startsWith('data/') || clean.startsWith('vendor/'))) {
+          const up = '../' + url.replace(/^\.\//, '');
+          return origFetch(typeof input === 'string' ? up : new Request(up, input), init);
+        }
+      }
+      return origFetch(input, init);
+    };
+  })();
+  </script>
   <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/",
-                   "three-vrm": "./vendor/three-vrm.module.js" } }
+    { "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/",
+                   "three-vrm": "../vendor/three-vrm.module.js" } }
   </script>
 </head>
 <body>
@@ -88,6 +77,6 @@
     </div>
   </div>
 
-  <script type="module" src="procedural/src/main.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>

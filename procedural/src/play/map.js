@@ -24,7 +24,7 @@ function fit(lay) {
   MH = (z1 - Z0 + 12) * S;
 }
 
-const TINT = { "promise": '#3a2a5c', "revue": '#6a2a48', "market": '#5a2430', "cyber": '#2a2a6a', "circuit": '#6a1f5a', "hexwood": '#4a2a6a', "frost": '#3a5478', "garden": '#1f4a4a', "lagoon": '#14505e', "court": '#7a6a4a', "arrival": '#4a3048', hub: '#3a2a5c', court: '#7a6a4a', hexwood: '#4a2a6a', circuit: '#6a1f5a', lagoon: '#14505e', revue: '#6a2a48' };
+const TINT = { "arrival": '#4a3048', "market": '#5a2430', "foundry": '#3a4a5e', "cyber": '#2a2a6a', "garden": '#1f4a4a', hub: '#3a2a5c', court: '#7a6a4a', hexwood: '#4a2a6a', circuit: '#6a1f5a', lagoon: '#14505e', revue: '#6a2a48' };
 /** Where a land's name is written: low in its largest rectangle. */
 function labelAt(lay, id) {
   const r = [...lay.zones[id].rects].sort((p, q) => (q[1] - q[0]) * (q[3] - q[2]) - (p[1] - p[0]) * (p[3] - p[2]))[0];
