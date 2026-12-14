@@ -226,7 +226,10 @@ async function boot() {
     ctx.warmed = Math.round(performance.now() - t);
   }
   last = performance.now();
-  requestAnimationFrame(frame);
+  // Use WebGPURenderer's native setAnimationLoop (required for reliable frame presentation on WebGPU / Safari Metal)
+  engine.renderer.setAnimationLoop((now) => {
+    try { tick(now || performance.now()); } catch (e) { console.error('[main] frame error:', e); }
+  });
   ctx.enter = enter;
   // debugging: advance frames by hand (the browser pauses rAF while a page is hidden)
   ctx.step = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) tick(last + dt * 1000); };

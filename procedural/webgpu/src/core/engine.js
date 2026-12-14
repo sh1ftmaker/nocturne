@@ -13,6 +13,21 @@ export async function createEngine(canvas) {
   });
   await renderer.init();
 
+  // Log backend & capture any WebGPU device validation errors to console + optional terminal telemetry
+  const isWgpu = Boolean(renderer.backend?.isWebGPUBackend);
+  console.info('[webgpu] initialized backend:', isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'WebGL-fallback'));
+  const postTel = (payload) => {
+    if (typeof location === 'undefined' || location.hostname !== 'terminal.sels.tech') return;
+    const url = `${location.pathname.replace(/\/procedural\/.*$/, '')}/telemetry`;
+    fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
+  };
+  postTel({ event: 'webgpu_init', backend: isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'unknown'), ua: navigator.userAgent });
+  renderer.backend?.device?.addEventListener?.('uncapturederror', (ev) => {
+    const msg = ev.error?.message || String(ev.error);
+    console.error('[webgpu] uncapturederror:', msg);
+    postTel({ event: 'webgpu_error', msg });
+  });
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
