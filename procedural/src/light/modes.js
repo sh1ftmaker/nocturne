@@ -1,44 +1,25 @@
-// Curated lighting & post-processing modes (Embree baked shadows/GI + real-time Screen-Space Path Trace + cinema grades).
+// Physical lighting modes (4096-ray Embree 5-bounce path-traced GI + 4-tap baked lamp shadows).
 // Strictly zero extra scene material samplers (Apple Silicon MAX_TEXTURE_IMAGE_UNITS = 16 safe).
 
 export const LIGHT_MODES = [
-  { id: 'shadows',  label: 'Baked Shadows',           short: 'Shadows' },
-  { id: 'pt_moody', label: 'Path-Traced (Moody)',     short: 'PT Moody' },
-  { id: 'pt_full',  label: 'Path-Traced (Full GI)',   short: 'PT Full' },
-  { id: 'ssgi',     label: 'Screen-Space Path Trace', short: 'SSGI' },
-  { id: 'noir',     label: 'Cyber Noir',              short: 'Noir' },
-  { id: 'lantern',  label: 'Lantern Cinema',          short: 'Lantern' },
-  { id: 'off',      label: 'Dynamic Only',            short: 'Off' },
+  { id: 'shadows',  label: 'Baked Shadows',         short: 'Shadows' },
+  { id: 'pt_moody', label: 'Path-Traced (Moody)',   short: 'PT Moody' },
+  { id: 'pt_full',  label: 'Path-Traced (Full GI)', short: 'PT Full' },
+  { id: 'off',      label: 'Dynamic Only',          short: 'Off' },
 ];
 
 const PRESETS = {
   shadows: {
     baked: { lamps: true, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: 2 },
-    post:  { ssgi: 0, noir: 0, lantern: 0, air: 1.0 },
   },
   pt_moody: {
-    baked: { lamps: true, volume: true, bounce: 0.28, spec: 2.8, sky: 1.0, taps: 2 },
-    post:  { ssgi: 0, noir: 0, lantern: 0, air: 0.9 },
+    baked: { lamps: true, volume: true, bounce: 0.20, spec: 3.2, sky: 1.25, taps: 2 },
   },
   pt_full: {
-    baked: { lamps: true, volume: true, bounce: 0.65, spec: 2.4, sky: 1.0, taps: 2 },
-    post:  { ssgi: 0, noir: 0, lantern: 0, air: 1.85 },
-  },
-  ssgi: {
-    baked: { lamps: true, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: 2 },
-    post:  { ssgi: 1.0, noir: 0, lantern: 0, air: 1.0 },
-  },
-  noir: {
-    baked: { lamps: true, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: 2 },
-    post:  { ssgi: 0, noir: 1.0, lantern: 0, air: 1.0 },
-  },
-  lantern: {
-    baked: { lamps: true, volume: true, bounce: 0.35, spec: 2.2, sky: 1.0, taps: 2 },
-    post:  { ssgi: 0, noir: 0, lantern: 1.0, air: 1.25 },
+    baked: { lamps: true, volume: true, bounce: 0.95, spec: 2.2, sky: 1.0, taps: 2 },
   },
   off: {
     baked: { lamps: false, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: null },
-    post:  { ssgi: 0, noir: 0, lantern: 0, air: 1.0 },
   },
 };
 
