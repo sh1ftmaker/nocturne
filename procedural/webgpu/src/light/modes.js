@@ -1,0 +1,139 @@
+// Phase 1 WebGL2 Graphics Mixer: independent mix-and-match toggles for
+// baked shadows, baked path-traced GI, GTAO, character capsule shadows, character SSGI, and lantern halos.
+// Strictly zero extra scene material samplers (Apple Silicon MAX_TEXTURE_IMAGE_UNITS = 16 safe).
+
+const GI_PRESETS = {
+  off:   { volume: false, bounce: 0.60, spec: 2.2, sky: 1.00 },
+  moody: { volume: true,  bounce: 0.20, spec: 3.2, sky: 1.25 },
+  full:  { volume: true,  bounce: 0.95, spec: 2.2, sky: 1.00 },
+};
+
+const BOOL_KEYS = new Set(['bakedShadows', 'gtao', 'charShadows', 'charSsgi', 'halos']);
+
+export function createGraphicsMixer(ctx) {
+  if (ctx?.graphics) {
+    ctx.graphics.sync?.();
+    return ctx.graphics;
+  }
+
+  const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const bakeOff = params?.get('bake') === '0' || ctx?.lights?.baked?.want === false;
+  const halosOff = params?.get('halos') === '0';
+
+  const state = {
+    bakedShadows: !bakeOff,
+    bakedGi: 'off',
+    gtao: true,
+    charShadows: false,
+    charSsgi: true,
+    halos: !halosOff,
+  };
+
+  // Optional legacy ?lightmode= support for deep links
+  const qp = params?.get('lightmode');
+  if (qp === 'off') { state.bakedShadows = false; state.bakedGi = 'off'; }
+  else if (qp === 'shadows') { state.bakedShadows = true; state.bakedGi = 'off'; }
+  else if (qp === 'pt_moody') { state.bakedShadows = true; state.bakedGi = 'moody'; }
+  else if (qp === 'pt_full' || qp === 'full') { state.bakedShadows = true; state.bakedGi = 'full'; }
+
+  const listeners = new Set();
+
+  function apply() {
+    const gi = GI_PRESETS[state.bakedGi] || GI_PRESETS.off;
+    const lamps = !!state.bakedShadows;
+    const mode = state.bakedGi === 'moody'
+      ? 'pt_moody'
+      : state.bakedGi === 'full'
+        ? 'pt_full'
+        : lamps
+          ? 'shadows'
+          : 'off';
+
+    const baked = ctx?.lights?.baked;
+    if (baked?.configure) {
+      baked.configure({
+        mode,
+        lamps,
+        volume: gi.volume,
+        bounce: gi.bounce,
+        spec: gi.spec,
+        sky: gi.sky,
+        taps: lamps ? 2 : null,
+      });
+    } else if (baked?.setMode) {
+      baked.setMode(gi.volume ? 'full' : lamps ? 'shadows' : 'off');
+    }
+
+    ctx?.post?.setGraphics?.({
+      gtao: !!state.gtao,
+      charSsgi: !!state.charSsgi,
+    });
+
+    ctx?.capsuleShadows?.setEnabled?.(!!state.charShadows);
+
+    if (ctx?.halos?.setEnabled) {
+      ctx.halos.setEnabled(!!state.halos);
+    } else if (ctx?.halos?.mesh) {
+      ctx.halos.mesh.visible = !!state.halos;
+    } else if (ctx?.scene?.getObjectByName) {
+      const haloMesh = ctx.scene.getObjectByName('lantern_halos');
+      if (haloMesh) haloMesh.visible = !!state.halos;
+    }
+  }
+
+  function notify(key, value) {
+    for (const fn of listeners) {
+      try { fn(state, key, value); } catch (e) { console.warn('[light/modes] onChange failed', e); }
+    }
+  }
+
+  function setOne(key, value) {
+    if (BOOL_KEYS.has(key)) {
+      const next = !!value;
+      if (state[key] === next) return false;
+      state[key] = next;
+      return true;
+    }
+    if (key === 'bakedGi') {
+      const next = GI_PRESETS[value] ? value : null;
+      if (!next || state.bakedGi === next) return false;
+      state.bakedGi = next;
+      return true;
+    }
+    return false;
+  }
+
+  const api = {
+    state,
+    set(key, value) {
+      if (key && typeof key === 'object') {
+        let anyChanged = false;
+        for (const [k, v] of Object.entries(key)) {
+          if (setOne(k, v)) anyChanged = true;
+        }
+        apply();
+        if (anyChanged) notify(null, state);
+        return state;
+      }
+      const changed = setOne(key, value);
+      apply();
+      if (changed) notify(key, state[key]);
+      return state;
+    },
+    sync() {
+      apply();
+      return state;
+    },
+    onChange(fn) {
+      if (typeof fn !== 'function') return () => {};
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+
+  if (ctx) ctx.graphics = api;
+  apply();
+  return api;
+}
+
+export const createLightModes = createGraphicsMixer;

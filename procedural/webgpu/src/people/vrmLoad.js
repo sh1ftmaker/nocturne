@@ -1,0 +1,175 @@
+// Opening a VRM file. A crew (people/vrmCast.js count) is one file and several bodies: the file is fetched and
+// read once, and every further body is another pass of the same parser over it, which makes new bones, springs,
+// expressions and morph weights but hands out the same geometries and textures (GLTFLoader keeps both); the
+// materials are the first body's as well. What people/vrmActor.js works out on the first body (clips at her
+// proportions, her measurements) is kept on the pack for the others.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin, VRMUtils } from 'three-vrm';
+import { CHARACTER, PHONE, capTextures, phoneFile } from '../core/phone.js';
+import { scaledPicture } from '../core/backroom.js';
+import { plushOf } from './cloth.js';
+
+const packs = new Map(); // url -> { parser, materials, queue, ...what the first body found out }
+export const frame = () => new Promise((r) => setTimeout(r, 16));
+
+const LARGEST = 2048; // pixels: the fine grain comes from the nap (people/cloth.js), and a 4096 picture is 90 MB on the card
+
+/** Her pictures are decoded and made smaller in the back room (a phone has its own way: core/phone.js). */
+class Pictures extends THREE.ImageBitmapLoader {
+  load(url, done, progress, fail) {
+    this.manager.itemStart(url);
+    fetch(this.manager.resolveURL((this.path || '') + url)).then((r) => r.blob())
+      .then((blob) => scaledPicture(blob, { ...this.options, colorSpaceConversion: 'none' }, LARGEST))
+      .then((b) => done?.(b), (e) => { fail?.(e); this.manager.itemError(url); }).finally(() => this.manager.itemEnd(url));
+  }
+}
+
+function loaderOf() {
+  const loader = capTextures(new GLTFLoader(), CHARACTER);
+  if (!PHONE) loader.register((parser) => { if (parser.textureLoader.isImageBitmapLoader) parser.textureLoader = new Pictures(parser.textureLoader.manager); return { name: 'nk_pictures' }; });
+  // Bypass WebGL-only MToonMaterial (which calls removed THREE.UniformsUtils.merge); plushOf() upgrades all materials to MeshStandardNodeMaterial
+  loader.register((parser) => new VRMLoaderPlugin(parser, { mtoonMaterialPlugin: { name: 'VRMC_materials_mtoon' } }));
+  return loader;
+}
+
+// on a phone the reduced copy (tools/phone_vrm.py); the file itself if there is none yet
+const loadFile = (url) => {
+  const small = phoneFile(url);
+  return small === url ? loaderOf().loadAsync(url) : loaderOf().loadAsync(small).catch(() => loaderOf().loadAsync(url));
+};
+
+const meshes = (root) => {
+  const out = [];
+  root.traverse((o) => { if (o.isMesh) out.push(o); });
+  return out;
+};
+
+/** The same file again: the parser's caches of nodes, names and reference counts start over, its geometries stay. */
+async function another(pack) {
+  const p = pack.parser;
+  p.nodeNamesUsed = {};
+  for (const c of ['meshCache', 'cameraCache', 'lightCache']) p[c] = { refs: {}, uses: {} };
+  const gltf = await new Promise((resolve, reject) => p.parse(resolve, reject));
+  meshes(gltf.scene).forEach((o, i) => { o.material = pack.materials[i]; });
+  return gltf;
+}
+
+/** combineSkeletons numbers the bones of all her parts in one list and writes the new numbers where the old ones were, often
+ *  bytes. Erza has 421: her eyes (419 and 420) became 163 and 164, two strands of hair, and swung about over her head. */
+function roomForBones(root) {
+  const skinned = meshes(root).filter((o) => o.isSkinnedMesh);
+  if (new Set(skinned.flatMap((o) => o.skeleton.bones)).size < 256) return;
+  const wide = new Map();
+  for (const { geometry: g } of skinned) {
+    const a = g.attributes.skinIndex;
+    if (!wide.has(a)) {
+      const to = new Uint16Array(a.count * 4);
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < 4; k++) to[i * 4 + k] = a.getComponent(i, k);
+      wide.set(a, new THREE.BufferAttribute(to, 4));
+    }
+    g.setAttribute('skinIndex', wide.get(a));
+  }
+}
+
+/** -> { vrm, pack }. shared: more bodies of this file are coming; pack is null without it. */
+export async function openVRM(url, shared = false) {
+  if (!shared) {
+    const gltf = await loadFile(url);
+    const vrm = check(gltf);
+    VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    roomForBones(gltf.scene);
+    VRMUtils.combineSkeletons(gltf.scene);
+    VRMUtils.rotateVRM0(vrm);
+    return { vrm, pack: null };
+  }
+  let pack = packs.get(url);
+  if (!pack) packs.set(url, (pack = { parser: null, materials: null, queue: Promise.resolve() }));
+  // one at a time: they share the parser
+  const turn = pack.queue.then(async () => {
+    if (pack.parser) return another(pack);
+    const gltf = await loadFile(url);
+    pack.parser = gltf.parser;
+    pack.materials = meshes(gltf.scene).map((o) => o.material);
+    return gltf;
+  });
+  pack.queue = turn.catch(() => {});
+  const vrm = check(await turn);
+  VRMUtils.rotateVRM0(vrm);
+  return { vrm, pack };
+}
+
+function check(gltf) {
+  const vrm = gltf.userData.vrm;
+  if (!vrm?.humanoid) throw new Error('not a VRM with a humanoid rig');
+  return vrm;
+}
+
+/** Her textures go to the graphics card one a frame, before she is first drawn, so she does not stop the park. */
+export async function uploadTextures(renderer, root) {
+  const seen = new Set();
+  for (const o of meshes(root)) {
+    for (const m of [].concat(o.material)) {
+      for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture && v !== m.envMap) seen.add(v);
+    }
+  }
+  for (const t of seen) {
+    const big = t.image, k = LARGEST / Math.max(big.width || 0, big.height || 0);
+    if (k < 1 && typeof createImageBitmap === 'function') {
+      try {
+        t.image = await createImageBitmap(big, { resizeWidth: Math.round(big.width * k), resizeHeight: Math.round(big.height * k), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        big.close?.();
+      } catch { t.image = big; }
+    }
+    try { await renderer?.initTexture?.(t); } catch { /* WebGPU uploads lazily on first draw */ }
+    await frame();
+  }
+}
+
+/** WebGPU-safe shader pre-warm: avoids WebGL-only getContext()/WebGLRenderTarget/compileAsync APIs. */
+export async function compileShaders(ctx, root) {
+  if (!ctx?.renderer || !root) return;
+  // WebGPURenderer compiles WGSL pipelines lazily on first draw; yield a frame to keep startup responsive.
+  await frame();
+}
+
+// ------------------------------------------------------------------ materials
+
+let reflections = null;
+/**
+ * Something for gold, steel and gems to reflect: a small dim room of softboxes. core/lighting.js dims and tints it
+ * to the place she stands in.
+ */
+function studio(renderer) {
+  if (reflections) return reflections;
+  try {
+    const room = new THREE.Scene();
+    room.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicNodeMaterial({ color: 0x3a3640, side: THREE.BackSide })));
+    for (const [color, power, w, h, x, y, z] of [
+      [0xfff4ec, 5, 4, 5, 5, 4, 5], [0xf0ecff, 3, 3, 6, -6, 2, 4], [0xffffff, 3, 6, 3, 0, 8, 0],
+      [0xffc4e4, 5, 2, 6, -5, 2, -6], [0xffffff, 5, 2, 6, 6, 2, -5],
+    ]) {
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
+      panel.position.set(x, y, z);
+      panel.lookAt(0, 0, 0);
+      room.add(panel);
+    }
+    const maker = new THREE.PMREMGenerator(renderer);
+    reflections = maker.fromScene(room, 0.03).texture;
+    maker.dispose();
+    room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    return reflections;
+  } catch (e) {
+    console.warn('[vrmLoad] studio PMREM skipped:', e);
+    return null;
+  }
+}
+
+/** Her materials become plush (people/cloth.js), whatever the file brought: glTF or MToon, whose outlines go. own:
+ *  her entry's `cloth`. */
+export function dressMesh(mesh, renderer, own) {
+  const list = [].concat(mesh.material);
+  if (list.length > 1 && list.some((m) => m.isOutline)) mesh.geometry.clearGroups();
+  const plush = list.filter((m) => !m.isOutline).map((m) => plushOf(m, own, studio(renderer)));
+  mesh.material = plush.length > 1 ? plush : plush[0];
+}
