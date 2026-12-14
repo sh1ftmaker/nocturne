@@ -35,6 +35,7 @@ html.nk-touch .nk-stick.on.held { opacity: 1; }
 
 /* the rest of the HUD makes room for the menu button and any notch */
 html.nk-touch .nk-wallet { top: calc(12px + var(--st)); right: calc(64px + var(--sr)); }
+html.nk-touch .nk-gfx { top: calc(14px + var(--st)); right: calc(64px + var(--sr)); }
 /* a sheet fills most of a phone; the wallet goes under it rather than over its close button (shops and games show the purse) */
 html.nk-touch #ui:has(> .nk-backdrop) .nk-wallet { z-index: 40; }
 html.nk-touch .nk-time { top: calc(12px + var(--st)); left: calc(18px + var(--sl)); }
