@@ -240,10 +240,7 @@ function bakeWet() {
 function render() {
   if (!ctxRef) return;
   const { renderer, scene, camera } = ctxRef;
-  if (!sanitizedOnce) {
-    sanitizedOnce = true;
-    ctxRef.engine?.sanitizeScene?.();
-  }
+  ctxRef.engine?.sanitizeScene?.();
   applyExposure();
 
   if (pipelineReady && postProcessing && !pipelineError) {

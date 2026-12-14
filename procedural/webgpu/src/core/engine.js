@@ -96,12 +96,60 @@ export async function createEngine(canvas) {
   camera.position.set(0, 7, 168);
   onlyTheShown(scene, camera);
 
-  // Safety sanitizer: replace any unported raw GLSL ShaderMaterial with a safe NodeMaterial
-  // so WebGPURenderer never crashes on a legacy particle/fx shader.
+  // Safety sanitizer:
+  // 1) Replace any unported raw GLSL ShaderMaterial with a safe NodeMaterial.
+  // 2) Align all vertex buffer attributes to 4-byte strides (WebGPU/Metal on iOS WebKit strictly rejects
+  //    arrayStride % 4 !== 0, e.g. 3-byte Uint8Array COLOR_0 or 6-byte Int16Array normals, causing invalid RenderPipeline).
   const sanitized = new WeakSet();
+  const alignedGeos = new WeakSet();
+  function alignGeometryForWebGPU(geo) {
+    if (!geo || alignedGeos.has(geo)) return;
+    alignedGeos.add(geo);
+    const attrs = geo.attributes;
+    if (!attrs) return;
+    for (const name of Object.keys(attrs)) {
+      const a = attrs[name];
+      if (!a) continue;
+      if (a.isInterleavedBufferAttribute) {
+        const bpe = a.data?.array?.BYTES_PER_ELEMENT || 4;
+        const byteStride = (a.data?.stride || 0) * bpe;
+        if (byteStride % 4 !== 0) {
+          const out = new Float32Array(a.count * a.itemSize);
+          for (let i = 0; i < a.count; i++) {
+            for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+          }
+          geo.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize, false));
+        }
+        continue;
+      }
+      if (!a.array || !a.itemSize) continue;
+      const bpe = a.array.BYTES_PER_ELEMENT || 4;
+      const byteStride = bpe * a.itemSize;
+      if (byteStride % 4 !== 0) {
+        const count = a.count;
+        const itemSize = a.itemSize;
+        const out = new Float32Array(count * itemSize);
+        let scale = 1;
+        if (a.normalized) {
+          if (a.array instanceof Uint8Array || a.array instanceof Uint8ClampedArray) scale = 1 / 255;
+          else if (a.array instanceof Int8Array) scale = 1 / 127;
+          else if (a.array instanceof Uint16Array) scale = 1 / 65535;
+          else if (a.array instanceof Int16Array) scale = 1 / 32767;
+        }
+        const src = a.array;
+        for (let i = 0; i < out.length; i++) out[i] = src[i] * scale;
+        const nextAttr = a.isInstancedBufferAttribute
+          ? new THREE.InstancedBufferAttribute(out, itemSize, false, a.meshPerAttribute)
+          : new THREE.BufferAttribute(out, itemSize, false);
+        nextAttr.usage = a.usage;
+        geo.setAttribute(name, nextAttr);
+      }
+    }
+  }
   function sanitizeScene() {
     scene.traverse((obj) => {
       if (!obj.isMesh && !obj.isPoints && !obj.isLine && !obj.isSprite) return;
+      if (obj.geometry) alignGeometryForWebGPU(obj.geometry);
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       let changed = false;
       const next = mats.map((m) => {

@@ -128,8 +128,9 @@ function* freePictures({ scene, renderer }, waiting) {
     for (const u of Object.values(m.uniforms || {})) note(u?.value);
   }
   yield;
+  if (!renderer?.properties?.get) return;
   for (const [source, textures] of bySource) { // (in one go: what is closed must be what was just looked at)
-    const there = textures.every((t) => { const p = renderer.properties.get(t); return p.__webglTexture && p.__version === t.version; });
+    const there = textures.every((t) => { const p = renderer.properties.get(t); return p?.__webglTexture && p.__version === t.version; });
     if (!there) { waiting.delete(source); continue; }
     if (!waiting.has(source)) { waiting.add(source); continue; } // seen twice: nobody is still changing it
     waiting.delete(source);

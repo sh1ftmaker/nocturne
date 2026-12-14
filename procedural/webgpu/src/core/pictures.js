@@ -114,7 +114,7 @@ export function startPictures(ctx) {
       if (!p.full) continue;
       bytes += p.bytes;
       // the card has it: the decoded copy can go
-      if (!p.closed && [...p.textures].every((t) => { const q = renderer.properties.get(t); return q.__webglTexture && q.__version === t.version; })) { p.full.close(); p.closed = true; }
+      if (!p.closed && renderer?.properties?.get && [...p.textures].every((t) => { const q = renderer.properties.get(t); return q?.__webglTexture && q.__version === t.version; })) { p.full.close(); p.closed = true; }
     }
     const want = [...known].filter((p) => !p.full && !p.busy && !p.failed && p.d < (p.body ? BODY_NEAR : NEAR)).sort((a, b) => a.d - b.d);
     for (const p of want) {
