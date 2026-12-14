@@ -151,15 +151,21 @@ function place(holder, name, entry, parts, marks, lodParts) {
       base.compose(m.pos, q, s);
       return new THREE.Vector3().setFromMatrixPosition(tmp.multiplyMatrices(base, partList[0].matrix));
     });
+    const hasTint = list.some((m) => m.props.tint);
+    const tc = new THREE.Color();
     for (const part of partList) {
       const inst = new THREE.InstancedMesh(part.geometry, lodVariant(part.material, mode, zone), list.length);
+      const mname = part.material.name || '';
+      const tintable = hasTint && !mname.startsWith('lt:window:') && mname !== 'lt:lodglow';
       list.forEach((m, i) => {
         q.setFromAxisAngle(Y, m.yaw);
         s.setScalar(m.props.scale || 1);
         base.compose(m.pos, q, s);
         inst.setMatrixAt(i, tmp.multiplyMatrices(base, part.matrix));
+        if (tintable) inst.setColorAt(i, tc.set(m.props.tint || '#ffffff'));
       });
       inst.instanceMatrix.needsUpdate = true;
+      if (tintable && inst.instanceColor) inst.instanceColor.needsUpdate = true;
       inst.computeBoundingBox();
       inst.computeBoundingSphere();
       box.union(inst.boundingBox);
@@ -197,7 +203,7 @@ export default {
 
   async init(ctx) {
     ctxRef = ctx;
-    const all = ctx.world.marks('BUILDING'), made = all.filter((m) => isHouse(m.id)), marks = all.filter((m) => !isHouse(m.id));
+    const all = ctx.world.marks('BUILDING'), isGen = (m) => !m.props.lt && isHouse(m.id), made = all.filter(isGen), marks = all.filter((m) => !isGen(m));
     plots(made);
     let catalog = null;
     try {

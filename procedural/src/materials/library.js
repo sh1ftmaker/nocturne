@@ -3,6 +3,7 @@
 // blender/scripts/nkmat.py). The shader is shader.js. Nothing here touches a mesh except prepare().
 import * as THREE from 'three';
 import { FAMILY, inject } from './shader.js';
+import { createPbrLoader, applyPbrToShader, makePbrUniforms } from './pbrPatch.js';
 import { createCatalogue } from './catalogue.js';
 import { SCENERY, smaller } from '../core/phone.js';
 
@@ -75,6 +76,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
   const resolved = new Map();  // name|zone -> { material, role } | null
   const unknown = new Set();
   const textures = {};         // stem -> { tex, tile, mean, relief }
+  const pbr = createPbrLoader({ anisotropy, smaller, maxSize: SCENERY });
   let paint = false;
   const stats = { names: 0, materials: 0, unknown, textures, texBytes: 0 };
 
@@ -170,6 +172,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
       uNkmV: { value: new THREE.Vector4(fam.macro ?? 1, 0, 0, 0) },
       uNkmR1: { value: v3(fam.roleMul[0]) }, uNkmR2: { value: v3(fam.roleMul[1]) }, uNkmR3: { value: v3(fam.roleMul[2]) },
       uNkmTexA: { value: white1 }, uNkmTex: { value: new THREE.Vector4(1, 1, 0, 0) },
+      ...makePbrUniforms(white1),
     };
     // .color is what the far lands and anything else that reads a plain colour get
     const flat = layer >= 0 ? lin(table.palettes.hub[fam.slot]).multiply(new THREE.Color(mul.x, mul.y, mul.z)) : A.clone();
@@ -177,12 +180,12 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     m.envMapIntensity = fam.metal > 0.3 ? 1.3 : 0.4;
     // the switches are written into the shader text, not material.defines: a clone (the rides make some) drops
     // its defines but keeps this compile function, and must still get the family
-    const flags = { local, tex: false, texs: false, paint: false, broken: breakShader };
+    const flags = { local, tex: false, texs: false, paint: false, pbr: false, broken: breakShader };
     m.userData.nkm = { spec, uniforms, family: spec.family, flags };
     const wet = uniforms.uNkmP.value.w;
     if (wet > 0 && fam.wetClass) m.userData.nkWet = [fam.wetClass, 0];
-    m.onBeforeCompile = (shader) => inject(shader, { ...shared, ...uniforms }, id, flags);
-    m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}`;
+    m.onBeforeCompile = (shader) => { inject(shader, { ...shared, ...uniforms }, id, flags); if (flags.pbr) applyPbrToShader(shader, uniforms, id, flags); };
+    m.customProgramCacheKey = () => `nkm-${id}-${flags.local ? 1 : 0}${flags.tex ? 1 : 0}${flags.texs ? 1 : 0}${flags.paint ? 1 : 0}${flags.pbr ? 1 : 0}`;
     dress(m);
     return m;
   }
@@ -193,7 +196,8 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     const fam = table.families[family];
     let changed = false;
     if (paint && !flags.paint && !flags.local) { flags.paint = true; changed = true; }
-    const t = fam.tex && textures[fam.tex];
+    if (pbr.dress(m)) changed = true;
+    const t = !flags.pbr && fam.tex && textures[fam.tex];
     const amount = fam.texMode === 'struct' ? 1 : fam.texAmt || 0;
     if (t && amount > 0 && !flags.tex && !flags.local) {
       flags.tex = true;
@@ -377,7 +381,7 @@ export function createLibrary(table, { anisotropy = 8, breakShader = false } = {
     catalogue: (m, g, x) => (api.enabled ? lt.catalogue(m, g, x) : false), catalogueStats: lt.stats,
     watch, onFail: (fn) => failHandlers.add(fn),
     enabled: true, table, shared, stats, unknown, materials,
-    resolve, prepare, setLands, loadTextures, parse,
+    resolve, prepare, setLands, loadTextures, loadPbr: (base) => pbr.load(base, materials, stats), parse,
     material: (name, zone) => resolve(name, zone)?.material || null,
     setPuddle(tex) { shared.uNkmPuddle.value = tex; },
     /** cost A/B: flat(true) draws every library material as one flat colour, same draw calls */

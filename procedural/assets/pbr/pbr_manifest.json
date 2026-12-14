@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "source": "LanternTown PBR sets",
+  "total_bytes": 1575694,
+  "sets": {
+    "sett_basalt": {
+      "albedo": "sett_basalt_a.webp",
+      "normal": "sett_basalt_n.webp",
+      "orm": "sett_basalt_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 145560,
+      "mean_lum": 0.09
+    },
+    "flagstone_york": {
+      "albedo": "flagstone_york_a.webp",
+      "normal": "flagstone_york_n.webp",
+      "orm": "flagstone_york_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 80290,
+      "mean_lum": 0.2599
+    },
+    "stone_rough": {
+      "albedo": "stone_rough_a.webp",
+      "normal": "stone_rough_n.webp",
+      "orm": "stone_rough_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 130840,
+      "mean_lum": 0.6515
+    },
+    "ashlar_limestone": {
+      "albedo": "ashlar_limestone_a.webp",
+      "normal": "ashlar_limestone_n.webp",
+      "orm": "ashlar_limestone_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 153592,
+      "mean_lum": 0.4661
+    },
+    "rubble_fieldstone": {
+      "albedo": "rubble_fieldstone_a.webp",
+      "normal": "rubble_fieldstone_n.webp",
+      "orm": "rubble_fieldstone_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 180730,
+      "mean_lum": 0.2023
+    },
+    "brick_red": {
+      "albedo": "brick_red_a.webp",
+      "normal": "brick_red_n.webp",
+      "orm": "brick_red_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 184938,
+      "mean_lum": 0.1926
+    },
+    "plaster_lime": {
+      "albedo": "plaster_lime_a.webp",
+      "normal": "plaster_lime_n.webp",
+      "orm": "plaster_lime_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 19938,
+      "mean_lum": 0.6535
+    },
+    "plaster_rough": {
+      "albedo": "plaster_rough_a.webp",
+      "normal": "plaster_rough_n.webp",
+      "orm": "plaster_rough_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 187574,
+      "mean_lum": 0.6502
+    },
+    "roof_slate": {
+      "albedo": "roof_slate_a.webp",
+      "normal": "roof_slate_n.webp",
+      "orm": "roof_slate_orm.webp",
+      "size": [
+        512,
+        410
+      ],
+      "bytes": 39728,
+      "mean_lum": 0.0857
+    },
+    "roof_tile_clay": {
+      "albedo": "roof_tile_clay_a.webp",
+      "normal": "roof_tile_clay_n.webp",
+      "orm": "roof_tile_clay_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 140868,
+      "mean_lum": 0.0931
+    },
+    "wood_oak": {
+      "albedo": "wood_oak_a.webp",
+      "normal": "wood_oak_n.webp",
+      "orm": "wood_oak_orm.webp",
+      "size": [
+        512,
+        256
+      ],
+      "bytes": 68782,
+      "mean_lum": 0.6483
+    },
+    "wood_planks": {
+      "albedo": "wood_planks_a.webp",
+      "normal": "wood_planks_n.webp",
+      "orm": "wood_planks_orm.webp",
+      "size": [
+        512,
+        320
+      ],
+      "bytes": 49174,
+      "mean_lum": 0.6427
+    },
+    "iron_wrought": {
+      "albedo": "iron_wrought_a.webp",
+      "normal": "iron_wrought_n.webp",
+      "orm": "iron_wrought_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 114176,
+      "mean_lum": 0.049
+    },
+    "copper_patina": {
+      "albedo": "copper_patina_a.webp",
+      "normal": "copper_patina_n.webp",
+      "orm": "copper_patina_orm.webp",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 79504,
+      "mean_lum": 0.1093
+    }
+  },
+  "families": {
+    "cobble": {
+      "set": "sett_basalt",
+      "tile_m": 1.4,
+      "albedo_strength": 0.68,
+      "normal_strength": 0.95,
+      "roughness_strength": 0.7,
+      "wet_sheen": 0.8
+    },
+    "flagstone": {
+      "set": "flagstone_york",
+      "tile_m": 2.4,
+      "albedo_strength": 0.55,
+      "normal_strength": 0.85,
+      "roughness_strength": 0.6,
+      "wet_sheen": 0.65
+    },
+    "asphalt": {
+      "set": "stone_rough",
+      "tile_m": 2.2,
+      "albedo_strength": 0.45,
+      "normal_strength": 0.7,
+      "roughness_strength": 0.65,
+      "wet_sheen": 0.95
+    },
+    "ashlar": {
+      "set": "ashlar_limestone",
+      "tile_m": 2.4,
+      "albedo_strength": 0.55,
+      "normal_strength": 0.85,
+      "roughness_strength": 0.55,
+      "wet_sheen": 0.0
+    },
+    "rubble": {
+      "set": "rubble_fieldstone",
+      "tile_m": 2.0,
+      "albedo_strength": 0.7,
+      "normal_strength": 0.95,
+      "roughness_strength": 0.65,
+      "wet_sheen": 0.0
+    },
+    "brick": {
+      "set": "brick_red",
+      "tile_m": 1.6,
+      "albedo_strength": 0.65,
+      "normal_strength": 0.9,
+      "roughness_strength": 0.6,
+      "wet_sheen": 0.0
+    },
+    "plaster": {
+      "set": "plaster_lime",
+      "tile_m": 2.8,
+      "albedo_strength": 0.45,
+      "normal_strength": 0.55,
+      "roughness_strength": 0.45,
+      "wet_sheen": 0.0
+    },
+    "halftimber": {
+      "set": "plaster_rough",
+      "tile_m": 2.5,
+      "albedo_strength": 0.45,
+      "normal_strength": 0.6,
+      "roughness_strength": 0.45,
+      "wet_sheen": 0.0
+    },
+    "slate": {
+      "set": "roof_slate",
+      "tile_m": 1.8,
+      "albedo_strength": 0.6,
+      "normal_strength": 0.85,
+      "roughness_strength": 0.55,
+      "wet_sheen": 0.25
+    },
+    "shingles": {
+      "set": "roof_slate",
+      "tile_m": 1.8,
+      "albedo_strength": 0.5,
+      "normal_strength": 0.75,
+      "roughness_strength": 0.5,
+      "wet_sheen": 0.2
+    },
+    "rooftile": {
+      "set": "roof_tile_clay",
+      "tile_m": 1.8,
+      "albedo_strength": 0.6,
+      "normal_strength": 0.9,
+      "roughness_strength": 0.55,
+      "wet_sheen": 0.15
+    },
+    "planks": {
+      "set": "wood_oak",
+      "tile_m": 1.6,
+      "albedo_strength": 0.6,
+      "normal_strength": 0.8,
+      "roughness_strength": 0.55,
+      "wet_sheen": 0.0
+    },
+    "boardwalk": {
+      "set": "wood_planks",
+      "tile_m": 1.8,
+      "albedo_strength": 0.65,
+      "normal_strength": 0.85,
+      "roughness_strength": 0.6,
+      "wet_sheen": 0.35
+    },
+    "iron": {
+      "set": "iron_wrought",
+      "tile_m": 1.2,
+      "albedo_strength": 0.45,
+      "normal_strength": 0.75,
+      "roughness_strength": 0.6,
+      "wet_sheen": 0.0
+    },
+    "paintmetal": {
+      "set": "iron_wrought",
+      "tile_m": 1.4,
+      "albedo_strength": 0.3,
+      "normal_strength": 0.45,
+      "roughness_strength": 0.45,
+      "wet_sheen": 0.0
+    },
+    "metalroof": {
+      "set": "copper_patina",
+      "tile_m": 2.0,
+      "albedo_strength": 0.55,
+      "normal_strength": 0.65,
+      "roughness_strength": 0.6,
+      "wet_sheen": 0.2
+    },
+    "rock": {
+      "set": "stone_rough",
+      "tile_m": 3.5,
+      "albedo_strength": 0.6,
+      "normal_strength": 0.9,
+      "roughness_strength": 0.55,
+      "wet_sheen": 0.0
+    }
+  }
+}

@@ -22,7 +22,7 @@ import { keepInMemory } from './core/phone.js';
 
 const MODULES = [
   'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', '../physics/bodies', 'mascots', 'together', 'guests', 'rides', 'shows',
-  'games', 'shops', 'journal', 'photo', '../light/index', 'post',
+  'games', 'shops', 'journal', 'photo', '../light/index', 'halos', 'post',
 ];
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('gl');

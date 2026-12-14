@@ -15,7 +15,10 @@ export default {
     const B = ctx.world.bounds;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     lib.setLands((x, z) => ctx.world.zoneAt({ x: clamp(x, B.x0 + 0.5, B.x1 - 0.5), z: clamp(z, B.z0 + 0.5, B.z1 - 0.5) }), GRID);
-    if (params.get('mattex') !== '0') lib.dressed = lib.loadTextures('assets/tex/').catch((e) => console.warn('[materials] textures', e));
+    if (params.get('mattex') !== '0') {
+      lib.dressed = lib.loadTextures('assets/tex/').catch((e) => console.warn('[materials] textures', e));
+      lib.pbrReady = lib.loadPbr('assets/pbr/').catch((e) => console.warn('[materials/pbr]', e));
+    }
     if (params.get('mat') === 'flat') lib.debug({ flat: true });
     if (params.has('matbake')) lib.debug({ flat: params.get('mat') === 'flat', bake: Number(params.get('matbake')) }); // ?matbake=0: ignore baked AO / curvature / height
     lib.watch(ctx.renderer);
