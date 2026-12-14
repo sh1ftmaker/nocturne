@@ -84,9 +84,9 @@ export class Sparks {
     this.a = { pos: attr('position', 3), vel: attr('aVel', 3), color: attr('aColor', 3), life: attr('aLife', 4), look: attr('aLook', 2) };
     for (let i = 0; i < CAPACITY; i++) this.a.life.array[i * 4] = -1000;
     this.uniforms = { uTime: { value: 0 }, uScale: { value: 600 } };
-    this.points = new THREE.Points(geo, new THREE.ShaderMaterial({
-      uniforms: this.uniforms, vertexShader: vertex, fragmentShader: fragment,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    this.points = new THREE.Points(geo, new THREE.PointsNodeMaterial({
+      color: 0xffd27a, size: 0.25, transparent: true, opacity: 0.85,
+      depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     }));
     this.points.frustumCulled = false;
     this.points.visible = false;
@@ -94,18 +94,9 @@ export class Sparks {
     ctx.scene.add(this.points);
 
     // sky glow around the whole park
-    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: this.flash }, uOver: { value: new THREE.Vector3(0, 0.33, -0.94) } },
-      vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 uColor; uniform vec3 uOver; varying vec3 vDir;
-        void main() {
-          float there = pow(max(0.0, dot(vDir, uOver)), 3.0);
-          float low = 1.0 - clamp(vDir.y, 0.0, 1.0);
-          gl_FragColor = vec4(uColor * (0.06 + 0.5 * there + 0.1 * low * low), 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
-      side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.MeshBasicNodeMaterial({
+      color: this.flash, side: THREE.BackSide, transparent: true, opacity: 0.2,
+      depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     }));
     this.sky.frustumCulled = false;
     this.sky.visible = false;

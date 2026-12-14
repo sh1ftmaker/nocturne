@@ -236,11 +236,10 @@ export default {
       uFade: { value: new THREE.Vector4(1.2, 4.5, phone ? 48 : 75, phone ? 88 : 135) },
     };
 
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      uniforms,
+    const mat = new THREE.MeshBasicNodeMaterial({
+      map: tex,
       transparent: true,
+      opacity: 0.0,
       depthTest: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,

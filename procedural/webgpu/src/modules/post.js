@@ -121,6 +121,10 @@ function buildPipeline() {
   pipelineError = false;
   bloomNode = null;
   aoNode = null;
+  if (new URLSearchParams(location.search).has('nopost')) {
+    postProcessing = null;
+    return;
+  }
 
   try {
     postProcessing = new THREE.PostProcessing(renderer);
@@ -161,7 +165,7 @@ function buildPipeline() {
       }
     }
 
-    if (!bare && bloomFn) {
+    if (!bare && bloomFn && !new URLSearchParams(location.search).has('nobloom')) {
       try {
         bloomNode = bloomFn(scenePassColor, BLOOM_STRENGTH, BLOOM_RADIUS, BLOOM_THRESHOLD);
         composed = composed.add(bloomNode);

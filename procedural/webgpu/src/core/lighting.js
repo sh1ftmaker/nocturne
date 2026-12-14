@@ -138,8 +138,9 @@ const computeNocturneLight = Fn(([albedo, rough]) => {
  */
 export function applyNocturneLightNode(mat, { albedoNode = null, roughnessNode = null } = {}) {
   if (!mat || !mat.isNodeMaterial || mat.userData?.nkLitNode) return mat;
-  // Storage buffers require native WebGPU backend; skip storage loop on WebGL fallback so iPhone/WebGL never compiles black
-  if (typeof window !== 'undefined' && window.__nk?.renderer?.backend && !window.__nk.renderer.backend.isWebGPUBackend) {
+  // Storage buffers require native WebGPU backend; skip storage loop on WebGL fallback or ?nolightnode=1
+  const skipLightNode = typeof location !== 'undefined' && new URLSearchParams(location.search).has('nolightnode');
+  if (skipLightNode || (typeof window !== 'undefined' && window.__nk?.renderer?.backend && !window.__nk.renderer.backend.isWebGPUBackend)) {
     mat.userData = { ...(mat.userData || {}), nkLitNode: true };
     return mat;
   }

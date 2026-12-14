@@ -104,9 +104,14 @@ export function drawGlows(scene, max = 512) {
   if (flock) return;
   const quad = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute('position', quad.getAttribute('position')); g.setAttribute('uv', quad.getAttribute('uv'));
   const attr = (k) => new THREE.InstancedBufferAttribute(new Float32Array(max * k), k).setUsage(THREE.DynamicDrawUsage), at = attr(4), tint = attr(3); g.setAttribute('aAt', at); g.setAttribute('aTint', tint); g.instanceCount = 0;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ name: 'glows', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: glowTexture() } },
-    vertexShader: 'attribute vec4 aAt; attribute vec3 aTint; varying vec2 vUv; varying vec3 vTint; void main() { vUv = uv; vTint = aTint; vec4 p = viewMatrix * vec4( aAt.xyz, 1.0 ); p.xy += position.xy * aAt.w; gl_Position = projectionMatrix * p; }',
-    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying vec3 vTint; void main() { vec4 t = texture2D( map, vUv ); gl_FragColor = vec4( t.rgb * vTint * t.a, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicNodeMaterial({
+    name: 'glows',
+    map: glowTexture(),
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }));
   m.name = 'glows'; m.frustumCulled = false; flock = { mesh: m, at, tint, max, eye: new THREE.Vector3() }; scene.add(m);
   const before = scene.onBeforeRender; scene.onBeforeRender = (r, s, camera, t) => { before.call(scene, r, s, camera, t); gather(scene, camera); };
 }

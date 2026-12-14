@@ -654,6 +654,8 @@ export async function createWorld({ scene, onProgress = () => {} }) {
   // camera's own pass, so the camera here looks at nothing, into a target of one pixel.
   let blindCam = null, blindRT = null;
   function bakeShadows(renderer) {
+    // WebGPURenderer updates shadow maps natively inside the main render pass; avoid WebGLRenderTarget blind pass.
+    if (renderer?.isWebGPURenderer) return;
     if (!blindCam) {
       blindCam = new THREE.OrthographicCamera(-0.01, 0.01, 0.01, -0.01, 0.01, 0.02);
       blindCam.position.set(0, -9000, 0);

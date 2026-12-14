@@ -6,14 +6,17 @@ import { BASE_FOV } from './player.js';
 const NEAR = 0.2;
 
 export async function createEngine(canvas) {
+  const qp = new URLSearchParams(location.search);
+  const forceWebGL = qp.has('forcewebgl');
   const renderer = new THREE.WebGPURenderer({
     canvas,
     antialias: false,
+    forceWebGL,
     powerPreference: 'high-performance',
   });
   await renderer.init();
 
-  // Log backend & capture any WebGPU device validation errors to console + optional terminal telemetry
+  // Log backend & capture any WebGPU device validation / runtime errors to console + optional terminal telemetry
   const isWgpu = Boolean(renderer.backend?.isWebGPUBackend);
   console.info('[webgpu] initialized backend:', isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'WebGL-fallback'));
   const postTel = (payload) => {
@@ -21,12 +24,44 @@ export async function createEngine(canvas) {
     const url = `${location.pathname.replace(/\/procedural\/.*$/, '')}/telemetry`;
     fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {});
   };
-  postTel({ event: 'webgpu_init', backend: isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'unknown'), ua: navigator.userAgent });
+  const errBuf = [];
+  const reportErr = (kind, msg) => {
+    const s = String(msg || '').slice(0, 600);
+    if (errBuf.length < 30 && !errBuf.includes(s)) {
+      errBuf.push(s);
+      postTel({ event: kind, msg: s, backend: isWgpu ? 'WebGPU' : 'WebGL' });
+    }
+  };
+  postTel({ event: 'webgpu_init', backend: isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'unknown'), forceWebGL, ua: navigator.userAgent, dpr: window.devicePixelRatio, w: window.innerWidth, h: window.innerHeight });
   renderer.backend?.device?.addEventListener?.('uncapturederror', (ev) => {
     const msg = ev.error?.message || String(ev.error);
     console.error('[webgpu] uncapturederror:', msg);
-    postTel({ event: 'webgpu_error', msg });
+    reportErr('webgpu_uncaptured', msg);
   });
+  renderer.backend?.device?.lost?.then?.((info) => {
+    reportErr('webgpu_device_lost', `${info?.reason}: ${info?.message}`);
+  });
+  window.addEventListener('error', (ev) => reportErr('js_error', ev.message || ev.error?.stack));
+  window.addEventListener('unhandledrejection', (ev) => reportErr('promise_reject', ev.reason?.stack || ev.reason));
+  const origErr = console.error.bind(console);
+  console.error = (...args) => {
+    origErr(...args);
+    reportErr('console_error', args.map((a) => (a?.stack || a?.message || String(a))).join(' '));
+  };
+  setTimeout(() => {
+    const nk = window.__nk;
+    postTel({
+      event: 'webgpu_heartbeat',
+      backend: isWgpu ? 'WebGPU' : (renderer.backend?.constructor?.name || 'unknown'),
+      calls: renderer.info?.render?.calls,
+      tris: renderer.info?.render?.triangles,
+      canvasW: canvas.width,
+      canvasH: canvas.height,
+      lights: nk?.lights?.stats,
+      started: nk?.started,
+      errCount: errBuf.length,
+    });
+  }, 6000);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);

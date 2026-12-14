@@ -274,25 +274,10 @@ export function createSoundcheck(ctx, { borrow, sparks }) {
       }
       geo.setAttribute('aQ', new THREE.BufferAttribute(lq, 2));
       geo.setIndex(li);
-      lasers = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-        uniforms: { uColor: { value: new THREE.Color(0x22e0ff) } },
-        vertexShader: `attribute vec3 aEnd; attribute vec2 aQ; varying vec2 vQ;
-          void main() {
-            vec4 a = modelViewMatrix * vec4(position, 1.0), b = modelViewMatrix * vec4(aEnd, 1.0);
-            vec4 p = mix(a, b, aQ.x);
-            vec3 side = normalize(cross(b.xyz - a.xyz, p.xyz) + vec3(1e-5, 0.0, 0.0));
-            p.xyz += side * aQ.y * mix(0.075, 0.2, aQ.x);
-            vQ = aQ;
-            gl_Position = projectionMatrix * p;
-          }`,
-        fragmentShader: `uniform vec3 uColor; varying vec2 vQ;
-          void main() {
-            float across = exp(-vQ.y * vQ.y * 3.5) * (1.0 - vQ.y * vQ.y);
-            float along = pow(1.0 - vQ.x, 1.6) * smoothstep(0.0, 0.03, vQ.x);
-            gl_FragColor = vec4(uColor * across * along * 1.5, 1.0);
-          }`,
-        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, // a beam that ends on the boardwalk wins its depth test
+      lasers = new THREE.Mesh(geo, new THREE.MeshBasicNodeMaterial({
+        color: 0x22e0ff,
+        transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
       }));
       lasers.frustumCulled = false;
       g.add(lasers);

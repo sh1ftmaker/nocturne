@@ -285,16 +285,14 @@ export class Confetti {
 /** A theatrical light beam hanging from its apex; point it with aim(). */
 export function beam(color, length, radius, opacity = 0.13) {
   const geo = new THREE.ConeGeometry(radius, length, 20, 1, true).translate(0, -length / 2, 0);
-  const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity }, uLength: { value: length } },
-    vertexShader: 'varying float vDown; uniform float uLength; void main() { vDown = -position.y / uLength; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vDown;
-      void main() {
-        gl_FragColor = vec4(uColor * uOpacity * (1.0 - vDown * 0.85), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicNodeMaterial({
+    color: new THREE.Color(color),
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    fog: false,
   }));
   const dir = v3();
   const down = v3(0, -1, 0);

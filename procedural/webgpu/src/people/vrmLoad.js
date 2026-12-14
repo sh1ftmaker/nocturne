@@ -29,7 +29,18 @@ function loaderOf() {
   const loader = capTextures(new GLTFLoader(), CHARACTER);
   if (!PHONE) loader.register((parser) => { if (parser.textureLoader.isImageBitmapLoader) parser.textureLoader = new Pictures(parser.textureLoader.manager); return { name: 'nk_pictures' }; });
   // Bypass WebGL-only MToonMaterial (which calls removed THREE.UniformsUtils.merge); plushOf() upgrades all materials to MeshStandardNodeMaterial
-  loader.register((parser) => new VRMLoaderPlugin(parser, { mtoonMaterialPlugin: { name: 'VRMC_materials_mtoon' } }));
+  const noopMtoon = {
+    name: 'VRMC_materials_mtoon',
+    beforeRoot() {},
+    getMaterialType() { return null; },
+    extendMaterialParams() { return Promise.resolve(); },
+    afterRoot() {},
+  };
+  loader.register((parser) => {
+    const plugin = new VRMLoaderPlugin(parser, { mtoonMaterialPlugin: noopMtoon });
+    plugin.loadMesh = null;
+    return plugin;
+  });
   return loader;
 }
 
