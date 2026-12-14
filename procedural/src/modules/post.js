@@ -14,6 +14,7 @@ import { GRID } from '../core/lighting.js';
 import { shared as water, WAVES } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
 import { bakedUniforms, VOLUME_PARS } from '../light/baked.js';
+import { createLightModes } from '../light/modes.js';
 import { CARE, PHONE } from '../core/phone.js';
 import { CAST_PARS, castUniforms, render as renderCast } from '../people/cast.js';
 
@@ -62,6 +63,7 @@ ${VOLUME_PARS}
 uniform vec2 uAir;
 ${CAST_PARS}
 uniform sampler2D tAo; uniform float uAo; uniform sampler2D tHaze; uniform float uHaze;
+uniform sampler2D tSsgi; uniform float uSsgi;
 uniform float uTime;
 varying vec2 vUv;
 ${WAVES}
@@ -189,7 +191,15 @@ void main() {
     // any level, and nothing above or below them does
     vec2 wq = parkUv(P.xz);
     vec4 wh = texelFetch(tWet, ivec2(vec2(wq.x, 1.0 - wq.y) * float(textureSize(tWet, 0).x)), 0);
-    if (abs(P.y - ((wh.b * 255.0 + wh.a) * (128.0 / 255.0) - 32.0)) < 0.35) col += reflection(P, vUv);
+    bool isWetSurf = abs(P.y - ((wh.b * 255.0 + wh.a) * (128.0 / 255.0) - 32.0)) < 0.35;
+    if (isWetSurf) col += reflection(P, vUv);
+    if (uSsgi > 0.0) {
+      vec4 sg = texture2D(tSsgi, vUv);
+      col *= mix(1.0, sg.a, uSsgi * 0.7);
+      float wetBoost = isWetSurf ? (1.0 + max(wh.r, wh.g) * 0.55) : 1.0;
+      vec3 bounce = sg.rgb * uSsgi * wetBoost;
+      col += bounce / (1.0 + bounce * 0.35);
+    }
     if (P.y < uSea.y + uSea.z + 18.0) col = mistSea(col, P);
     col = fog(col, P);
     if (uHaze > 0.5) col += texture2D(tHaze, vUv).rgb; else col += lampAir(P);
@@ -232,6 +242,98 @@ void main() {
   vec2 c = texture2D(tMap, vUv).rg; float s = 0.0, w = 0.0;
   for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 q = texture2D(tMap, vUv + (vec2(x, y) + 0.5) * uTexel).rg; float k = max(1e-3, 1.0 - abs(q.g - c.g) / (0.02 * c.g + 2e-4)); s += q.r * k; w += k; }
   gl_FragColor = vec4(s / w, c.g, 0.0, 1.0);
+}`;
+
+// Real-time Screen-Space GI + Glossy Bounce + Horizon AO (2 samplers: tColor + tDepth, 0 extra scene samplers)
+const SSGI = /* glsl */`
+uniform sampler2D tColor; uniform highp sampler2D tDepth;
+uniform mat4 uProjInv; uniform vec2 uTexel; uniform float uScale;
+varying vec2 vUv;
+vec3 viewAt(vec2 uv) {
+  float d = texture2D(tDepth, uv).r;
+  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+  return v.xyz / v.w;
+}
+void main() {
+  float d0 = texture2D(tDepth, vUv).r;
+  if (d0 >= 0.9999) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  vec3 P = viewAt(vUv);
+  float distZ = -P.z;
+  if (distZ > 95.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  vec3 r = viewAt(vUv + vec2(uTexel.x, 0.0)) - P;
+  vec3 l = P - viewAt(vUv - vec2(uTexel.x, 0.0));
+  vec3 u = viewAt(vUv + vec2(0.0, uTexel.y)) - P;
+  vec3 d = P - viewAt(vUv - vec2(0.0, uTexel.y));
+  vec3 N = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
+  vec3 V = normalize(-P);
+  vec3 Rdir = reflect(-V, N);
+  ivec2 ip = ivec2(gl_FragCoord.xy) & 3;
+  float turn = float((ip.x * 5 + ip.y * 7 + ((ip.x ^ ip.y) << 2)) & 15) / 16.0 * 6.2831853;
+  float R = 6.5;
+  float px = clamp(uScale * R / max(distZ, 0.5), 0.025, 0.24);
+  float aspect = uTexel.x / uTexel.y;
+  vec3 gi = vec3(0.0);
+  float ao = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float fi = float(i);
+    float a = turn + fi * 2.39996323;
+    float frac = (fi + 0.5) / 12.0;
+    vec2 o = vec2(cos(a) * aspect, sin(a)) * px * pow(frac, 0.72);
+    vec2 q = vUv + o;
+    if (q.x < 0.002 || q.x > 0.998 || q.y < 0.002 || q.y > 0.998) continue;
+    float dq = texture2D(tDepth, q).r;
+    if (dq >= 0.9999) continue;
+    vec3 Q = viewAt(q);
+    vec3 v = Q - P;
+    float vv = dot(v, v);
+    if (vv < 1e-4 || vv > R * R) continue;
+    float invL = inversesqrt(vv);
+    float dist = vv * invL;
+    vec3 dir = v * invL;
+    float vn = dot(N, dir);
+    if (dist < 2.2) {
+      float fAo = 1.0 - dist / 2.2;
+      ao += fAo * fAo * max(vn - 0.08 - 0.004 * distZ, 0.0);
+    }
+    if (vn > -0.1) {
+      vec3 L = min(texture2D(tColor, q).rgb, vec3(8.0));
+      if (!(L.r + L.g + L.b < 1e4)) L = vec3(0.0);
+      float lum = dot(L, vec3(0.2126, 0.7152, 0.0722));
+      float emitW = 0.28 + 1.55 * smoothstep(0.18, 1.35, lum);
+      float ndotl = max(vn, 0.05);
+      float gloss = pow(max(dot(Rdir, dir), 0.0), 5.0) * 1.4;
+      float fall = (1.0 - dist / R) / (1.0 + vv * 0.28);
+      gi += L * (ndotl * 0.85 + gloss) * fall * emitW;
+    }
+  }
+  float fade = 1.0 - smoothstep(55.0, 95.0, distZ);
+  gi = gi * (0.28 * fade);
+  float occ = mix(1.0, clamp(1.0 - ao * 0.34, 0.18, 1.0), fade);
+  gl_FragColor = vec4(gi, occ);
+}`;
+
+const SSGIBLUR = /* glsl */`
+uniform sampler2D tMap; uniform highp sampler2D tDepth; uniform vec2 uTexel; uniform vec2 uNearFar;
+varying vec2 vUv;
+float linZ(float d) {
+  float z = d * 2.0 - 1.0;
+  return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x));
+}
+void main() {
+  float cz = linZ(texture2D(tDepth, vUv).r);
+  vec4 acc = vec4(0.0);
+  float wSum = 0.0;
+  for (int y = -2; y <= 2; y++) {
+    for (int x = -2; x <= 2; x++) {
+      vec2 uv = vUv + vec2(float(x), float(y)) * uTexel;
+      float sz = linZ(texture2D(tDepth, uv).r);
+      float dz = abs(sz - cz) / (0.04 * cz + 0.08);
+      float w = exp(-0.18 * float(x * x + y * y) - dz * dz * 2.5);
+      acc += texture2D(tMap, uv) * w;
+      wSum += w;
+    }
+  }
+  gl_FragColor = acc / max(wSum, 1e-4);
 }`;
 
 const DOWN = /* glsl */`
@@ -278,6 +380,7 @@ uniform sampler2D tColor; uniform sampler2D tBloom; uniform vec3 uLook; // expos
 // light/atmosphere.js, blended between lands as you walk: uLift tints the shadows, uGain the lights,
 // uGrade = saturation, contrast, tone curve (0 ACES, 1 AgX), unused
 uniform vec3 uLift; uniform vec3 uGain; uniform vec4 uGrade;
+uniform vec4 uMode; // ssgi, noir, lantern, time
 varying vec2 vUv;
 // AgX (Troy Sobotka), the approximation three.js ships (MIT)
 vec3 agxContrast(vec3 x) { vec3 x2 = x * x; vec3 x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
@@ -300,10 +403,21 @@ vec3 aces(vec3 c) {
   return clamp(outM * rrtOdt(inM * (c / 0.6)), 0.0, 1.0);
 }
 void main() {
-  vec3 c = texture2D(tColor, vUv).rgb + texture2D(tBloom, vUv).rgb * uLook.y;
   vec2 q = vUv - 0.5;
-  c *= 1.0 - dot(q, q) * uLook.z;
-  c = uGrade.z > 0.5 ? agx(c * uLook.x * 1.7) : aces(c * uLook.x);
+  vec3 baseCol = texture2D(tColor, vUv).rgb;
+  if (uMode.y > 0.001) {
+    vec2 ca = q * (0.0038 * uMode.y);
+    baseCol.r = mix(baseCol.r, texture2D(tColor, vUv + ca).r, uMode.y);
+    baseCol.b = mix(baseCol.b, texture2D(tColor, vUv - ca).b, uMode.y);
+  }
+  vec3 bloomCol = texture2D(tBloom, vUv).rgb;
+  float bloomMul = uLook.y * (1.0 + 0.55 * uMode.y + 0.42 * uMode.z);
+  vec3 bloomTint = mix(vec3(1.0), vec3(1.24, 0.95, 0.66), uMode.z);
+  vec3 c = baseCol + bloomCol * bloomMul * bloomTint;
+  float vig = uLook.z + 0.36 * uMode.y + 0.14 * uMode.z;
+  c *= max(0.0, 1.0 - dot(q, q) * vig);
+  float expMul = uLook.x * (1.0 + 0.08 * uMode.y + 0.04 * uMode.z);
+  c = uGrade.z > 0.5 ? agx(c * expMul * 1.7) : aces(c * expMul);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, 1.14 * uGrade.x);                                // richer
@@ -311,6 +425,33 @@ void main() {
   c = c * uGain + uLift * (1.0 - c) * (1.0 - c);                       // the land's own cast
   c += vec3(0.014, 0.003, 0.032) * (1.0 - smoothstep(0.0, 0.45, l));   // violet shadows
   c *= mix(vec3(1.0), vec3(1.04, 0.995, 0.95), smoothstep(0.4, 1.0, l)); // warm lights
+  if (uMode.y > 0.001) {
+    vec3 nc = clamp(c, 0.0, 1.0);
+    float nl = dot(nc, vec3(0.2126, 0.7152, 0.0722));
+    float chroma = max(nc.r, max(nc.g, nc.b)) - min(nc.r, min(nc.g, nc.b));
+    float neonMask = smoothstep(0.08, 0.32, chroma) * smoothstep(0.12, 0.55, nl);
+    nc = smoothstep(vec3(0.045), vec3(0.96), nc);
+    nc = mix(nc, nc * nc * (3.0 - 2.0 * nc), 0.38);
+    float n2 = dot(nc, vec3(0.2126, 0.7152, 0.0722));
+    vec3 coolBase = mix(vec3(n2) * vec3(0.86, 0.92, 1.06), nc, 0.52);
+    vec3 neonPop = mix(vec3(n2), nc, 1.48);
+    nc = mix(coolBase, neonPop, neonMask);
+    float gn = fract(sin(dot(gl_FragCoord.xy + fract(uMode.w) * 173.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    nc += gn * (0.032 * (1.0 - n2 * 0.4));
+    c = mix(c, nc, uMode.y);
+  }
+  if (uMode.z > 0.001) {
+    vec3 lc = clamp(c, 0.0, 1.0);
+    float ll = dot(lc, vec3(0.2126, 0.7152, 0.0722));
+    lc = mix(lc, lc * lc * (3.0 - 2.0 * lc), 0.28);
+    lc = mix(vec3(0.024, 0.016, 0.020), vec3(1.0), lc);
+    lc *= mix(vec3(0.98, 0.95, 0.96), vec3(1.10, 1.01, 0.85), smoothstep(0.18, 0.85, ll));
+    float l2 = dot(lc, vec3(0.2126, 0.7152, 0.0722));
+    lc = mix(vec3(l2), lc, 1.12);
+    float gn = fract(sin(dot(gl_FragCoord.xy + fract(uMode.w) * 97.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    lc += gn * 0.014;
+    c = mix(c, lc, uMode.z);
+  }
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -348,19 +489,36 @@ const resolve = pass(RESOLVE, {
   uNkVol: bakedUniforms.uNkVol, uNkVol0: bakedUniforms.uNkVol0, uNkVol1: bakedUniforms.uNkVol1,
   ...castUniforms,
   uAir: { value: new THREE.Vector2(0, 0.0007) }, tAo: { value: white }, uAo: { value: 0 }, tHaze: { value: black }, uHaze: { value: 0 },
+  tSsgi: { value: black }, uSsgi: { value: 0 },
   uSsr: { value: new THREE.Vector3(16, 1.4, 1) }, uTime: { value: 0 },
   tWNoise: water.tWNoise, tWRipple: water.tWRipple, uWRipple: water.uWRipple, uWTime: water.uWTime,
 });
 const aoPass = pass(AO, { tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) }, uScale: { value: 1 } });
 const aoBlur = pass(AOBLUR, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() } });
-let aoRT = null, aoRT2 = null, hazeRT = null;
+const ssgiPass = pass(SSGI, { tColor: { value: null }, tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uScale: { value: 1 } });
+const ssgiBlur = pass(SSGIBLUR, { tMap: { value: null }, tDepth: { value: null }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 1400) } });
+let aoRT = null, aoRT2 = null, hazeRT = null, ssgiRT = null, ssgiRT2 = null;
+const lookState = { ssgi: 0, noir: 0, lantern: 0, air: 1 };
 const ru = resolve.material.uniforms, hazePass = pass(HAZE, Object.fromEntries(['tDepth', 'uProjInv', 'uCamWorld', 'uCamPos', 'uNkVol', 'uNkVol0', 'uNkVol1', 'uAir'].map((k) => [k, ru[k]])));
 const down = pass(DOWN, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 }, uKnee: { value: new THREE.Vector2(0.25, 1.6) } });
 const up = pass(UP, { tMap: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uScatter: { value: 0.62 } });
 const final = pass(FINAL, {
   tColor: { value: null }, tBloom: { value: null }, uLook: { value: new THREE.Vector3(1.0, 0.36, 0.55) },
   uLift: { value: new THREE.Vector3(0, 0, 0) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uGrade: { value: new THREE.Vector4(1, 1, 0, 0) },
+  uMode: { value: new THREE.Vector4(0, 0, 0, 0) },
 });
+
+function setLook({ ssgi = 0, noir = 0, lantern = 0, air = 1 } = {}) {
+  lookState.ssgi = Number(ssgi) || 0;
+  lookState.noir = Number(noir) || 0;
+  lookState.lantern = Number(lantern) || 0;
+  lookState.air = Number.isFinite(air) ? air : 1;
+  ru.uSsgi.value = lookState.ssgi;
+  if (lookState.ssgi <= 0) ru.tSsgi.value = black;
+  final.material.uniforms.uMode.value.set(lookState.ssgi, lookState.noir, lookState.lantern, final.material.uniforms.uMode.value.w);
+  const b = ctxRef?.lights?.baked;
+  ru.uAir.value.y = 0.0007 * Math.min(1, EYE.pivot / (b?.usual || EYE.pivot)) * lookState.air;
+}
 
 function target(w, h, extra = {}) {
   return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), {
@@ -376,7 +534,9 @@ function build() {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   width = Math.max(2, Math.round(size.x * scale));
   height = Math.max(2, Math.round(size.y * scale));
-  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, hazeRT, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
+  for (const t of [sceneRT, resolveRT, aoRT, aoRT2, hazeRT, ssgiRT, ssgiRT2, ...downs, ...ups]) { t?.depthTexture?.dispose(); t?.dispose(); }
+  ssgiRT = ssgiRT2 = null;
+  ru.tSsgi.value = black;
   const depth = new THREE.DepthTexture(width, height);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
   sceneRT = target(width, height, { samples: q.samples, depthBuffer: true, depthTexture: depth });
@@ -539,6 +699,25 @@ function draw(renderer, scene, camera, lights, surfaces) {
     renderer.setRenderTarget(aoRT2); renderer.render(aoBlur, quadCam); u.tAo.value = aoRT2.texture;
   } else u.tAo.value = white;
   if (hazeRT) { u.tHaze.value = null; renderer.setRenderTarget(hazeRT); renderer.render(hazePass, quadCam); u.tHaze.value = hazeRT.texture; }
+  if (lookState.ssgi > 0.001) {
+    const sw = Math.max(2, width >> 1), sh = Math.max(2, height >> 1);
+    if (!ssgiRT || ssgiRT.width !== sw || ssgiRT.height !== sh) {
+      ssgiRT?.dispose(); ssgiRT2?.dispose();
+      ssgiRT = target(sw, sh); ssgiRT2 = target(sw, sh);
+    }
+    u.tSsgi.value = black;
+    const s = ssgiPass.material.uniforms;
+    s.tColor.value = sceneRT.texture; s.tDepth.value = sceneRT.depthTexture;
+    s.uProjInv.value.copy(camera.projectionMatrixInverse);
+    s.uTexel.value.set(1 / sw, 1 / sh);
+    s.uScale.value = camera.projectionMatrix.elements[5] * 0.5;
+    renderer.setRenderTarget(ssgiRT); renderer.render(ssgiPass, quadCam);
+    const sb = ssgiBlur.material.uniforms;
+    sb.tMap.value = ssgiRT.texture; sb.tDepth.value = sceneRT.depthTexture;
+    sb.uTexel.value.set(1 / sw, 1 / sh); sb.uNearFar.value.set(camera.near, camera.far);
+    renderer.setRenderTarget(ssgiRT2); renderer.render(ssgiBlur, quadCam);
+    u.tSsgi.value = ssgiRT2.texture;
+  } else u.tSsgi.value = black;
   renderer.setRenderTarget(resolveRT);
   renderer.render(resolve, quadCam);
   // light in the air (light/volumes.js): beams and fog volumes, added to the resolved frame before the bloom.
@@ -565,6 +744,7 @@ function draw(renderer, scene, camera, lights, surfaces) {
   }
   final.material.uniforms.tColor.value = resolveRT.texture;
   final.material.uniforms.tBloom.value = src.texture;
+  final.material.uniforms.uMode.value.w = u.uTime.value;
   renderer.setRenderTarget(null);
   renderer.render(final, quadCam);
 }
@@ -643,7 +823,7 @@ const look = new THREE.Vector3(); let eye = 0;
 let dim = 0; // of the light, gone (people/hunt.js)
 const EYE = { base: 1.05, pivot: 0.45, power: 0.25, min: 0.64, max: 1.15 };
 function expose(dt) {
-  const b = ctxRef?.lights?.baked, x = final.material.uniforms.uLook.value; if (!b?.glow) return; ru.uAir.value.y = 0.0007 * Math.min(1, EYE.pivot / (b.usual || EYE.pivot));
+  const b = ctxRef?.lights?.baked, x = final.material.uniforms.uLook.value; if (!b?.glow) return; ru.uAir.value.y = 0.0007 * Math.min(1, EYE.pivot / (b.usual || EYE.pivot)); ru.uAir.value.y = 0.0007 * Math.min(1, EYE.pivot / (b.usual || EYE.pivot)) * lookState.air;
   const { camera } = ctxRef, p = camera.position; camera.getWorldDirection(look); look.y *= 0.3; let s = 0, w = 0;
   for (const [d, k] of [[0, 1], [5, 1.5], [11, 1.5], [20, 1]]) { const g = b.glowAt(p.x + look.x * d, Math.max(p.y + look.y * d, bakedUniforms.uNkVol0.value.y + 2), p.z + look.z * d); if (g >= 0) { s += Math.log(g + 0.03) * k; w += k; } }
   const want = w ? Math.min(EYE.max, Math.max(b.usual ? 0.95 : EYE.min, EYE.base * ((b.usual || EYE.pivot) / Math.exp(s / w)) ** EYE.power)) : 1;
@@ -685,7 +865,9 @@ export default {
       set scale(v) { if (v !== scale) { scale = v; build(); } },
       set bare(v) { bare = !!v; }, // the scene alone, without what comes after it (core/bench.js)
       get size() { return [width, height]; },
-      uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms },
+      uniforms: { resolve: resolve.material.uniforms, final: final.material.uniforms, up: up.material.uniforms, down: down.material.uniforms, ssgi: ssgiPass.material.uniforms },
+      setLook,
+      get look() { return { ...lookState }; },
       bakeWet,
       get dim() { return dim; },
       set dim(v) { dim = v; },
@@ -694,6 +876,7 @@ export default {
       set adaptive(v) { adaptive = !!v; },
     };
     ctx.lights?.onStatic(bakeWet);
+    createLightModes(ctx);
 
     // the quality is set on the pause sheet and the journal's settings page
   },

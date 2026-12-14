@@ -36,22 +36,43 @@ float nkLampSeen( vec4 lamp, float code, vec3 P, vec3 N ) {
 `;
 export function bakedLight(renderer, jobs) {
   const want = true && new URLSearchParams(location.search).get('bake') !== '0' && typeof DecompressionStream === 'function';
-  const url = (f) => new URL(`../../data/light/${f}?v=5dc1169865`, import.meta.url).href, u = bakedUniforms;
+  const url = (f) => new URL(`../../data/light/${f}?v=f43e56697d`, import.meta.url).href, u = bakedUniforms;
   const tex3 = (d, w, h, z) => { const t = new THREE.Data3DTexture(d, w, h, z); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
-  const applyMode = (mode) => {
-    state.mode = mode;
-    state.enabled = mode !== 'off';
-    const wantVol = mode === 'full';
-    const wantLamps = mode === 'shadows' || mode === 'full';
-    u.uNkVol0.value.w = (wantVol && state.hasVolume) ? 1 : 0;
-    u.uNkBake.value.x = (wantLamps && state.hasLamps) ? (u.uNkBake.want || 2) : 0;
-    state.soft = (wantVol && state.hasVolume) ? 1 : 0;
+  const cfg = { lamps: want, volume: false, bounce: 0.6, spec: 2.2, sky: 1.0, taps: null };
+  const sync = () => {
+    const useVol = cfg.volume && state.hasVolume;
+    const useLamps = cfg.lamps && state.hasLamps;
+    const taps = cfg.taps != null ? cfg.taps : (u.uNkBake.want || 2);
+    u.uNkVol0.value.w = useVol ? 1 : 0;
+    u.uNkBake.value.set(useLamps ? taps : 0, cfg.bounce, cfg.spec, cfg.sky);
+    state.soft = useVol ? 1 : 0;
+    state.enabled = cfg.lamps || cfg.volume;
     return state.mode;
   };
+  const configure = ({ mode, lamps, volume, bounce, spec, sky, taps } = {}) => {
+    if (mode !== undefined) state.mode = mode;
+    if (lamps !== undefined) cfg.lamps = !!lamps;
+    if (volume !== undefined) cfg.volume = !!volume;
+    if (bounce !== undefined) cfg.bounce = bounce;
+    if (spec !== undefined) cfg.spec = spec;
+    if (sky !== undefined) cfg.sky = sky;
+    if (taps !== undefined) cfg.taps = taps;
+    return sync();
+  };
+  const applyMode = (mode) => configure({
+    mode,
+    lamps: mode === 'shadows' || mode === 'full',
+    volume: mode === 'full',
+    bounce: 0.6,
+    spec: 2.2,
+    sky: 1.0,
+    taps: null,
+  });
   const state = {
     lamps: null, volume: null, want, glow: null, soft: 0, glowAt: () => -1,
     hasLamps: false, hasVolume: false, mode: want ? 'shadows' : 'off', enabled: want,
     ready: Promise.resolve([false, false]),
+    configure,
     setMode: applyMode,
     setEnabled(on) { return applyMode(on ? 'full' : 'off'); },
   };
@@ -61,15 +82,12 @@ export function bakedLight(renderer, jobs) {
     const t = new THREE.DataTexture(o.data, o.w, o.h, THREE.RedFormat, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
     renderer.initTexture(t); t.image.data = null; u.uNkLamps.value = t; u.uNkLampsT.value.set(1 / o.w, 1 / o.h, 0, 0);
     state.hasLamps = true;
-    applyMode(state.mode);
+    sync();
     return true;
   }).catch((e) => { console.warn('[light] no lamp shadows:', e.message); return false; });
   state.volume = jobs.run({ do: 'bricks', url: url('volume.bin') }).then((v) => {
-    const t = tex3(v.data, v.w, v.w, v.depth); renderer.initTexture(t); u.uNkVol.value = t; u.uNkVol0.value.set(...v.at, 0); u.uNkVol1.value.set(1 / v.size[0], 1 / v.size[1], 1 / v.size[2], 0.6);
-    state.hasVolume = true;
-    state.glow = v.glow; state.glowAt = airAt(v); state.usual = v.usual;
-    applyMode(state.mode);
-    return true;
+    const t = tex3(v.data, v.w, v.w, v.depth); renderer.initTexture(t); u.uNkVol.value = t; u.uNkVol0.value.set(...v.at, 1); u.uNkVol1.value.set(1 / v.size[0], 1 / v.size[1], 1 / v.size[2], 0.6);
+    state.glow = v.glow; state.soft = 1; state.glowAt = airAt(v); state.usual = v.usual; return true;
   }).catch((e) => { console.warn('[light] no baked bounce:', e.message); return false; });
   state.ready = Promise.all([state.lamps, state.volume]);
   return state;

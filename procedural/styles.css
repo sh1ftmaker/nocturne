@@ -54,8 +54,14 @@ button { font-family: var(--body); color: inherit; }
 .nk-toast { padding: 9px 16px; font-size: 16px; animation: slidein 0.35s ease; transition: opacity 0.6s, transform 0.6s; }
 .nk-toast.out { opacity: 0; transform: translateX(30px); }
 @keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
-/* the park's time */
-.nk-time { position: absolute; top: 14px; left: 18px; font-family: var(--serif); font-size: 15px; letter-spacing: 0.06em; color: var(--cream); opacity: 0.6; text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9); font-variant-numeric: tabular-nums; }
+/* the park's time and lighting mode badge */
+.nk-topleft { position: absolute; top: 14px; left: 18px; z-index: 20; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.nk-time { font-family: var(--serif); font-size: 15px; letter-spacing: 0.06em; color: var(--cream); opacity: 0.6; text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9); font-variant-numeric: tabular-nums; }
+.nk-light-badge { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 11px; border-radius: 999px; border: 1px solid rgba(230, 180, 85, 0.3); background: rgba(24, 10, 40, 0.48); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: var(--serif); font-size: 13px; letter-spacing: 0.05em; color: rgba(248, 236, 220, 0.82); text-shadow: 0 1px 3px rgba(10, 0, 22, 0.9); cursor: pointer; transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s; }
+.nk-light-badge[hidden] { display: none; }
+.nk-light-badge:hover { background: rgba(46, 22, 72, 0.72); border-color: rgba(230, 180, 85, 0.65); color: var(--cream); box-shadow: 0 0 14px rgba(230, 180, 85, 0.22); }
+.nk-light-badge:active { transform: translateY(1px); }
+.nk-light-key { font: 600 10px/1 ui-sans-serif, system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; background: rgba(248, 236, 220, 0.1); border: 1px solid rgba(248, 236, 220, 0.28); color: var(--gold); text-shadow: none; letter-spacing: 0.02em; }
 /* the use cue: a small ring at the middle of the view while something usable is in reach (no words) */
 .nk-cue { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid rgba(255, 227, 172, 0.9); box-shadow: 0 0 8px rgba(255, 63, 164, 0.7), inset 0 0 4px rgba(255, 63, 164, 0.5); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
 .nk-cue.on { opacity: 1; transform: none; }
@@ -83,8 +89,9 @@ button { font-family: var(--body); color: inherit; }
 .nk-modal.nk-pause-sheet { min-width: min(380px, 92vw); max-width: min(440px, 92vw); padding: 20px 26px 18px; }
 .nk-pause { display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
 .nk-pause-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.nk-pause-row.stack { flex-direction: column; align-items: stretch; gap: 7px; }
 .nk-pause-row > span { opacity: 0.8; letter-spacing: 0.04em; }
-.nk-pause-set { display: flex; gap: 6px; }
+.nk-pause-set { display: flex; flex-wrap: wrap; gap: 6px; }
 #ui .nk-pause-set .nk-btn { font-size: 13px; padding: 4px 12px; }
 #ui .nk-pause-set .nk-btn.on { background: linear-gradient(#e6b455, #a8761f); border-color: #ffe3ac; color: #25092f; }
 .nk-pause-keys { display: grid; grid-template-columns: 1fr; gap: 4px 16px; margin: 2px 0 0; padding-top: 12px; border-top: 1px solid rgba(230, 180, 85, 0.25); font-size: 13px; }

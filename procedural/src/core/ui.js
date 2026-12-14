@@ -35,7 +35,26 @@ export function createUI({ root, canvas, bus, audio }) {
   // a small ring at the middle of the view while something usable is in reach; no words
   const cue = el('div', 'nk-cue');
   const hint = el('div', 'nk-hint');
+  const topLeft = el('div', 'nk-topleft');
   const time = el('div', 'nk-time');
+  const lightBadge = el('button', 'nk-light-badge');
+  lightBadge.type = 'button';
+  lightBadge.hidden = true;
+  lightBadge.title = 'Switch lighting mode (G)';
+  const lightLabel = el('span', 'nk-light-label');
+  const lightKey = el('kbd', 'nk-light-key', 'G');
+  lightBadge.append(lightLabel, lightKey);
+  let lightClickHandler = null;
+  lightBadge.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+  lightBadge.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  lightBadge.addEventListener('click', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    lightBadge.blur();
+    audio.sfx('click', { volume: 0.45 });
+    lightClickHandler?.();
+  });
+  topLeft.append(time, lightBadge);
   function fillHint() {
     hint.textContent = '';
     for (const [key, what] of keyList()) {
@@ -45,7 +64,7 @@ export function createUI({ root, canvas, bus, audio }) {
     }
   }
   fillHint();
-  hud.append(time, wallet, toasts, cue, hint);
+  hud.append(topLeft, wallet, toasts, cue, hint);
   root.append(hud);
 
   let walletTimer = 0, walletHolds = 0, shownBalance = null;
@@ -85,6 +104,14 @@ export function createUI({ root, canvas, bus, audio }) {
 
   /** The park's time in the corner. */
   function setTime(text) { time.textContent = text; }
+
+  /** The active lighting mode badge right next to the clock. */
+  function setLightMode(label) {
+    if (!label) { lightBadge.hidden = true; return; }
+    lightLabel.textContent = label;
+    lightBadge.hidden = false;
+  }
+  function onLightModeClick(fn) { lightClickHandler = fn; }
 
   /** The control list, once per browser session, for a few seconds at the start of play. */
   function showHint(seconds = 9) {
@@ -231,6 +258,8 @@ export function createUI({ root, canvas, bus, audio }) {
     holdWallet,
     showHint,
     setTime,
+    setLightMode,
+    onLightModeClick,
     hud,
     onModalChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

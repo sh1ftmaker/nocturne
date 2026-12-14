@@ -19,6 +19,7 @@ import { createNav } from './core/nav.js';
 import { createKit } from './core/kit.js';
 import { loadPark } from './play/common.js';
 import { keepInMemory } from './core/phone.js';
+import { createLightModes } from './light/modes.js';
 
 const MODULES = [
   'sky', '../materials/index', 'surfaces', 'water', 'props', 'buildings', 'lights', 'signs', 'particles', '../physics/bodies', 'mascots', 'together', 'guests', 'rides', 'shows',
@@ -91,6 +92,16 @@ async function boot() {
   }
   if (ctx.nav) running.push({ name: 'nav', mod: ctx.nav, errors: 0 });
   ctx.modules = Object.fromEntries(running.map((r) => [r.name, r.mod]));
+  ctx.lightModes = createLightModes(ctx);
+  const syncLightBadge = (mode) => {
+    if (mode) ctx.ui.setLightMode(mode.label || mode.short || mode.id);
+  };
+  ctx.lightModes.onChange(syncLightBadge);
+  syncLightBadge(ctx.lightModes.current());
+  ctx.ui.onLightModeClick(() => {
+    const mode = ctx.lightModes.next();
+    if (mode) ctx.ui?.toast?.(`Lighting: ${mode.label || mode.short || mode.id}`);
+  });
   // thumbs on a touch screen (hidden, and idle, everywhere else)
   ctx.touch = createTouch(ctx);
   running.push({ name: 'touch', mod: ctx.touch, errors: 0 });
@@ -199,22 +210,19 @@ async function boot() {
     title.progress(0.95, 'Baking the night');
     await Promise.race([ctx.lights.baked.ready, new Promise((r) => setTimeout(r, 20000))]).catch(() => {});
   }
+  ctx.lightModes?.set('shadows');
   if (!ctx.touch?.on && ctx.mascots?.ready) {
     title.progress(0.97, 'Waking the cast');
     await Promise.race([ctx.mascots.ready, new Promise((r) => setTimeout(r, 45000))]).catch(() => {});
   }
-  // Quick in-game hotkey (G) to cycle Baked Light: Shadows (default) -> Shadows + GI -> Off
+  // Quick in-game hotkey (G) to cycle lighting modes
   window.addEventListener('keydown', (e) => {
     if (!started || e.code !== 'KeyG' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    const baked = ctx.lights?.baked;
-    if (!baked?.setMode) return;
-    const order = ['shadows', 'full', 'off'];
-    const labels = { shadows: 'Shadows only', full: 'Shadows + GI', off: 'Off' };
-    const next = order[(order.indexOf(baked.mode) + 1) % order.length];
-    baked.setMode(next);
-    ctx.ui?.toast?.(`Baked Light: ${labels[next]}`);
+    if (!ctx.lightModes) return;
+    const mode = ctx.lightModes.next();
+    if (mode) ctx.ui?.toast?.(`Lighting: ${mode.label || mode.short || mode.id}`);
   });
   // The shaders are made while the title's bar still runs: made by the first frame they freeze the page, for seconds where
   // the browser has not kept them from the last visit (after every change to core/lighting.js, for everybody).
