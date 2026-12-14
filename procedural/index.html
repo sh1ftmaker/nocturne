@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <script>
+    // procedural park (eleven_v5_seed1) overlay on gh-pages; binary assets gzipped to stay under Pages 1 GB limit
+    (() => {
+      const own = new Set(["assets/glb/arrival.glb", "assets/glb/circuit.glb", "assets/glb/court.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/circuit.glb", "assets/glb/far/court.glb", "assets/glb/far/cyber.glb", "assets/glb/far/frost.glb", "assets/glb/far/garden.glb", "assets/glb/far/hexwood.glb", "assets/glb/far/index.json", "assets/glb/far/lagoon.glb", "assets/glb/far/market.glb", "assets/glb/far/promise.glb", "assets/glb/far/revue.glb", "assets/glb/frost.glb", "assets/glb/garden.glb", "assets/glb/hexwood.glb", "assets/glb/lagoon.glb", "assets/glb/market.glb", "assets/glb/promise.glb", "assets/glb/revue.glb", "assets/kit/arrival.bin", "assets/kit/arrival.json", "assets/kit/circuit.bin", "assets/kit/circuit.json", "assets/kit/circuit_sky.bin", "assets/kit/circuit_sky.json", "assets/kit/court.bin", "assets/kit/court.json", "assets/kit/court_sky.bin", "assets/kit/court_sky.json", "assets/kit/cyber.bin", "assets/kit/cyber.json", "assets/kit/cyber_sky.bin", "assets/kit/cyber_sky.json", "assets/kit/frost.bin", "assets/kit/frost.json", "assets/kit/frost_sky.bin", "assets/kit/frost_sky.json", "assets/kit/garden.bin", "assets/kit/garden.json", "assets/kit/garden_sky.bin", "assets/kit/garden_sky.json", "assets/kit/hexwood.bin", "assets/kit/hexwood.json", "assets/kit/hexwood_sky.bin", "assets/kit/hexwood_sky.json", "assets/kit/lagoon.bin", "assets/kit/lagoon.json", "assets/kit/lagoon_sky.bin", "assets/kit/lagoon_sky.json", "assets/kit/leaves.png", "assets/kit/market.bin", "assets/kit/market.json", "assets/kit/market_sky.bin", "assets/kit/market_sky.json", "assets/kit/promise.bin", "assets/kit/promise.json", "assets/kit/revue.bin", "assets/kit/revue.json", "assets/kit/revue_sky.bin", "assets/kit/revue_sky.json", "data/layout.json", "data/manifest/arrival.json", "data/manifest/circuit.json", "data/manifest/court.json", "data/manifest/cyber.json", "data/manifest/frost.json", "data/manifest/garden.json", "data/manifest/hexwood.json", "data/manifest/lagoon.json", "data/manifest/market.json", "data/manifest/promise.json", "data/manifest/revue.json", "data/motion.bin", "data/motion.json", "data/movers.bin", "data/movers.json", "data/nav/arrival.json", "data/nav/circuit.json", "data/nav/court.json", "data/nav/cyber.json", "data/nav/frost.json", "data/nav/garden.json", "data/nav/hexwood.json", "data/nav/lagoon.json", "data/nav/market.json", "data/nav/promise.json", "data/nav/revue.json", "data/park.json"]);
+      const gz = new Set(["assets/glb/arrival.glb", "assets/glb/circuit.glb", "assets/glb/court.glb", "assets/glb/cyber.glb", "assets/glb/far/arrival.glb", "assets/glb/far/circuit.glb", "assets/glb/far/court.glb", "assets/glb/far/cyber.glb", "assets/glb/far/frost.glb", "assets/glb/far/garden.glb", "assets/glb/far/hexwood.glb", "assets/glb/far/lagoon.glb", "assets/glb/far/market.glb", "assets/glb/far/promise.glb", "assets/glb/far/revue.glb", "assets/glb/frost.glb", "assets/glb/garden.glb", "assets/glb/hexwood.glb", "assets/glb/lagoon.glb", "assets/glb/market.glb", "assets/glb/promise.glb", "assets/glb/revue.glb", "assets/kit/arrival.bin", "assets/kit/circuit.bin", "assets/kit/circuit_sky.bin", "assets/kit/court.bin", "assets/kit/court_sky.bin", "assets/kit/cyber.bin", "assets/kit/cyber_sky.bin", "assets/kit/frost.bin", "assets/kit/frost_sky.bin", "assets/kit/garden.bin", "assets/kit/garden_sky.bin", "assets/kit/hexwood.bin", "assets/kit/hexwood_sky.bin", "assets/kit/lagoon.bin", "assets/kit/lagoon_sky.bin", "assets/kit/market.bin", "assets/kit/market_sky.bin", "assets/kit/promise.bin", "assets/kit/revue.bin", "assets/kit/revue_sky.bin", "data/motion.bin", "data/movers.bin"]);
+      const root = new URL('./', document.baseURI), get = window.fetch;
+      window.fetch = (r, o) => {
+        const u = new URL(r.url || r, document.baseURI);
+        let f = u.href.startsWith(root.href) ? u.pathname.slice(root.pathname.length) : '';
+        let key = f;
+        if (f.startsWith('procedural/')) {
+          const sub = f.slice('procedural/'.length);
+          if (!own.has(sub) && !sub.startsWith('src/')) {
+            u.pathname = root.pathname + sub;
+            r = r instanceof Request ? new Request(u, r) : u.href;
+          }
+          key = sub;
+        } else if (own.has(f)) {
+          u.pathname = root.pathname + 'procedural/' + f;
+          r = r instanceof Request ? new Request(u, r) : u.href;
+        }
+        const p = get.call(window, r, o);
+        if (!gz.has(key)) return p;
+        return p.then((res) => {
+          if (!res.ok || !res.body) return res;
+          const h = new Headers(res.headers);
+          h.delete('content-length');
+          h.delete('content-encoding');
+          return new Response(res.body.pipeThrough(new DecompressionStream('gzip')), {
+            status: res.status,
+            statusText: res.statusText,
+            headers: h,
+          });
+        });
+      };
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>PROCEDURAL · NOCTURNE · The City of Enchantment</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e6b455'/%3E%3Ccircle cx='21' cy='12' r='11' fill='%231a1030'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="touch.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/",
+                   "three-vrm": "./vendor/three-vrm.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <div id="ui"></div>
+
+  <div id="title">
+    <div class="title-card nk-glass">
+      <svg class="emblem" viewBox="0 0 120 70" aria-hidden="true">
+        <path fill="currentColor" d="M58 4a26 26 0 1 0 22 40 21 21 0 1 1-22-40z"/>
+        <path fill="currentColor" d="M20 66V48l4-9 4 9v6h7V36l5-12 5 12v18h8V32l7-18 7 18v22h8V36l5-12 5 12v18h7v-6l4-9 4 9v18z" opacity=".92"/>
+      </svg>
+      <h1>Nocturne</h1>
+      <p class="tag">The City of Enchantment</p>
+      <p class="sub">Adults only · 21 and over</p>
+      <div class="load">
+        <div class="bar"><i></i></div>
+        <div class="load-label">Loading…</div>
+      </div>
+      <label class="ack">
+        <input type="checkbox" id="age">
+        <span>I am 21 or older.</span>
+      </label>
+      <button id="enter" class="nk-btn primary big" disabled>Enter Nocturne</button>
+      <dl class="controls">
+        <div><dt>Mouse</dt><dd>look</dd></div>
+        <div><dt>W A S D</dt><dd>walk (Shift: run)</dd></div>
+        <div><dt>Click or E</dt><dd>use, or be friendly to her</dd></div>
+        <div><dt>Nod the mouse</dt><dd>yes please, hold me</dd></div>
+        <div><dt>Shake it</dt><dd>no, let go</dd></div>
+        <div><dt>Esc</dt><dd>pause, map, journal</dd></div>
+      </dl>
+      <button id="reset" class="nk-link">Start over (erases progress)</button>
+    </div>
+  </div>
+
+  <script type="module" src="procedural/src/main.js"></script>
+</body>
+</html>

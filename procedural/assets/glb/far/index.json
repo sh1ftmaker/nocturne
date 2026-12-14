@@ -1,0 +1,205 @@
+{
+ "version": 1,
+ "chunk": 34.0,
+ "gain": 8.0,
+ "zones": {
+  "promise": {
+   "file": "promise.glb",
+   "tris": 20970,
+   "shell": 4671,
+   "bytes": 739896,
+   "chunks": 20,
+   "source": {
+    "glb": [
+     5766328,
+     3690461732
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205727
+  },
+  "revue": {
+   "file": "revue.glb",
+   "tris": 26752,
+   "shell": 4744,
+   "bytes": 882416,
+   "chunks": 27,
+   "source": {
+    "glb": [
+     5952656,
+     1226708309
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205754
+  },
+  "market": {
+   "file": "market.glb",
+   "tris": 34322,
+   "shell": 5800,
+   "bytes": 1049736,
+   "chunks": 20,
+   "source": {
+    "glb": [
+     9387220,
+     4095545364
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205732
+  },
+  "cyber": {
+   "file": "cyber.glb",
+   "tris": 69266,
+   "shell": 9930,
+   "bytes": 2148804,
+   "chunks": 34,
+   "source": {
+    "glb": [
+     11052032,
+     141436997
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205770
+  },
+  "circuit": {
+   "file": "circuit.glb",
+   "tris": 38183,
+   "shell": 6367,
+   "bytes": 1279720,
+   "chunks": 31,
+   "source": {
+    "glb": [
+     4636300,
+     1529241597
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205731
+  },
+  "hexwood": {
+   "file": "hexwood.glb",
+   "tris": 40531,
+   "shell": 6194,
+   "bytes": 1317936,
+   "chunks": 30,
+   "source": {
+    "glb": [
+     10887596,
+     2391253540
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205740
+  },
+  "frost": {
+   "file": "frost.glb",
+   "tris": 30213,
+   "shell": 6280,
+   "bytes": 1071072,
+   "chunks": 34,
+   "source": {
+    "glb": [
+     6268676,
+     1193737711
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205731
+  },
+  "garden": {
+   "file": "garden.glb",
+   "tris": 45813,
+   "shell": 6052,
+   "bytes": 1016672,
+   "chunks": 19,
+   "source": {
+    "glb": [
+     6765588,
+     1520446198
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205730
+  },
+  "lagoon": {
+   "file": "lagoon.glb",
+   "tris": 30803,
+   "shell": 6285,
+   "bytes": 1109752,
+   "chunks": 33,
+   "source": {
+    "glb": [
+     8808444,
+     410590900
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205738
+  },
+  "court": {
+   "file": "court.glb",
+   "tris": 21577,
+   "shell": 4053,
+   "bytes": 681696,
+   "chunks": 16,
+   "source": {
+    "glb": [
+     4260728,
+     4151507432
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205759
+  },
+  "arrival": {
+   "file": "arrival.glb",
+   "tris": 21671,
+   "shell": 3781,
+   "bytes": 735704,
+   "chunks": 27,
+   "source": {
+    "glb": [
+     4631048,
+     440628581
+    ],
+    "manifest": [
+     0,
+     2166136261
+    ]
+   },
+   "built": 1797205757
+  }
+ }
+}
