@@ -1,6 +1,7 @@
 // The asset kit's models (parkgen/backends/kitexport.py): a land's lamps, windows, roofs, houses, trees by the thousand.
-// WebGPU port: replaces WebGL2 BatchedMesh (_multiDrawStarts / gl_DrawID) with native Three.js r175 THREE.InstancedMesh
-// grouped by (geoIndex, partIndex) at LOD-0 (q.n === 0), with MeshStandardNodeMaterial and HDR emissive preserved.
+// WebGPU port: replaces WebGL2 BatchedMesh (_multiDrawStarts / gl_DrawID) with static per-material merged THREE.Mesh
+// batches at LOD-0 (q.n === 0, aKit.x === 0), avoiding Three.js r175 WebGPURenderer InstancedMesh culling/shader issues
+// while cutting draw calls from ~658 per land down to ~26 (one per material), with MeshStandardNodeMaterial preserved.
 import * as THREE from 'three';
 import { lod, setLod, NB } from './lod.js';
 import { isTouch } from './touch.js';
@@ -46,7 +47,7 @@ function materialOf(ctx, zone, m, none) {
   return { mat, leaf: false };
 }
 
-function buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count) {
+function extractPartData(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count) {
   // Filter to LOD-0 triangles (aKit.x === 0): merged cell geos (q.n === 0) also pack
   // LOD-1 (aKit.x = 18..19) and LOD-2 (aKit.x = 47..49) simplified triangles that
   // WebGL2 discards at close range via the FADE shader.
@@ -60,7 +61,7 @@ function buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count) {
   }
   if (!kept.length) return null;
 
-  // Compact to only referenced LOD-0 vertices so bounding boxes and GPU buffers stay tight.
+  // Compact to only referenced LOD-0 vertices so merged GPU buffers stay tight.
   const remap = new Int32Array(c).fill(-1);
   let used = 0;
   for (let k = 0; k < kept.length; k++) {
@@ -89,15 +90,7 @@ function buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count) {
     nrm[dst + 1] = nrmRaw[src + 1] * invNrm;
     nrm[dst + 2] = nrmRaw[src + 2] * invNrm;
   }
-  const idx = used <= 65535 ? new Uint16Array(kept) : new Uint32Array(kept);
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeBoundingBox();
-  geo.computeBoundingSphere();
-  return geo;
+  return { pos, nrm, idx: kept, verts: used, indices: kept.length };
 }
 
 async function loadSet(ctx, set) {
@@ -129,12 +122,8 @@ async function loadSet(ctx, set) {
     bucket.push(inst);
   }
 
-  const root = new THREE.Group();
-  root.name = `zone_kit_${file}`;
-  const meshes = [];
-  const mat4 = new THREE.Matrix4();
-  let totalTris = 0;
-
+  // Pass 1: extract compacted LOD-0 part geometry once per (geo, part) and tally per-material sizes.
+  const matBuckets = new Map(); // m -> { verts, indices, items: [{ q, part, instList }] }
   for (const [g, instList] of byGeo.entries()) {
     const q = J.geo[g];
     if (!q?.p?.length || !instList.length) continue;
@@ -143,36 +132,90 @@ async function loadSet(ctx, set) {
       const [m, v, c, start, count] = q.p[pi];
       if (c <= 0 || count <= 0 || !looks[m]) continue;
 
-      const partGeo = buildPartGeometry(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count);
-      if (!partGeo) continue;
-      const mesh = new THREE.InstancedMesh(partGeo, looks[m].mat, instList.length);
-      mesh.name = `prop_kit_${zone}_${J.materials[m]?.name || m}`;
-      mesh.layers.set(LAYER);
-      mesh.castShadow = false;
-      mesh.receiveShadow = true;
-      mesh.userData.nkCast = false;
+      const part = extractPartData(posRaw, nrmRaw, idxRaw, kitRaw, v, c, start, count);
+      if (!part) continue;
+
+      let b = matBuckets.get(m);
+      if (!b) { b = { verts: 0, indices: 0, items: [] }; matBuckets.set(m, b); }
+      b.verts += part.verts * instList.length;
+      b.indices += part.indices * instList.length;
+      b.items.push({ q, part, instList });
+    }
+  }
+
+  // Pass 2: bake all instances of each material into one static world-space THREE.Mesh.
+  const root = new THREE.Group();
+  root.name = `zone_kit_${file}`;
+  const meshes = [];
+  let totalTris = 0;
+
+  for (const [m, b] of matBuckets.entries()) {
+    if (!b.verts || !b.indices) continue;
+
+    const pos = new Float32Array(b.verts * 3);
+    const nrm = new Float32Array(b.verts * 3);
+    const idx = b.verts <= 65535 ? new Uint16Array(b.indices) : new Uint32Array(b.indices);
+    let vOff = 0;
+    let iOff = 0;
+
+    for (const { q, part, instList } of b.items) {
+      const pPos = part.pos;
+      const pNrm = part.nrm;
+      const pIdx = part.idx;
+      const pVerts = part.verts;
+      const pIndices = part.indices;
 
       for (let i = 0; i < instList.length; i++) {
         const [, x, y, z, yaw, s] = instList[i];
         const k = q.k * s;
         const cs = Math.cos(yaw);
         const sn = Math.sin(yaw);
-        mat4.set(
-          cs * k, 0, sn * k, x,
-          0, k, 0, y,
-          -sn * k, 0, cs * k, z,
-          0, 0, 0, 1,
-        );
-        mesh.setMatrixAt(i, mat4);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingBox();
-      mesh.computeBoundingSphere();
+        const csk = cs * k;
+        const snk = sn * k;
 
-      totalTris += (partGeo.index.count / 3) * instList.length;
-      root.add(mesh);
-      meshes.push(mesh);
+        for (let vi = 0; vi < pVerts; vi++) {
+          const src = vi * 3;
+          const dst = (vOff + vi) * 3;
+          const lx = pPos[src];
+          const ly = pPos[src + 1];
+          const lz = pPos[src + 2];
+          pos[dst] = csk * lx + snk * lz + x;
+          pos[dst + 1] = k * ly + y;
+          pos[dst + 2] = -snk * lx + csk * lz + z;
+
+          const nx = pNrm[src];
+          const ny = pNrm[src + 1];
+          const nz = pNrm[src + 2];
+          nrm[dst] = cs * nx + sn * nz;
+          nrm[dst + 1] = ny;
+          nrm[dst + 2] = -sn * nx + cs * nz;
+        }
+        for (let ii = 0; ii < pIndices; ii++) {
+          idx[iOff + ii] = vOff + pIdx[ii];
+        }
+        vOff += pVerts;
+        iOff += pIndices;
+      }
     }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+
+    const mesh = new THREE.Mesh(geo, looks[m].mat);
+    mesh.name = `prop_kit_${zone}_${J.materials[m]?.name || m}`;
+    mesh.layers.set(LAYER);
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    mesh.userData.nkCast = false;
+
+    totalTris += b.indices / 3;
+    root.add(mesh);
+    meshes.push(mesh);
   }
 
   if (set.stand) ctx.scene.remove(set.stand);
@@ -203,9 +246,10 @@ async function loadSet(ctx, set) {
       ctx.scene.remove(root);
       for (const mesh of meshes) {
         mesh.geometry?.dispose();
-        mesh.dispose?.();
       }
-      for (const l of looks) l.mat?.dispose?.();
+      for (const l of looks) {
+        if (l.mat && !l.mat.userData?.nkm) l.mat.dispose?.();
+      }
     },
   };
 }

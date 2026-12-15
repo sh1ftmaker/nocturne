@@ -1,5 +1,6 @@
-// WebGPU + TSL Graphics Mixer: independent mix-and-match toggles for
-// baked shadows, baked path-traced GI, depth-only TSL GTAO, character capsule shadows, character SSGI, and lantern halos.
+// WebGPU + TSL Graphics Mixer: independent mix-and-match toggles & live strength sliders for
+// baked shadows, baked path-traced GI, puddle SSR, real-time SSGI, depth-only TSL GTAO,
+// atmospheric fog scatter, anamorphic neon glare, HDR bloom, exposure, character shadows/SSGI, and lantern halos.
 
 const GI_PRESETS = {
   off:   { volume: false, bounce: 0.60, spec: 2.2, sky: 1.00 },
@@ -7,7 +8,28 @@ const GI_PRESETS = {
   full:  { volume: true,  bounce: 0.95, spec: 2.2, sky: 1.00 },
 };
 
-const BOOL_KEYS = new Set(['bakedShadows', 'gtao', 'charShadows', 'charSsgi', 'halos']);
+const BOOL_KEYS = new Set([
+  'bakedShadows',
+  'puddles',
+  'ssgi',
+  'gtao',
+  'fogScatter',
+  'glare',
+  'charShadows',
+  'charSsgi',
+  'halos',
+]);
+
+const NUM_KEYS = {
+  puddleStrength:     { min: 0,    max: 2.0,  def: 1.0 },
+  puddleCoverage:     { min: 0.10, max: 0.80, def: 0.42 },
+  ssgiStrength:       { min: 0,    max: 1.5,  def: 0.45 },
+  gtaoStrength:       { min: 0,    max: 1.5,  def: 0.78 },
+  fogScatterStrength: { min: 0,    max: 1.5,  def: 0.55 },
+  glareStrength:      { min: 0,    max: 1.0,  def: 0.35 },
+  bloomStrength:      { min: 0,    max: 0.8,  def: 0.24 },
+  exposure:           { min: 0.65, max: 1.35, def: 0.90 },
+};
 
 export function createGraphicsMixer(ctx) {
   if (ctx?.graphics) {
@@ -18,12 +40,25 @@ export function createGraphicsMixer(ctx) {
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
   const bakeOff = params?.get('bake') === '0' || ctx?.lights?.baked?.want === false;
   const gtaoOff = params?.get('gtao') === '0' || params?.has('nogtao');
+  const puddlesOff = params?.get('ssr') === '0' || params?.has('nossr') || params?.get('puddles') === '0';
   const halosOff = params?.get('halos') === '0';
 
   const state = {
     bakedShadows: !bakeOff,
     bakedGi: 'off',
+    puddles: !puddlesOff,
+    puddleStrength: NUM_KEYS.puddleStrength.def,
+    puddleCoverage: NUM_KEYS.puddleCoverage.def,
+    ssgi: true,
+    ssgiStrength: NUM_KEYS.ssgiStrength.def,
     gtao: !gtaoOff,
+    gtaoStrength: NUM_KEYS.gtaoStrength.def,
+    fogScatter: true,
+    fogScatterStrength: NUM_KEYS.fogScatterStrength.def,
+    glare: false,
+    glareStrength: NUM_KEYS.glareStrength.def,
+    bloomStrength: NUM_KEYS.bloomStrength.def,
+    exposure: NUM_KEYS.exposure.def,
     charShadows: false,
     charSsgi: false,
     halos: !halosOff,
@@ -65,7 +100,19 @@ export function createGraphicsMixer(ctx) {
     }
 
     ctx?.post?.setGraphics?.({
+      puddles: !!state.puddles,
+      puddleStrength: state.puddleStrength,
+      puddleCoverage: state.puddleCoverage,
+      ssgi: !!state.ssgi,
+      ssgiStrength: state.ssgiStrength,
       gtao: !!state.gtao,
+      gtaoStrength: state.gtaoStrength,
+      fogScatter: !!state.fogScatter,
+      fogScatterStrength: state.fogScatterStrength,
+      glare: !!state.glare,
+      glareStrength: state.glareStrength,
+      bloomStrength: state.bloomStrength,
+      exposure: state.exposure,
       charSsgi: !!state.charSsgi,
     });
 
@@ -98,6 +145,15 @@ export function createGraphicsMixer(ctx) {
       const next = GI_PRESETS[value] ? value : null;
       if (!next || state.bakedGi === next) return false;
       state.bakedGi = next;
+      return true;
+    }
+    const spec = NUM_KEYS[key];
+    if (spec) {
+      const raw = Number(value);
+      if (!Number.isFinite(raw)) return false;
+      const next = Math.min(spec.max, Math.max(spec.min, raw));
+      if (Math.abs(state[key] - next) < 1e-6) return false;
+      state[key] = next;
       return true;
     }
     return false;

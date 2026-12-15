@@ -57,20 +57,102 @@ export function createUI({ root, canvas, bus, audio }) {
   const gfxPanel = el('div', 'nk-gfx-panel nk-glass');
   gfxPanel.hidden = true;
 
+  const fmtPct = (v) => `${Math.round(v * 100)}%`;
+  const fmtBloomPct = (v) => `${Math.round((v / 0.8) * 100)}%`;
+  const fmtDec2 = (v) => Number(v).toFixed(2);
+
   const GFX_CONTROLS = [
-    { key: 'bakedShadows', label: 'Baked Shadows',            options: [[false, 'Off'], [true, 'On']] },
-    { key: 'bakedGi',      label: 'Baked Path-Traced GI',     options: [['off', 'Off'], ['moody', 'Moody'], ['full', 'Full']] },
-    { key: 'gtao',         label: 'GTAO (Ambient Occlusion)', options: [[false, 'Off'], [true, 'On']] },
-    { key: 'charSsgi',     label: 'Character SSGI',           options: [[false, 'Off'], [true, 'On']] },
+    { key: 'bakedShadows', label: 'Baked Shadows', options: [[false, 'Off'], [true, 'On']] },
+    { key: 'bakedGi',      label: 'Baked Path-Traced GI', options: [['off', 'Off'], ['moody', 'Moody'], ['full', 'Full']] },
+    {
+      key: 'puddles', label: 'Puddle Reflections (SSR)', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'puddleStrength', label: 'Strength', min: 0,    max: 2,    step: 0.05, def: 1.0,  fmt: fmtPct },
+        { key: 'puddleCoverage', label: 'Coverage', min: 0.10, max: 0.80, step: 0.02, def: 0.42, fmt: fmtPct },
+      ],
+    },
+    {
+      key: 'ssgi', label: 'Real-Time SSGI', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'ssgiStrength', label: 'Strength', min: 0, max: 1.5, step: 0.05, def: 0.45, fmt: fmtPct },
+      ],
+    },
+    {
+      key: 'gtao', label: 'GTAO (Ambient Occlusion)', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'gtaoStrength', label: 'Strength', min: 0, max: 1.5, step: 0.05, def: 0.78, fmt: fmtPct },
+      ],
+    },
+    {
+      key: 'fogScatter', label: 'Atmospheric Fog Scatter', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'fogScatterStrength', label: 'Strength', min: 0, max: 1.5, step: 0.05, def: 0.55, fmt: fmtPct },
+      ],
+    },
+    {
+      key: 'glare', label: 'Anamorphic Neon Glare', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'glareStrength', label: 'Strength', min: 0, max: 1.0, step: 0.05, def: 0.35, fmt: fmtPct },
+      ],
+    },
+    { key: 'bloomStrength', label: 'HDR Bloom', sliderOnly: true, min: 0,    max: 0.8,  step: 0.02, def: 0.24, fmt: fmtBloomPct },
+    { key: 'exposure',      label: 'Exposure',  sliderOnly: true, min: 0.65, max: 1.35, step: 0.02, def: 0.90, fmt: fmtDec2 },
   ];
 
   let gfxApi = null;
   let gfxUnsub = null;
   let gfxOpen = false;
   const gfxButtons = new Map();
+  const gfxSliders = [];
+
+  function buildSliderRow(spec, parentKey, solo) {
+    const sRow = el('div', solo ? 'nk-gfx-slider-row solo' : 'nk-gfx-slider-row');
+    const sLabel = el('span', solo ? 'nk-gfx-label' : 'nk-gfx-slider-label', spec.label);
+    const valEl = el('span', 'nk-gfx-val', spec.fmt(spec.def));
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.className = 'nk-gfx-range';
+    range.min = String(spec.min);
+    range.max = String(spec.max);
+    range.step = String(spec.step);
+    range.value = String(spec.def);
+    range.setAttribute('aria-label', solo ? spec.label : `${parentKey} ${spec.label}`);
+
+    const stopOnly = (e) => { e.stopPropagation(); };
+    sRow.addEventListener('pointerdown', stopOnly);
+    sRow.addEventListener('mousedown', stopOnly);
+    range.addEventListener('pointerdown', stopOnly);
+    range.addEventListener('mousedown', stopOnly);
+    range.addEventListener('click', stopOnly);
+    const onRangeUpdate = (e) => {
+      e.stopPropagation();
+      const num = parseFloat(range.value);
+      if (!Number.isFinite(num)) return;
+      valEl.textContent = spec.fmt(num);
+      gfxApi?.set(spec.key, num);
+    };
+    range.addEventListener('input', onRangeUpdate);
+    range.addEventListener('change', onRangeUpdate);
+
+    if (solo) {
+      const head = el('div', 'nk-gfx-slider-head');
+      head.append(sLabel, valEl);
+      sRow.append(head, range);
+    } else {
+      sRow.append(sLabel, range, valEl);
+    }
+
+    gfxSliders.push({ key: spec.key, parentKey, row: sRow, range, valEl, fmt: spec.fmt, def: spec.def });
+    return sRow;
+  }
 
   for (const ctrl of GFX_CONTROLS) {
     const row = el('div', 'nk-gfx-row');
+    if (ctrl.sliderOnly) {
+      row.append(buildSliderRow(ctrl, null, true));
+      gfxPanel.append(row);
+      continue;
+    }
     row.append(el('span', 'nk-gfx-label', ctrl.label));
     const seg = el('div', 'nk-gfx-seg');
     const btns = [];
@@ -89,6 +171,11 @@ export function createUI({ root, canvas, bus, audio }) {
     }
     gfxButtons.set(ctrl.key, btns);
     row.append(seg);
+    if (ctrl.sliders?.length) {
+      for (const s of ctrl.sliders) {
+        row.append(buildSliderRow(s, ctrl.key, false));
+      }
+    }
     gfxPanel.append(row);
   }
 
@@ -102,6 +189,16 @@ export function createUI({ root, canvas, bus, audio }) {
         btn.classList.toggle('on', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       }
+    }
+    for (const s of gfxSliders) {
+      const cur = typeof st[s.key] === 'number' ? st[s.key] : s.def;
+      if (Math.abs(parseFloat(s.range.value) - cur) > 1e-4) {
+        s.range.value = String(cur);
+      }
+      s.valEl.textContent = s.fmt(cur);
+      const disabled = s.parentKey ? !st[s.parentKey] : false;
+      s.range.disabled = disabled;
+      s.row.classList.toggle('disabled', disabled);
     }
   }
 
