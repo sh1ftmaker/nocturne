@@ -102,11 +102,20 @@ export async function createEngine(canvas) {
   //    arrayStride % 4 !== 0, e.g. 3-byte Uint8Array COLOR_0 or 6-byte Int16Array normals, causing invalid RenderPipeline).
   const sanitized = new WeakSet();
   const alignedGeos = new WeakSet();
-  function alignGeometryForWebGPU(geo) {
+  function alignGeometryForWebGPU(geo, isMesh = false) {
     if (!geo || alignedGeos.has(geo)) return;
     alignedGeos.add(geo);
     const attrs = geo.attributes;
     if (!attrs) return;
+    // Prevent TSL missing-attribute warnings on meshes lacking normals or UVs
+    if (isMesh && attrs.position) {
+      if (!attrs.normal) {
+        try { geo.computeVertexNormals(); } catch {}
+      }
+      if (!attrs.uv) {
+        geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(attrs.position.count * 2), 2));
+      }
+    }
     for (const name of Object.keys(attrs)) {
       const a = attrs[name];
       if (!a) continue;
@@ -149,7 +158,7 @@ export async function createEngine(canvas) {
   function sanitizeScene() {
     scene.traverse((obj) => {
       if (!obj.isMesh && !obj.isPoints && !obj.isLine && !obj.isSprite) return;
-      if (obj.geometry) alignGeometryForWebGPU(obj.geometry);
+      if (obj.geometry) alignGeometryForWebGPU(obj.geometry, Boolean(obj.isMesh));
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       let changed = false;
       const next = mats.map((m) => {
