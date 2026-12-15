@@ -274,14 +274,10 @@ function createWetSsrNode(scenePassColor, scenePassDepth, camera, steps = 20) {
     const p2 = cos(worldP.x.mul(float(0.37)).sub(worldP.z.mul(float(0.31))).add(float(1.4)));
     const puddleField = p1.mul(float(0.55)).add(p2.mul(float(0.45))).mul(float(0.5)).add(float(0.5));
     const pool = smoothstep(float(0.46), float(0.78), puddleField);
-    const wetStrength = mix(float(0.32), float(0.92), pool).add(puddleField.mul(float(0.08)));
+    const wetStrength = mix(float(0.22), float(0.68), pool);
 
-    // Subtle cobble micro-normal ripple (flat mirror inside puddles)
-    const cobbleRipple = vec2(
-      sin(worldP.x.mul(float(7.3)).add(worldP.z.mul(float(4.1)))),
-      cos(worldP.z.mul(float(7.9)).sub(worldP.x.mul(float(3.7)))),
-    ).mul(float(0.025)).mul(float(1.0).sub(pool.mul(float(0.85))));
-    const reflN = normalize(vec3(worldN.x.add(cobbleRipple.x), worldN.y, worldN.z.add(cobbleRipple.y)));
+    // Clean, stable ground normal (no sinusoidal wave wobble; flat paving reflects cleanly like WebGL2)
+    const reflN = normalize(mix(worldN, vec3(0.0, 1.0, 0.0), smoothstep(float(0.84), float(0.95), worldN.y)));
 
     // Reflected ray in world space (slight upward bias prevents self-grazing hits)
     const viewVec = worldP.sub(uCamPos);
@@ -338,8 +334,8 @@ function createWetSsrNode(scenePassColor, scenePassDepth, camera, steps = 20) {
       tCurr = tCurr * 1.265 + 0.08;
     }
 
-    // 3-tap vertical wet-stone smear: sharp in puddles, softly stretched on wet cobblestones
-    const smear = mix(float(0.016), float(0.0025), pool);
+    // 3-tap vertical wet-stone smear: sharp in puddles, softly stretched on wet cobblestones (matches WebGL2)
+    const smear = mix(float(0.022), float(0.004), pool);
     const uvMid = clamp(hitUv, vec2(0.002, 0.002), vec2(0.998, 0.998));
     const uvUp = clamp(hitUv.add(vec2(0.0, smear)), vec2(0.002, 0.002), vec2(0.998, 0.998));
     const uvDn = clamp(hitUv.sub(vec2(0.0, smear.mul(float(0.7)))), vec2(0.002, 0.002), vec2(0.998, 0.998));
