@@ -176,7 +176,7 @@ function buildMesh(parts, bones, paint = true) {
     return g;
   });
   const geometry = mergeGeometries(geos);
-  const material = dressCloth(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), GUEST_CLOTH);
+  const material = dressCloth(new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 }), GUEST_CLOTH);
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.castShadow = true;

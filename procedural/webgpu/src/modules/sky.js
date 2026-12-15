@@ -28,18 +28,15 @@ function skyMaterial() {
   const d = normalize(positionLocal);
   const h = max(d.y, float(0.0));
 
-  // Nocturne moody twilight palette: #3b1d4a plum horizon -> violet mid -> #120c28 deep indigo zenith (linear RGB)
-  const horizonCol = vec3(0.115, 0.025, 0.145);
-  const midCol = vec3(0.032, 0.015, 0.085);
-  const zenithCol = vec3(0.008, 0.006, 0.028);
+  // Exact Nocturne perpetual twilight palette: warm rose horizon -> violet mid -> deep indigo zenith
+  let col = mix(vec3(0.52, 0.14, 0.33), vec3(0.14, 0.055, 0.28), smoothstep(0.0, 0.20, h));
+  col = mix(col, vec3(0.036, 0.028, 0.165), smoothstep(0.14, 0.52, h));
+  col = mix(col, vec3(0.007, 0.007, 0.052), smoothstep(0.48, 1.0, h));
 
-  let col = mix(horizonCol, midCol, smoothstep(0.0, 0.26, h));
-  col = mix(col, zenithCol, smoothstep(0.22, 0.85, h));
-
-  // Subtle warm twilight afterglow along the western horizon
+  // Warm twilight afterglow along the western horizon
   const horizDir = normalize(vec2(d.x, d.z).add(vec2(1e-5, 1e-5)));
   const west = max(float(0.0), dot(horizDir, vec2(-0.93, 0.36)));
-  col = col.add(vec3(0.22, 0.065, 0.055).mul(pow(west, float(3.0))).mul(exp(h.mul(-8.5))));
+  col = col.add(vec3(0.85, 0.30, 0.12).mul(pow(west, float(3.0))).mul(exp(h.mul(-9.0))));
 
   // Subtle drifting twilight clouds lit rose-plum from below
   const cloudUv = vec2(d.x, d.z).div(h.add(0.22)).mul(1.4).add(vec2(uTime.mul(0.005), uTime.mul(0.0018)));
@@ -49,20 +46,21 @@ function skyMaterial() {
   const cloudMask = smoothstep(0.56, 0.86, cloudN)
     .mul(smoothstep(0.02, 0.16, d.y))
     .mul(float(1.0).sub(smoothstep(0.45, 0.82, d.y)))
-    .mul(0.38);
-  const cloudCol = mix(vec3(0.045, 0.022, 0.095), vec3(0.22, 0.08, 0.17), w2.mul(float(1.0).sub(h)));
+    .mul(0.32);
+  const cloudCol = mix(vec3(0.08, 0.04, 0.16), vec3(0.34, 0.14, 0.28), w2.mul(float(1.0).sub(h)));
   col = mix(col, cloudCol, cloudMask);
 
-  // Warm full moon at MOON_DIR (crisp disc, gentle limb darkening & maria, NOT overexposed)
-  const moonDir = vec3(MOON_DIR.x, MOON_DIR.y, MOON_DIR.z);
+  // Huge warm full moon at SKY_MOON (low over the northern skyline, matching WebGL2)
+  const moonDir = vec3(SKY_MOON.x, SKY_MOON.y, SKY_MOON.z);
   const mDot = clamp(dot(d, moonDir), -1.0, 1.0);
   const ang = acos(mDot);
-  const mr = float(0.072);
+  const mr = float(0.105);
 
-  // Wide soft violet-plum halo
-  const halo1 = exp(ang.mul(ang).negate().div(mr.mul(mr).mul(6.5))).mul(0.32);
-  const halo2 = exp(ang.negate().div(mr.mul(4.5))).mul(0.11);
-  col = col.add(vec3(0.36, 0.22, 0.44).mul(halo1.add(halo2)));
+  // Wide luminous violet-rose moon halo
+  const halo1 = exp(ang.mul(ang).negate().div(mr.mul(mr).mul(5.0))).mul(0.50);
+  const halo2 = exp(ang.negate().div(mr.mul(4.5))).mul(0.20);
+  const halo3 = exp(ang.negate().div(float(0.9))).mul(0.05);
+  col = col.add(vec3(0.80, 0.50, 0.86).mul(halo1.add(halo2).add(halo3)));
 
   // Moon surface tangent coordinates for subtle lunar seas
   const side = normalize(cross(moonDir, vec3(0.0, 1.0, 0.0)));
@@ -73,9 +71,9 @@ function skyMaterial() {
   const maria2 = sin(qx.mul(6.8).sub(qy.mul(5.2)).add(2.3)).mul(0.5).add(0.5);
   const seas = smoothstep(0.35, 0.72, maria1.mul(0.65).add(maria2.mul(0.35)));
   const rNorm = clamp(ang.div(mr), 0.0, 1.0);
-  const limb = mix(float(1.0), float(0.76), rNorm.mul(rNorm));
-  const moonFace = mix(vec3(0.96, 0.86, 0.78), vec3(0.68, 0.57, 0.65), seas.mul(0.42)).mul(limb).mul(1.05);
-  const disc = smoothstep(mr, mr.mul(0.94), ang);
+  const limb = mix(float(1.0), float(0.70), rNorm.mul(rNorm).mul(rNorm));
+  const moonFace = mix(vec3(1.0, 0.90, 0.95), vec3(0.72, 0.56, 0.78), seas.mul(0.45)).mul(limb).mul(1.15);
+  const disc = smoothstep(mr, mr.mul(0.96), ang);
   col = mix(col, moonFace, disc);
 
   // Below horizon (for environment reflections)

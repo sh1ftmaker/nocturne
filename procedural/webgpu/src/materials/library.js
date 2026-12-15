@@ -207,7 +207,12 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
       roughness: rough,
       metalness: fam.metal,
     });
-    m.envMapIntensity = fam.metal > 0.3 ? 1.25 : 0.38;
+    const isWetPaving = wetParam >= 0.4 || fam.slot === 'paving' || spec.family === 'asphalt';
+    m.envMapIntensity = fam.metal > 0.3
+      ? 1.25
+      : isWetPaving
+        ? (spec.family === 'asphalt' ? 0.92 : spec.family === 'flagstone' ? 0.85 : 0.82)
+        : 0.38;
 
     // TSL world-space (or local-space for moving rides) triplanar/planar UV projection
     const posNode = local ? positionLocal : positionWorld;
@@ -217,7 +222,7 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
 
     // Per-material TSL uniforms updated by pbr.dress() / dress()
     const uPbrP = uniform(new THREE.Vector4(0.5, 1.0, 0.0, 0.0)); // 1/tile, 1/meanLum, albedoStr, normalStr
-    const defaultWetSheen = wetParam > 0 ? Math.min(0.42, wetParam * 0.65) : 0.0;
+    const defaultWetSheen = wetParam > 0 ? Math.min(0.52, wetParam * 0.72) : 0.0;
     const uPbrR = uniform(new THREE.Vector4(0.0, defaultWetSheen, 0.0, 0.0)); // roughStr, wetSheen
     const uBaseCol = uniform(flat.clone());
     const uBaseRough = uniform(rough);
@@ -241,18 +246,21 @@ export function createLibrary(table, { anisotropy = 8 } = {}) {
     // Nocturnal damp-street sheen on upward-facing cobble / flagstone / asphalt surfaces
     const up = smoothstep(float(0.5), float(0.9), normalWorld.y);
     const dampN = texture(sharedNoiseTex, posNode.xz.div(float(19.0)).add(vec2(0.17, 0.53))).r;
-    const damp = smoothstep(
-      float(0.30),
-      float(0.74),
+    const wetPatch = smoothstep(
+      float(0.28),
+      float(0.70),
       dampN.mul(float(0.65)).add(float(1.0).sub(pbrTexNode.a).mul(float(0.35))),
-    ).mul(up).mul(uPbrR.y);
+    );
+    const wetStrength = clamp(uPbrR.y.mul(float(2.15)), float(0.0), float(0.95));
+    const damp = mix(float(0.28), float(1.0), wetPatch).mul(up).mul(wetStrength);
 
-    const dampAlbedo = texturedAlbedo.mul(mix(float(1.0), float(0.76), damp.mul(float(0.6))));
+    const dampAlbedo = texturedAlbedo.mul(mix(float(1.0), float(0.72), damp.mul(float(0.65))));
     const albedoNode = mix(dampAlbedo, vec3(uBaseCol), uDbgFlat);
-    // Crisp wet cobblestone & flagstone sheen matching WebGL2 pbrPatch.js (0.18 + 0.14 * roughness)
+    // Crisp wet cobblestone, flagstone & asphalt roughness (~0.16..0.28 in wet patches)
+    const wetRough = float(0.15).add(float(0.13).mul(pbrTexNode.a));
     const roughNode = mix(
       baseRoughNode,
-      min(baseRoughNode, float(0.18).add(float(0.14).mul(pbrTexNode.a))),
+      min(baseRoughNode, wetRough),
       damp,
     );
 

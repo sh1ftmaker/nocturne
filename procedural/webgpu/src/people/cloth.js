@@ -3,9 +3,10 @@
 // and a subtle TSL grazing-angle soft velvet sheen — zero GLSL onBeforeCompile.
 import * as THREE from 'three';
 import {
-  normalView, positionViewDirection, texture,
+  normalView, positionViewDirection, texture, attribute,
   vec3, float, dot, abs, clamp, pow,
 } from 'three/tsl';
+import { applyNocturneLightNode } from '../core/lighting.js';
 import { PHONE } from '../core/phone.js';
 
 /** Global knobs, live from the console: (await import('./src/people/cloth.js')).PILE.value.x = 2 */
@@ -35,6 +36,9 @@ export function dressCloth(material, look = {}) {
     } else {
       material.emissiveNode = sheen;
     }
+  }
+  if (material.isNodeMaterial) {
+    applyNocturneLightNode(material, { character: true });
   }
   material.needsUpdate = true;
   return material;

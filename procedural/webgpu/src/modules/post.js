@@ -6,7 +6,9 @@ import * as THREE from 'three';
 import {
   pass, Fn,
   float, vec2, vec3, vec4,
-  dot, mix, smoothstep, clamp, max, abs, sin, cos, fract,
+  dot, cross, normalize, reflect, length, pow, step, select,
+  mix, smoothstep, clamp, max, min, abs, sin, cos, fract,
+  dFdx, dFdy,
   uniform, screenUV, screenCoordinate, perspectiveDepthToViewZ,
 } from 'three/tsl';
 import { GRID } from '../core/lighting.js';
@@ -74,15 +76,22 @@ let baseExposure = BASE_EXPOSURE;
 
 const graphics = { gtao: true, charSsgi: false };
 
-// Live TSL uniforms for depth-only GTAO and nocturnal color grade
+// Live TSL uniforms for depth-only GTAO, wet ground SSR, and nocturnal color grade
 const uAoStrength = uniform(0.78);
+const uSsrStrength = uniform(0.90);
 const uNear = uniform(0.2);
 const uFar = uniform(1400.0);
 const uProjScale = uniform(1.0);
 const uAspect = uniform(1.0);
 const uTexel = uniform(new THREE.Vector2(1 / 1280, 1 / 720));
+const uProjInv = uniform(new THREE.Matrix4());
+const uCamWorld = uniform(new THREE.Matrix4());
+const uViewProj = uniform(new THREE.Matrix4());
+const uCamPos = uniform(new THREE.Vector3());
+const uIsWebGPU = uniform(1.0);
 const uGradeGain = uniform(new THREE.Vector3(1, 1, 1));
 const uGradeSat = uniform(1.0);
+const _viewProjMat = new THREE.Matrix4();
 
 // Optional TSL BloomNode addon loaded safely via dynamic import
 let bloomFn = null;
@@ -109,6 +118,14 @@ function effectiveAoStrength() {
   return q.ao > 0 ? q.ao : 0.72;
 }
 
+function effectiveSsrStrength() {
+  const qp = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  if (qp?.has('nossr') || qp?.get('ssr') === '0') return 0;
+  const q = QUALITY[level] || QUALITY.medium;
+  if (q.ssr <= 0) return 0;
+  return level === 'high' ? 1.0 : 0.90;
+}
+
 function applyExposure() {
   if (!ctxRef?.renderer) return;
   const eff = Math.max(0.05, eye * (1 - dim));
@@ -121,6 +138,10 @@ function applyBloomAndAoParams() {
   uAoStrength.value = aoVal;
   resolveUniforms.uAo.value = aoVal;
 
+  const ssrVal = effectiveSsrStrength();
+  uSsrStrength.value = ssrVal;
+  resolveUniforms.uSsr.value.z = ssrVal;
+
   if (!bloomNode) return;
   const tierMul = level === 'low' ? 0.80 : level === 'high' ? 1.0 : 0.94;
   // Gently respect per-land bloom factor written by light/index.js (default 0.4 -> 1.0x, cyber 0.5 -> 1.25x)
@@ -132,9 +153,20 @@ function applyBloomAndAoParams() {
 
 function syncCameraAndGradeUniforms(camera) {
   if (camera) {
+    camera.updateMatrixWorld();
     uNear.value = camera.near || 0.2;
     uFar.value = camera.far || 1400.0;
     uProjScale.value = (camera.projectionMatrix?.elements?.[5] || 1.732) * 0.5;
+    uProjInv.value.copy(camera.projectionMatrixInverse);
+    uCamWorld.value.copy(camera.matrixWorld);
+    _viewProjMat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    uViewProj.value.copy(_viewProjMat);
+    uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
+    uIsWebGPU.value = camera.coordinateSystem === THREE.WebGPUCoordinateSystem ? 1.0 : 0.0;
+    resolveUniforms.uProjInv.value.copy(uProjInv.value);
+    resolveUniforms.uCamWorld.value.copy(uCamWorld.value);
+    resolveUniforms.uViewProj.value.copy(uViewProj.value);
+    resolveUniforms.uCamPos.value.copy(uCamPos.value);
   }
   uAspect.value = height / Math.max(1, width);
   uTexel.value.set(1 / Math.max(1, width), 1 / Math.max(1, height));
@@ -201,6 +233,144 @@ function createDepthAoNode(scenePassDepth) {
   });
 }
 
+// Fast TSL Wet Ground Screen-Space Reflections (SSR) for rain-slick cobblestones & puddles.
+// - 100% uniform control flow (unrolled branchless march; WGSL & iOS WebKit Metal safe).
+// - Restricted strictly to upward-facing wet ground surfaces below roof height.
+// - Combines procedural world-space puddle variation with 3-tap vertical wet-stone smear.
+function createWetSsrNode(scenePassColor, scenePassDepth, camera, steps = 20) {
+  void camera;
+  return Fn(() => {
+    const uv0 = screenUV;
+    const d0 = scenePassDepth.sample(uv0).r;
+
+    // Reconstruct view-space position P from depth + uProjInv (supports both WebGPU [0,1] and WebGL [-1,1] NDC Z)
+    const ndcZ = mix(d0.mul(float(2.0)).sub(float(1.0)), d0, uIsWebGPU);
+    const ndc0 = vec4(
+      uv0.x.mul(float(2.0)).sub(float(1.0)),
+      float(1.0).sub(uv0.y.mul(float(2.0))),
+      ndcZ,
+      float(1.0),
+    );
+    const viewH = uProjInv.mul(ndc0);
+    const P = viewH.xyz.div(max(viewH.w, float(1e-5)));
+
+    // Reconstruct camera-facing view-space normal N via screen-space derivatives
+    const rawN = cross(dFdx(P), dFdy(P));
+    const unitN = rawN.div(max(length(rawN), float(1e-6)));
+    const N = select(dot(unitN, P.negate()).lessThan(float(0.0)), unitN.negate(), unitN);
+
+    // Transform to world space
+    const worldP = uCamWorld.mul(vec4(P, float(1.0))).xyz;
+    const rawWorldN = uCamWorld.mul(vec4(N, float(0.0))).xyz;
+    const worldN = rawWorldN.div(max(length(rawWorldN), float(1e-5)));
+
+    // Restrict SSR to upward-facing wet ground surfaces (never buildings, characters, sky, or high roofs)
+    const groundMask = smoothstep(float(0.76), float(0.92), worldN.y)
+      .mul(smoothstep(float(8.0), float(2.5), worldP.y))
+      .mul(step(d0, float(0.9999)));
+
+    // Procedural world-space wet puddle variation (2 low-frequency sin/cos octaves)
+    const p1 = sin(worldP.x.mul(float(0.21)).add(cos(worldP.z.mul(float(0.19)))));
+    const p2 = cos(worldP.x.mul(float(0.37)).sub(worldP.z.mul(float(0.31))).add(float(1.4)));
+    const puddleField = p1.mul(float(0.55)).add(p2.mul(float(0.45))).mul(float(0.5)).add(float(0.5));
+    const pool = smoothstep(float(0.46), float(0.78), puddleField);
+    const wetStrength = mix(float(0.32), float(0.92), pool).add(puddleField.mul(float(0.08)));
+
+    // Subtle cobble micro-normal ripple (flat mirror inside puddles)
+    const cobbleRipple = vec2(
+      sin(worldP.x.mul(float(7.3)).add(worldP.z.mul(float(4.1)))),
+      cos(worldP.z.mul(float(7.9)).sub(worldP.x.mul(float(3.7)))),
+    ).mul(float(0.025)).mul(float(1.0).sub(pool.mul(float(0.85))));
+    const reflN = normalize(vec3(worldN.x.add(cobbleRipple.x), worldN.y, worldN.z.add(cobbleRipple.y)));
+
+    // Reflected ray in world space (slight upward bias prevents self-grazing hits)
+    const viewVec = worldP.sub(uCamPos);
+    const dist = length(viewVec);
+    const viewDir = viewVec.div(max(dist, float(1e-4)));
+    const rawR = reflect(viewDir, reflN);
+    const R = normalize(vec3(rawR.x, max(rawR.y, float(0.01)), rawR.z));
+
+    // Per-pixel Interleaved Gradient Noise jitter eliminates step banding
+    const ign = fract(
+      float(52.9829189).mul(
+        fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))
+      )
+    );
+
+    let hitFound = float(0.0);
+    let hitUv = vec2(0.5, 0.5);
+
+    let tPrev = 0.0;
+    let tCurr = 0.15;
+    for (let i = 0; i < steps; i++) {
+      const stepLen = Math.max(0.08, tCurr - tPrev);
+      const tVal = float(tPrev).add(float(stepLen).mul(float(0.55).add(ign.mul(float(0.45)))));
+      const Q = worldP.add(R.mul(tVal));
+      const qClip = uViewProj.mul(vec4(Q, float(1.0)));
+      const qW = qClip.w;
+      const inFront = step(float(0.05), qW);
+      const invW = float(1.0).div(max(abs(qW), float(1e-4)));
+      const qNdcX = qClip.x.mul(invW);
+      const qNdcY = qClip.y.mul(invW);
+      const qUvRaw = vec2(qNdcX.mul(float(0.5)).add(float(0.5)), float(0.5).sub(qNdcY.mul(float(0.5))));
+      const onScreen = step(float(0.0), qUvRaw.x)
+        .mul(step(qUvRaw.x, float(1.0)))
+        .mul(step(float(0.0), qUvRaw.y))
+        .mul(step(qUvRaw.y, float(1.0)))
+        .mul(inFront);
+      const qUv = clamp(qUvRaw, vec2(0.001, 0.001), vec2(0.999, 0.999));
+
+      const sceneDepth = scenePassDepth.sample(qUv).r;
+      const sceneZ = perspectiveDepthToViewZ(sceneDepth, uNear, uFar).negate();
+      const gap = qW.sub(sceneZ);
+      const thickness = float(stepLen * 2.4 + 0.45).add(sceneZ.mul(float(0.055)));
+
+      const isHit = onScreen
+        .mul(step(sceneDepth, float(0.9998)))
+        .mul(step(float(0.02), gap))
+        .mul(step(gap, thickness));
+      const take = isHit.mul(float(1.0).sub(hitFound));
+
+      hitUv = mix(hitUv, qUv, take);
+      hitFound = max(hitFound, isHit);
+
+      tPrev = tCurr;
+      tCurr = tCurr * 1.265 + 0.08;
+    }
+
+    // 3-tap vertical wet-stone smear: sharp in puddles, softly stretched on wet cobblestones
+    const smear = mix(float(0.016), float(0.0025), pool);
+    const uvMid = clamp(hitUv, vec2(0.002, 0.002), vec2(0.998, 0.998));
+    const uvUp = clamp(hitUv.add(vec2(0.0, smear)), vec2(0.002, 0.002), vec2(0.998, 0.998));
+    const uvDn = clamp(hitUv.sub(vec2(0.0, smear.mul(float(0.7)))), vec2(0.002, 0.002), vec2(0.998, 0.998));
+
+    const c0 = min(max(scenePassColor.sample(uvMid).rgb, vec3(0.0)), vec3(4.5));
+    const c1 = min(max(scenePassColor.sample(uvUp).rgb, vec3(0.0)), vec3(4.5));
+    const c2 = min(max(scenePassColor.sample(uvDn).rgb, vec3(0.0)), vec3(4.5));
+    const reflCol = c0.mul(float(0.5)).add(c1.mul(float(0.25))).add(c2.mul(float(0.25)));
+
+    // Fresnel, screen-edge fade, distance fade, and puddle/wet strength
+    const cosTheta = clamp(dot(reflN, viewDir.negate()), float(0.0), float(1.0));
+    const fresnel = float(0.18).add(float(0.82).mul(pow(float(1.0).sub(cosTheta), float(4.0))));
+
+    const edgeFade = smoothstep(float(0.0), float(0.08), hitUv.x)
+      .mul(smoothstep(float(1.0), float(0.92), hitUv.x))
+      .mul(smoothstep(float(0.0), float(0.08), hitUv.y))
+      .mul(smoothstep(float(1.0), float(0.92), hitUv.y));
+    const distFade = smoothstep(float(75.0), float(25.0), dist);
+
+    const finalWeight = groundMask
+      .mul(hitFound)
+      .mul(fresnel)
+      .mul(edgeFade)
+      .mul(distFade)
+      .mul(wetStrength)
+      .mul(uSsrStrength);
+
+    return reflCol.mul(finalWeight);
+  });
+}
+
 // Subtle nocturnal vignette + twilight color grade in linear HDR before ACESFilmicToneMapping
 const applyNocturnalGrade = Fn(([colNode]) => {
   const q = screenUV.sub(vec2(0.5, 0.5));
@@ -244,6 +414,17 @@ function buildPipeline() {
       } catch (e) {
         console.warn('[post] Depth-only TSL AO construction failed, continuing without AO:', e);
         composed = scenePassColor;
+      }
+    }
+
+    // Wet ground Screen-Space Reflections (SSR) applied before bloom & tone mapping
+    if (!bare && !qp?.has('nossr') && qp?.get('ssr') !== '0' && level !== 'low') {
+      try {
+        const scenePassDepth = scenePass.getTextureNode('depth');
+        const wetSsr = createWetSsrNode(scenePassColor, scenePassDepth, camera, 20)();
+        composed = vec4(composed.rgb.add(wetSsr), composed.a);
+      } catch (e) {
+        console.warn('[post] Wet ground TSL SSR construction failed, continuing without SSR:', e);
       }
     }
 

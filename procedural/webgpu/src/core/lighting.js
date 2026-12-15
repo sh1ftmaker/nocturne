@@ -12,7 +12,7 @@
 //    rolloff so shop windows & lanterns never blow out.
 import * as THREE from 'three';
 import {
-  Fn, Loop, If, uniform, float, int, vec2, vec3, color, texture, storage,
+  Fn, Loop, If, uniform, float, int, vec2, vec3, color, texture, storage, attribute,
   positionWorld, normalWorld, cameraPosition,
   mix, clamp, smoothstep, dot, max, min, pow, normalize, select,
   floor, abs, length, exp, exp2,
@@ -253,7 +253,8 @@ const computeNocturneLight = Fn(([albedo, rough]) => {
           const ndh = max(dot(N, H), float(0.0));
           const vdh = max(dot(V, H), float(0.0));
           const fresnel = float(0.04).add(float(0.96).mul(pow(float(1.0).sub(vdh), float(5.0))));
-          const spec = pow(ndh, shininess).mul(specNorm).mul(fresnel).mul(wetFactor).mul(ndl).mul(float(2.2));
+          const specBoost = float(2.2).add(float(0.65).mul(up));
+          const spec = pow(ndh, shininess).mul(specNorm).mul(fresnel).mul(wetFactor).mul(ndl).mul(specBoost);
           directSpec.addAssign(rad.mul(spec));
         });
       });
@@ -340,6 +341,11 @@ const computeNocturneLight = Fn(([albedo, rough]) => {
     .mul(float(0.8).add(float(0.2).mul(up)))
     .mul(float(1.0).sub(nkOc.mul(float(0.14))));
 
+  // Subtle wet upward-facing twilight sky Fresnel sheen so wet cobblestones catch crisp sky reflections
+  const ndv = clamp(dot(N, V), float(0.0), float(1.0));
+  const wetSkyFresnel = pow(float(1.0).sub(ndv), float(4.0)).mul(wetFactor).mul(up).mul(nkSky);
+  directSpec.addAssign(vec3(0.09, 0.08, 0.16).mul(wetSkyFresnel));
+
   // Combine Lambertian direct + indirect bounce + wet specular
   const lambert = directDiff.add(bounce).mul(albedo).mul(float(0.3183));
   const lit = lambert.add(directSpec).add(nightFloor);
@@ -361,24 +367,15 @@ const computeNocturneLight = Fn(([albedo, rough]) => {
  * Attach Nocturne's WebGPU spatial-grid lamp lighting + real baked shadows/GI node to a NodeMaterial.
  * Preserves any existing emissive color/map/intensity/emissiveNode with hue-preserving HDR rolloff.
  */
-export function applyNocturneLightNode(mat, { albedoNode = null, roughnessNode = null } = {}) {
+export function applyNocturneLightNode(mat, { albedoNode = null, roughnessNode = null, character = false } = {}) {
   if (!mat || !mat.isNodeMaterial || mat.userData?.nkLitNode) return mat;
-  // Storage buffers require native WebGPU backend; skip storage loop on WebGL fallback or ?nolightnode=1
-  const skipLightNode = typeof location !== 'undefined' && new URLSearchParams(location.search).has('nolightnode');
-  if (skipLightNode || (typeof window !== 'undefined' && window.__nk?.renderer?.backend && !window.__nk.renderer.backend.isWebGPUBackend)) {
-    mat.userData = { ...(mat.userData || {}), nkLitNode: true };
-    return mat;
-  }
 
-  const albedo = albedoNode
+  let albedo = albedoNode
     || (mat.colorNode ? mat.colorNode.rgb : null)
     || (mat.map ? texture(mat.map).rgb.mul(color(mat.color || 0xffffff)) : color(mat.color || 0xffffff));
-
-  const rough = roughnessNode
-    || mat.roughnessNode
-    || float(mat.roughness ?? 0.7);
-
-  const lampNode = computeNocturneLight(albedo, rough);
+  if (!albedoNode && mat.vertexColors) {
+    albedo = albedo.mul(attribute('color', 'vec3'));
+  }
 
   let baseEmissive = null;
   if (mat.emissiveNode) {
@@ -388,6 +385,28 @@ export function applyNocturneLightNode(mat, { albedoNode = null, roughnessNode =
     baseEmissive = mat.emissiveMap
       ? texture(mat.emissiveMap).rgb.mul(color(mat.emissive)).mul(emInt)
       : color(mat.emissive).mul(emInt);
+  }
+
+  // Storage buffers require native WebGPU backend; skip storage loop on WebGL fallback or ?nolightnode=1
+  const skipLightNode = typeof location !== 'undefined' && new URLSearchParams(location.search).has('nolightnode');
+  if (skipLightNode || (typeof window !== 'undefined' && window.__nk?.renderer?.backend && !window.__nk.renderer.backend.isWebGPUBackend)) {
+    if (character) {
+      const charFallbackFill = albedo.mul(vec3(0.24, 0.21, 0.28));
+      mat.emissiveNode = baseEmissive ? baseEmissive.add(charFallbackFill) : charFallbackFill;
+      mat.needsUpdate = true;
+    }
+    mat.userData = { ...(mat.userData || {}), nkLitNode: true };
+    return mat;
+  }
+
+  const rough = roughnessNode
+    || mat.roughnessNode
+    || float(mat.roughness ?? 0.7);
+
+  let lampNode = computeNocturneLight(albedo, rough);
+  if (character) {
+    // WebGL2 warm character lighting boost + subtle warm ambient/sky wrap fill so characters never crush between lamps
+    lampNode = lampNode.mul(vec3(1.22, 1.12, 1.06)).add(albedo.mul(vec3(0.22, 0.19, 0.28)));
   }
 
   if (baseEmissive) {
@@ -622,7 +641,7 @@ export function createLighting({ renderer, scene }) {
   const env = buildTwilightEnv(renderer);
   if (env) {
     scene.environment = env;
-    scene.environmentIntensity = 0.42;
+    scene.environmentIntensity = 0.58;
   }
 
   if (renderer?.shadowMap) {
