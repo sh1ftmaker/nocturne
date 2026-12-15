@@ -4,14 +4,15 @@
 // and subtle nocturnal vignette & per-land twilight color grade.
 import * as THREE from 'three';
 import {
-  pass, Fn,
-  float, vec2, vec3, vec4,
+  pass, Fn, Loop,
+  float, int, vec2, vec3, vec4,
   dot, cross, normalize, reflect, length, pow, exp, step, select,
   mix, smoothstep, clamp, max, min, abs, sin, cos, fract,
   dFdx, dFdy,
   uniform, screenUV, screenCoordinate, perspectiveDepthToViewZ,
 } from 'three/tsl';
-import { GRID } from '../core/lighting.js';
+import { GRID, sampleVolumetricParkLight } from '../core/lighting.js';
+import { SKY_MOON } from './sky.js';
 import { shared as water } from '../water/shared.js';
 import { isTouch } from '../core/touch.js';
 import { bakedUniforms } from '../light/baked.js';
@@ -84,6 +85,10 @@ const graphics = {
   ssgiStrength: 0.45,
   fogScatter: true,
   fogScatterStrength: 0.55,
+  volFog: true,
+  volFogStrength: 0.60,
+  godRays: true,
+  godRaysStrength: 0.65,
   glare: false,
   glareStrength: 0.35,
   bloomStrength: BLOOM_STRENGTH,
@@ -91,13 +96,17 @@ const graphics = {
   charSsgi: false,
 };
 
-// Live TSL uniforms for depth-only GTAO, discrete rain puddle SSR, SSGI, fog scatter, glare & grade
+// Live TSL uniforms for depth-only GTAO, discrete rain puddle SSR, SSGI, fog scatter, volumetric fog, god-rays, glare & grade
 const uAoStrength = uniform(0.78);
 const uPuddleStrength = uniform(1.0);
 const uPuddleCoverage = uniform(0.42);
 const uSsgiStrength = uniform(0.45);
 const uFogScatter = uniform(0.55);
+const uVolFogStrength = uniform(0.60);
+const uGodRaysStrength = uniform(0.65);
 const uGlareStrength = uniform(0.0);
+const uTime = uniform(0.0);
+const uMoonScreen = uniform(new THREE.Vector3(0.5, 0.25, 0.0));
 const uNear = uniform(0.2);
 const uFar = uniform(1400.0);
 const uProjScale = uniform(1.0);
@@ -111,6 +120,9 @@ const uIsWebGPU = uniform(1.0);
 const uGradeGain = uniform(new THREE.Vector3(1, 1, 1));
 const uGradeSat = uniform(1.0);
 const _viewProjMat = new THREE.Matrix4();
+const _moonWorld = new THREE.Vector3();
+const _moonClip = new THREE.Vector4();
+const _camForward = new THREE.Vector3();
 
 // Optional TSL BloomNode addon loaded safely via dynamic import
 let bloomFn = null;
@@ -153,6 +165,18 @@ function effectiveFogScatterStrength() {
   return graphics.fogScatter ? graphics.fogScatterStrength : 0;
 }
 
+function effectiveVolFogStrength() {
+  const qp = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  if (qp?.has('novolfog') || qp?.get('volfog') === '0') return 0;
+  return graphics.volFog ? graphics.volFogStrength : 0;
+}
+
+function effectiveGodRaysStrength() {
+  const qp = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  if (qp?.has('nogodrays') || qp?.get('godrays') === '0') return 0;
+  return graphics.godRays ? graphics.godRaysStrength : 0;
+}
+
 function effectiveGlareStrength() {
   return graphics.glare ? graphics.glareStrength : 0;
 }
@@ -176,6 +200,8 @@ function applyBloomAndAoParams() {
 
   uSsgiStrength.value = effectiveSsgiStrength();
   uFogScatter.value = effectiveFogScatterStrength();
+  uVolFogStrength.value = effectiveVolFogStrength();
+  uGodRaysStrength.value = effectiveGodRaysStrength();
   uGlareStrength.value = effectiveGlareStrength();
 
   if (!bloomNode) return;
@@ -203,6 +229,18 @@ function syncCameraAndGradeUniforms(camera) {
     resolveUniforms.uCamWorld.value.copy(uCamWorld.value);
     resolveUniforms.uViewProj.value.copy(uViewProj.value);
     resolveUniforms.uCamPos.value.copy(uCamPos.value);
+
+    // Project distant moon along SKY_MOON into top-down screenUV space + forward visibility factor
+    camera.getWorldDirection(_camForward);
+    _moonWorld.copy(uCamPos.value).addScaledVector(SKY_MOON, 500);
+    _moonClip.set(_moonWorld.x, _moonWorld.y, _moonWorld.z, 1.0).applyMatrix4(_viewProjMat);
+    const invW = Math.abs(_moonClip.w) > 1e-5 ? 1.0 / _moonClip.w : 1.0;
+    const moonX = _moonClip.x * invW * 0.5 + 0.5;
+    const moonY = 0.5 - _moonClip.y * invW * 0.5;
+    const moonDot = _camForward.dot(SKY_MOON);
+    const tVis = Math.max(0, Math.min(1, (moonDot - 0.05) / (0.35 - 0.05)));
+    const moonVis = (_moonClip.w > 0 ? 1 : 0) * (tVis * tVis * (3 - 2 * tVis));
+    uMoonScreen.value.set(moonX, moonY, moonVis);
   }
   uAspect.value = height / Math.max(1, width);
   uTexel.value.set(1 / Math.max(1, width), 1 / Math.max(1, height));
@@ -576,6 +614,152 @@ function createAnamorphicGlareNode(scenePassColor) {
   });
 }
 
+// Real-Time 3D Raymarched Volumetric Fog (12-step IGN-jittered raymarch).
+// - Samples 3D drifting mist wisps with low-altitude height falloff.
+// - Combines Henyey-Greenstein (g = 0.62) moonlight forward scattering with real 3D park lamp & neon in-scattering.
+// - 100% WGSL & iOS WebKit Metal safe (explicit mip 0 in sampleVolumetricParkLight, guarded on WebGL fallback).
+function createVolumetricFogNode(scenePassDepth, isWebGPU = true) {
+  return Fn(() => {
+    const uv0 = screenUV;
+    const d0 = scenePassDepth.sample(uv0).r;
+    const dSafe = min(d0, float(0.99995));
+
+    // Reconstruct world ray from depth + uProjInv (WebGPU [0,1] and WebGL [-1,1] NDC Z)
+    const ndcZ = mix(dSafe.mul(float(2.0)).sub(float(1.0)), dSafe, uIsWebGPU);
+    const ndc0 = vec4(
+      uv0.x.mul(float(2.0)).sub(float(1.0)),
+      float(1.0).sub(uv0.y.mul(float(2.0))),
+      ndcZ,
+      float(1.0),
+    );
+    const viewH = uProjInv.mul(ndc0);
+    const P = viewH.xyz.div(max(viewH.w, float(1e-5)));
+    const worldP = uCamWorld.mul(vec4(P, float(1.0))).xyz;
+
+    const rayVec = worldP.sub(uCamPos);
+    const rayLen = length(rayVec);
+    const viewDir = rayVec.div(max(rayLen, float(1e-4)));
+    const hitDist = select(
+      d0.greaterThanEqual(float(0.9999)),
+      float(110.0),
+      min(rayLen, float(110.0)),
+    );
+
+    // Per-pixel Interleaved Gradient Noise jitter eliminates marching slices
+    const ign = fract(
+      float(52.9829189).mul(
+        fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))
+      )
+    );
+
+    // Henyey-Greenstein phase (g = 0.62) against SKY_MOON for cool silver-lavender moonlit mist
+    const moonDir = vec3(SKY_MOON.x, SKY_MOON.y, SKY_MOON.z);
+    const cosTheta = dot(viewDir, moonDir);
+    const g = 0.62;
+    const hgDenom = pow(max(float(1.0 + g * g).sub(float(2.0 * g).mul(cosTheta)), float(0.05)), float(1.5));
+    const hgPhase = float(1.0 - g * g).div(float(12.56637).mul(hgDenom));
+    const moonScatter = vec3(0.32, 0.28, 0.52).mul(float(0.14).add(hgPhase.mul(float(1.65))));
+
+    const dt = max(hitDist.sub(float(2.0)), float(0.0)).div(float(12.0));
+    const volAccum = vec3(0.0, 0.0, 0.0).toVar();
+
+    Loop({ start: int(0), end: int(12), type: 'int', condition: '<' }, ({ i }) => {
+      const t = float(2.0).add(float(i).add(ign).mul(dt));
+      const Q = uCamPos.add(viewDir.mul(t));
+
+      // Low-altitude height falloff: richest in streets/plazas/alleys, clears above roofs
+      const hFog = exp(max(Q.y.sub(float(0.6)), float(0.0)).mul(float(-0.13)));
+
+      // Animated 3D drifting mist wisps
+      const wispWave = sin(
+        Q.x.mul(float(0.08))
+          .add(uTime.mul(float(0.18)))
+          .add(cos(Q.z.mul(float(0.07)).sub(uTime.mul(float(0.12)))))
+      ).mul(cos(Q.y.mul(float(0.22)).add(Q.z.mul(float(0.06)))));
+      const density = hFog.mul(float(0.58).add(float(0.42).mul(wispWave)));
+
+      // Real 3D park lamp & neon in-scattering + moonlight forward scatter
+      const parkLight = sampleVolumetricParkLight(Q, isWebGPU);
+      const scatter = moonScatter.add(parkLight);
+      volAccum.addAssign(scatter.mul(density).mul(dt).mul(float(0.011)));
+    });
+
+    return min(volAccum.mul(uVolFogStrength), vec3(0.85));
+  });
+}
+
+// Real-Time Crepuscular Moonlight & Lamp/Neon God-Rays.
+// - 16-tap IGN-jittered radial occlusion march toward uMoonScreen.xy.
+// - 6-tap short atmospheric shafts gathering bright HDR streetlamps & neon signs (lum > 1.5).
+// - 100% uniform control flow (WGSL & iOS WebKit Metal safe).
+function createGodRaysNode(scenePassColor, scenePassDepth) {
+  return Fn(() => {
+    const uv0 = screenUV;
+
+    const ign = fract(
+      float(52.9829189).mul(
+        fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))
+      )
+    );
+
+    // 1. Moonlight Crepuscular Shafts: 16-tap radial occlusion march toward projected moon
+    const moonUv = uMoonScreen.xy;
+    const delta = moonUv.sub(uv0).div(float(16.0)).mul(float(0.88));
+    let moonShaft = float(0.0);
+    let decay = 1.0;
+
+    for (let k = 0; k < 16; k++) {
+      const sampleUv = uv0.add(delta.mul(float(k).add(ign)));
+      const inBounds = step(float(0.0), sampleUv.x)
+        .mul(step(sampleUv.x, float(1.0)))
+        .mul(step(float(0.0), sampleUv.y))
+        .mul(step(sampleUv.y, float(1.0)));
+      const clampedUv = clamp(sampleUv, vec2(0.001, 0.001), vec2(0.999, 0.999));
+
+      const d = scenePassDepth.sample(clampedUv).r;
+      const isSky = step(float(0.9994), d).mul(inBounds);
+
+      const radialDist = length(sampleUv.sub(moonUv).mul(vec2(float(1.0), uAspect)));
+      const radialW = exp(radialDist.mul(float(-3.2)));
+
+      moonShaft = moonShaft.add(isSky.mul(radialW).mul(float(decay)));
+      decay *= 0.92;
+    }
+
+    const moonRays = vec3(0.92, 0.82, 1.05)
+      .mul(moonShaft)
+      .mul(float(0.044))
+      .mul(uMoonScreen.z);
+
+    // 2. Subtle Lamp / Neon Volumetric Shafts: 6 short upward/outward HDR taps (lum > 1.5)
+    const lampTaps = [
+      [0.0, -0.011, 0.24],
+      [0.0, -0.025, 0.18],
+      [-0.011, -0.017, 0.16],
+      [0.011, -0.017, 0.16],
+      [-0.015, 0.012, 0.13],
+      [0.015, 0.012, 0.13],
+    ];
+    const jitterScale = float(0.75).add(ign.mul(float(0.5)));
+    let lampShaft = vec3(0.0, 0.0, 0.0);
+
+    for (let i = 0; i < 6; i++) {
+      const [ox, oy, w] = lampTaps[i];
+      const off = vec2(float(ox).mul(uAspect), float(oy)).mul(jitterScale);
+      const tapUv = clamp(uv0.add(off), vec2(0.002, 0.002), vec2(0.998, 0.998));
+      const c = max(scenePassColor.sample(tapUv).rgb, vec3(0.0));
+      const lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      const excess = max(lum.sub(float(1.5)), float(0.0));
+      const bright = min(c.mul(excess.div(max(lum, float(1e-4)))), vec3(2.5));
+      lampShaft = lampShaft.add(bright.mul(float(w)));
+    }
+
+    const lampRays = lampShaft.mul(float(0.14));
+
+    return min(moonRays.add(lampRays).mul(uGodRaysStrength), vec3(0.75));
+  });
+}
+
 // Subtle nocturnal vignette + twilight color grade in linear HDR before ACESFilmicToneMapping
 const applyNocturnalGrade = Fn(([colNode]) => {
   const q = screenUV.sub(vec2(0.5, 0.5));
@@ -643,6 +827,27 @@ function buildPipeline() {
         composed = vec4(composed.rgb.mul(dampDarken).add(wetData.xyz), composed.a);
       } catch (e) {
         console.warn('[post] Wet ground TSL SSR construction failed, continuing without SSR:', e);
+      }
+    }
+
+    // 3b. 3D Raymarched Volumetric Fog (drifting mist + moonlight HG scatter + 3D park lamp/neon pools)
+    if (!bare && scenePassDepth) {
+      try {
+        const isWebGPU = renderer?.backend ? !!renderer.backend.isWebGPUBackend : true;
+        const volFog = createVolumetricFogNode(scenePassDepth, isWebGPU)();
+        composed = vec4(composed.rgb.add(volFog), composed.a);
+      } catch (e) {
+        console.warn('[post] TSL volumetric fog construction failed, continuing without volumetric fog:', e);
+      }
+    }
+
+    // 3c. Crepuscular Moonlight & Lamp/Neon God-Rays (added before bloom & tone mapping)
+    if (!bare && scenePassDepth) {
+      try {
+        const godRays = createGodRaysNode(scenePassColor, scenePassDepth)();
+        composed = vec4(composed.rgb.add(godRays), composed.a);
+      } catch (e) {
+        console.warn('[post] TSL god-rays construction failed, continuing without god-rays:', e);
       }
     }
 
@@ -734,6 +939,8 @@ function setGraphics(opts = {}) {
   if (typeof opts.puddles === 'boolean' && graphics.puddles !== opts.puddles) { graphics.puddles = opts.puddles; changed = true; }
   if (typeof opts.ssgi === 'boolean' && graphics.ssgi !== opts.ssgi) { graphics.ssgi = opts.ssgi; changed = true; }
   if (typeof opts.fogScatter === 'boolean' && graphics.fogScatter !== opts.fogScatter) { graphics.fogScatter = opts.fogScatter; changed = true; }
+  if (typeof opts.volFog === 'boolean' && graphics.volFog !== opts.volFog) { graphics.volFog = opts.volFog; changed = true; }
+  if (typeof opts.godRays === 'boolean' && graphics.godRays !== opts.godRays) { graphics.godRays = opts.godRays; changed = true; }
   if (typeof opts.glare === 'boolean' && graphics.glare !== opts.glare) { graphics.glare = opts.glare; changed = true; }
 
   const gtaoStr = clampNum(opts.gtaoStrength, 0, 1.5);
@@ -750,6 +957,12 @@ function setGraphics(opts = {}) {
 
   const fogStr = clampNum(opts.fogScatterStrength, 0, 1.5);
   if (fogStr !== null && graphics.fogScatterStrength !== fogStr) { graphics.fogScatterStrength = fogStr; changed = true; }
+
+  const volFogStr = clampNum(opts.volFogStrength, 0, 1.5);
+  if (volFogStr !== null && graphics.volFogStrength !== volFogStr) { graphics.volFogStrength = volFogStr; changed = true; }
+
+  const godRaysStr = clampNum(opts.godRaysStrength, 0, 1.5);
+  if (godRaysStr !== null && graphics.godRaysStrength !== godRaysStr) { graphics.godRaysStrength = godRaysStr; changed = true; }
 
   const glareStr = clampNum(opts.glareStrength, 0, 1.0);
   if (glareStr !== null && graphics.glareStrength !== glareStr) { graphics.glareStrength = glareStr; changed = true; }
@@ -888,6 +1101,9 @@ export default {
     });
   },
   update(dt) {
-    expose(Math.min(0.1, dt || 0));
+    const stepDt = Math.min(0.1, dt || 0);
+    uTime.value += stepDt;
+    resolveUniforms.uTime.value = uTime.value;
+    expose(stepDt);
   },
 };

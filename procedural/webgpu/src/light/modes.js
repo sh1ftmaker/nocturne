@@ -1,6 +1,6 @@
 // WebGPU + TSL Graphics Mixer: independent mix-and-match toggles & live strength sliders for
 // baked shadows, baked path-traced GI, puddle SSR, real-time SSGI, depth-only TSL GTAO,
-// atmospheric fog scatter, anamorphic neon glare, HDR bloom, exposure, character shadows/SSGI, and lantern halos.
+// atmospheric fog scatter, volumetric fog, god-rays (light shafts), anamorphic neon glare, HDR bloom, exposure, character shadows/SSGI, and lantern halos.
 
 const GI_PRESETS = {
   off:   { volume: false, bounce: 0.60, spec: 2.2, sky: 1.00 },
@@ -14,6 +14,8 @@ const BOOL_KEYS = new Set([
   'ssgi',
   'gtao',
   'fogScatter',
+  'volFog',
+  'godRays',
   'glare',
   'charShadows',
   'charSsgi',
@@ -26,6 +28,8 @@ const NUM_KEYS = {
   ssgiStrength:       { min: 0,    max: 1.5,  def: 0.45 },
   gtaoStrength:       { min: 0,    max: 1.5,  def: 0.78 },
   fogScatterStrength: { min: 0,    max: 1.5,  def: 0.55 },
+  volFogStrength:     { min: 0,    max: 1.5,  def: 0.60 },
+  godRaysStrength:    { min: 0,    max: 1.5,  def: 0.65 },
   glareStrength:      { min: 0,    max: 1.0,  def: 0.35 },
   bloomStrength:      { min: 0,    max: 0.8,  def: 0.24 },
   exposure:           { min: 0.65, max: 1.35, def: 0.90 },
@@ -41,6 +45,8 @@ export function createGraphicsMixer(ctx) {
   const bakeOff = params?.get('bake') === '0' || ctx?.lights?.baked?.want === false;
   const gtaoOff = params?.get('gtao') === '0' || params?.has('nogtao');
   const puddlesOff = params?.get('ssr') === '0' || params?.has('nossr') || params?.get('puddles') === '0';
+  const volFogOff = params?.get('volfog') === '0' || params?.has('novolfog');
+  const godRaysOff = params?.get('godrays') === '0' || params?.has('nogodrays');
   const halosOff = params?.get('halos') === '0';
 
   const state = {
@@ -55,6 +61,10 @@ export function createGraphicsMixer(ctx) {
     gtaoStrength: NUM_KEYS.gtaoStrength.def,
     fogScatter: true,
     fogScatterStrength: NUM_KEYS.fogScatterStrength.def,
+    volFog: !volFogOff,
+    volFogStrength: NUM_KEYS.volFogStrength.def,
+    godRays: !godRaysOff,
+    godRaysStrength: NUM_KEYS.godRaysStrength.def,
     glare: false,
     glareStrength: NUM_KEYS.glareStrength.def,
     bloomStrength: NUM_KEYS.bloomStrength.def,
@@ -109,6 +119,10 @@ export function createGraphicsMixer(ctx) {
       gtaoStrength: state.gtaoStrength,
       fogScatter: !!state.fogScatter,
       fogScatterStrength: state.fogScatterStrength,
+      volFog: !!state.volFog,
+      volFogStrength: state.volFogStrength,
+      godRays: !!state.godRays,
+      godRaysStrength: state.godRaysStrength,
       glare: !!state.glare,
       glareStrength: state.glareStrength,
       bloomStrength: state.bloomStrength,

@@ -90,6 +90,18 @@ export function createUI({ root, canvas, bus, audio }) {
       ],
     },
     {
+      key: 'volFog', label: 'Volumetric Fog', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'volFogStrength', label: 'Density', min: 0, max: 1.5, step: 0.05, def: 0.60, fmt: fmtPct },
+      ],
+    },
+    {
+      key: 'godRays', label: 'God-Rays (Light Shafts)', options: [[false, 'Off'], [true, 'On']],
+      sliders: [
+        { key: 'godRaysStrength', label: 'Strength', min: 0, max: 1.5, step: 0.05, def: 0.65, fmt: fmtPct },
+      ],
+    },
+    {
       key: 'glare', label: 'Anamorphic Neon Glare', options: [[false, 'Off'], [true, 'On']],
       sliders: [
         { key: 'glareStrength', label: 'Strength', min: 0, max: 1.0, step: 0.05, def: 0.35, fmt: fmtPct },

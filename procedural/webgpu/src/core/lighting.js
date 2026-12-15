@@ -363,6 +363,69 @@ const computeNocturneLight = Fn(([albedo, rough]) => {
   return rolled;
 });
 
+// Lightweight TSL volumetric mist lighting helpers (cached Fn nodes for compact WGSL codegen)
+const sampleVolumetricParkLightGPU = Fn(([worldPos]) => {
+  const gx = worldPos.x.sub(float(GRID.x0)).mul(float(1 / GRID.cell));
+  const gz = worldPos.z.sub(float(GRID.z0)).mul(float(1 / GRID.cell));
+  const gUv = clamp(
+    worldPos.xz.sub(vec2(GRID.x0, GRID.z0)).div(vec2(GRID.w * GRID.cell, GRID.h * GRID.cell)),
+    vec2(0.004, 0.004),
+    vec2(0.996, 0.996),
+  );
+  const lowAlt = exp(max(worldPos.y.sub(float(1.5)), float(0.0)).mul(float(-0.16)));
+  const total = texture(ambTex, gUv, float(0.0)).rgb.mul(float(1.4)).mul(lowAlt).toVar();
+
+  const ci = int(floor(gx));
+  const cj = int(floor(gz));
+  const inGrid = ci.greaterThanEqual(int(0))
+    .and(cj.greaterThanEqual(int(0)))
+    .and(ci.lessThan(int(GRID.w)))
+    .and(cj.lessThan(int(GRID.h)));
+
+  If(inGrid, () => {
+    const cellIdx = cj.mul(int(GRID.w)).add(ci);
+    const cell = cellBuf.element(cellIdx);
+    const first = int(cell.x);
+    const count = min(int(cell.y), int(3));
+
+    Loop({ start: int(0), end: count, type: 'int', condition: '<' }, ({ i }) => {
+      const idx = first.add(i);
+      const pr = gridPosRadBuf.element(idx);
+      const diff = pr.xyz.sub(worldPos);
+      const d2 = dot(diff, diff);
+      const r2 = pr.w.mul(pr.w);
+
+      If(d2.lessThan(r2), () => {
+        const cc = gridColCodeBuf.element(idx);
+        const ratio = d2.div(max(r2, float(1e-4)));
+        const w = clamp(float(1.0).sub(ratio.mul(ratio)), float(0.0), float(1.0));
+        const scatterAtten = w.mul(w).div(d2.add(float(1.8)));
+        total.addAssign(cc.rgb.mul(scatterAtten).mul(float(0.48)));
+      });
+    });
+  });
+
+  return total;
+});
+
+const sampleVolumetricParkLightFallback = Fn(([worldPos]) => {
+  const gUv = clamp(
+    worldPos.xz.sub(vec2(GRID.x0, GRID.z0)).div(vec2(GRID.w * GRID.cell, GRID.h * GRID.cell)),
+    vec2(0.004, 0.004),
+    vec2(0.996, 0.996),
+  );
+  const lowAlt = exp(max(worldPos.y.sub(float(1.5)), float(0.0)).mul(float(-0.16)));
+  return texture(ambTex, gUv, float(0.0)).rgb.mul(float(1.4)).mul(lowAlt);
+});
+
+/**
+ * Sample 3D park volumetric light at worldPos: low-altitude 2D street bounce (`ambTex`, mip 0)
+ * plus up to 3 local 4 m spatial-grid lamps on WebGPU (guarded off on WebGL fallback).
+ */
+export function sampleVolumetricParkLight(worldPos, isWebGPU = true) {
+  return isWebGPU ? sampleVolumetricParkLightGPU(worldPos) : sampleVolumetricParkLightFallback(worldPos);
+}
+
 /**
  * Attach Nocturne's WebGPU spatial-grid lamp lighting + real baked shadows/GI node to a NodeMaterial.
  * Preserves any existing emissive color/map/intensity/emissiveNode with hue-preserving HDR rolloff.
