@@ -1,53 +1,139 @@
 {
- "called": ["Tiara"],
+ "called": [
+  "Tiara"
+ ],
  "about": "She crowned herself. She gives out titles, expects applause, and remembers everyone who ever gave her any.",
  "moments": {
-  "hunted": ["Seize my favourite! Gently! Seize!"],
-  "noticed_looking": ["You see me! Of course you see me! I am enormous!", "Look! Look! It is free until midnight!"],
-  "walked_off": ["I did not dismiss you! I dismiss you! There!", "Go! Tell the people about me!"],
-  "come_back": ["My favourite returns! Sound the trumpet! Toot!"],
-  "ignored": ["Silence? For me? How respectful!", "I will clap for myself, then. Bravo! Bravo!"],
-  "jealous": ["Her? She is a baroness at most!", "Everybody, look at me! Especially you!"],
-  "gift": ["A tribute! I name this one Duke of Presents!"],
-  "hug_start": ["The crown permits a hug! The crown insists!", "Come to my bosom, little subject!"],
-  "hug_mid": ["Everybody bows. Nobody hugs. Continue!", "You are promoted! Count! No, Duke!", "Magnifique! Do not stop!"],
-  "hug_wriggle": ["I have not signed your release!", "A rebellion! In my own arms!"],
-  "hug_end": ["Superb! You are an Archduke now!", "You may go! Your title is in the post!"],
-  "let_go": ["I pardon you! Go!", "Very well! The crown releases you!"],
-  "carry_start": ["My favourite does not walk! Up!", "I am stealing you! It is legal! I wrote the law!"],
-  "carry_mid": ["Wave at the people! Not that one!", "Make way! Make way! Cape coming through!", "They are jealous! Let us go round again!"],
-  "carry_wriggle": ["Careful! The crown is glued, not nailed!"],
-  "carry_down": ["Your throne! It is a bench! Use your imagination!"],
-  "drag_start": ["Come! A queen never rides alone!"],
-  "drag_mid": ["Queens do not queue!", "Faster! My cape is winning!"],
-  "drag_heels": ["You will come! I have already announced it!"],
-  "drag_end": ["Sit on my right! The left is for the cape!"],
-  "place_start": ["You stand where nobody sees you! A crime!"],
-  "place_end": ["There! A statue! I will sell tickets!"],
-  "pin_start": ["Stay! I am choosing your title!"],
-  "pin_mid": ["Lord of my Heart! Too much? Never too much!", "Kneel! Rise! Kneel! I enjoy this!"],
-  "pin_wriggle": ["You cannot leave in the middle of a coronation!"],
-  "pin_end": ["Arise! Go! Walk proudly!"],
-  "tug_mine": ["By royal decree! Let go!", "That is my subject! I have only the one!"],
-  "tug_win": ["The crown wins! Applause!", "Mine! Carry on clapping!"],
-  "tug_lose": ["I give them to you! As a gift! I am generous! I am furious!"],
-  "selfie": ["My good side! Both! Take two!"],
-  "dance": ["You may lead! Once! Wrong! I lead!"]
+  "hunted": [
+   "Seize my favourite! Gently! Seize!"
+  ],
+  "noticed_looking": [
+   "You see me! Of course you see me! I am enormous!",
+   "Look! Look! It is free until midnight!"
+  ],
+  "walked_off": [
+   "I did not dismiss you! I dismiss you! There!",
+   "Go! Tell the people about me!"
+  ],
+  "come_back": [
+   "My favourite returns! Sound the trumpet! Toot!"
+  ],
+  "ignored": [
+   "Silence? For me? How respectful!",
+   "I will clap for myself, then. Bravo! Bravo!"
+  ],
+  "jealous": [
+   "Her? She is a baroness at most!",
+   "Everybody, look at me! Especially you!"
+  ],
+  "gift": [
+   "A tribute! I name this one Duke of Presents!"
+  ],
+  "hug_start": [
+   "You get to hug the queen. Come here.",
+   "I want a hug, and I'm in charge."
+  ],
+  "hug_mid": [
+   "You're very good at this. I'm promoting you.",
+   "Nobody hugs me, they all bow. This is better.",
+   "Keep going. I'll say when."
+  ],
+  "hug_wriggle": [
+   "I haven't said stop yet."
+  ],
+  "hug_end": [
+   "That was excellent. You're a duke now.",
+   "You may go. Come back soon, though."
+  ],
+  "let_go": [
+   "Very well, you may go.",
+   "Fine. I'm letting go now."
+  ],
+  "carry_start": [
+   "My favourite doesn't walk. Up.",
+   "I'm stealing you. I'm allowed."
+  ],
+  "carry_mid": [
+   "Wave at them. They love it.",
+   "They're all jealous of you.",
+   "I've got very strong arms under all this."
+  ],
+  "carry_wriggle": [
+   "Sit still, you'll knock my crown off."
+  ],
+  "carry_down": [
+   "This is your throne. It's a bench, but still.",
+   "There. I declare this spot yours."
+  ],
+  "drag_start": [
+   "Come along. I want you next to me on this one."
+  ],
+  "drag_mid": [
+   "Queens don't queue.",
+   "Everyone's getting out of the way. See?"
+  ],
+  "drag_heels": [
+   "You're coming. I've already told people."
+  ],
+  "drag_end": [
+   "Here. You sit on my right."
+  ],
+  "place_start": [
+   "You should be standing over there, where people can see you."
+  ],
+  "place_end": [
+   "Perfect. I have an eye for this."
+  ],
+  "pin_start": [
+   "Stay there. I'm deciding something about you."
+  ],
+  "pin_mid": [
+   "I've decided. You're my favourite.",
+   "Don't tell the others."
+  ],
+  "pin_wriggle": [
+   "You can't leave in the middle of this."
+  ],
+  "pin_end": [
+   "You can go now. Walk proudly."
+  ],
+  "tug_mine": [
+   "By royal decree! Let go!",
+   "That is my subject! I have only the one!"
+  ],
+  "tug_win": [
+   "The crown wins! Applause!",
+   "Mine! Carry on clapping!"
+  ],
+  "tug_lose": [
+   "I give them to you! As a gift! I am generous! I am furious!"
+  ],
+  "selfie": [
+   "Get my good side. Both of them are."
+  ],
+  "dance": [
+   "I'll let you lead. Once."
+  ]
  },
  "lines": {
-  "ottoline_bark_1": "You! Yes! You may look!",
-  "ottoline_bark_2": "You forgot to bow! I forgive you! Bow!",
-  "ottoline_bark_3": "I need a new favourite! You have the knees for it!",
-  "ottoline_bark_4": "Did you see the crown? Look again!",
-  "ottoline_greet_first": "I am Tiara! The queen! There was no vote! Do you want a title?",
-  "ottoline_greet_again": "My favourite! I told everybody you would return! Did you bring applause?",
-  "ottoline_reply_a": "Wonderful! You are Baron of This Bit Here!",
-  "ottoline_reply_b": "Shy! Adorable! I will decide for you!",
-  "ottoline_reply_c": "You refuse the crown? What nerve! I am impressed! Go!",
-  "ottoline_bye": "I must go! The people need to look at me!",
-  "ottoline_walkoff": "I did not say you could go! Go! There! I said it!"
+  "ottoline_bark_1": "Yes, you! Come here.",
+  "ottoline_bark_2": "You forgot to bow. I forgive you.",
+  "ottoline_bark_3": "I need a favourite. You'll do.",
+  "ottoline_bark_4": "Did you see the crown? Come and look.",
+  "ottoline_greet_first": "I'm Ottoline. I'm the queen here. Nobody voted, but do you see anyone else with a crown?",
+  "ottoline_greet_again": "My favourite's back! I told everyone you would be.",
+  "ottoline_reply_a": "Good answer. You're a knight now.",
+  "ottoline_reply_b": "You're shy. I like that, it's very polite.",
+  "ottoline_reply_c": "You said no to me. I'm impressed. Off you go.",
+  "ottoline_bye": "I'll send for you later.",
+  "ottoline_walkoff": "I didn't say you could go! Fine. Go."
  },
- "barks": ["ottoline_bark_1", "ottoline_bark_2", "ottoline_bark_3", "ottoline_bark_4"],
+ "barks": [
+  "ottoline_bark_1",
+  "ottoline_bark_2",
+  "ottoline_bark_3",
+  "ottoline_bark_4"
+ ],
  "greeting": {
   "first": "ottoline_greet_first",
   "again": "ottoline_greet_again",
@@ -69,7 +155,9 @@
     "end": true
    }
   ],
-  "farewell": ["ottoline_bye"],
+  "farewell": [
+   "ottoline_bye"
+  ],
   "walkoff": "ottoline_walkoff"
  }
 }

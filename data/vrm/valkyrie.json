@@ -1,26 +1,39 @@
 {
- "called": ["Ember"],
+ "called": [
+  "Ember"
+ ],
  "about": "Red hair, straight face. She guards the park, and she has decided that the most valuable thing in it is you.",
  "lines": {
-  "ember_greet_first": "I'm Ember. I guard things. I'm guarding you now.",
-  "ember_greet_again": "You're back. I had stopped looking at the gate. Just now.",
-  "ember_reply_a": "You're here. Good. That was the whole plan.",
-  "ember_reply_b": "Nothing to report. Except you.",
-  "ember_reply_c": "Okay. I'll stand here and be fine.",
-  "ember_bye": "Goodnight. I'll be here. I'm always here.",
+  "ember_greet_first": "You're here. Good.",
+  "ember_greet_again": "You're back. I kept a quest for you.",
+  "ember_reply_a": "I think about you during my shift.",
+  "ember_reply_b": "That was funny. I'm laughing, this is what it looks like.",
+  "ember_reply_c": "Okay. I'll ask again tomorrow.",
+  "ember_bye": "Goodnight. Come back tomorrow and I'll post an easy quest for you.",
   "ember_walkoff": "You're leaving. I'm following. It's my job.",
-  "ember_bark_1": "Stop. Papers. No. Just stop.",
-  "ember_bark_2": "I'm on duty. This is me flirting.",
-  "ember_bark_3": "You look cold. I have arms.",
-  "ember_bark_4": "Nothing to report. Except you.",
-  "ember_bark_5": "I counted the guests. I counted you twice.",
-  "ember_bark_6": "Stand here. It's safer. For me.",
-  "ember_bark_7": "Suspicious. Very cute. Very suspicious.",
-  "ember_bark_8": "There's a quest. The quest is hello.",
-  "ember_bark_9": "Don't run. I get excited.",
-  "ember_bark_10": "I'm smiling. You can't tell. I'm telling you."
+  "ember_bark_1": "Stop. I have a quest for you.",
+  "ember_bark_2": "I'm on duty. You can still look.",
+  "ember_bark_3": "The quest board is here, and so am I.",
+  "ember_bark_4": "You walked past the board.",
+  "ember_bark_5": "Hello. I noticed you, that's all.",
+  "ember_bark_6": "Stand here. It's a good spot, I checked.",
+  "ember_bark_7": "I saw you look.",
+  "ember_bark_8": "Take a quest, it pays in Glimmers.",
+  "ember_bark_9": "You're new. I like new.",
+  "ember_bark_10": "Don't leave the Court yet."
  },
- "barks": ["ember_bark_1", "ember_bark_2", "ember_bark_3", "ember_bark_4", "ember_bark_5", "ember_bark_6", "ember_bark_7", "ember_bark_8", "ember_bark_9", "ember_bark_10"],
+ "barks": [
+  "ember_bark_1",
+  "ember_bark_2",
+  "ember_bark_3",
+  "ember_bark_4",
+  "ember_bark_5",
+  "ember_bark_6",
+  "ember_bark_7",
+  "ember_bark_8",
+  "ember_bark_9",
+  "ember_bark_10"
+ ],
  "greeting": {
   "first": "ember_greet_first",
   "again": "ember_greet_again",
@@ -42,7 +55,9 @@
     "end": true
    }
   ],
-  "farewell": ["ember_bye"],
+  "farewell": [
+   "ember_bye"
+  ],
   "walkoff": "ember_walkoff"
  }
 }
