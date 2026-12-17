@@ -1,53 +1,140 @@
 {
- "called": ["Maple"],
+ "called": [
+  "Maple"
+ ],
  "about": "A poncho, tall tales, and a plan to leave tomorrow. She has been leaving tomorrow since March.",
  "moments": {
-  "hunted": ["Aw, don't run. I just sat up."],
-  "noticed_looking": ["Well, hey. Don't get up. I ain't.", "You're looking at me. I'd look back, but my hat's comfy."],
-  "walked_off": ["Bye, sugar. I'd chase you, but, well.", "Leaving? I was just getting to the bear."],
-  "come_back": ["Well, look who it is. I hadn't moved.", "You're back. I'd have saved your seat, but I'm in it."],
-  "ignored": ["Take your time. I'm asleep anyhow.", "Mm. I like quiet folks."],
-  "jealous": ["She looks like a lot of work, sugar.", "I ain't jealous. Too tired."],
-  "gift": ["For me? Bless you. Can you open it? My hands are napping."],
-  "hug_start": ["Come lean on me. Or I'll lean on you.", "Get in under this poncho, sugar."],
-  "hug_mid": ["I could sleep right here. I might be.", "I hugged a bear once. You smell better.", "Mm. Nobody move till Tuesday."],
-  "hug_wriggle": ["Shh. You're shaking the bed.", "Where you off to? There's nothing out there."],
-  "hug_end": ["Well. I'm awake. That's your fault.", "That's top three. The bear's still first."],
-  "let_go": ["Sure thing, sugar. Off you go.", "Alright. I was drooling anyhow."],
-  "carry_start": ["Your feet hurt. Mine do too. But mine are bigger.", "Up you come. Don't tell folks I did work."],
-  "carry_mid": ["I carried a piano once. Uphill. In the rain. It was a banjo.", "We'll get there. Or we won't. Nice night.", "You comfy? One of us ought to be."],
-  "carry_wriggle": ["Easy. If I wake up, I'll drop you."],
-  "carry_down": ["This'll do. I was aiming for over there.", "Here we are. I think. Sit down before I do."],
-  "drag_start": ["Come on. I'll show you something. Slowly."],
-  "drag_mid": ["It's this way. It was on Tuesday.", "We could run. Ha. No."],
-  "drag_heels": ["You can't be slower than me. That's my whole job."],
-  "drag_end": ["Found it. I'm as surprised as you. Hop on."],
-  "place_start": ["That's no place to stand. Here's where I nap."],
-  "place_end": ["There. Still warm."],
-  "pin_start": ["Hold up. I got a story."],
-  "pin_mid": ["So there were nine wolves. And just me.", "Alright, two wolves. Alright, a dog. He was real mean."],
-  "pin_wriggle": ["Wait, now. I ain't got to the piano."],
-  "pin_end": ["Anyhow, I won. Go have fun."],
-  "tug_mine": ["I was leaning on that.", "Let go, darling. That's my pillow."],
-  "tug_win": ["Huh. I won. I wasn't even trying.", "Come on, pillow."],
-  "tug_lose": ["Take 'em. I needed a sit down."],
-  "selfie": ["Wake me when it clicks."],
-  "dance": ["A slow one. Slower. There. That's standing. Perfect.", "My boots are heavy. Let's sway."]
+  "hunted": [
+   "Aw, don't run. I just sat up."
+  ],
+  "noticed_looking": [
+   "Well, hey. Don't get up. I ain't.",
+   "You're looking at me. I'd look back, but my hat's comfy."
+  ],
+  "walked_off": [
+   "Bye, sugar. I'd chase you, but, well.",
+   "Leaving? I was just getting to the bear."
+  ],
+  "come_back": [
+   "Well, look who it is. I hadn't moved.",
+   "You're back. I'd have saved your seat, but I'm in it."
+  ],
+  "ignored": [
+   "Take your time. I'm asleep anyhow.",
+   "Mm. I like quiet folks."
+  ],
+  "jealous": [
+   "She looks like a lot of work, sugar.",
+   "I ain't jealous. Too tired."
+  ],
+  "gift": [
+   "For me? Bless you. Can you open it? My hands are napping."
+  ],
+  "hug_start": [
+   "Come here. I need something to lean on.",
+   "Get under the poncho, it's warm."
+  ],
+  "hug_mid": [
+   "I could fall asleep right here.",
+   "No rush. I'm not going anywhere.",
+   "I hugged a bear once. You're nicer."
+  ],
+  "hug_wriggle": [
+   "Shh. I'm resting."
+  ],
+  "hug_end": [
+   "Well, I'm awake now.",
+   "That was a good one. Top three."
+  ],
+  "let_go": [
+   "Sure thing. Off you go.",
+   "Okay. I was getting sleepy anyway."
+  ],
+  "carry_start": [
+   "Your feet hurt. I can tell. Up you come.",
+   "I'm going that way anyway. Get on."
+  ],
+  "carry_mid": [
+   "I carried a piano once. Uphill.",
+   "We'll get there when we get there.",
+   "Are you comfy? I am."
+  ],
+  "carry_wriggle": [
+   "Careful, I'm half asleep."
+  ],
+  "carry_down": [
+   "This'll do. Look at that view.",
+   "Here we are. I think."
+  ],
+  "drag_start": [
+   "Come on. I'll show you my favourite."
+  ],
+  "drag_mid": [
+   "It's this way. Or it was on Tuesday.",
+   "I've been on it forty times."
+  ],
+  "drag_heels": [
+   "You can't be slower than me. That's my job."
+  ],
+  "drag_end": [
+   "Told you I'd find it. Hop on."
+  ],
+  "place_start": [
+   "You want the good spot? I'll put you in it."
+  ],
+  "place_end": [
+   "There you go. I nap there."
+  ],
+  "pin_start": [
+   "Hold up. I've got a story for you."
+  ],
+  "pin_mid": [
+   "So there were nine of them and one of me.",
+   "All right, it was two of them."
+  ],
+  "pin_wriggle": [
+   "I'm getting to the good part."
+  ],
+  "pin_end": [
+   "Anyway, I won. Go and have fun."
+  ],
+  "tug_mine": [
+   "I was leaning on that.",
+   "Let go, darling. That's my pillow."
+  ],
+  "tug_win": [
+   "Huh. I won. I wasn't even trying.",
+   "Come on, pillow."
+  ],
+  "tug_lose": [
+   "Take 'em. I needed a sit down."
+  ],
+  "selfie": [
+   "Wake me up when you press the button."
+  ],
+  "dance": [
+   "A slow one, though. My boots are heavy."
+  ]
  },
  "lines": {
-  "wren_bark_1": "Hey there, sugar. Got an hour?",
-  "wren_bark_2": "I'm leaving tomorrow. Said that yesterday.",
-  "wren_bark_3": "Come sit. It's free and I'm on it.",
-  "wren_bark_4": "I wrestled a catfish once. Ask me. Or don't.",
-  "wren_greet_first": "I'm Maple. Just passing through. Since March. You want some company?",
-  "wren_greet_again": "Well, look who's back. Want to hear about the catfish?",
-  "wren_reply_a": "Good. Walk slow. Slower. You're racing.",
-  "wren_reply_b": "Take your time. I took mine and never gave it back.",
-  "wren_reply_c": "Fair enough. I'll be right here. I'm always right here.",
-  "wren_bye": "See you round, sugar. I won't have gone far.",
-  "wren_walkoff": "Alright. I'll tell the rest to this bench."
+  "wren_bark_1": "Hey there. Got a minute?",
+  "wren_bark_2": "You've got a kind face. Come here.",
+  "wren_bark_3": "I'm leaving tomorrow. I said that yesterday too.",
+  "wren_bark_4": "Come and sit down. I'm going to.",
+  "wren_greet_first": "I'm Wren. I'm only passing through. I've been passing through since March. Do you want company?",
+  "wren_greet_again": "Well, look who's back. I saved you half my bench.",
+  "wren_reply_a": "Good. I walk slowly, so you'll have to as well.",
+  "wren_reply_b": "Take your time. I do.",
+  "wren_reply_c": "Fair enough. I'll be right here if you change your mind.",
+  "wren_bye": "See you around. I'm always around.",
+  "wren_walkoff": "All right. I'll finish the story next time."
  },
- "barks": ["wren_bark_1", "wren_bark_2", "wren_bark_3", "wren_bark_4"],
+ "barks": [
+  "wren_bark_1",
+  "wren_bark_2",
+  "wren_bark_3",
+  "wren_bark_4"
+ ],
  "greeting": {
   "first": "wren_greet_first",
   "again": "wren_greet_again",
@@ -69,7 +156,9 @@
     "end": true
    }
   ],
-  "farewell": ["wren_bye"],
+  "farewell": [
+   "wren_bye"
+  ],
   "walkoff": "wren_walkoff"
  }
 }

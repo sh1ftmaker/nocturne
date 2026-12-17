@@ -946,49 +946,104 @@
    "zone": "circuit",
    "duration": 75,
    "blurb": "The band warms up on the Circuit stage. One guest picks the key.",
-   "lines": ["show_soundcheck_1", "show_soundcheck_2", "show_soundcheck_3", "show_soundcheck_4", "show_soundcheck_5", "show_soundcheck_6", "show_soundcheck_7"]
+   "lines": [
+    "show_soundcheck_1",
+    "show_soundcheck_2",
+    "show_soundcheck_3",
+    "show_soundcheck_4",
+    "show_soundcheck_5",
+    "show_soundcheck_6",
+    "show_soundcheck_7"
+   ]
   },
   "changing": {
    "name": "Changing of the Charm",
    "zone": "court",
    "duration": 55,
    "blurb": "Ember gives three volunteers a paper order each on the castle steps.",
-   "lines": ["show_changing_1", "show_changing_2", "show_changing_3", "show_changing_4", "show_changing_5", "show_changing_6", "show_changing_7"]
+   "lines": [
+    "show_changing_1",
+    "show_changing_2",
+    "show_changing_3",
+    "show_changing_4",
+    "show_changing_5",
+    "show_changing_6",
+    "show_changing_7"
+   ]
   },
   "paperstar": {
    "name": "Paper Star Reading",
    "zone": "hexwood",
    "duration": 55,
    "blurb": "Velvet reads three fortunes off paper stars on the manor lawn.",
-   "lines": ["show_paperstar_1", "show_paperstar_2", "show_paperstar_3", "show_paperstar_4", "show_paperstar_5", "show_paperstar_6", "show_paperstar_7"]
+   "lines": [
+    "show_paperstar_1",
+    "show_paperstar_2",
+    "show_paperstar_3",
+    "show_paperstar_4",
+    "show_paperstar_5",
+    "show_paperstar_6",
+    "show_paperstar_7"
+   ]
   },
   "watch": {
    "name": "Watch, If You Please",
    "zone": "lagoon",
    "duration": 55,
    "blurb": "Misty shows off the waterfall and her ship, and bows if you wave.",
-   "lines": ["show_watch_1", "show_watch_2", "show_watch_3", "show_watch_4", "show_watch_5", "show_watch_6", "show_watch_7"]
+   "lines": [
+    "show_watch_1",
+    "show_watch_2",
+    "show_watch_3",
+    "show_watch_4",
+    "show_watch_5",
+    "show_watch_6",
+    "show_watch_7"
+   ]
   },
   "cabaret": {
    "name": "One More Bow",
    "zone": "revue",
    "duration": 80,
    "blurb": "Seraphina's cabaret. Three songs, and one guest joins her for the last.",
-   "lines": ["show_cabaret_1", "show_cabaret_2", "show_cabaret_3", "show_cabaret_4", "show_cabaret_5", "show_cabaret_6", "show_cabaret_7"]
+   "lines": [
+    "show_cabaret_1",
+    "show_cabaret_2",
+    "show_cabaret_3",
+    "show_cabaret_4",
+    "show_cabaret_5",
+    "show_cabaret_6",
+    "show_cabaret_7"
+   ]
   },
   "parade": {
    "name": "The Lantern Parade",
    "zone": "hub",
    "duration": 105,
    "blurb": "They all walk the ring road with lanterns. Wave at them.",
-   "lines": ["show_parade_1", "show_parade_2", "show_parade_3", "show_parade_4", "show_parade_5", "show_parade_6", "show_parade_7"]
+   "lines": [
+    "show_parade_1",
+    "show_parade_2",
+    "show_parade_3",
+    "show_parade_4",
+    "show_parade_5",
+    "show_parade_6",
+    "show_parade_7"
+   ]
   },
   "fireworks": {
    "name": "Fireworks in the Key of Gold",
    "zone": "court",
    "duration": 55,
    "blurb": "The finale, fired from behind the castle. Best seen from the steps.",
-   "lines": ["show_fireworks_1", "show_fireworks_2", "show_fireworks_3", "show_fireworks_4", "show_fireworks_5", "show_fireworks_6"]
+   "lines": [
+    "show_fireworks_1",
+    "show_fireworks_2",
+    "show_fireworks_3",
+    "show_fireworks_4",
+    "show_fireworks_5",
+    "show_fireworks_6"
+   ]
   }
  },
  "announcements": [
@@ -998,7 +1053,7 @@
   },
   {
    "id": "pa_02",
-   "text": "The Gilded Court is at the top of the hill. Ember is on the steps."
+   "text": "The Gilded Court is at the top of the hill. Dame Solina is on the steps."
   },
   {
    "id": "pa_03",
@@ -1018,7 +1073,7 @@
   },
   {
    "id": "pa_07",
-   "text": "One More Bow starts soon at the Velvet Revue. Queen Seraphina wants the front row full."
+   "text": "One More Bow starts soon at the Velvet Revue. Princess Marcella wants the front row full."
   },
   {
    "id": "pa_08",
@@ -1030,7 +1085,7 @@
   },
   {
    "id": "pa_10",
-   "text": "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Misty rows."
+   "text": "Rowing boats are running in Siren's Lagoon. Please wear the gold vest. Captain Nima rows."
   },
   {
    "id": "pa_11",
@@ -1058,7 +1113,7 @@
   },
   {
    "id": "pa_17",
-   "text": "New quests are up on the board at the castle steps. Ember pays in Glimmers."
+   "text": "New quests are up on the board at the castle steps. Revna pays in Glimmers."
   }
  ],
  "quests": [
