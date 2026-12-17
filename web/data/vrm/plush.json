@@ -1,80 +1,248 @@
 {
- "called": ["Mimi"],
+ "called": [
+  "Mimi"
+ ],
  "about": "One of seven, all called Mimi, all after the same thing: you. Sweet as sugar, sly about it, and no good at sharing.",
  "moments": {
-  "hunted": ["Get them! Get them! I want the first hug!", "Run! We love it when you run!"],
-  "noticed_looking": ["You looked at me! That means I get you.", "Who, me? I'm just standing here. Near you. Nearer.", "Hi! Don't mind me. I'm only measuring you."],
-  "caught": ["Who, me? I was just looking at this lamp.", "I'm not sneaking. This is how I stand.", "La la la. Don't mind me.", "You weren't supposed to turn round yet!", "Oh! You're here too? What a coincidence!", "I dropped something. It was behind you. Very close behind you."],
-  "walked_off": ["Where are you going with my hug?", "That's okay. There's a Mimi that way too.", "Run along. We love that part."],
-  "come_back": ["You came back! I get to keep you!", "I knew it. Nobody leaves with one hug."],
-  "ignored": ["I'm not pouting. This is my normal face.", "I could just take the hug, you know."],
-  "jealous": ["Um, I was going to kidnap that one.", "She's had a turn. I haven't had my ten turns.", "I'm not jealous. I'm just taking you home."],
-  "gift": ["For me? And you too, right? I get you too?", "Yum! Now I want dessert. Come here, dessert."],
-  "stage": ["Ooh, you're on our stage. That makes you a prize.", "Finders keepers! I found a person!"],
-  "lead_start": ["Hold my hand? It's not a trap.", "Come with me. I'm only going to keep you."],
-  "block_start": ["Oopsie, I'm in your way. Do you want a hug?", "There's a toll here. Do you have any hugs?"],
-  "block_bounce": ["Boing! That counted as a hug.", "Teehee. Try the other side. I'm there too."],
-  "block_yes": ["Yay! One hug. Or nine. I'm not counting.", "Good! Pay up!"],
-  "block_no": ["No? Aw. I'll just stand here, very close.", "Okay. I'll ask the other me to ask you."],
-  "tug_mine": ["Mine! I licked them! I didn't! But I will!", "I had plans for that one! Big plans!", "Let go! I haven't hugged that side yet!"],
-  "tug_win": ["I win! I get all of you!", "Mine, mine, mine, mine, mine!"],
-  "tug_lose": ["That's fine. I know where they sleep. Teehee!", "You can borrow them. There are seven of us."],
-  "hug_start": ["Just one tiny hug. I lied. Come here!", "Oops, I tripped. Into you. With my arms.", "I'm having you now."],
-  "hug_mid": ["Mm, mine.", "I said five seconds. I didn't say which five.", "You smell like somebody I'm keeping.", "Is it greedy if I want the other side too?"],
-  "hug_wriggle": ["Aw, you think you're leaving.", "Wiggle more. It tucks you in.", "Nope! I'm not full yet."],
-  "hug_end": ["Okay. That'll last me four minutes.", "There. I only kept a little bit of you.", "You can go. I put a Mimi at every exit."],
-  "carry_start": ["Oh no, you fell into my arms. How did that happen?", "You looked heavy to leave behind. So I didn't.", "Shh. You're coming home with me."],
-  "carry_mid": ["This isn't a kidnap. It's a long hug with walking.", "Don't tell the others. They'll want a bite. I mean a turn.", "I saw you first. I've been seeing you all night.", "Wave bye to everybody!"],
-  "carry_wriggle": ["Careful! You might escape, and then I'd have to chase you. Please?", "Teehee! That tickles. Do it again."],
-  "carry_down": ["Here we are! My secret place. Now you're in it.", "Down you go. Don't go far. Don't go at all."],
-  "grouphug_start": ["Get them! I mean, hug them!", "Everybody grab a piece!", "Ooh, there's enough for everyone. I want the most."],
-  "grouphug_mid": ["Somebody's on my side. That's my side!", "We're sharing. I hate it. I love it.", "Is that your arm? It's mine now.", "Nobody let go. I'm serious. Nobody."],
-  "groupcarry_start": ["Got the feet! Who's got the good bit?", "On three! Three!", "Act natural, girls. Lift!"],
-  "groupcarry_mid": ["Nothing to see here! Just shopping!", "We're only borrowing them. Forever.", "Left! No, my left!", "We've got one! We've got one!"],
-  "groupcarry_down": ["Ta da! We brought you to us!", "Can we keep them? We voted. It's yes."],
-  "hands_start": ["I'll take this hand. She can have the other. Fine.", "Two hands, two Mimis. You're outnumbered."],
-  "hands_mid": ["My half's better.", "If we both pull, we get one each. Teehee. Kidding.", "Squeeze twice if you like me more than her."],
-  "hands_end": ["I counted your fingers. They're all there. For now.", "Aw. I wasn't done with that hand."],
-  "let_go": ["Okay. But I'm sulking. Look. This is me sulking.", "Fine. You can have you back.", "Aw! I'll just steal you later, then."],
-  "drag_start": ["Come on! I want you on this with me. Just me.", "Your hand, please. And the rest."],
-  "drag_mid": ["Faster, before the other Mimis see!", "I'm not greedy. I only want everything."],
-  "drag_heels": ["Aw, are you shy? I can carry shy.", "It's right here. I wouldn't lie. Much."],
-  "drag_end": ["Two seats. You and me. So sad for everyone else.", "Get in. I'm sitting very close. Sorry. Not sorry."],
-  "pin_start": ["Freeze! Let me enjoy this.", "Don't move. I'm picking which bit to hug first."],
-  "pin_mid": ["Eeny, meeny, all of it.", "You're blushing. I did that!"],
-  "pin_wriggle": ["Uh uh. I'm still shopping."],
-  "pin_end": ["Okay, go. I'll give you a head start. One, two."],
-  "place_start": ["You're too far away. By about this much."],
-  "place_end": ["There. Now you're in reach."],
-  "selfie": ["Squish in! Closer! I want it to look like you're mine.", "Cheeks together. Ooh. Stay there."],
-  "dance": ["Dance with me? My hands might wander to your hands.", "This is my song! And you're my dancer!"],
-  "hide_start": ["Hide and seek! Close your eyes. We won't take anything.", "Let's play! If you find me, you have to keep me!"],
-  "hide_found": ["You found me! You have to keep me now. Rules!", "Oh no. You caught me. How awful. Hold me.", "Was it the hair? It's always the hair.", "Okay! Now I'm following you. Forever."],
-  "hide_hint": ["There's nobody behind that. Teehee.", "Warmer! Oops. I'm not here."],
-  "hide_won": ["All seven! You know what you win? All seven!"],
-  "hide_lost": ["We win! The prize is you!"],
-  "steps_start": ["Everybody dance! Cute ones in the middle!"],
-  "steps_join": ["We saved you a spot. Right where we can reach you.", "Get in the middle! It's not a trap! It's a bit of a trap!"],
-  "steps_end": ["You danced with all of us! Now we're all in love. Oops."]
+  "hunted": [
+   "Get them! Get them! I want the first hug!",
+   "Run! We love it when you run!"
+  ],
+  "noticed_looking": [
+   "You looked at me! That means I get you.",
+   "Who, me? I'm just standing here. Near you. Nearer.",
+   "Hi! Don't mind me. I'm only measuring you."
+  ],
+  "caught": [
+   "Who, me? I was just looking at this lamp.",
+   "I'm not sneaking. This is how I stand.",
+   "La la la. Don't mind me.",
+   "You weren't supposed to turn round yet!",
+   "Oh! You're here too? What a coincidence!",
+   "I dropped something. It was behind you. Very close behind you."
+  ],
+  "walked_off": [
+   "Where are you going with my hug?",
+   "That's okay. There's a Mimi that way too.",
+   "Run along. We love that part."
+  ],
+  "come_back": [
+   "You came back! I get to keep you!",
+   "I knew it. Nobody leaves with one hug."
+  ],
+  "ignored": [
+   "I'm not pouting. This is my normal face.",
+   "I could just take the hug, you know."
+  ],
+  "jealous": [
+   "Um, I was going to kidnap that one.",
+   "She's had a turn. I haven't had my ten turns.",
+   "I'm not jealous. I'm just taking you home."
+  ],
+  "gift": [
+   "For me? And you too, right? I get you too?",
+   "Yum! Now I want dessert. Come here, dessert."
+  ],
+  "stage": [
+   "Ooh, you're on our stage. That makes you a prize.",
+   "Finders keepers! I found a person!"
+  ],
+  "lead_start": [
+   "Hold my hand? It's not a trap.",
+   "Come with me. I'm only going to keep you."
+  ],
+  "block_start": [
+   "Oopsie, I'm in your way. Do you want a hug?",
+   "There's a toll here. Do you have any hugs?"
+  ],
+  "block_bounce": [
+   "Boing! That counted as a hug.",
+   "Teehee. Try the other side. I'm there too."
+  ],
+  "block_yes": [
+   "Yay! One hug. Or nine. I'm not counting.",
+   "Good! Pay up!"
+  ],
+  "block_no": [
+   "No? Aw. I'll just stand here, very close.",
+   "Okay. I'll ask the other me to ask you."
+  ],
+  "tug_mine": [
+   "Mine! I licked them! I didn't! But I will!",
+   "I had plans for that one! Big plans!",
+   "Let go! I haven't hugged that side yet!"
+  ],
+  "tug_win": [
+   "I win! I get all of you!",
+   "Mine, mine, mine, mine, mine!"
+  ],
+  "tug_lose": [
+   "That's fine. I know where they sleep. Teehee!",
+   "You can borrow them. There are seven of us."
+  ],
+  "hug_start": [
+   "Hug! Come here!",
+   "You look huggable."
+  ],
+  "hug_mid": [
+   "You're so warm.",
+   "Five more seconds. Maybe ten."
+  ],
+  "hug_wriggle": [
+   "Nope, still hugging."
+  ],
+  "hug_end": [
+   "Okay! I feel better."
+  ],
+  "carry_start": [
+   "I'm taking you with me!",
+   "Up you go!"
+  ],
+  "carry_mid": [
+   "You're not even heavy.",
+   "This is the best part.",
+   "Wave at everybody!"
+  ],
+  "carry_wriggle": [
+   "Hold on to me!"
+  ],
+  "carry_down": [
+   "Here we are!"
+  ],
+  "grouphug_start": [
+   "Let's all hug you!",
+   "Everybody come hug!"
+  ],
+  "grouphug_mid": [
+   "We're squishing you!",
+   "Nobody let go yet."
+  ],
+  "groupcarry_start": [
+   "Got your feet! Ready?",
+   "Okay, lift on three!"
+  ],
+  "groupcarry_mid": [
+   "You're flying!",
+   "Excuse us, we're coming through!",
+   "We've got you!",
+   "Look who we found!"
+  ],
+  "groupcarry_down": [
+   "We delivered you!",
+   "Again! Again!"
+  ],
+  "hands_start": [
+   "Walk with us!",
+   "Hold my hand?"
+  ],
+  "hands_mid": [
+   "Your hand's nice.",
+   "Swing your arms!"
+  ],
+  "hands_end": [
+   "That was nice.",
+   "Thanks for walking with us."
+  ],
+  "let_go": [
+   "Okay! Letting go.",
+   "Oh! Okay, okay."
+  ],
+  "drag_start": [
+   "Give me your hand!"
+  ],
+  "drag_mid": [
+   "Come on, come on!"
+  ],
+  "drag_heels": [
+   "It's really close, I promise."
+  ],
+  "drag_end": [
+   "This one! Get on!"
+  ],
+  "pin_start": [
+   "Freeze! Let me enjoy this.",
+   "Don't move. I'm picking which bit to hug first."
+  ],
+  "pin_mid": [
+   "Eeny, meeny, all of it.",
+   "You're blushing. I did that!"
+  ],
+  "pin_wriggle": [
+   "Uh uh. I'm still shopping."
+  ],
+  "pin_end": [
+   "Okay, go. I'll give you a head start. One, two."
+  ],
+  "place_start": [
+   "You're too far away. By about this much."
+  ],
+  "place_end": [
+   "There. Now you're in reach."
+  ],
+  "selfie": [
+   "Squish in for a picture!"
+  ],
+  "dance": [
+   "I love this song!"
+  ],
+  "hide_start": [
+   "Hide and seek! Close your eyes!",
+   "Let's play hide and seek! No peeking!"
+  ],
+  "hide_found": [
+   "You found me!",
+   "Oh no, you saw my hair!",
+   "How did you find me?",
+   "Okay, let's find the others!"
+  ],
+  "hide_hint": [
+   "Nobody's hiding over here!",
+   "You're getting warmer! Oops."
+  ],
+  "hide_won": [
+   "You found all seven of us!"
+  ],
+  "hide_lost": [
+   "We win! You still get a hug!"
+  ],
+  "steps_start": [
+   "Everybody dance with me!"
+  ],
+  "steps_join": [
+   "We saved you a spot!",
+   "Come dance in the middle!"
+  ],
+  "steps_end": [
+   "You danced with all of us!"
+  ]
  },
  "lines": {
-  "plush_bark_1": "Hi! I'm not following you. We're just going the same way. Forever.",
-  "plush_bark_2": "Do you need that hug? Can I have it?",
-  "plush_bark_3": "Ooh. I want that one.",
+  "plush_bark_1": "Hi! Hi, over here!",
+  "plush_bark_2": "I need a hug. Are you free?",
+  "plush_bark_3": "You came to the Circuit!",
   "plush_bark_4": "You look lonely. I can fix that for years.",
   "plush_bark_5": "Psst. Come here. No reason.",
   "plush_bark_6": "I saw you first! Nobody else look!",
   "plush_bark_7": "Are you lost? Oh please be lost.",
   "plush_bark_8": "Teehee. You walked right up to me. Sort of.",
-  "plush_greet_first": "I'm Mimi. She's Mimi too. We all want you. Can I have a hug first?",
-  "plush_greet_again": "It's my favourite one! Did you bring me more hugs?",
-  "plush_reply_a": "Yay! I only want a little. I'm lying!",
-  "plush_reply_b": "Take your time. I'll just stand here. Breathing. Near you.",
-  "plush_reply_c": "Aw. Okay. I'll take one when you're asleep. Teehee! Kidding!",
-  "plush_bye": "Bye! I'm keeping your hug. I've got it in my pocket.",
-  "plush_walkoff": "Hey! I wasn't done having you!"
+  "plush_greet_first": "Hi! I'm Plush. Do you like hugs?",
+  "plush_greet_again": "You're back! Do you want a hug?",
+  "plush_reply_a": "Yes! Good answer!",
+  "plush_reply_b": "Take your time. I'm patient.",
+  "plush_reply_c": "Okay, we won't hug you. Have fun!",
+  "plush_bye": "Stay near us, okay?",
+  "plush_walkoff": "Bye! Come back later!"
  },
- "barks": ["plush_bark_1", "plush_bark_2", "plush_bark_3", "plush_bark_4", "plush_bark_5", "plush_bark_6", "plush_bark_7", "plush_bark_8"],
+ "barks": [
+  "plush_bark_1",
+  "plush_bark_2",
+  "plush_bark_3",
+  "plush_bark_4",
+  "plush_bark_5",
+  "plush_bark_6",
+  "plush_bark_7",
+  "plush_bark_8"
+ ],
  "greeting": {
   "first": "plush_greet_first",
   "again": "plush_greet_again",
@@ -96,7 +264,9 @@
     "end": true
    }
   ],
-  "farewell": ["plush_bye"],
+  "farewell": [
+   "plush_bye"
+  ],
   "walkoff": "plush_walkoff"
  }
 }

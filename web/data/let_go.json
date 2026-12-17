@@ -1,6 +1,18 @@
 {
- "witch": ["There, petal. You're loose. I'm not over it.", "As you like. My arms stay open."],
- "pirate": ["Ah, all right. I'm putting you back where I found you.", "Grand. You're free. You're very free. I hate it."],
- "princess": ["Released by royal pardon.", "Fine! Have your arms back. I didn't even want them."],
- "valkyrie": ["Releasing. There. The door's open.", "Okay. You're free. I'm not fine."]
+ "witch": [
+  "All right, petal. Off you go.",
+  "Fine. I'm letting go."
+ ],
+ "pirate": [
+  "Aw. Okay, I'm letting go.",
+  "All right, you can walk by yourself."
+ ],
+ "princess": [
+  "Fine. I'm letting go now.",
+  "Okay. You can have your arms back."
+ ],
+ "valkyrie": [
+  "Okay. I've put you down.",
+  "All right. I'm stepping back."
+ ]
 }

@@ -1,50 +1,153 @@
 {
- "called": ["Marigold"],
+ "called": [
+  "Marigold"
+ ],
  "about": "The keenest knight alive. She rescues people who are in no danger at all, very loudly, and keeps the score.",
  "moments": {
-  "hunted": ["I'm saving you! Stop running from being saved!"],
-  "noticed_looking": ["You looked at me! Was that a cry for help?", "I saw that! I'm on my way!"],
-  "walked_off": ["Wait! You're not safe yet! Or you are! Wait anyway!", "Run! I'll run too! I love running!"],
-  "come_back": ["You're alive! I knew it! I never doubted!", "You're back! Were there bears?"],
-  "ignored": ["Can you hear me? I can go louder!", "I'm waiting! This is me waiting! Is it working?"],
-  "jealous": ["She's only lifting you that high? Watch this!", "I could rescue you from her! Just say!"],
-  "keepsake": ["Here! I won it! I was the only one in the race!", "Take this! It's lucky! I've only fallen over twice!"],
-  "stage": ["You're on the stage! Brave! I'll get you down!", "Danger! Spotlight! I've got you!"],
-  "hug_start": ["Incoming!", "Hug emergency! Stand clear!"],
-  "hug_mid": ["This is the best bit of the job!", "I can feel you being safe!", "Am I squashing you? Squeak if I'm squashing you!"],
-  "hug_count": ["Five more seconds!", "Two! One! And again!"],
-  "hug_wriggle": ["Good strength! You'd make a great knight!", "Nearly! One more! Three more!"],
-  "hug_end": ["Done! You're fully hugged!", "Saved! Again! What a night!"],
-  "let_go": ["Sorry! Got carried away!", "Right! You're rescued from me!"],
-  "carry_start": ["Nobody panic! I've got this one!", "You were standing there with no help at all! Up!"],
-  "carry_mid": ["Nine rescues! You're nine! You're also four, six and seven!", "Coming through! Precious cargo!", "I'm not even puffed! Are you puffed?"],
-  "carry_wriggle": ["Easy, mate! I've never dropped anyone! Today!", "Hold the neck, not the ribbon! Never the ribbon!"],
-  "carry_down": ["Safe! And the crowd goes wild!", "There! You were so brave! So was I!"],
-  "drag_start": ["The carousel's going! Come on! Go, go, go!"],
-  "drag_mid": ["Race you! I'm holding your hand so it's a tie!", "Nearly there! Knees up!"],
-  "drag_heels": ["Tired? Say no more! I'll carry you!"],
-  "drag_end": ["We made it! First place! Both of us!"],
-  "place_start": ["You can't see! That's an emergency!"],
-  "place_end": ["Best view in the park! I'm talking about me, next to you!"],
-  "pin_start": ["Stay still! I'm keeping you safe!"],
-  "pin_mid": ["Checking for danger! None! Checking again!", "Wow, your eyes! Sorry! Danger! Right! None!"],
-  "pin_wriggle": ["Hang on! I haven't checked behind your ears!"],
-  "pin_end": ["All clear! Off you go, champ!"],
-  "lead_start": ["Grab my hand! I know a shortcut! It's longer!"],
-  "tug_mine": ["I'm rescuing them! From you!", "Hold on! I'll save you! From this!"],
-  "tug_win": ["Got you! That's ten! Double figures!"],
-  "tug_lose": ["I lost! I'm fine! I'm not fine! Rematch!"],
-  "selfie": ["Hold on, I'll lift you up! Say victory!"],
-  "dance": ["I learned this yesterday! Stand back! No, come closer!"],
-  "gift": ["For me? I'm going to frame it! I'm going to eat it!", "A medal! It's a snack! Even better!"]
+  "hunted": [
+   "I'm saving you! Stop running from being saved!"
+  ],
+  "noticed_looking": [
+   "You're looking at me! Do you need rescuing?",
+   "Hello! I'm coming over!"
+  ],
+  "walked_off": [
+   "Wait! I haven't rescued you yet!",
+   "I'll be right here if anything happens!"
+  ],
+  "come_back": [
+   "You're back! Are you hurt? You look great.",
+   "I counted the minutes! It was four."
+  ],
+  "ignored": [
+   "Did you hear me? I can say it louder.",
+   "I'll wait. I'm bad at it."
+  ],
+  "jealous": [
+   "I could lift you higher than she can.",
+   "Look at me, I've got a cape."
+  ],
+  "keepsake": [
+   "I want you to have this. I polished it.",
+   "This is for you! Open your hand!"
+  ],
+  "stage": [
+   "You're on my mark! I'll move you, I'm very careful.",
+   "Stand with me, not in front of me."
+  ],
+  "hug_start": [
+   "Hugging you now! Ready?",
+   "I'm so glad you're here. Come here!"
+  ],
+  "hug_mid": [
+   "Is the armour cold? It warms up.",
+   "This is my favourite part of the job.",
+   "I won't squeeze too hard. Is this too hard?"
+  ],
+  "hug_count": [
+   "Five more seconds!",
+   "Two, one, and I'm starting again."
+  ],
+  "hug_wriggle": [
+   "Am I squashing you? Only a bit more.",
+   "You're strong! I'm stronger."
+  ],
+  "hug_end": [
+   "Done! That was a really good one.",
+   "You've got a dent from my buckle. Sorry!"
+  ],
+  "let_go": [
+   "Sorry! I got carried away.",
+   "Okay! You're rescued from me."
+  ],
+  "carry_start": [
+   "Don't worry, I've got you! Nothing's wrong, I just like it.",
+   "I'm rescuing you! Arms up!"
+  ],
+  "carry_mid": [
+   "You're my ninth rescue tonight.",
+   "I could run the whole way. I'm being sensible.",
+   "Everyone can see you're safe now."
+  ],
+  "carry_wriggle": [
+   "You're all right! I've never dropped anyone. Today.",
+   "Hold on to my neck, not the ribbon!"
+  ],
+  "carry_down": [
+   "Safe! That makes nine.",
+   "There you go. You were very brave."
+  ],
+  "drag_start": [
+   "The carousel's starting! Run with me!"
+  ],
+  "drag_mid": [
+   "Come on, come on! I want the white horse!",
+   "I'm holding on, don't worry."
+  ],
+  "drag_heels": [
+   "I can just pick you up. I'd love to."
+  ],
+  "drag_end": [
+   "We made it! You're on the horse next to mine."
+  ],
+  "place_start": [
+   "You can't see from there. I'll fix it."
+  ],
+  "place_end": [
+   "Perfect! I'm standing right next to you."
+  ],
+  "pin_start": [
+   "Wait, stay there! I'm guarding you."
+  ],
+  "pin_mid": [
+   "I'm checking for danger. There isn't any.",
+   "You have really nice eyes. Sorry, I'm on duty."
+  ],
+  "pin_wriggle": [
+   "Nearly done! I haven't checked behind you."
+  ],
+  "pin_end": [
+   "All clear! Off you go!"
+  ],
+  "lead_start": [
+   "Hold my hand. I know a place!"
+  ],
+  "tug_mine": [
+   "I'm rescuing them! Let go!"
+  ],
+  "tug_win": [
+   "Got you! That's ten!"
+  ],
+  "tug_lose": [
+   "I lost. I'm not upset. I'm a bit upset."
+  ],
+  "selfie": [
+   "Can I hold you up for this one? Say yes!"
+  ],
+  "dance": [
+   "I learned this yesterday! Watch my feet!"
+  ],
+  "gift": [
+   "For me? I'm going to keep it forever!",
+   "You thought about me! Thank you!"
+  ]
  },
  "talk": {
   "title": "Knight of the Gilded Court",
-  "barks": ["Never fear! I'm here!", "Need a hand? Need two? I've got both!", "Was that a scream? Was it you? Was it a happy one?", "I can lift that! I can lift you!", "Eight rescues tonight! Want to be nine?", "Don't panic! Nothing's happening!", "I've got a cape and I'm not afraid to use it!", "You look great! That's not a rescue! It's just true!"],
+  "barks": [
+   "Hello! Do you need any help?",
+   "I can carry that! I can carry you!",
+   "Over here! Come and see the steps!",
+   "Are you lost? Please be lost.",
+   "I've got a cape and everything. Come here!",
+   "You look nice today! Come and say hi!",
+   "Eight rescues tonight! Want to be nine?",
+   "I can see your house from up here. Maybe."
+  ],
   "start": "hello",
   "nodes": {
    "hello": {
-    "line": "You came over! Are you hurt? No? Brilliant!",
+    "line": "Hi! I hoped you'd come over!",
     "anim": "wave",
     "choices": [
      {
@@ -81,7 +184,7 @@
     ]
    },
    "about": {
-    "line": "I'm Marigold! Best knight here! I've been one for three weeks! Can you tell?",
+    "line": "I'm Sunniva. I'm the knight, and I've had the job for three weeks. Can you tell?",
     "anim": "cheer",
     "choices": [
      {
@@ -99,7 +202,7 @@
     ]
    },
    "work": {
-    "line": "I rescue people! From benches, mostly! Do you want rescuing?",
+    "line": "I rescue people. Mostly from benches. Do you want to be rescued?",
     "anim": "pose",
     "choices": [
      {
@@ -113,7 +216,7 @@
     ]
    },
    "rescued": {
-    "line": "You do? Nobody ever says yes! I'm picking you up in a minute!",
+    "line": "Really? People never say yes! I'm going to pick you up in a minute.",
     "anim": "cheer",
     "choices": [
      {
@@ -123,7 +226,7 @@
     ]
    },
    "likes": {
-    "line": "I like almonds, winning and the white horse! Do you want to meet him?",
+    "line": "I like almonds, the white horse, and winning. Do you want to see the white horse?",
     "anim": "giggle",
     "choices": [
      {
@@ -137,7 +240,7 @@
     ]
    },
    "horse": {
-    "line": "He's on the carousel! He's wooden and he's my best mate!",
+    "line": "He's on the carousel. I've named him and I'm not telling anyone the name.",
     "anim": "shy",
     "choices": [
      {
@@ -147,7 +250,7 @@
     ]
    },
    "flirt": {
-    "line": "I had a line ready and I've lost it! Can I just say you're gorgeous?",
+    "line": "I practised something to say to you and I've forgotten it. Can I just say you're pretty?",
     "anim": "shy",
     "choices": [
      {
@@ -161,7 +264,7 @@
     ]
    },
    "pretty": {
-    "line": "Gorgeous! I said it! My whole head's hot!",
+    "line": "You're pretty! I said it! My face is so hot right now.",
     "anim": "cheer",
     "choices": [
      {
@@ -175,7 +278,7 @@
     ]
    },
    "closer": {
-    "line": "Come closer! I want to hug you! Quick, I've got a run up!",
+    "line": "Can you come closer? I want to hug you, and I'm meant to stay on this step.",
     "anim": "beckon",
     "choices": [
      {
@@ -185,7 +288,7 @@
     ]
    },
    "favours": {
-    "line": "Give me a job! Any job! Yes?",
+    "line": "Give me something to do for you! Anything! Yes?",
     "anim": "beckon",
     "choices": [
      {
@@ -215,7 +318,7 @@
     ]
    },
    "selfie_done": {
-    "line": "That's going on my shield! On the front!",
+    "line": "I'm putting that on my shield. On the inside.",
     "anim": "pose",
     "choices": [
      {
@@ -225,7 +328,7 @@
     ]
    },
    "dance_done": {
-    "line": "We won! I know it's not a contest! We won!",
+    "line": "We were amazing! I was mostly amazing. You were very amazing.",
     "anim": "cheer",
     "choices": [
      {
@@ -235,7 +338,7 @@
     ]
    },
    "gift_thanks": {
-    "line": "A present! On duty! I'm going to burst!",
+    "line": "A present! I've never had one on duty before!",
     "anim": "cheer",
     "choices": [
      {
@@ -245,7 +348,7 @@
     ]
    },
    "follow_on": {
-    "line": "I'm your bodyguard now! Nobody touch this body!",
+    "line": "I'm your guard now! I'll walk right next to you.",
     "anim": "pose",
     "choices": [
      {
@@ -255,7 +358,7 @@
     ]
    },
    "return_visit": {
-    "line": "You remembered me! Want to know the score?",
+    "line": "You remembered me! Do you want to know how many I'm up to?",
     "anim": "cheer",
     "choices": [
      {
@@ -275,7 +378,7 @@
     ]
    },
    "memory": {
-    "line": "Forty one rescues! Thirty of them are you!",
+    "line": "Forty one. Thirty of them are you.",
     "anim": "shy",
     "choices": [
      {
@@ -285,7 +388,7 @@
     ]
    },
    "secret": {
-    "line": "My armour squeaks, so I hum to hide it. Will you keep that quiet?",
+    "line": "The armour squeaks, so I hum all night to hide it. Can you keep that quiet?",
     "anim": "shy",
     "choices": [
      {
@@ -299,7 +402,7 @@
     ]
    },
    "secret_kept": {
-    "line": "Legend! Hm hm hm! Hear that? No squeak!",
+    "line": "Thank you! Now I can stop humming near you.",
     "anim": "bow",
     "choices": [
      {
@@ -309,7 +412,7 @@
     ]
    },
    "evening": {
-    "line": "There's a rose garden where nobody needs me. Will you come?",
+    "line": "There's a place with roses where nobody needs rescuing. Will you come with me?",
     "anim": "beckon",
     "choices": [
      {
@@ -324,7 +427,7 @@
     ]
    },
    "stroll": {
-    "line": "We're going the long way! I want people to see!",
+    "line": "I'm taking the long way. I want people to see us.",
     "anim": "giggle",
     "choices": [
      {
@@ -334,7 +437,7 @@
     ]
    },
    "vow": {
-    "line": "I'd give up the score if I could have you. Would that be all right?",
+    "line": "I'd stop counting if I could just have you. Would that be all right?",
     "anim": "shy",
     "choices": [
      {
@@ -348,7 +451,7 @@
     ]
    },
    "vow_yes": {
-    "line": "Yes? Yes! I've got to lift something! I'm lifting you!",
+    "line": "Yes? You said yes! I need to lift something. I'm going to lift you.",
     "anim": "cheer",
     "choices": [
      {
@@ -358,7 +461,7 @@
     ]
    },
    "vow_friend": {
-    "line": "Best friend ever, starting now! I'm winning at it already!",
+    "line": "Then I'll be the best friend you've ever had. I'm starting now!",
     "anim": "cheer",
     "choices": [
      {
@@ -368,7 +471,7 @@
     ]
    },
    "graceful_no": {
-    "line": "No worries! I've got heaps more ideas!",
+    "line": "That's okay! I've got loads more ideas.",
     "anim": "bow",
     "choices": [
      {
@@ -378,7 +481,7 @@
     ]
    },
    "farewell": {
-    "line": "See you! Shout if you need me! Shout if you don't!",
+    "line": "Bye! Shout if you need me, or if you don't!",
     "anim": "wave",
     "choices": [
      {
@@ -423,15 +526,19 @@
  },
  "dates": {
   "favourite": "carousel",
-  "offer": "My shift's over! Can I take you out? Properly? With walking?",
-  "yes": "Yes! Best day! I'll walk at a normal speed! I'll try!",
-  "no": "No worries! I asked! That was the scary bit!",
-  "letgo": "Hand overboard! I'm coming back for it!",
-  "walk": ["This is me walking slowly! It's killing me!", "That noise is the armour! I promise it's the armour!", "Everyone, look! Look who I've got!"],
+  "offer": "My shift's over! Can I take you out? Properly?",
+  "yes": "Yes! I'll try to walk at a normal speed!",
+  "no": "Okay! I'm still really happy I asked.",
+  "letgo": "You let go! I'm getting that hand back.",
+  "walk": [
+   "I'm walking slowly. This is me walking slowly.",
+   "Can you hear that? It's the armour. I'm sorry.",
+   "I told the gate I'm busy for an hour. Maybe two."
+  ],
   "scenes": {
    "carousel": {
-    "arrive": "That's my horse! Yours is the one next to him!",
-    "close": "It stopped! Again? I'll lift you down first!",
+    "arrive": "That's my horse, and the one next to him is yours!",
+    "close": "It stopped! Can we go again? I'll lift you down first.",
     "keepsake": {
      "name": "White horse ribbon",
      "icon": "🎠",
@@ -439,18 +546,27 @@
     },
     "beats": [
      {
-      "line": "I named him and I've told nobody. Want to know his name?",
+      "line": "I've told you I named him. Do you want to know what it is?",
       "choices": [
-       ["Yes", "Gerald. You're the only one who knows. Say hi, Gerald."],
-       ["Yes, very much", "You do? It's Gerald! I've waited three weeks to say Gerald!"],
-       ["No", "You're so thoughtful! It's Gerald, though!"]
+       [
+        "Yes",
+        "It's Gerald. You're the only one who knows."
+       ],
+       [
+        "Guess",
+        "You'll never guess. It's Gerald."
+       ],
+       [
+        "Keep it",
+        "You're so thoughtful! It's Gerald, though."
+       ]
       ]
      }
     ]
    },
    "nook": {
-    "arrive": "The Rose Alcove! All clear! One beetle! He's with us!",
-    "close": "Back to being tall! Walk with me?",
+    "arrive": "The Rose Alcove! I've checked it. There's nobody in it and one beetle.",
+    "close": "I have to go back to being tall now. Walk with me?",
     "keepsake": {
      "name": "Pressed rose",
      "icon": "🌹",
@@ -458,26 +574,44 @@
     },
     "beats": [
      {
-      "line": "I've never sat still this long. Can I put my head on your shoulder?",
+      "line": "I've never sat still this long. Is it all right if I put my head on your shoulder?",
       "choices": [
-       ["Yes", "Oh. Wow. It's really nice when it's quiet."],
-       ["Yes, very much", "Your lap? I'll be asleep in ten seconds. Nine."],
-       ["No", "Right! I'll sit on my hands! It's fine!"]
+       [
+        "Yes",
+        "Oh. That's really nice. I'm not moving."
+       ],
+       [
+        "Other side",
+        "This side! Good, the buckle's on the other one."
+       ],
+       [
+        "My lap",
+        "Your lap? I'm going to fall asleep in about ten seconds."
+       ]
       ]
      },
      {
-      "line": "I say I'm rescuing people. I just want them to stay. Is that silly?",
+      "line": "I say I'm rescuing people, but I just want them to stay. Is that silly?",
       "choices": [
-       ["Yes", "I know! I'm still doing it!"],
-       ["Yes, very much", "Very! And you're still here! I'm so happy!"],
-       ["No", "You're staying, aren't you? Come here."]
+       [
+        "No",
+        "You're staying, aren't you? I'm so happy."
+       ],
+       [
+        "A bit",
+        "I know! I'm still doing it."
+       ],
+       [
+        "I stayed",
+        "You did stay. Come here."
+       ]
       ]
      }
     ]
    },
    "dance": {
-    "arrive": "Music! And nobody watching! I've practised with a broom!",
-    "close": "You're miles better than the broom!",
+    "arrive": "There's music and nobody's watching! I've been practising with a broom!",
+    "close": "You're so much better than the broom.",
     "keepsake": {
      "name": "Dance card",
      "icon": "💃",
@@ -485,11 +619,20 @@
     },
     "beats": [
      {
-      "line": "I want to dip you. I've only dipped the broom. Trust me?",
+      "line": "I want to dip you. I've only ever dipped the broom. Do you trust me?",
       "choices": [
-       ["Yes", "Got you! I did it! Did you see?"],
-       ["Yes, very much", "Lower? You're mad! I love it!"],
-       ["No", "You dip me, then! In armour! Good luck!"]
+       [
+        "Yes",
+        "Got you! I did it! Did you see that?"
+       ],
+       [
+        "Slowly",
+        "Very slowly. There. You're safe."
+       ],
+       [
+        "You first",
+        "You're going to dip me? In armour? Try it!"
+       ]
       ]
      }
     ]
@@ -497,20 +640,26 @@
   }
  },
  "lines": {
-  "sunniva_bark_1": "Never fear! I'm here!",
-  "sunniva_bark_2": "I can lift that! I can lift you!",
-  "sunniva_bark_3": "I've got a cape and I'm not afraid to use it!",
-  "sunniva_bark_4": "You look great! That's not a rescue! It's just true!",
+  "sunniva_bark_1": "Hello! Do you need any help?",
+  "sunniva_bark_2": "I can carry that! I can carry you!",
+  "sunniva_bark_3": "I've got a cape and everything. Come here!",
+  "sunniva_bark_4": "You look nice today! Come and say hi!",
   "sunniva_bark_5": "Eight rescues tonight! Want to be nine?",
-  "sunniva_greet_first": "I'm Marigold! I rescue people! From benches, mostly! Do you want rescuing?",
-  "sunniva_greet_again": "My favourite victim! Do you need me? Say yes!",
-  "sunniva_reply_a": "You do? Nobody ever says yes! I'm picking you up in a minute!",
-  "sunniva_reply_b": "Take your time! I'll stretch!",
-  "sunniva_reply_c": "No worries! I've got heaps more ideas!",
-  "sunniva_bye": "See you! Shout if you need me! Shout if you don't!",
+  "sunniva_greet_first": "I rescue people. Mostly from benches. Do you want to be rescued?",
+  "sunniva_greet_again": "Give me something to do for you! Anything! Yes?",
+  "sunniva_reply_a": "Really? People never say yes! I'm going to pick you up in a minute.",
+  "sunniva_reply_b": "Are you lost? Please be lost.",
+  "sunniva_reply_c": "That's okay! I've got loads more ideas.",
+  "sunniva_bye": "Bye! Shout if you need me, or if you don't!",
   "sunniva_walkoff": "Wait! I haven't rescued you yet!"
  },
- "barks": ["sunniva_bark_1", "sunniva_bark_2", "sunniva_bark_3", "sunniva_bark_4", "sunniva_bark_5"],
+ "barks": [
+  "sunniva_bark_1",
+  "sunniva_bark_2",
+  "sunniva_bark_3",
+  "sunniva_bark_4",
+  "sunniva_bark_5"
+ ],
  "greeting": {
   "first": "sunniva_greet_first",
   "again": "sunniva_greet_again",
@@ -532,7 +681,9 @@
     "end": true
    }
   ],
-  "farewell": ["sunniva_bye"],
+  "farewell": [
+   "sunniva_bye"
+  ],
   "walkoff": "sunniva_walkoff"
  }
 }
